@@ -167,6 +167,7 @@
     const band = dx => dx * C().band / (1 + Math.abs(dx) / 160);
     const flash = d => { if (o.name && !reduce && o.name.animate) o.name.animate([{ transform: `translateX(${d * 14}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
     const step = d => { o.onStep(d); flash(d); };
+    pill._lab = { items: () => (o.items ? o.items() : []) || [], current: () => (o.current ? o.current() : '') || '', pick: n => { if (o.onPick) o.onPick(n); }, step };   // (for the lab board's popup: the looks, from outside)
     // (the stretch, cfg.stretch 0–1, off unless a piece asks; with it cfg.lift, the press: pressed, the pill grows a touch; pulled, it
     // goes after the finger sideways and its shape (the pill's ::before, so the name stays crisp) gets a little wider, as far as it is
     // pulled. Let go: both spring back. pose(x, ms, ease) sets it for an offset x and returns where the middle goes)

@@ -9,6 +9,15 @@ const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const THUMB = Q.has("thumb"), DEMO = Q.has("demo");
 if (THUMB || DEMO) document.body.classList.add("bare");
+// ?tech=<id>: one technique alone, for the lab's Techniques page (in an iframe): the canvas and only the controls that technique needs
+const TECH = ["step-explode", "right-click-ring"].includes(Q.get("tech")) ? Q.get("tech") : null;
+if (TECH) document.body.classList.add("tech", "tech-" + TECH);
+if (TECH) {
+  const h = document.createElement("p"); h.className = "techhint"; h.textContent = TECH === "right-click-ring" ? "Right-click a wheel or a truck" : "Scroll or drag the scale · click the board";
+  document.querySelector("main.sheet").appendChild(h);
+  addEventListener("pointerdown", (e) => { if (TECH !== "right-click-ring" || e.button === 2) h.classList.add("gone"); }, true);
+  addEventListener("wheel", () => h.classList.add("gone"), { capture: true, passive: true });
+}
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
@@ -197,7 +206,7 @@ const TRUCK = { riser: [0, 0.022], baseplate: [0, 0], pivot_cup: [0, 0], kingpin
 const _v = new THREE.Vector3();
 // the board in stages (goalExplode 0..1 spans them): each group starts when the one before it is done
 const NB = 5;
-const BOARD_STAGES = false;   /* backup: true takes the board apart in 5 stages (grip, bolts, trucks off, trucks apart, wheels off); false = all at once */
+const BOARD_STAGES = TECH === "step-explode";   /* backup: true takes the board apart in 5 stages (grip, bolts, trucks off, trucks apart, wheels off); false = all at once */
 function boardOffset(i, S, out) {
   out.set(0, 0, 0); const t = BOARD[i.key]; if (!t) return out;
   const e = (a) => ease(clamp(S - a));

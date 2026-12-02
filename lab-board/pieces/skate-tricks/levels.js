@@ -3,6 +3,21 @@
 // e: { type: "trick", name } · { type: "grind", name, on } · { type: "combo", list: [{ kind, name, on }], pts } · { type: "land", on, from }
 const has = (s) => (e) => e.type === "trick" && e.name.toLowerCase().includes(s);
 export const SPOTS = [
+  { id: "city", name: "City", layout: "city", note: "Three blocks round a crossing: a plaza with a gap, a fountain, stairs of 5, 7 and 10, bank to bank, a school yard, a car park",
+    levels: [
+      { id: "city-1", name: "First lap", time: 120, goals: [
+        { t: "Grind a curb", test: (e) => e.type === "grind" && /^curb/.test(e.on || "") },
+        { t: "Land down the 5", test: (e) => e.type === "land" && /^five(Top|Stairs)/.test(e.from || "") && !/^five/.test(e.on || "") },
+        { t: "Score 3,000", score: 3000 }] },
+      { id: "city-2", name: "Plaza and fountain", time: 130, goals: [
+        { t: "Grind a plaza ledge", test: (e) => e.type === "grind" && /^ledge/.test(e.on || "") },
+        { t: "Grind the fountain block", test: (e) => e.type === "grind" && /^fountain/.test(e.on || "") },
+        { t: "Score 6,000", score: 6000 }] },
+      { id: "city-3", name: "The big ones", time: 150, goals: [
+        { t: "Land down the 10", test: (e) => e.type === "land" && /^ten(Top|Stairs)/.test(e.from || "") && !/^ten/.test(e.on || "") },
+        { t: "Grind a handrail", test: (e) => e.type === "grind" && /^handrail/.test(e.on || "") },
+        { t: "Five tricks in one combo", test: (e) => e.type === "combo" && e.list.length >= 5 }] },
+    ] },
   { id: "estate", name: "Estate", layout: "estate", note: "A closed courtyard: one lap out along the south lane, back along the north, through every gate",
     // the gates, in order: [x, z, along] (along: the way the lane runs there, x or z)
     line: [[-6, 3.6, "x"], [-1.6, 3.6, "x"], [5.4, 3.6, "x"], [9.2, 3.6, "x"], [13.6, 0, "z"], [6.6, -3.6, "x"], [2.7, -3.6, "x"], [-5.5, -3.6, "x"], [-10, -3.6, "x"], [-13.6, 0, "z"]],
@@ -19,6 +34,17 @@ export const SPOTS = [
         { t: "Ride the whole line", test: (e) => e.type === "line" },
         { t: "Five tricks in one combo", test: (e) => e.type === "combo" && e.list.length >= 5 },
         { t: "Score 10,000", score: 10000 }] },
+    ] },
+  { id: "vert", name: "Vert ramp", layout: "vert", note: "A big halfpipe: drop in, pump, air out of the vertical",
+    levels: [
+      { id: "vert-1", name: "Highest air", time: 90, goals: [
+        { t: "An air 1 m above the coping", test: (e) => e.type === "land" && e.apex >= 3.4 + 1.0 },
+        { t: "An air 2 m above the coping", test: (e) => e.type === "land" && e.apex >= 3.4 + 2.0 },
+        { t: "Score 1,500", score: 1500 }] },
+      { id: "vert-2", name: "Three in one run", time: 90, goals: [
+        { t: "Three tricks in one combo", test: (e) => e.type === "combo" && e.list.length >= 3 },
+        { t: "Grind the coping", test: (e) => e.type === "grind" && /^coping/.test(e.on || "") },
+        { t: "Score 4,000", score: 4000 }] },
     ] },
   { id: "street", name: "Street corner", layout: "street", note: "A curb, a planter with a tree, two rails in a row, a plaza with stairs",
     levels: [

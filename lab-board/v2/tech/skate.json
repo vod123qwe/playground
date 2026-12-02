@@ -1,0 +1,98 @@
+[
+ {
+  "id": "edge-tracing",
+  "name": "Edge tracing",
+  "cat": "Input",
+  "project": "skate-build",
+  "line": "The knife follows a curved edge, misses go red",
+  "icon": "tech/icons/edge-tracing.svg",
+  "thumb": "tech/thumbs/edge-tracing.webp",
+  "play": "../pieces/skate-build/?tech=edge-tracing",
+  "notice": "The knife pulls toward the line when you are close, so a steady hand is enough. Drift more than 2 mm and that stretch turns red. A sharp jerk leaves a nick you can trim later.",
+  "loop": "tech/loops/edge-tracing.mp4"
+ },
+ {
+  "id": "work-zoom",
+  "name": "Work zoom",
+  "cat": "Camera",
+  "project": "skate-build",
+  "line": "A close mode with the line lit up for precise work",
+  "icon": "tech/icons/work-zoom.svg",
+  "thumb": "tech/thumbs/work-zoom.webp",
+  "play": "../pieces/skate-build/?tech=work-zoom",
+  "notice": "Picking up a tool moves the camera over the deck and holds it still. The edge still to do glows, the done part goes dim. Put the tool down and the view comes back.",
+  "loop": "tech/loops/work-zoom.mp4"
+ },
+ {
+  "id": "gesture-tricks",
+  "name": "Gesture tricks",
+  "cat": "Input",
+  "project": "skate-tricks",
+  "line": "A shape drawn with a finger becomes a trick",
+  "icon": "tech/icons/gesture-tricks.svg",
+  "thumb": "tech/thumbs/gesture-tricks.webp",
+  "play": null,
+  "notice": "The shape and the speed of the stroke pick the trick. Lean the flick for a flip, circle after it for a spin. A rough stroke still flips, just not all the way round.",
+  "loop": null
+ },
+ {
+  "id": "soft-rail-entry",
+  "name": "Soft rail entry",
+  "cat": "Feel",
+  "project": "skate-tricks",
+  "line": "Hit a rail at 45 degrees and slide into the grind",
+  "icon": "tech/icons/soft-rail-entry.svg",
+  "thumb": "tech/thumbs/soft-rail-entry.webp",
+  "play": null,
+  "notice": "You do not have to land square on the rail. Up to about 50 degrees the board eases onto the line in a fifth of a second. Further across, it turns into a slide.",
+  "loop": null
+ },
+ {
+  "id": "forgiving-landing",
+  "name": "Forgiving landing",
+  "cat": "Feel",
+  "project": "skate-tricks",
+  "line": "A sketchy landing saves the combo",
+  "icon": "tech/icons/forgiving-landing.svg",
+  "thumb": "tech/thumbs/forgiving-landing.webp",
+  "play": null,
+  "notice": "A landing does not have to be perfect to count. A little crooked rides on with a wobble and keeps the combo as sketchy. Only a board that is not back on its wheels in time is a bail.",
+  "loop": null
+ },
+ {
+  "id": "line-gates",
+  "name": "Line gates",
+  "cat": "Feel",
+  "project": "skate-tricks",
+  "line": "The next gate glows, passed ones go",
+  "icon": "tech/icons/line-gates.svg",
+  "thumb": "tech/thumbs/line-gates.webp",
+  "play": null,
+  "notice": "Only the next gate is orange, the rest wait faintly. A passed gate disappears, so you always see what is left. The counter at the top ticks up with each one.",
+  "loop": null
+ },
+ {
+  "id": "step-explode",
+  "name": "Step explode",
+  "cat": "Motion",
+  "project": "skate-anatomy",
+  "line": "A board comes apart in five calm steps",
+  "icon": "tech/icons/step-explode.svg",
+  "thumb": "tech/thumbs/step-explode.webp",
+  "play": "../pieces/skate-anatomy/?tech=step-explode",
+  "notice": "The board comes apart in the order you would take it apart yourself. Each step waits for you, on the scale or with a click. The camera pulls back only once the parts need the room.",
+  "loop": "tech/loops/step-explode.mp4"
+ },
+ {
+  "id": "right-click-ring",
+  "name": "Right-click ring",
+  "cat": "Input",
+  "project": "skate-anatomy",
+  "line": "Versions of a part in a ring under the cursor",
+  "icon": "tech/icons/right-click-ring.svg",
+  "thumb": "tech/thumbs/right-click-ring.webp",
+  "play": "../pieces/skate-anatomy/?tech=right-click-ring",
+  "notice": "The choices open around the cursor, so each one is a short move away. Every option is a real render of the part, and the current one is marked. One pick changes all four wheels.",
+  "loop": "tech/loops/right-click-ring.mp4"
+ }
+]

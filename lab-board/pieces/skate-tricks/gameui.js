@@ -2,7 +2,10 @@
 // full-screen drawing of each gesture, for the device in the hand), the trick list (each trick's gesture, its points, a tick once landed),
 // the levels, a round's intro (a bar, then 3 2 1) and its end (what you did, the points, the goals). Plain DOM; the drawings are canvases.
 import * as THREE from "three";
-import { SPOTS } from "./levels.js?v=9";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { SPOTS } from "./levels.js?v=10";
+import { UIS, fillGlyphs } from "./kit.js?v=1";
+import { mountDiagram } from "./diagram.js?v=1";
 
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
@@ -10,18 +13,20 @@ const fmt = (n) => Math.round(n).toLocaleString("en-US");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 // every trick there is a name for: its points, and how it is done (g: the flick; grind: how it sits on the rail)
-// lean: -1 left (kickflip) · 1 right (heelflip) · turn: half turns as a fraction of a full one, + backside (anticlockwise), − frontside
+// 02.12 check against Wikipedia (Slide (skateboarding); Flip trick) and Red Bull (how to darkslide): a darkslide is ACROSS the rail, board upside down, grip tape on the rail
+// (it was drawn along); the flip + shove-it pairs match (varial flip = kickflip + BS shove, hardflip = kickflip + FS shove, inward heel = heel + BS, varial heel = heel + FS, laser = heel + FS 360).
+// lean: -1 left (kickflip) · 1 right (heelflip) · turn: half turns as a fraction of a full one, + anticlockwise from above (frontside), − clockwise (backside), as the game names them
 export const TRICKS = [
   { n: "Ollie", p: 50, g: {} }, { n: "Kickflip", p: 150, g: { lean: -1 } }, { n: "Heelflip", p: 150, g: { lean: 1 } },
-  { n: "Pop shove-it", p: 120, g: { turn: 0.5 } }, { n: "FS shove-it", p: 120, g: { turn: -0.5 } }, { n: "360 shove-it", p: 250, g: { turn: 1 } },
-  { n: "Varial flip", p: 250, g: { lean: -1, turn: 0.5 } }, { n: "Hardflip", p: 250, g: { lean: -1, turn: -0.5 } },
-  { n: "Inward heelflip", p: 250, g: { lean: 1, turn: 0.5 } }, { n: "Varial heelflip", p: 250, g: { lean: 1, turn: -0.5 } },
-  { n: "360 flip", p: 400, g: { lean: -1, turn: 1 } }, { n: "Laser flip", p: 400, g: { lean: 1, turn: -1 } },
+  { n: "Pop shove-it", p: 120, g: { turn: -0.5 } }, { n: "FS shove-it", p: 120, g: { turn: 0.5 } }, { n: "360 shove-it", p: 250, g: { turn: -1 } },
+  { n: "Varial flip", p: 250, g: { lean: -1, turn: -0.5 } }, { n: "Hardflip", p: 250, g: { lean: -1, turn: 0.5 } },
+  { n: "Inward heelflip", p: 250, g: { lean: 1, turn: -0.5 } }, { n: "Varial heelflip", p: 250, g: { lean: 1, turn: 0.5 } },
+  { n: "360 flip", p: 400, g: { lean: -1, turn: -1 } }, { n: "Laser flip", p: 400, g: { lean: 1, turn: 1 } },
   { n: "Impossible", p: 300, g: { wrap: true } }, { n: "Double kickflip", p: 330, g: { lean: -1, hold: 1 } },
   { n: "50-50", p: 100, grind: { yaw: 0 } }, { n: "Nosegrind", p: 150, grind: { yaw: 0, lean: 1 } }, { n: "5-0", p: 150, grind: { yaw: 0, lean: -1 } },
   { n: "Crooked grind", p: 200, grind: { yaw: 16, lean: 1 } }, { n: "Smith grind", p: 200, grind: { yaw: 16, lean: -1 } },
   { n: "Boardslide", p: 150, grind: { yaw: 90 } }, { n: "Lipslide", p: 200, grind: { yaw: 90, lip: true } },
-  { n: "Noseslide", p: 200, grind: { yaw: 90, at: 0.3 } }, { n: "Tailslide", p: 200, grind: { yaw: 90, at: -0.3 } }, { n: "Darkslide", p: 350, grind: { yaw: 0, dark: true } },
+  { n: "Noseslide", p: 200, grind: { yaw: 90, at: 0.3 } }, { n: "Tailslide", p: 200, grind: { yaw: 90, at: -0.3 } }, { n: "Darkslide", p: 350, grind: { yaw: 90, dark: true } },
 ];
 export function pointsFor(name) {
   const n = name.replace(/ out$/, ""), t = TRICKS.find((x) => x.n === n); if (t) return t.p;
@@ -123,50 +128,88 @@ function drawSpec(cv, sp, mode, t) {
   }
 }
 
-// ---- the board as the trick makes it move: a plain board (grip on top, a graphic under it, two trucks, four wheels), seen at three quarters.
+// ---- the board as the trick makes it move: OUR board (the loaded skateboard, as configured: its grip, graphic, trucks and wheels), seen at three quarters.
 // One small renderer draws every window in turn (copied into each canvas), on the same timeline as the gesture next to it.
-let PV = null;
+// Axes as in the game: the long axis is x (the nose at +x), up is y, the rider's chest side is +z (a regular stance). Flips turn about x
+// (a kickflip: + , the toe edge goes down and away), spins about y (+ is anticlockwise from above, so a BACKSIDE turn, clockwise for a regular rider, is −),
+// the impossible wraps about z through the back foot.
+let PV = null, pvGetBoard = null;
+const RAIL_TOP = 0.3, rad = (d) => (d * Math.PI) / 180;
+function pvBoard() {      // the board as it is now, copied mesh by mesh (the same geometry and materials as the game's own, each placed relative to the root)
+  const { root, LIST } = pvGetBoard(); root.updateWorldMatrix(true, true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), g = new THREE.Group(), geo = { deck: new THREE.Box3(), all: new THREE.Box3(), axleY: null, T: 0.27 }, dk = new THREE.Box3();
+  const axles = [];
+  for (const i of LIST) {
+    if (!i.obj.visible || i.hidden) continue;
+    const wheel = i.key === "wheel" || i.key === "wheel_conical", mat = wheel ? (i.realWheel || i.obj.material) : (i.realMat || i.obj.material);
+    const m = new THREE.Mesh(i.obj.geometry, mat); m.matrixAutoUpdate = false; m.matrix.copy(inv).multiply(i.obj.matrixWorld); m.matrixWorld.copy(m.matrix); g.add(m);
+    const b = new THREE.Box3().setFromObject(m); geo.all.union(b);
+    if (i.key === "deck" || i.key === "grip") geo.deck.union(b); if (i.key === "deck") dk.union(b);
+    if (i.key === "axle") { const c = i.cLocal.clone().applyMatrix4(m.matrix); axles.push(c); }
+  }
+  geo.axleY = axles.length ? axles.reduce((s, c) => s + c.y, 0) / axles.length : -0.068; geo.T = axles.length ? Math.max(...axles.map((c) => Math.abs(c.x))) : 0.27;
+  geo.deckMin = dk.isEmpty() ? geo.deck.min.y : dk.min.y; geo.gripTop = geo.deck.max.y; geo.wheelMin = geo.all.min.y; geo.D = (geo.deck.max.x - geo.deck.min.x) / 2;
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.014, 14, 10), new THREE.MeshBasicMaterial({ color: "#f07d2c" })); nose.position.set(geo.deck.max.x - 0.03, geo.gripTop + 0.006, 0); g.add(nose);      // the nose, marked
+  g.userData.geo = geo; return g;
+}
 function pvInit() {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(360, 240, false); r.outputColorSpace = THREE.SRGBColorSpace;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1.5, 0.01, 20); cam.position.set(1.15, 0.74, 1.65); cam.lookAt(0, 0.21, 0);
-  scene.add(new THREE.HemisphereLight("#ffffff", "#9a968e", 1.7)); const dl = new THREE.DirectionalLight("#ffffff", 1.8); dl.position.set(1.2, 2.2, 1.4); scene.add(dl);
-  const L = 0.8, W = 0.21, rr = 0.1, sh = new THREE.Shape(); sh.moveTo(-L / 2 + rr, -W / 2); sh.lineTo(L / 2 - rr, -W / 2); sh.absarc(L / 2 - rr, 0, W / 2, -Math.PI / 2, Math.PI / 2, false); sh.lineTo(-L / 2 + rr, W / 2); sh.absarc(-L / 2 + rr, 0, W / 2, Math.PI / 2, Math.PI * 1.5, false);
-  const deck = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.012, bevelEnabled: false, curveSegments: 16 }).rotateX(-Math.PI / 2).translate(0, -0.006, 0), [new THREE.MeshStandardMaterial({ color: "#232322", roughness: 0.9 }), new THREE.MeshStandardMaterial({ color: "#c58b55", roughness: 0.6 })]);
-  const under = new THREE.Mesh(new THREE.ShapeGeometry(sh, 16).rotateX(Math.PI / 2).translate(0, -0.0065, 0), new THREE.MeshStandardMaterial({ color: "#e0683a", roughness: 0.6 }));
-  const board = new THREE.Group(); board.add(deck, under);
-  const metal = new THREE.MeshStandardMaterial({ color: "#b8bcc2", metalness: 0.7, roughness: 0.35 }), urethane = new THREE.MeshStandardMaterial({ color: "#f1ede4", roughness: 0.5 });
-  for (const sx of [-0.27, 0.27]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.028, 0.17), metal); t.position.set(sx, -0.026, 0); board.add(t);
-    for (const sz of [-0.095, 0.095]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.03, 20).rotateX(Math.PI / 2), urethane); w.position.set(sx, -0.047, sz); board.add(w); } }
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1.5, 0.01, 20);
+  try { const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.9; } catch (_) {}
+  scene.add(new THREE.HemisphereLight("#ffffff", "#9a968e", 0.6)); const dl = new THREE.DirectionalLight("#ffffff", 1.6); dl.position.set(1.2, 2.2, 1.4); scene.add(dl);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.5, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.14, depthWrite: false })); shadow.scale.set(0.85, 1, 0.26);
-  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.6, 12).rotateZ(Math.PI / 2), metal); rail.position.y = 0.2;
-  scene.add(board, shadow, rail); PV = { r, scene, cam, board, shadow, rail }; return PV;
+  const railM = new THREE.MeshStandardMaterial({ color: "#b8bcc2", metalness: 0.7, roughness: 0.35 });
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.7, 14).rotateZ(Math.PI / 2), railM); rail.position.y = RAIL_TOP - 0.012;
+  scene.add(shadow, rail); PV = { r, scene, cam, board: null, shadow, rail, built: 0 }; return PV;
 }
+function pvEnsureBoard(P) {      // rebuilt whenever a list opens: the board may have been changed in the configurator since
+  if (P.board && P.built === pvGen) return; if (P.board) P.scene.remove(P.board);
+  P.board = pvBoard(); P.geo = P.board.userData.geo; P.scene.add(P.board); P.built = pvGen;
+}
+let pvGen = 1;
 function boardAt(sp, t) {        // the board's pose at time t of the gesture's loop: crouch, pop, the flip/turn/wrap while held, caught, down
-  const T = phases(sp), tk = T.crouch + T.flick * 0.6, tl = tk + T.air + T.lift * 0.6, base = 0.075;
-  const pose = { y: base, roll: 0, yaw: 0, pitch: 0 };
+  const T = phases(sp), tk = T.crouch + T.flick * 0.6, tl = tk + T.air + T.lift * 0.6, base = 0;
+  const pose = { y: base, roll: 0, yaw: 0, pitch: 0, wrapK: 0 };
   if (t < T.crouch) { pose.y = base - 0.01 * ease(t / T.crouch); return pose; }
   if (t < tk) { pose.pitch = 0.3 * ease((t - T.crouch) / (tk - T.crouch)); return pose; }
   if (t < tl) {
-    const u = (t - tk) / (tl - tk), k = ease(clamp(u / 0.78)); pose.y = base + 0.36 * 4 * u * (1 - u);
-    pose.pitch = 0.3 * (1 - clamp(u / 0.25)) + (sp.wrap ? TAU * k : 0);
-    pose.roll = sp.lean ? -sp.lean * TAU * (1 + (sp.hold || 0)) * k : 0;        /* a kickflip turns it over toward the toes */
-    pose.yaw = (sp.turn || 0) * TAU * k; return pose;
+    const u = (t - tk) / (tl - tk), k = ease(clamp(u / 0.78));
+    pose.y = base + (sp.wrap ? 0.5 : 0.36) * 4 * u * (1 - u);
+    pose.pitch = 0.3 * (1 - clamp(u / 0.25)) * (sp.wrap ? 0 : 1);
+    pose.wrapK = sp.wrap ? k : 0;
+    pose.roll = sp.lean ? -sp.lean * TAU * (1 + (sp.hold || 0)) * k : 0;        /* a kickflip (lean −1) turns +x: the toe edge goes down and away */
+    pose.yaw = (sp.turn || 0) * TAU * k;                                         /* turn > 0 is anticlockwise from above (+y): frontside; backside is − */
+    return pose;
   }
   const d = clamp((t - tl) / 0.2); pose.y = base - 0.012 * Math.sin(d * Math.PI); return pose;
+}
+function grindPose(P, g, t) {      // the board on the rail: seated by the part that really touches it (the axles, the deck's underside, the grip), sliding along
+  const G = P.geo, slide = (((t * 0.2) % 1) - 0.5) * 0.4, yaw = rad(g.yaw || 0) * (g.lip ? -1 : 1), across = (g.yaw || 0) >= 80;
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(g.dark ? Math.PI : 0, yaw, (g.lean && !across ? -g.lean * 0.13 : 0) + (g.at ? (g.at > 0 ? -0.16 : 0.16) * (g.dark ? -1 : 1) : 0), "YXZ"));
+  let c, h;
+  if (!across) { c = new THREE.Vector3(g.lean ? Math.sign(g.lean) * G.T : 0, g.dark ? G.gripTop : G.axleY, 0); h = g.dark ? 0.004 : 0.012; }
+  else { const s = g.at ? Math.sign(g.at) * (G.T + G.D) / 2 : 0; c = new THREE.Vector3(s, g.dark ? G.gripTop : G.deckMin, 0); h = 0.004; }
+  const cw = c.clone().applyQuaternion(q);
+  return { q, pos: new THREE.Vector3(slide - cw.x, RAIL_TOP + h - cw.y, -cw.z) };
 }
 function drawBoard(cv, sp, t) {
   const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
   if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-  const P = PV || pvInit(), B = P.board; B.rotation.set(0, 0, 0); B.quaternion.identity();
+  const P = PV || pvInit(); pvEnsureBoard(P); const B = P.board, G = P.geo;
   P.rail.visible = !!sp.grind; P.shadow.visible = !sp.grind;
-  if (sp.grind) {          // on a rail: it slides along, the way the grind sits (the truck it leans on, across for a slide, upside down for a darkslide)
-    const g = sp.grind, slide = ((t * 0.35) % 1.4) - 0.7, yaw = ((g.yaw || 0) * Math.PI) / 180 * (g.lip ? -1 : 1);
-    B.position.set(slide, 0.2 + (g.dark ? 0.02 : g.yaw >= 80 ? 0.018 : 0.07), (g.at || 0) * 0.8 * (g.yaw >= 80 ? 1 : 0));
-    B.quaternion.setFromEuler(new THREE.Euler(g.dark ? Math.PI : 0, yaw, (g.lean || 0) * -0.13, "YXZ"));
+  if (sp.grind) {
+    P.cam.position.set(0.98, 0.74, 1.47); P.cam.lookAt(0, RAIL_TOP - 0.03, 0);
+    const gp = grindPose(P, sp.grind, t); B.position.copy(gp.pos); B.quaternion.copy(gp.q);
   } else {
-    const T = phases(sp), u = t % T.all, q = boardAt(sp, u);
-    B.position.set(0, q.y, 0); B.quaternion.setFromEuler(new THREE.Euler(q.roll, q.yaw, q.pitch, "YXZ"));
-    P.shadow.position.set(0, 0.001, 0); const s = 1 + (q.y - 0.075) * 1.4; P.shadow.scale.set(0.85 * s, 1, 0.26 * s); P.shadow.material.opacity = 0.12 / (s * s);
+    if (sp.wrap) { P.cam.position.set(1.25, 0.9, 2.1); P.cam.lookAt(0, 0.4, 0); } else { P.cam.position.set(0.95, 0.6, 1.36); P.cam.lookAt(0, 0.2, 0); }
+    const T = phases(sp), u = t % T.all, q = boardAt(sp, u), rest = -G.wheelMin;
+    const qr = new THREE.Quaternion().setFromEuler(new THREE.Euler(q.roll, q.yaw, q.pitch, "YXZ"));
+    if (q.wrapK) {         // the impossible: the board wraps end over end round the back foot (a pivot over the back truck)
+      const pv = new THREE.Vector3(-G.T, 0.02, 0), a = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), TAU * q.wrapK), pw = new THREE.Vector3(-G.T, rest + q.y, 0);
+      B.quaternion.copy(a); B.position.copy(pw).sub(pv.clone().applyQuaternion(a));
+    } else { B.quaternion.copy(qr); B.position.set(0, rest + q.y, 0); }
+    P.shadow.position.set(0, 0.001, 0); const s = 1 + q.y * 1.4; P.shadow.scale.set(0.85 * s, 1, 0.26 * s); P.shadow.material.opacity = 0.12 / (s * s);
   }
   P.r.render(P.scene, P.cam); const c = cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
   const src = P.r.domElement, ar = src.width / src.height, cw = cv.width, ch = cv.height, fw = Math.min(cw, ch * ar), fh = fw / ar; c.drawImage(src, (cw - fw) / 2, (ch - fh) / 2, fw, fh);
@@ -175,16 +218,17 @@ function drawBoard(cv, sp, t) {
 // ---- the how-to: one page per move, the words for each device
 const MODES = { finger: "Touch · 1 hand", thumbs: "Touch · 2 hands", mouse: "Mouse", keys: "Mouse + keys", pad: "Pad" };
 export const STEPS = [
-  { k: "Ride", sp: { ride: true }, say: { finger: "One finger only does tricks: switch to 2 hands to push and steer.", thumbs: "Left thumb: up pushes, sideways steers, down brakes.", mouse: "W pushes · A D steer · S brakes.", keys: "W pushes · A D steer · S brakes.", pad: "Left stick: up pushes, sideways steers, down brakes · A pushes too." } },
-  { k: "Pop", sp: {}, say: { finger: "Pull down, then flick up fast. Deeper and faster goes higher.", thumbs: "Right thumb: pull down, flick up fast.", mouse: "Drag down, then flick up fast.", keys: "Mouse: drag down, then flick up fast.", pad: "Right stick: pull down, flick up." } },
-  { k: "Flip", sp: { lean: -1 }, say: { finger: "Lean the flick: left is a kickflip, right a heelflip. It keeps flipping while you hold.", thumbs: "Lean the right thumb's flick: left kickflip, right heelflip. Hold to keep flipping.", mouse: "Lean the flick: left kickflip, right heelflip.", keys: "Lean the mouse flick: left kickflip, right heelflip.", pad: "Flick the right stick up-left (kickflip) or up-right (heelflip)." } },
-  { k: "Spin", sp: { turn: 0.5 }, say: { finger: "After the flick, circle: as far as you turn. Anticlockwise is backside.", thumbs: "Left thumb sideways in the air: it turns while held. Left is backside.", mouse: "After the flick, circle the mouse: as far as you turn.", keys: "Hold A or D in the air: it turns while held. A is backside.", pad: "Left stick sideways in the air: it turns while held." } },
-  { k: "Wrap", sp: { wrap: true }, say: { finger: "Flick up, then drag straight back down: an impossible.", thumbs: "Right thumb: flick up, then drag back down.", mouse: "Flick up, then drag back down.", keys: "Mouse: flick up, then drag back down.", pad: "Right stick: flick up, then pull it down." } },
+  { k: "Ride", sp: { ride: true }, say: { finger: "One finger only does tricks: switch to 2 hands to push and steer.", thumbs: "Left thumb: up pushes, sideways steers, down brakes.", mouse: "{key:W} pushes · {key:A} {key:D} steer · {key:S} brakes.", keys: "{key:W} pushes · {key:A} {key:D} steer · {key:S} brakes.", pad: "{pad:ls}: up pushes, sideways steers, down brakes · {pad:a} pushes too." } },
+  { k: "Pop", sp: {}, say: { finger: "Pull down, then flick up fast. Deeper and faster goes higher.", thumbs: "Right thumb: pull down, flick up fast.", mouse: "Drag down, then flick up fast.", keys: "Mouse: drag down, then flick up fast.", pad: "{pad:rs}: pull down, flick up." } },
+  { k: "Flip", sp: { lean: -1 }, say: { finger: "Lean the flick: left is a kickflip, right a heelflip. It keeps flipping while you hold.", thumbs: "Lean the right thumb's flick: left kickflip, right heelflip. Hold to keep flipping.", mouse: "Lean the flick: left kickflip, right heelflip.", keys: "Lean the mouse flick: left kickflip, right heelflip.", pad: "Flick {pad:rs} up-left (kickflip) or up-right (heelflip)." } },
+  { k: "Spin", sp: { turn: 0.5 }, say: { finger: "After the flick, circle: as far as you turn. Clockwise is backside.", thumbs: "Left thumb sideways in the air: it turns while held. Right is backside.", mouse: "After the flick, circle the mouse: as far as you turn.", keys: "Hold {key:A} or {key:D} in the air: it turns while held. {key:D} is backside.", pad: "{pad:ls} sideways in the air: it turns while held." } },
+  { k: "Wrap", sp: { wrap: true }, say: { finger: "Flick up, then drag straight back down: an impossible.", thumbs: "Right thumb: flick up, then drag back down.", mouse: "Flick up, then drag back down.", keys: "Mouse: flick up, then drag back down.", pad: "{pad:rs}: flick up, then pull it down." } },
   { k: "Catch", sp: { lean: -1 }, say: { finger: "Lift your finger when the board has come round.", thumbs: "Let go of both thumbs when it has come round.", mouse: "Let go of the button when it has come round.", keys: "Let go of the button and the keys.", pad: "Let both sticks go back to the middle." } },
-  { k: "Grind", sp: { grind: { yaw: 0, lean: 1 } }, say: { finger: "Land on a rail or a ledge along it for a 50-50, across it for a slide. A curb's edge works too.", thumbs: "Landing on a rail: hold the left thumb up for the front truck, down for the back one.", mouse: "Land along a rail (50-50) or across it (slide).", keys: "Landing on a rail: hold W for the front truck, S for the back.", pad: "Landing on a rail: right stick up for the front truck, down for the back." } },
+  { k: "Grind", sp: { grind: { yaw: 0, lean: 1 } }, say: { finger: "Land on a rail or a ledge along it for a 50-50, across it for a slide. A curb's edge works too.", thumbs: "Landing on a rail: hold the left thumb up for the front truck, down for the back one.", mouse: "Land along a rail (50-50) or across it (slide).", keys: "Landing on a rail: hold {key:W} for the front truck, {key:S} for the back.", pad: "Landing on a rail: {pad:rs} up for the front truck, down for the back." } },
 ];
 
-export function createGameUI({ sheet, getDev, onPickLevel, onFreeRide }) {
+export function createGameUI({ sheet, getDev, getBoard, onPickLevel, onFreeRide }) {
+  pvGetBoard = getBoard;
   const el = (cls, html = "", tag = "div") => { const d = document.createElement(tag); d.className = cls; d.innerHTML = html; return d; };
 
   // ---- the callouts: each trick drops in as a tag; the combo's sum under them; landing stamps it, a bail strikes it
@@ -205,7 +249,7 @@ export function createGameUI({ sheet, getDev, onPickLevel, onFreeRide }) {
     const st = call.querySelector(".gc-stamp"); st.innerHTML = `<b>${clean ? "Clean" : "Sketchy"}</b><span>+${fmt(got)}</span>${cm ? `<i class="gc-dim"><s></s>${cm} cm<s></s></i>` : ""}`;
     call.className = "gcall on bank " + (clean ? "clean" : "sketchy"); live = false; clearTimeout(callT); callT = setTimeout(() => { call.className = "gcall"; }, 1700);
   }
-  function bail(why) { if (!live && !chainEl.children.length) return; call.querySelector(".gc-stamp").innerHTML = `<b>Bail</b><span>${esc(why || "")}</span>`; call.className = "gcall on bail"; live = false; clearTimeout(callT); callT = setTimeout(() => { call.className = "gcall"; }, 1500); }
+  function bail(why) { if (navigator.vibrate) try { navigator.vibrate([18, 40, 18]); } catch (_) {} if (!live && !chainEl.children.length) return; call.querySelector(".gc-stamp").innerHTML = `<b>Bail</b><span>${esc(why || "")}</span>`; call.className = "gcall on bail"; live = false; clearTimeout(callT); callT = setTimeout(() => { call.className = "gcall"; }, 1500); }
   function clear() { live = false; clearTimeout(callT); call.className = "gcall"; chainEl.innerHTML = ""; }
 
   // ---- the round's strip: name, time, score, the goals
@@ -232,13 +276,13 @@ export function createGameUI({ sheet, getDev, onPickLevel, onFreeRide }) {
   const tabs = (cur) => `<div class="gov-tabs" role="tablist">${Object.entries(MODES).map(([k, v]) => `<button type="button" role="tab" data-m="${k}" aria-selected="${k === cur}">${v}</button>`).join("")}</div>`;
   function bindTabs(redraw) { inner.querySelectorAll(".gov-tabs button").forEach((b) => b.onclick = () => { tutMode = b.dataset.m; redraw(); }); }
   function tut(p = 0) {
-    page = p; const m = tutMode || modeOf(), st = STEPS[page];
+    page = p; pvGen++; const m = tutMode || modeOf(), st = STEPS[page];
     open("tut", `<p class="gov-k">How to ride · ${page + 1}/${STEPS.length}</p>${tabs(m)}
       <div class="gov-stage"><canvas class="gov-cv"></canvas><figure class="gov-pv"${st.sp.ride || st.sp.catch ? ' hidden' : ""}><canvas></canvas><figcaption>On the board</figcaption></figure></div>
-      <h2 class="gov-h">${st.k}</h2><p class="gov-p">${esc(st.say[m])}</p>
+      <h2 class="gov-h">${st.k}</h2><p class="gov-p">${fillGlyphs(esc(st.say[m]))}</p>
       <div class="gov-nav"><button type="button" class="gbtn2" data-a="prev"${page ? "" : " disabled"}>Back</button><div class="gov-dots">${STEPS.map((s, i) => `<i class="${i === page ? "on" : ""}"></i>`).join("")}</div>
       ${page < STEPS.length - 1 ? `<button type="button" class="gbtn2 pri" data-a="next">Next</button>` : `<button type="button" class="gbtn2 pri" data-a="done">Ride</button>`}</div>
-      <button type="button" class="gov-link" data-a="list">All the tricks →</button>`);
+      <button type="button" class="gov-link" data-a="list">All the tricks →</button> <button type="button" class="gov-link" data-a="map">Controls diagram →</button>`);
     { const t0 = performance.now() / 1000; canv.push({ cv: inner.querySelector(".gov-cv"), sp: st.sp, mode: () => tutMode || modeOf(), t0 });
       if (!st.sp.ride) canv.push({ cv: inner.querySelector(".gov-pv canvas"), sp: st.sp, board: true, t0 }); }
     bindTabs(() => tut(page));
@@ -246,15 +290,25 @@ export function createGameUI({ sheet, getDev, onPickLevel, onFreeRide }) {
     const nx = inner.querySelector("[data-a=next]"); if (nx) nx.onclick = () => tut(page + 1);
     const dn = inner.querySelector("[data-a=done]"); if (dn) dn.onclick = () => close();
     inner.querySelector("[data-a=list]").onclick = () => book();
+    inner.querySelector("[data-a=map]").onclick = () => map();
     try { localStorage.setItem("skate.game.tut", "1"); } catch (_) {}
+  }
+  // the controls diagram: the pad (or the keys and the mouse, a phone) in thin lines; press a real button and it lights
+  const DG = { finger: "t1", thumbs: "t2", mouse: "mk", keys: "mk", pad: "pad" };
+  function map() {
+    const m = tutMode || modeOf();
+    open("map", `<p class="gov-k">Controls diagram</p>${tabs(m)}<div class="gov-dg"></div><button type="button" class="gov-link" data-a="tut">← How to ride</button>`);
+    mountDiagram(inner.querySelector(".gov-dg"), () => DG[tutMode || modeOf()]);
+    bindTabs(map); inner.querySelector("[data-a=tut]").onclick = () => tut(0);
   }
   const landed = (() => { try { return new Set(JSON.parse(localStorage.getItem("skate.game.landed") || "[]")); } catch (_) { return new Set(); } })();
   function markLanded(name) { const n = name.replace(/ out$/, ""); if (!TRICKS.some((x) => x.n === n) || landed.has(n)) return; landed.add(n); try { localStorage.setItem("skate.game.landed", JSON.stringify([...landed])); } catch (_) {} }
   function book() {
+    pvGen++;
     const m = tutMode || modeOf(), row = (x) => `<li class="${landed.has(x.n) ? "ok" : ""}"><div class="gov-pair"><canvas class="g"></canvas><canvas class="b"></canvas></div><b>${esc(x.n)}</b><em>${fmt(x.p)}</em><i aria-label="${landed.has(x.n) ? "landed" : "not yet"}">${landed.has(x.n) ? "✓" : ""}</i></li>`;
     const fl = TRICKS.filter((x) => !x.grind), gr = TRICKS.filter((x) => x.grind);
     open("book", `<p class="gov-k">Trick list · ${[...landed].length}/${TRICKS.length} landed</p>${tabs(m)}
-      <h3 class="gov-sub">Flips and spins</h3><ul class="gov-list">${fl.map(row).join("")}</ul><h3 class="gov-sub">Grinds and slides <span>seen from above, nose to the right</span></h3><ul class="gov-list">${gr.map(row).join("")}</ul>
+      <h3 class="gov-sub">Flips and spins</h3><ul class="gov-list">${fl.map(row).join("")}</ul><h3 class="gov-sub">Grinds and slides <span>the rail runs left to right · the nose is the orange dot</span></h3><ul class="gov-list">${gr.map(row).join("")}</ul>
       <button type="button" class="gov-link" data-a="tut">← How to ride</button>`);
     const items = inner.querySelectorAll(".gov-list li"), all = [...fl, ...gr];
     items.forEach((li, i) => { const sp = all[i].grind ? { grind: all[i].grind } : all[i].g, t0 = performance.now() / 1000 - i * 0.37;
@@ -293,12 +347,27 @@ export function createGameUI({ sheet, getDev, onPickLevel, onFreeRide }) {
       <div class="gs-nums"><p><span>Points</span><b>${fmt(d.score)}</b></p><p><span>Best combo</span><b>${fmt(d.best.pts)}</b></p><p><span>Tricks landed</span><b>${d.count}</b></p></div>
       ${d.best.list.length ? `<p class="gs-combo">${d.best.list.map(esc).join(" <i>→</i> ")}</p>` : ""}
       <ol class="gov-goals">${d.goals.map((g) => `<li class="${g.ok ? "ok" : ""}">${esc(g.t)}</li>`).join("")}</ol>
-      <div class="gov-nav"><button type="button" class="gbtn2" data-a="levels">Levels</button><button type="button" class="gbtn2" data-a="again">Again <kbd>R</kbd></button>${d.next && d.stars >= 3 ? `<button type="button" class="gbtn2 pri" data-a="next">Next round</button>` : ""}</div>`);
+      <div class="gov-nav"><button type="button" class="gbtn2" data-a="levels">Levels</button><button type="button" class="gbtn2" data-a="again">Again ${fillGlyphs("{restart}")}</button>${d.next && d.stars >= 3 ? `<button type="button" class="gbtn2 pri" data-a="next">Next round</button>` : ""}</div>`);
     inner.querySelector("[data-a=levels]").onclick = () => levels();
     inner.querySelector("[data-a=again]").onclick = () => { close(); act.again(); };
     const nx = inner.querySelector("[data-a=next]"); if (nx) nx.onclick = () => { close(); act.next(); };
   }
   sheet.append(call, strip, ov);
-  return { trick, grindTick, bank, bail, clear, runShow, runTick, goal, runHide, lineTick, tut, book, levels, intro, summary, close, markLanded,
+  return { trick, grindTick, bank, bail, clear, runShow, runTick, goal, runHide, lineTick, tut, book, map, levels, intro, summary, close, markLanded,
     get open() { return ovKind; }, seenTut: () => { try { return localStorage.getItem("skate.game.tut") === "1"; } catch (_) { return true; } }, setVisible: (on) => { call.style.display = strip.style.display = on ? "" : "none"; if (!on) close(); } };
 }
+
+// (debug) a contact sheet of the previews: one row per trick, the board at several moments of its loop: window.__pvSheet(names) in ?debug
+export function pvSheet(names, fr = [0, 0.14, 0.28, 0.42, 0.56, 0.7, 0.85, 1], w = 210, h = 140) {
+  pvGen++; const list = names.map((n) => TRICKS.find((x) => x.n === n)).filter(Boolean);
+  const out = document.createElement("canvas"); out.width = w * fr.length; out.height = h * list.length; const oc = out.getContext("2d"); oc.fillStyle = "#efede8"; oc.fillRect(0, 0, out.width, out.height);
+  const tmp = document.createElement("canvas"); tmp.style.cssText = `position:fixed;left:-9999px;top:0;width:${w}px;height:${h}px`; document.body.append(tmp);
+  list.forEach((x, r) => fr.forEach((f, c) => {
+    const sp = x.grind ? { grind: x.grind } : x.g; let t;
+    if (x.grind) t = 1.5 + f * 2; else { const T = phases(sp), tk = T.crouch + T.flick * 0.6, tl = tk + T.air + T.lift * 0.6; t = tk + (tl - tk) * f; }
+    drawBoard(tmp, sp, t); oc.drawImage(tmp, c * w, r * h, w, h);
+    if (c === 0) { oc.fillStyle = "#1d1d1b"; oc.font = "600 14px sans-serif"; oc.fillText(x.n, c * w + 8, r * h + 18); }
+  }));
+  tmp.remove(); return out.toDataURL("image/png");
+}
+if (typeof window !== "undefined" && /[?&]debug/.test(location.search)) window.__pvSheet = pvSheet;

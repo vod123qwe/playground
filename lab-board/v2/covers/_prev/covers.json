@@ -1,0 +1,178 @@
+{
+ "code-input": {
+  "w": 763,
+  "h": 206,
+  "fill": 0.404,
+  "from": "thumbs/grid/code-input.jpg"
+ },
+ "variant-pill": {
+  "w": 736,
+  "h": 245,
+  "fill": 0.448,
+  "from": "thumbs/grid/variant-pill.jpg"
+ },
+ "badge": {
+  "w": 468,
+  "h": 1015,
+  "fill": 0.462,
+  "from": "thumbs/grid/badge.jpg"
+ },
+ "card-flow": {
+  "w": 779,
+  "h": 317,
+  "fill": 0.638,
+  "from": "thumbs/grid/card-flow.jpg",
+  "weight": 1.3
+ },
+ "card-roll": {
+  "w": 788,
+  "h": 855,
+  "fill": 0.302,
+  "from": "thumbs/grid/card-roll.jpg"
+ },
+ "card-spiral": {
+  "w": 762,
+  "h": 713,
+  "fill": 0.216,
+  "from": "thumbs/grid/card-spiral.jpg"
+ },
+ "keyboard": {
+  "w": 767,
+  "h": 372,
+  "fill": 0.415,
+  "from": "thumbs/grid/keyboard.jpg",
+  "weight": 1.2
+ },
+ "supercar-light": {
+  "w": 1000,
+  "h": 590,
+  "fill": 0.623,
+  "weight": 1.0,
+  "from": "?thumb=1 intact, camera x1.35, bloom off, keyed"
+ },
+ "ai-blob": {
+  "w": 900,
+  "h": 898,
+  "fill": 0.356,
+  "from": "?thumb=1&look=liquid, matte"
+ },
+ "orbit-gallery": {
+  "w": 747,
+  "h": 672,
+  "fill": 0.201,
+  "from": "thumbs/grid/orbit-gallery.jpg"
+ },
+ "gravity": {
+  "w": 575,
+  "h": 1019,
+  "fill": 0.264,
+  "from": "thumbs/grid/gravity.jpg"
+ },
+ "line-studio": {
+  "w": 768,
+  "h": 472,
+  "fill": 0.236,
+  "from": "thumbs/grid/line-studio.jpg"
+ },
+ "instruments": {
+  "w": 778,
+  "h": 460,
+  "fill": 0.243,
+  "from": "thumbs/grid/instruments.jpg"
+ },
+ "like-button": {
+  "w": 762,
+  "h": 316,
+  "fill": 0.619,
+  "from": "matte"
+ },
+ "multiselect": {
+  "w": 920,
+  "h": 688,
+  "fill": 0.613,
+  "from": "matte",
+  "weight": 1.6
+ },
+ "control-studio": {
+  "w": 900,
+  "h": 899,
+  "fill": 0.776,
+  "from": "?thumb=1, masked dial"
+ },
+ "apartment-walk": {
+  "render": "covers/apartment-walk-render.webp",
+  "accent": "#e8e5de",
+  "from": "thumbs/apartment-walk.jpg (pad)"
+ },
+ "glass-button": {
+  "render": "covers/glass-button-render.webp",
+  "accent": "#a8acb3",
+  "from": "thumbs/glass-button.jpg (crop)"
+ },
+ "gazeciarz-express": {
+  "render": "covers/gazeciarz-express-render.webp",
+  "accent": "#ececec",
+  "from": "thumbs/gazeciarz-express.jpg (pad)"
+ },
+ "furniture-configurator": {
+  "render": "covers/furniture-configurator-render.webp",
+  "accent": "#dcd4c9",
+  "from": "path traced, render.mjs"
+ },
+ "instruments-drums": {
+  "w": 1000,
+  "h": 731,
+  "fill": 0.362,
+  "from": "instruments ?thumb=1&only=drums, keyed (bg [238.0, 237.0, 233.0])",
+  "render": "covers/instruments-drums-render.webp",
+  "accent": "#eeede9"
+ },
+ "instruments-xylophone": {
+  "w": 881,
+  "h": 688,
+  "fill": 0.232,
+  "from": "instruments ?thumb=1&only=xylophone, keyed (bg [238.0, 237.0, 233.0])"
+ },
+ "skate-build": {
+  "render": "covers/skate-build-render.webp?v=2",
+  "accent": "#804c2a",
+  "from": "pieces/skate-build 1700x1400 DPR1 fov 36, cropped 1480x1180, floor faded into wood",
+  "frames": {
+   "grid": [
+    11,
+    3
+   ],
+   "v": 1
+  }
+ },
+ "skate-anatomy": {
+  "render": "covers/skate-anatomy-render.webp",
+  "accent": "#221d1d",
+  "from": "skate-anatomy truck view, Real, taken apart 6/6, red hanger, gold baseplate, amber bushings, dark studio",
+  "frames": {
+   "grid": [
+    11,
+    3
+   ],
+   "v": 1
+  }
+ },
+ "skate-tricks": {
+  "render": "covers/skate-tricks-render.webp",
+  "accent": "#dbd8d4",
+  "from": "pieces/skate-tricks/?thumb=1 (skate thread), DPR 1, after __ready",
+  "frames": {
+   "n": 26,
+   "fps": 15.47,
+   "v": 1
+  }
+ },
+ "skate-explode": {
+  "from": "pieces/skate-explode ?thumb=1, camera half x.55, put together (e_0 of frames.mjs explode), keyed onto the tile colour, high in the tile",
+  "frames": {
+   "n": 17,
+   "scrub": 1,
+   "v": 1
+  }
+ }
+}

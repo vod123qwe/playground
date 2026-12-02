@@ -1,0 +1,71 @@
+{
+  "decided": "2026-12-02, Jarek",
+  "projects": [
+    "apartment-walk",
+    "furniture-configurator",
+    "glass-button",
+    "gazeciarz-express",
+    "skate-anatomy",
+    "skate-build",
+    "skate-tricks"
+  ],
+  "projectsLater": {},
+  "sketches": [
+    "like-button",
+    "code-input",
+    "multiselect",
+    "variant-pill",
+    "badge",
+    "card-flow",
+    "card-roll",
+    "card-spiral",
+    "keyboard",
+    "supercar-light",
+    "ai-blob",
+    "orbit-gallery",
+    "gravity",
+    "line-studio",
+    "instruments-drums",
+    "instruments-xylophone",
+    "skate-explode"
+  ],
+  "split": {
+    "line-studio": "one sketch per figure (the VHS shelf, the cassette carousel, the cranes with noughts and crosses, ...)",
+    "instruments": "2026-12-02 final: two sketches again, Drums (Hall of the Mountain King, rock) and Xylophone (The Entertainer), one song each, no setlist"
+  },
+  "inProgress": [
+    "orbit-gallery",
+    "gravity"
+  ],
+  "techniques": {
+    "ai-wave": "the AirDrop-like wave becomes a technique; needs work to be more precise and better shown in the lab",
+    "furniture-configurator": [
+      "trace",
+      "grain",
+      "snap",
+      "frame",
+      "quiet",
+      "peek",
+      "export"
+    ]
+  },
+  "archive": [
+    "thermostat",
+    "easing",
+    "cursors",
+    "desk-lamp",
+    "variable-type",
+    "control-studio"
+  ],
+  "offBoard": [
+    "poranna-trasa",
+    "seat-map",
+    "dragon-brush",
+    "fold"
+  ],
+  "notes": {
+    "gazeciarz-express": "the one version of the paperboy game; Poranna Trasa was the earlier one, it stays off the board",
+    "control-studio": "archived 2026-12-02 (Jarek)",
+    "skate": "2026-12-02: split into skate-anatomy (look, take apart, customise by right click), skate-build (the workshop), skate-tricks (the game); models and textures once in shared/skate-assets. Sketches to come from them: Explode, Trucks (taking a truck apart). 2026-12-02 later: Skate Anatomy keeps its customise panel (the whole order, like a store) and the right-click ring; the Explode became a sketch, pieces/skate-explode (the board alone on the grey, a click or the timeline takes it apart). Its tile and cover are the lab thread's to make (?thumb=1 and ?demo=1 work as in the anatomy)."
+  }
+}

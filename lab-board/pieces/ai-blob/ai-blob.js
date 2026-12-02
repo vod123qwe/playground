@@ -523,7 +523,7 @@ void main(){
       this._aria(); if (prev !== s) this.dispatchEvent(new CustomEvent('statechange', { detail: { state: s, previous: prev, auto } })); this._kick(); }
 
     // ---------- touch: a tap squeezes the orb from the side it came from and flares it ----------
-    tap(angle = Math.random() * 360, strength = 1) { this._sw = 0; this._tw.push({ k: 0, s: Math.min(1.4, strength) }); if (this._tw.length > 3) this._tw.shift();   // (a tap also sends light through the glass)
+    tap(angle = Math.random() * 360, strength = 1) { this._sw = 0;   // (no wave of light through the glass any more: Jarek 02.12)
       this._tapA = angle * Math.PI / 180; this._tapV += 6.5 * strength; this._flare = Math.min(1.6, this._flare + strength); this.dispatchEvent(new CustomEvent('tap', { detail: { angle, strength } })); this._kick(); }
     _down(e) { if (!this.interactive) return; const r = this.getBoundingClientRect(); this.tap(Math.atan2(-(e.clientY - r.top - r.height / 2), e.clientX - r.left - r.width / 2) * 180 / Math.PI, 1); }
     refresh() { this._detect(); this._kick(); }   // (look at the background again, e.g. right after the page switched light and dark)

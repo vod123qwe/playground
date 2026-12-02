@@ -36,6 +36,31 @@
   .dock { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 4; transform: translateX(-50%); transition: left var(--morph), bottom var(--morph); }
   .tools { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 4; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; transition: left var(--morph); }
   .tools:empty { display: none; }
+  body:not(.bare) .dock { display: none; }
+  body:not(.bare) .tools { bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .setlist, .instr { display: none !important; }
+  .instr { position: fixed; left: 50%; top: 16px; z-index: 5; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #fff; }
+  .instr button { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: transparent; color: #1b1c20; font: 600 14px var(--lab-font); cursor: pointer; transition: background .25s, color .25s; }
+  .instr button svg, .tb svg { width: 19px; height: 19px; flex: none; }
+  .instr button[aria-checked=true] { background: #1b1c20; color: #fff; }
+  .setlist { position: fixed; left: 16px; top: 76px; bottom: 96px; z-index: 4; width: 280px; overflow: auto; padding: 16px 12px 12px; border-radius: 22px; background: #fff; scrollbar-width: none; }
+  .setlist::-webkit-scrollbar { display: none; }
+  .setlist header { display: flex; justify-content: space-between; align-items: baseline; padding: 0 6px 6px; } .setlist header b { font: 600 15px var(--lab-font); } .setlist header span { font: 500 12px var(--lab-font); opacity: .5; }
+  .setlist h4 { margin: 14px 6px 6px; font: 600 11.5px var(--lab-font); letter-spacing: .03em; opacity: .5; }
+  .setlist p { margin: 0 6px; font: 500 12.5px/1.45 var(--lab-font); opacity: .55; }
+  .srow, .sload { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 0; border-radius: 12px; background: transparent; color: #1b1c20; text-align: left; cursor: pointer; transition: background .2s; }
+  .srow:hover, .sload:hover { background: #f4f3ef; } .srow.on { background: #1b1c20; color: #fff; }
+  .srow .si { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background: #f4f3ef; color: #1b1c20; } .srow.on .si { background: rgba(255,255,255,.14); color: #fff; } .srow .si svg { width: 17px; height: 17px; }
+  .srow .st { display: grid; gap: 2px; min-width: 0; } .srow b { font: 600 13.5px var(--lab-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .srow small { font: 500 11.5px var(--lab-font); opacity: .55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sload { margin-top: 10px; font: 600 13px var(--lab-font); } .sload svg { width: 18px; height: 18px; }
+  .tb.now { height: 56px; padding: 4px 18px 4px 6px; gap: 10px; } .tb.now .si { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; background: #f4f3ef; }
+  .tb.now .song { display: grid; gap: 2px; max-width: 260px; } .tb.now b { font: 600 14px var(--lab-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tb.now small { font: 500 11.5px var(--lab-font); opacity: .55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tb.big button { display: inline-flex; align-items: center; gap: 8px; }
+  .tl.prog { position: relative; width: 180px; height: 6px; margin: 0 12px; border-radius: 999px; background: #ecebe7; } .tl.prog i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: #1b1c20; }
+  .tl.prog em { position: absolute; left: 0; right: 0; top: 10px; font: 500 11px var(--lab-font); font-style: normal; text-align: center; opacity: .55; }
+  #pBand[aria-pressed=false] { opacity: .4; }
+  @media (max-width: 760px) { .setlist { left: 8px; right: 8px; width: auto; top: auto; bottom: 150px; max-height: 34vh; } .instr button span { display: none; } }
+  .tb.big { height: 56px; } .tb.big button { height: 48px; padding: 0 22px; font-size: 15px; }
   .tb { display: flex; align-items: center; gap: 2px; height: 46px; padding: 4px; border-radius: 999px; background: #fff; font: 600 13px var(--lab-font); }
   .tb button { height: 38px; min-width: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: rgba(20,20,20,.62); font: inherit; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
   .tb button:hover { color: #1b1c20; background: rgba(20,20,20,.05); }
@@ -105,6 +130,8 @@
   <button class="hkick" id="hkick" type="button"><b>Space</b><span>Kick</span></button>
   <div class="hres" id="hres" hidden></div>
 </section>
+<div class="instr" id="instr" role="radiogroup" aria-label="Instrument"></div>
+<aside class="setlist" id="setlist" aria-label="Setlist"></aside>
 <div class="dock" id="dock"><div class="vars" id="vars" role="group" aria-label="Instruments">
   <button id="prev" type="button" aria-label="Previous instrument"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
   <span class="vn" id="nm" aria-live="polite">Drums</span>
@@ -112,6 +139,7 @@
 </div></div>
 <aside class="panel lab-ui soft" id="panel" aria-label="Customize the instruments"></aside>
 <script src="../../shared/lab-ui.js?v=20"></script>
+<script src="songs.js?v=2"></script>   <!-- the song shelf, the band synth, your files from songs-private/ -->
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/" } }
 </script>
@@ -331,7 +359,7 @@ const BARS = [], LOW = 72, HIGH = 96;
   const L = m => .36 * Math.pow(2, -(m - LOW) / 24);
   const rails = { n: [[], []], s: [[], []] };
   for (let m = LOW; m <= HIGH; m++) { const b = isBlack(m), len = L(m), w = b ? .044 : .05, zc = b ? -.19 : .12, y = b ? .9 : .86;
-    const bar = new THREE.Mesh(new RoundedBoxGeometry(w, .024, len, 2, .006), M.rosewood); bar.position.set(xOf[m], y, zc); bar.userData = { midi: m, y, len }; XY.add(bar); BARS.push(bar);
+    const bar = new THREE.Mesh(new RoundedBoxGeometry(w, .024, len, 2, .006), M.rosewood.clone()); bar.material.emissive = new THREE.Color('#ffb347'); bar.position.set(xOf[m], y, zc); bar.userData = { midi: m, y, len }; XY.add(bar); BARS.push(bar);
     const res = cyl(.017, .017, len * .55 + .06, M.resonator, 20); res.position.set(xOf[m], y - .06 - (len * .55 + .06) / 2, zc); XY.add(res);
     const node = len * .276; rails[b ? 's' : 'n'][0].push(new THREE.Vector3(xOf[m], y - .02, zc + node)); rails[b ? 's' : 'n'][1].push(new THREE.Vector3(xOf[m], y - .02, zc - node)); }
   for (const k of ['n', 's']) for (const line of rails[k]) { const a = line[0].clone().add(new THREE.Vector3(-.04, 0, 0)), b = line[line.length - 1].clone().add(new THREE.Vector3(.04, 0, 0)), r = rod(a, b, .011, M.walnut); XY.add(r);
@@ -348,7 +376,7 @@ shadow(XY);
 function hitBar(bar, vel = 1) { const m = bar.userData.midi, s = nearest(XYLO, m); unlock(); play(s.name, { rate: Math.pow(2, (m - s.midi) / 12), gain: .9 * vel, pan: clamp(bar.position.x * 1.2, -.7, .7) });
   bar.userData.t = 0; const mal = bar.position.x < 0 ? MALLETS[0] : MALLETS[1]; mal.from.copy(mal.g.position); mal.to.set(bar.position.x, bar.userData.y + .03, bar.position.z + .03); mal.t = 0;
   const lab = labelFor('x' + m); if (lab) { lab.classList.add('hit'); setTimeout(() => lab.classList.remove('hit'), 110); } }
-function animXylo(dt) { for (const b of BARS) { b.userData.t = (b.userData.t ?? 9) + dt; const t = b.userData.t; b.position.y = b.userData.y - .004 * Math.exp(-t * 30) * Math.cos(t * 50); }
+function animXylo(dt) { const tnow = performance.now() / 1000; for (const b of BARS) { const due = b.userData.due; if (due != null) { const d = due - tnow; b.material.emissiveIntensity = d > 0 ? .9 * (1 - Math.min(1, d / .45)) : Math.max(0, .9 + d * 3); if (d < -.4) b.userData.due = null; } else if (b.material.emissiveIntensity) b.material.emissiveIntensity = 0; b.userData.t = (b.userData.t ?? 9) + dt; const t = b.userData.t; b.position.y = b.userData.y - .004 * Math.exp(-t * 30) * Math.cos(t * 50); }
   for (const m of MALLETS) { m.t += dt; const t = m.t; if (t < .045) m.g.position.lerpVectors(m.from, m.to, t / .045); else if (t < .5) { const k = (t - .045) / .455, e = 1 - Math.pow(1 - k, 3); m.g.position.lerpVectors(m.to, m.rest, e); } else m.g.position.copy(m.rest); } }
 
 // ---------- the view: each instrument its own frame; a drag looks round a little, the wheel comes closer ----------
@@ -391,19 +419,65 @@ addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.r
 
 // ---------- the bottom bar: for the drums, a piece more or a piece less ----------
 const tools = $('tools');
-function renderTools() { tools.innerHTML = ''; if (BARE || P.look !== 'Drums') return; const n = Object.keys(STATE).length, next = PIECES[n], lastP = PIECES[n - 1];
-  tools.innerHTML = `<div class="tb"><button type="button" id="kMinus" aria-label="Take away the ${lastP.name.toLowerCase()}"${n <= 3 ? ' disabled' : ''}>−</button><span class="tl">${n} of ${PIECES.length} pieces</span><button type="button" id="kPlus"${!next ? ' disabled' : ''}>${next ? '+ ' + next.name : 'Full kit'}</button></div>`;
-  tools.insertAdjacentHTML('beforeend', PLAY.notes.length
-    ? `<div class="tb"><button type="button" id="pPlay" class="on">${PLAY.on ? 'Pause' : 'Play'}</button><button type="button" id="pStop" aria-label="Back to the start">↺</button><span class="tl" id="pPos" title="${PLAY.name}">${mmss(PLAY.pos)} / ${mmss(PLAY.dur)}</span>${[.5, .75, 1].map(v => `<button type="button" data-ps="${v}" class="${PLAY.speed === v ? 'on' : ''}">${v * 100}%</button>`).join('')}<button type="button" id="pLoad" aria-label="Load another drum file">…</button></div>`
-    : '<div class="tb"><button type="button" id="pLoad">Load drum MIDI</button></div>');
-  $('pLoad').onclick = pickDrumMidi; if ($('pPlay')) { $('pPlay').onclick = () => PLAY.on ? stopPlay() : startPlay(); $('pStop').onclick = () => stopPlay(true); tools.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => setPlaySpeed(+b.dataset.ps)); }
-  if (PLAY.notes.length) { tools.insertAdjacentHTML('beforeend', `<div class="tb"><button type="button" id="pHero" class="${HERO.on ? 'on' : ''}" aria-pressed="${HERO.on}">Play along</button></div>`
-      + (HERO.on ? `<div class="tb" role="radiogroup" aria-label="What you play">${LEVELS.map(([v, t]) => `<button type="button" role="radio" data-lv="${v}" aria-checked="${P.level === v}">${t}</button>`).join('')}</div>` : ''));
-    $('pHero').onclick = () => setHero(!HERO.on); tools.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { P.level = b.dataset.lv; save(); heroBuild(); renderTools(); updateHint(); });
-    if (HERO.on) tools.firstElementChild.hidden = true; }
-  $('kMinus').onclick = () => { P.kit = Math.max(3, n - 1); save(); buildKit(P.kit); renderTools(); frameView('Drums'); };
-  $('kPlus').onclick = () => { P.kit = Math.min(PIECES.length, n + 1); save(); buildKit(P.kit); renderTools(); frameView('Drums'); const p = PIECES[n]; if (p) { load(p.sounds); say(`${p.name}: ${p.zones ? p.keys.join(' ') : p.key === '␣' ? 'Space' : p.key} on the keyboard`); } }; }
-
+const I = (d, f) => `<svg viewBox="0 0 24 24" fill="${f ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  listen: I('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.5"/><rect x="16.5" y="14" width="4" height="6" rx="1.5"/>'),
+  play: I('<path d="M8 5.5v13l10.5-6.5z"/>', true), slow: I('<path d="M12 20a8 8 0 1 1 8-8"/><path d="M12 12l-3.5-3"/><path d="M20 16v4h-4"/>'),
+  pause: I('<path d="M8.5 5.5v13M15.5 5.5v13"/>'), restart: I('<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/>'),
+  band: I('<circle cx="8" cy="8" r="2.6"/><circle cx="16.5" cy="9" r="2.2"/><path d="M3.5 19c.6-3 2.4-4.6 4.5-4.6s3.9 1.6 4.5 4.6M13.5 18c.4-2.2 1.6-3.4 3-3.4s2.6 1.2 3 3.4"/>'),
+  plus: I('<path d="M12 5v14M5 12h14"/>'), minus: I('<path d="M5 12h14"/>'), file: I('<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5v4h4"/><path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"/>'),
+  drums: I('<ellipse cx="12" cy="9" rx="7.5" ry="3"/><path d="M4.5 9v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V9"/><path d="M8 4.5l3 3.5M16 4.5l-3 3.5"/>'),
+  xylophone: I('<path d="M4 7h16M5 11h14M6 15h12M7 19h10"/><path d="M8 5v16M16 5v16"/>'),
+  note: I('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),
+};
+const SHELF = { items: [], i: 0 };
+const SONG_FOR = { Drums: 'mountain-rock', Xylophone: 'entertainer' };   // (Jarek 02.12: one song for each instrument, nothing to pick)
+async function buildShelf() {
+  const song = window.SONGS && SONGS.list.find(x => x.id === SONG_FOR[P.look]);
+  SHELF.items = song ? [{ kind: 'lab', song, name: song.id === 'mountain-rock' ? 'Hall of the Mountain King' : song.title, best: song.best, sub: song.id === 'mountain-rock' ? 'Grieg, as eighties rock · 132 bpm' : song.style }] : [];
+  SHELF.i = 0;
+}
+async function loadShelf(i, quiet) {
+  if (!SHELF.items.length) return; SHELF.i = 0;
+  const it = SHELF.items[SHELF.i]; PLAY.quiet = quiet;
+  try { const buf = it.kind === 'lab' ? SONGS.midi(it.song) : await (await fetch(it.url)).arrayBuffer(); loadDrumMidi(buf, it.name); } catch (e) { say(e.message); }
+  PLAY.quiet = false; renderTools();
+}
+function go(mode) {   // Listen: it all plays itself · Play: you play (drums: the lanes; xylophone: the bars light up) · Slow: the same at 75 %
+  const hero = mode !== 'listen' && P.look === 'Drums' && PLAY.notes.length;
+  stopPlay(true); if (HERO.on !== !!hero) setHero(!!hero); PLAY.xplay = mode !== 'listen' && P.look === 'Xylophone'; PLAY.gi = 0; PLAY.speed = mode === 'slow' ? .75 : 1; startPlay();
+}
+function renderSetlist() {
+  const box = $('setlist'); if (!box || BARE) return;
+  const mine = it => it.kind === 'lab' && it.best === P.look, row = (it, k) => `<button type="button" class="srow${k === SHELF.i ? ' on' : ''}" data-k="${k}"><span class="si">${it.kind === 'file' ? ICON.file : ICON.note}</span><span class="st"><b>${it.name}</b><small>${it.kind === 'file' ? it.sub : it.song.style}</small></span></button>`;
+  const idx = SHELF.items.map((it, k) => [it, k]);
+  box.innerHTML = `<header><b>Setlist</b><span>${SHELF.items.length} songs</span></header>
+    <h4>For the ${P.look.toLowerCase()}</h4>${idx.filter(([it]) => mine(it)).map(([it, k]) => row(it, k)).join('')}
+    <h4>Also playable</h4>${idx.filter(([it]) => it.kind === 'lab' && !mine(it)).map(([it, k]) => row(it, k)).join('')}
+    <h4>Your files</h4>${idx.filter(([it]) => it.kind === 'file').map(([it, k]) => row(it, k)).join('') || '<p>Put .mid files in songs-private, or load one here. They stay on this computer.</p>'}
+    <button type="button" class="sload" id="pLoad2">${ICON.plus}<span>Load a MIDI file</span></button>`;
+  box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => loadShelf(+b.dataset.k));
+  $('pLoad2').onclick = pickDrumMidi;
+}
+function renderSwitch() {   // the instrument: two big choices at the top
+  const box = $('instr'); if (!box || BARE) return;
+  box.innerHTML = LOOKS.map(n => `<button type="button" role="radio" aria-checked="${P.look === n}" data-look="${n}">${ICON[n.toLowerCase()]}<span>${n}</span></button>`).join('');
+  box.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { if (P.look !== b.dataset.look) { stopPlay(true); applyLook(b.dataset.look); } });
+}
+function renderTools() { tools.innerHTML = ''; if (BARE) return; renderSetlist(); renderSwitch();
+  const it = SHELF.items[SHELF.i], drums = P.look === 'Drums', n = Object.keys(STATE).length, has = PLAY.notes.length || (PLAY.back || []).length;
+  const off = it && it.kind === 'lab' && it.best !== P.look;   // (playable, but written for the other instrument: say so)
+  if (it) tools.insertAdjacentHTML('beforeend', `<div class="tb now"><span class="si">${ICON.note}</span><div class="song"><b>${it.name}</b><small>${it.sub}</small></div></div>`);
+  if (PLAY.on) tools.insertAdjacentHTML('beforeend', `<div class="tb big"><button type="button" id="pPlay" aria-label="Pause">${ICON.pause}</button><button type="button" id="pStop" aria-label="Back to the start">${ICON.restart}</button><span class="tl prog"><i style="width:${(PLAY.pos / PLAY.dur * 100).toFixed(1)}%"></i><em id="pPos">${mmss(PLAY.pos)} / ${mmss(PLAY.dur)}</em></span><button type="button" id="pBand" aria-pressed="${P.band !== false}" aria-label="The band" title="The band">${ICON.band}</button></div>`);
+  else if (has) tools.insertAdjacentHTML('beforeend', `<div class="tb big"><button type="button" data-go="listen">${ICON.listen}<span>Listen</span></button><button type="button" data-go="play" class="on">${ICON.play}<span>Play</span></button><button type="button" data-go="slow">${ICON.slow}<span>Slow</span></button></div>`);
+  if (false) tools.insertAdjacentHTML('beforeend', `<div class="tb" role="radiogroup" aria-label="You play"><span class="tl">You play</span>${LEVELS.map(([v, t]) => `<button type="button" role="radio" data-lv="${v}" aria-checked="${P.level === v}">${t}</button>`).join('')}</div>`);
+  if (false) tools.insertAdjacentHTML('beforeend', `<div class="tb"><button type="button" id="kMinus" aria-label="One piece less"${n <= 3 ? ' disabled' : ''}>${ICON.minus}</button><span class="tl">${n} of ${PIECES.length}</span><button type="button" id="kPlus" aria-label="One piece more"${n >= PIECES.length ? ' disabled' : ''}>${ICON.plus}</button></div>`);
+  tools.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  if ($('pPlay')) { $('pPlay').onclick = () => stopPlay(); $('pStop').onclick = () => stopPlay(true); $('pBand').onclick = () => { P.band = P.band === false; save(); if (!P.band) band()?.hush(); renderTools(); }; }
+  tools.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { P.level = b.dataset.lv; save(); heroBuild(); renderTools(); updateHint(); });
+  if ($('kMinus')) { $('kMinus').onclick = () => { P.kit = Math.max(3, n - 1); save(); buildKit(P.kit); renderTools(); frameView('Drums'); };
+    $('kPlus').onclick = () => { P.kit = Math.min(PIECES.length, n + 1); save(); buildKit(P.kit); renderTools(); frameView('Drums'); const p = PIECES[n]; if (p) { load(p.sounds); say(`${p.name}: ${p.zones ? p.keys.join(' ') : p.key === '␣' ? 'Space' : p.key} on the keyboard`); } }; }
+}
 // ---------- your drum file on this kit: load a MIDI file (exported from your tab editor or Guitar Pro), press Play and the kit
 // plays its drum track (MIDI channel 10) note for note, with the file's strengths. General MIDI drum notes go to the pieces: kicks
 // alternate onto the second kick when they come fast (double bass), toms high to low across the four rack toms and two floors,
@@ -445,34 +519,47 @@ const GM_KIT = { 35: ['kick'], 36: ['kick'], 37: ['snare', 0, 0, .6], 38: ['snar
 const PLAY = { notes: [], name: '', i: 0, t0: 0, pos: 0, on: false, speed: 1, dur: 0, skipped: 0 };
 function loadDrumMidi(buf, name) {
   const M = parseMidi(buf), raw = M.parts.filter(p => p.ch === 9).flatMap(p => p.notes).sort((a, b) => a.tick - b.tick);
-  if (!raw.length) throw new Error('There is no drum track in this file (drums are on MIDI channel 10).');
+  // (the band: every part that is not the drums; the melody = a part named melody/lead/vocal, else the highest one)
+  const tonal = M.parts.filter(p => p.ch !== 9 && p.notes.length), med = q => { const v = q.notes.map(n => n.m).sort((a, b) => a - b); return v[v.length >> 1]; };
+  const melPart = tonal.find(q => /melod|lead|vocal|voice|sing/i.test(q.name)) || tonal.slice().sort((a, b) => med(b) - med(a))[0];
+  PLAY.back = tonal.flatMap(q => q.notes.map(n => ({ t: M.secOf(n.tick), d: M.secOf(n.tick + n.dur) - M.secOf(n.tick), m: n.m, vel: n.vel, prog: q.prog, mel: q === melPart }))).sort((a, b) => a.t - b.t);
+  PLAY.bi = 0;
+  if (!raw.length && !PLAY.back.length) throw new Error('There are no notes in this file.');
   const notes = []; let skipped = 0, lastKick = -9, alt = false;
   for (const n of raw) { const m = GM_KIT[n.m]; if (!m) { skipped++; continue; } const t = M.secOf(n.tick); let id = m[0];
     if (id === 'kick') { alt = t - lastKick < .17 ? !alt : false; lastKick = t; if (alt) id = 'kick2'; }
     notes.push({ t, id, zone: m[1] || 0, open: !!m[2], vel: clamp((.35 + n.vel * .7) * (m[3] || 1), .25, 1) }); }
-  if (!notes.length) throw new Error('None of the drum notes in this file match the kit.');
+  if (raw.length && !notes.length) throw new Error('None of the drum notes in this file match the kit.');
   // (the beats and bars, from the file's tempo map and time signatures: lines on the lanes)
   const sg = M.sigs.sort((a, b) => a.tick - b.tick); if (!sg.length || sg[0].tick > 0) sg.unshift({ tick: 0, num: 4, den: 4 });
-  const beats = [], endT = raw[raw.length - 1].tick + M.ppq * 4;
+  const lastTick = Math.max(raw.length ? raw[raw.length - 1].tick : 0, ...M.parts.flatMap(q => q.notes.length ? [q.notes[q.notes.length - 1].tick] : [0])), beats = [], endT = lastTick + M.ppq * 4;
   for (let tk = 0, si = 0; tk <= endT && beats.length < 30000;) { while (si + 1 < sg.length && sg[si + 1].tick <= tk) si++; const g = sg[si], u = M.ppq * 4 / g.den, nx = sg[si + 1]?.tick ?? Infinity;
     for (let b = 0; b < g.num; b++) { const bt = tk + b * u; if (bt >= nx) break; beats.push({ t: M.secOf(bt), bar: b === 0 }); } tk = Math.min(tk + g.num * u, nx); }
   PLAY.beats = beats; PLAY.beat0 = 60 / M.bpm0;
-  stopPlay(); Object.assign(PLAY, { notes, name: (name || 'Drum file').replace(/\.(mid|midi)$/i, ''), i: 0, pos: 0, dur: notes[notes.length - 1].t + 1.2, skipped });
+  stopPlay(); Object.assign(PLAY, { notes, name: (name || 'Song').replace(/\.(mid|midi)$/i, ''), i: 0, bi: 0, pos: 0, dur: Math.max(notes.length ? notes[notes.length - 1].t : 0, ...PLAY.back.map(n => n.t + n.d)) + 1.2, skipped });
   // (the kit grows to hold every piece the file uses)
-  const need = Math.max(...notes.map(n => PIECES.findIndex(p => p.id === n.id))) + 1;
+  const need = notes.length ? Math.max(...notes.map(n => PIECES.findIndex(p => p.id === n.id))) + 1 : 0;
   if (need > Object.keys(STATE).length) { P.kit = need; save(); buildKit(need); frameView('Drums'); }
   load(PIECES.slice(0, Math.max(need, Object.keys(STATE).length)).flatMap(p => p.sounds).concat(['hhopen']));
-  heroBuild(); updateHint(); say(`“${PLAY.name}”: ${notes.length} hits${skipped ? `, ${skipped} notes with no piece on this kit` : ''}. Press Play.`); renderTools(); }
-function startPlay() { if (!PLAY.notes.length) return; unlock(); if (PLAY.pos >= PLAY.dur) { PLAY.pos = 0; PLAY.i = 0; heroReset(); } if (HERO.on && PLAY.pos <= 0) heroCountIn(); PLAY.t0 = performance.now() / 1000 - PLAY.pos / PLAY.speed; PLAY.on = true; renderTools(); }
-function stopPlay(rewind) { PLAY.on = false; if (rewind) { PLAY.pos = 0; PLAY.i = 0; heroReset(); } renderTools(); }
+  heroBuild(); updateHint(); if (!PLAY.quiet) say(`“${PLAY.name}”: ${notes.length} hits${skipped ? `, ${skipped} notes with no piece on this kit` : ''}. Listen first, then play.`); renderTools(); }
+function startPlay() { if (!PLAY.notes.length && !(PLAY.back || []).length) return; unlock(); if (PLAY.pos >= PLAY.dur) { PLAY.pos = 0; PLAY.i = 0; PLAY.bi = 0; PLAY.gi = 0; heroReset(); } if (HERO.on && PLAY.pos <= 0) heroCountIn(); PLAY.t0 = performance.now() / 1000 - PLAY.pos / PLAY.speed; PLAY.on = true; renderTools(); }
+function stopPlay(rewind) { PLAY.on = false; band()?.hush(); if (rewind) { PLAY.pos = 0; PLAY.i = 0; PLAY.bi = 0; heroReset(); } renderTools(); }
+let SYN = null; const band = () => SYN || (window.SONGS ? (SYN = SONGS.Synth(ctx, master)) : null);
+// (the melody on the xylophone's own bars, folded into its two octaves)
+function glowBar(m, at) { while (m < LOW) m += 12; while (m > HIGH) m -= 12; const bar = BARS.find(b => b.userData.midi === m); if (bar) bar.userData.due = performance.now() / 1000 + at; }
+function xyloNote(m, vel, at) { while (m < LOW) m += 12; while (m > HIGH) m -= 12; const bar = BARS.find(b => b.userData.midi === m); if (bar) setTimeout(() => hitBar(bar, clamp(.45 + vel * .6, .3, 1)), at * 1000); }
 function setPlaySpeed(v) { const pos = PLAY.on ? (performance.now() / 1000 - PLAY.t0) * PLAY.speed : PLAY.pos; PLAY.speed = v; PLAY.pos = pos; PLAY.t0 = performance.now() / 1000 - pos / v; renderTools(); }
 const mmss = t => (t = Math.max(0, t), Math.floor(t / 60)) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 // (each frame: hits due within the next 70 ms are scheduled on the audio clock, so the timing is exact even when frames are uneven)
 function playerFrame() { if (!PLAY.on) return; const now = (performance.now() / 1000 - PLAY.t0) * PLAY.speed; PLAY.pos = now;
   while (PLAY.i < PLAY.notes.length && PLAY.notes[PLAY.i].t <= now + .07 * PLAY.speed) { const n = PLAY.notes[PLAY.i++], p = PIECES.find(q => q.id === n.id);
     if (p && STATE[p.id] && !n.mine) hitPiece(p, n.vel, n.open, n.zone, Math.max(0, (n.t - now) / PLAY.speed)); }
+  const B = PLAY.back || [];
+  if (PLAY.xplay) while (PLAY.gi < B.length && B[PLAY.gi].t <= now + .45 * PLAY.speed) { const n = B[PLAY.gi++]; if (n.mel) glowBar(n.m, Math.max(0, (n.t - now) / PLAY.speed)); }
+  while (PLAY.bi < B.length && B[PLAY.bi].t <= now + .07 * PLAY.speed) { const n = B[PLAY.bi++], at = Math.max(0, (n.t - now) / PLAY.speed); if (n.t < now - .2) continue;
+    if (n.mel && P.look === 'Xylophone') { if (!PLAY.xplay) xyloNote(n.m, n.vel, at); } else if (P.band !== false) band()?.note(n.prog >= 8 && n.prog < 16 ? { ...n, prog: 4 } : n, at, PLAY.speed); }   // (a bell-like part in a file never sounds like the xylophone you are not playing)
   if (now > PLAY.dur) { PLAY.on = false; PLAY.pos = PLAY.dur; heroFinish(); renderTools(); return; }
-  const el = $('pPos'); if (el) el.textContent = mmss(now) + ' / ' + mmss(PLAY.dur); }
+  const el = $('pPos'); if (el) { el.textContent = mmss(now) + ' / ' + mmss(PLAY.dur); const bar = el.previousElementSibling; if (bar) bar.style.width = (Math.max(0, now) / PLAY.dur * 100).toFixed(1) + '%'; } }
 function pickDrumMidi() { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.mid,.midi,audio/midi'; inp.onchange = () => readDrumFile(inp.files[0]); inp.click(); }
 async function readDrumFile(f) { if (!f) return; try { loadDrumMidi(await f.arrayBuffer(), f.name); } catch (e) { say(e.message); } }
 addEventListener('dragover', e => { if ([...(e.dataTransfer?.items || [])].some(i => i.kind === 'file')) e.preventDefault(); });
@@ -495,7 +582,7 @@ const LANES = [
   { id: 'ride', key: 'j', name: 'Ride', color: '#8a6ad8', ids: ['ride'] },
   { id: 'cr', key: 'k', name: 'Crashes', color: '#c94f8a', ids: ['crash', 'crash2', 'china', 'splash', 'gong'] }];
 const laneOf = id => LANES.find(l => l.ids.includes(id));
-const LEVELS = [['all', 'Everything'], ['nofeet', 'Kick auto'], ['hands', 'Snare + cymbals']];
+const LEVELS = [['all', 'Everything'], ['nofeet', 'Hands'], ['hands', 'Snare + cymbals']];   // (shown as “You play …”)
 const MINE = { all: () => true, nofeet: l => l.id !== 'kick', hands: l => ['hh', 'sn', 'ride', 'cr'].includes(l.id) };
 const HIT = { perfect: .06, good: .14 }, AHEAD = 2.2;
 const HERO = { on: !BARE && P.along, lanes: [], notes: [], at: 0, score: 0, combo: 0, max: 0, n: { perfect: 0, good: 0, miss: 0 }, fx: [], marks: [], meter: [], sum: 0, cnt: 0, hud: '' };
@@ -616,13 +703,16 @@ function pick(e) { const r = stage.getBoundingClientRect(); ndc.set((e.clientX -
   let o = hits[0].object, zone = 0; while (o && !o.userData.piece) { if (o.userData.zone != null) zone = o.userData.zone; o = o.parent; } return o ? { piece: o.userData.piece, zone } : null; }
 let drag = null;
 if (!BARE) {
+  let glide = null;   // (held down: a sweep across the bars or the kit, like a glissando)
+  const keyOf = h => h ? (h.bar ? 'b' + h.bar.userData.midi : h.piece ? h.piece.id + ':' + (h.zone || 0) : null) : null;
+  const strike = (h, shift, vel) => { if (h.bar) { hitBar(h.bar, vel); return; } const p = h.piece, hl = laneOf(p.id); if (heroLive() && HERO.lanes.includes(hl)) { heroPress(hl, vel, p, h.zone); return; } hitPiece(p, vel, p.id === 'hihat' && shift, h.zone); };
   stage.addEventListener('pointerdown', e => { unlock(); const h = pick(e);
-    if (h?.piece) { const p = h.piece, hl = laneOf(p.id); if (heroLive() && HERO.lanes.includes(hl)) { heroPress(hl, .85, p, h.zone); return; } hitPiece(p, .8 + Math.random() * .2, p.id === 'hihat' && e.shiftKey, h.zone); return; }
-    if (h?.bar) { hitBar(h.bar, .85 + Math.random() * .15); return; }
+    if (h?.piece || h?.bar) { glide = { key: keyOf(h), shift: e.shiftKey }; try { stage.setPointerCapture(e.pointerId); } catch { } strike(h, e.shiftKey, .8 + Math.random() * .2); return; }
     drag = { x: e.clientX, y: e.clientY, az: view.taz, el: view.tel }; stage.classList.add('dragging'); try { stage.setPointerCapture(e.pointerId); } catch { } });
-  stage.addEventListener('pointermove', e => { if (drag) { view.taz = clamp(drag.az - (e.clientX - drag.x) * .005, VIEWS[P.look].az - .9, VIEWS[P.look].az + .9); view.tel = clamp(drag.el + (e.clientY - drag.y) * .004, .02, 1.25); return; }
+  stage.addEventListener('pointermove', e => { if (glide) { const h = pick(e), k = keyOf(h); if (h && k !== glide.key) { glide.key = k; strike(h, glide.shift, .7 + Math.random() * .15); } else if (!h) glide.key = null; return; }
+    if (drag) { view.taz = clamp(drag.az - (e.clientX - drag.x) * .005, VIEWS[P.look].az - .9, VIEWS[P.look].az + .9); view.tel = clamp(drag.el + (e.clientY - drag.y) * .004, .02, 1.25); return; }
     if (!coarse) stage.classList.toggle('over', !!pick(e)); });
-  const up = () => { drag = null; stage.classList.remove('dragging'); };
+  const up = () => { drag = null; glide = null; stage.classList.remove('dragging'); };
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
   stage.addEventListener('wheel', e => { e.preventDefault(); view.td = clamp(view.td * (1 + e.deltaY * .001), VIEWS[P.look].d * .6, VIEWS[P.look].d * 2.6); }, { passive: false });
   stage.addEventListener('dblclick', () => frameView(P.look));
@@ -667,11 +757,14 @@ function frame(now) { requestAnimationFrame(frame); const dt = last ? Math.min(.
 
 // ---------- start; the board's box: ?thumb=1 the full kit and the xylophone in one still, ?demo=1 the drums playing a groove (silent) ----------
 setShell(P.shell); setKit(); applyLight(); document.body.classList.toggle('nokeys', !P.keys);
+const ONLY = (q.get('only') || '').toLowerCase();   // (the lab's two sketches: one instrument per still)
 if (THUMB) { buildKit(PIECES.length); KIT.visible = XY.visible = true; KIT.position.set(-.5, 0, -.35); KIT.rotation.y = .2; XY.position.set(1.3, 0, .5); XY.rotation.y = -.6;
+  if (ONLY === 'drums') { XY.visible = false; KIT.position.set(0, 0, 0); } else if (ONLY === 'xylophone') { KIT.visible = false; XY.position.set(0, 0, 0); XY.rotation.y = -.35; }
   for (const id in STATE) STATE[id].born = 9; animKit(0); animXylo(9);
-  view.t.set(.12, .74, -.25); view.tt.copy(view.t); view.az = view.taz = 0; view.el = view.tel = .3; view.d = view.td = 6.5; resize(); placeCam(); renderer.render(scene, camera); document.body.classList.add('ready'); }
+  view.t.set(.12, .74, -.25); if (ONLY === 'drums') view.t.set(0, .8, 0); else if (ONLY === 'xylophone') view.t.set(0, .55, 0); view.tt.copy(view.t); view.az = view.taz = 0; view.el = view.tel = .3; view.d = view.td = ONLY === 'xylophone' ? 4.2 : ONLY === 'drums' ? 5.4 : 6.5; resize(); placeCam(); renderer.render(scene, camera); document.body.classList.add('ready'); }
 else { buildKit(BARE ? PIECES.length : P.kit); if (!BARE) { buildPanel(); LabUI.variants($('vars'), { prev: $('prev'), next: $('next'), name: $('nm'), onStep: stepLook, items: () => LOOKS, current: () => P.look, onPick: n => applyLook(n) }); }
-  applyLook(BARE ? 'Drums' : P.look, true); resize(); placeCam(); document.body.classList.add('ready'); requestAnimationFrame(frame); }
+  if (!BARE) buildShelf().then(() => loadShelf(SHELF.i, true));
+  applyLook(BARE ? 'Drums' : LOOKS.find(l => l.toLowerCase() === (q.get('look') || '').toLowerCase()) || P.look, true); resize(); placeCam(); document.body.classList.add('ready'); requestAnimationFrame(frame); }
 window.INSTR = { step(n = 60) { for (let i = 0; i < n; i++) { heroFrame(); heroView(); placeCam(); } renderer.render(scene, camera); placeLabels(); }, PLAY, HERO, heroPress, setHero, heroBuild, loadDrumMidi, startPlay, stopPlay, get P() { return P; }, camera, KIT, XY, view, applyLook, frameView, buildKit, hitPiece, hitBar, BARS, PIECES, STATE, BUF, ctx };
 </script>
 </body>

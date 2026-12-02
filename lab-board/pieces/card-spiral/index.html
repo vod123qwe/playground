@@ -100,9 +100,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // ---------- the settings; kept in the browser ----------
 const KEY = 'lab.card-spiral.v1';
-const DEF = { perTurn: 8, pitch: 2.5, radius: 3.2, spiral: .4, drift: .12, scroll: 1, scatter: .5, size: .85, float: .5, fronts: .55, depth: .65, sheen: .5, colours: 'playground', title: 'Go out and play', label: 'One card a day', words: true,
-  posX: 0, posY: 0, zoom: 1, tilt: 0, lean: 0, tx: 0, ty: .5, ts: 1,
-  scrollMode: 'turn', aberr: 0, dof: 0, turnBlur: 0, shade: 0, textLayer: 'front', textShadow: .35, intro: true };
+// (Jarek's base setup, 09.10)
+const DEF = { perTurn: 12, pitch: 2.3, radius: 2.95, spiral: .66, drift: .05, scroll: 1, scatter: 0, size: .77, float: .49, fronts: .58, depth: .84, sheen: .51, colours: 'playground', title: 'Go out and play', label: 'One card a day', words: false,
+  posX: 0, posY: 0, zoom: .91, tilt: 0, lean: 0, tx: -.0037, ty: .448, ts: 1,
+  scrollMode: 'turn', aberr: 0, dof: 0, turnBlur: 0, shade: 0, textLayer: 'inside', textShadow: .35, intro: true };
 // the looks: each sets the effects, the scroll and the place of the spiral (the rest stays yours)
 const LOOK_KEYS = ['scrollMode', 'aberr', 'dof', 'turnBlur', 'shade', 'posX', 'posY', 'zoom', 'tilt', 'lean', 'spiral', 'float'];
 const LOOKS = {
@@ -288,7 +289,7 @@ function playIntro() {
   if (BARE || reduce) return;
   introCard.clear(); const f = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: backs[1 % backs.length].map })), b = new THREE.Mesh(geo, portalMat);
   b.rotation.y = Math.PI; introCard.add(f, b);
-  pull(-1); pa = 0; introOn = true; introT = 0; fxRamp = 0; vel = 3.4; document.body.classList.add('intro'); }
+  pull(-1); pa = 0; introOn = true; introT = 0; fxRamp = 0; vel = 3.4; centerRow(3.4); document.body.classList.add('intro'); }
 function introStep(dt) {   // (returns false when it is over)
   introT += dt; const k = introT, ih = 2 * 10 * Math.tan(FOV / 2 * Math.PI / 180), s0 = ih * .28 / CARD_H;
   const flip = iease(clamp((k - .55) / .9, 0, 1)), grow = iease(clamp((k - 1.25) / 1.25, 0, 1));
@@ -354,7 +355,7 @@ function fit() {
   D = BARE ? (R + .5 * P.size) / (.55 * t * a) : Math.max(R + 5.2, R * (a < 1 ? .5 : .95) / (t * a) + R * .55) / P.zoom;   // (the board's box: the spiral about 55% of the width)
   //  (a tall view cuts the sides of the spiral, so the cards stay big)   // (a tall view cuts the sides of the spiral, so the cards stay big)
   const need = 2 * (D + R) * t * (1 + Math.abs(P.posY) * 2 + (P.scrollMode === 'exit' ? 2.4 : 0) + (Math.abs(P.tilt) + Math.abs(P.lean)) / 40) + CARD_H * P.size * 1.4;   // (moved, tilted or leaning: a longer spiral, so its ends stay out of sight)   // (from the bottom to the top of the view, at the far side, and a card more)
-  return Math.max(2, Math.ceil(need / P.pitch)); }
+  return Math.max(2, Math.ceil(need / P.pitch / 2) * 2); }   // (even: a row of the spiral crosses the front at mid height)
 function build() {
   for (const c of cards) group.remove(c.g); cards = []; turns = fit(); H = turns * P.pitch;
   const n = turns * P.perTurn, R = seeded(1234);
@@ -369,6 +370,9 @@ function place(c, t) {   // (the card's live place on the spiral, and its own dr
   va.set(R * Math.sin(th), y, R * Math.cos(th));
   const yaw = th + (c.flip > P.fronts ? Math.PI : 0) + Math.sin(t * qf(.42 * c.fq) + c.p1) * .16 * fl, pitch = Math.sin(t * qf(.33 * c.fq) + c.p2) * .09 * fl, roll = c.tilt * .26 * sc + Math.sin(t * qf(.29 * c.fq) + c.p1 * 1.3) * .05 * fl;
   eu.set(pitch, yaw, roll, 'YXZ'); qa.setFromEuler(eu); }
+// (start so that once the opening turn has run down, a row of cards crosses the front right at the middle of the view: a turn of
+// spin s moves the rows up by s / 2π of a gap; the throw v0 settles after about (v0 - drift) / 1.4 radians, of which 1 - spiral is spin)
+function centerRow(v0) { const extra = Math.max(0, v0 - P.drift) / 1.4 * (1 - P.spiral); spin = ((-extra % TAU) + TAU) % TAU; }
 function climb(d) { spin += d * (1 - P.spiral); phase += d * P.spiral / (TAU * turns); }   // (d radians of turn; spiral: the share of it that climbs)
 
 // ---------- a card drawn out: it comes to the front and faces you (a second click turns it over); the rest goes under a veil ----------
@@ -536,7 +540,7 @@ await Promise.all(['600 52px Geist', '500 24px Geist', '500 13px Geist', '500 21
 fontsIn = true; textures(); setMode(mode); build(); resize();
 if (BARE) {   // (the board's box: its state at time T0, turning at its own pace; the card in front then shows its face; the clip starts T0 earlier)
   vel = DEMO && !reduce ? TAU / LOOP : 0; spin = TAU / LOOP * T0; for (const c of cards) { place(c, T0); c.g.position.copy(va); } const f = front(); if (f >= 0) cards[f].flip = 0; }
-else { vel = 2.2; if (P.intro && !reduce) playIntro(); }   // (it comes in with a turn that settles; first the intro, if it is on)
+else { vel = 2.2; centerRow(2.2); if (P.intro && !reduce) playIntro(); }   // (it comes in with a turn that settles; first the intro, if it is on)
 { const names = Object.keys(LOOKS); $('nm').textContent = lookNow();
   LabUI.variants($('vars'), { prev: $('prev'), next: $('next'), name: $('nm'), onStep: d => { const i = names.indexOf(lookNow()); applyLook(names[((i < 0 ? 0 : i + d) + names.length) % names.length]); },
     items: () => names, current: () => lookNow(), onPick: n => applyLook(n) }); }
