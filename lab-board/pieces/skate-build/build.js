@@ -215,7 +215,7 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
   }
   const SHOP = [
     // (the desk stays our own oak: WoodenTable_03 is downloaded, but the drawn desk read better)
-    ["desk_lamp_arm_01", (o) => put(o, { x: -1.32, z: -0.19, ry: 3.02 })],
+    ["desk_lamp_arm_01", (o) => put(o, { x: -1.32, z: -0.19, ry: 3.02, y: TOP - 0.088 })],      /* the model's y 0 is the desk's surface: its mounting screw and knob (y -0.02..-0.088) go through the top and sit under it */
     ["potted_plant_02", (o) => { const g = new THREE.Group(); g.add(o); put(g, { x: 1.12, z: -0.28, s: 0.6, ry: 0.4 });
       const lv = o.getObjectByName("potted_plant_02_leaves"); if (lv) { lv.userData.r0 = lv.rotation.clone(); fernObj = lv; } return g; }, ["plantPrim"]],
     ["measuring_tape_01", (o) => put(o, { x: 1.26, z: 0.1, ry: 0.6 })],
@@ -229,15 +229,17 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
   ];
   function loadWorkshop() {
     if (shop) return; shop = new THREE.Group(); world.add(shop); const L = new GLTFLoader();
+    S.wsTotal = SHOP.length; S.wsDone = 0; const done = () => { S.wsDone++; };      /* the models; each scanned texture below adds itself */
     for (const [id, place, hide] of SHOP) L.load(id.startsWith("made/") ? `../../shared/skate-assets/workshop/${id}.glb` : `../../shared/skate-assets/workshop/${id}/${id}_1k.gltf`, (g) => {
       const o = g.scene; o.traverse((m) => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } });
       const size = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()); const r = place(o, size) || o; shop.add(r);
       r.userData.prop = true; r.userData.id = id; r.userData.homeP = r.position.clone(); r.userData.homeQ = r.quaternion.clone(); r.userData.homeP0 = r.position.clone(); r.userData.homeQ0 = r.quaternion.clone(); r.userData.baseY = r.position.y; S.focusables = null;
       if (id === "made/mug_set") { const bb = new THREE.Box3().setFromObject(r), c = bb.getCenter(new THREE.Vector3()); r.userData.steamOff = new THREE.Vector3(c.x - r.position.x, bb.max.y - r.position.y, c.z - r.position.z); mugProp = r; }
       if (hide) for (const n of hide) { const h = world.getObjectByName(n); if (h) h.visible = false; }
-    }, undefined, () => {});
+      done();
+    }, undefined, done);
     // scanned textures at their real size (2k): painted plaster on the wall (2 × 2 m a tile), oak planks on the desk (1.2 × 1.2 m)
-    const tl = new THREE.TextureLoader(), T = (dir, f, rep, srgb) => { const t = tl.load(`../../shared/skate-assets/workshop/${dir}/${f}.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; };
+    const tl = new THREE.TextureLoader(), T = (dir, f, rep, srgb) => { S.wsTotal++; const t = tl.load(`../../shared/skate-assets/workshop/${dir}/${f}.jpg`, done, undefined, done); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; };
     const wallM = world.getObjectByName("wall").material, wr = [9 / 2, 2.6 / 2];
     wallM.map = T("painted_plaster_wall_2k", "Diffuse", wr, true); wallM.normalMap = T("painted_plaster_wall_2k", "nor_gl", wr); wallM.roughnessMap = T("painted_plaster_wall_2k", "Rough", wr);
     wallM.roughness = 1; wallM.color.set("#fff3e4"); wallM.normalScale.set(1, 1); wallM.needsUpdate = true;
@@ -368,7 +370,8 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
   function makeItem(kind, parts, pivot, extra = {}) { const it = { kind, parts, pivot: pivot.clone(), cur: pose(), goal: pose(), mount: null, lift: 0, tilt: new THREE.Vector3(), ...extra }; items.push(it); return it; }
   const setPose = (o, p, q) => { o.p.copy(p); o.q.copy(q); };
   const DZ = MAT.z - 0.05;                           // where the deck lies on the mat
-  const deckPose = (state) => { const r = deckPose0(state); r.q.premultiply(qAxis(Y, S.deckYaw || 0)); return r; };
+  const deckPose = (state) => { const r = deckPose0(state); r.q.premultiply(qAxis(Y, S.deckYaw || 0));
+    if (S.deckOff) { r.p.x += S.deckOff.x; r.p.z += S.deckOff.y; } r.p.y += 0.022 * (S.deckLiftK || 0); return r; };      /* nudged by hand; lifted while held */
   const deckPose0 = (state) => {
     if (state === "over") return { p: new THREE.Vector3(MAT.x, TOP + P.deckBox.max.y + 0.0025, DZ), q: qAxis(X, Math.PI) };
     return resting();       /* grip up: it rests on whatever is under each end (wheels, a bare truck, or the tail itself) and leans accordingly */
@@ -389,7 +392,7 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
   const truckRest = (T) => P.tBox[T].max.y - P.C[T].y;
   const inTray = (side) => new THREE.Vector3(TRAY.x + (side < 0 ? -1 : 1) * TRAY.w / 4 + (rnd() - 0.5) * 0.06, 0, TRAY.z + (rnd() - 0.5) * 0.08);
   function layout() {
-    items.length = 0; deckState = "up"; flip = null; S.tool = false; seed = 11; S.deckYaw = 0;
+    items.length = 0; deckState = "up"; flip = null; S.tool = false; seed = 11; S.deckYaw = 0; S.deckOff = new THREE.Vector2(); S.deckLift = 0; S.deckLiftK = 0;
     deckItem = makeItem("deck", P.deck, new THREE.Vector3()); const dp = deckPose("up"); setPose(deckItem.cur, dp.p, dp.q); setPose(deckItem.goal, dp.p, dp.q);
     // the trucks in front on the mat, baseplates down; one of them turned
     const tp = { F: new THREE.Vector3(0.22, 0, MAT.z + 0.2), B: new THREE.Vector3(-0.22, 0, MAT.z + 0.2) }, yaw0 = { F: 0, B: Math.PI / 2 };
@@ -864,7 +867,7 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
     const hits = ray.intersectObjects([...objs, ...tool.children], false); if (!hits.length) return null;
     const hit = hits.find((h) => !deckItem.parts.some((p) => p.obj === h.object)) || hits[0];     // a part on (or over) the deck wins over the deck
     if (tool.children.includes(hit.object)) return { tool: true };
-    const it = items.find((x) => x.parts.some((p) => p.obj === hit.object)); return it ? { item: it } : null;
+    const it = items.find((x) => x.parts.some((p) => p.obj === hit.object)), pt = it && it.parts.find((p) => p.obj === hit.object); return it ? { item: it, key: pt && pt.key } : null;
   }
   const turnIt = (it, s) => { if (it.kind === "truck") it.yaw += s * Math.PI / 12; else it.ry = (it.ry || 0) + s * Math.PI / 12; };
   const turnProp = (o, s) => { o.userData.homeQ.premultiply(qAxis(Y, s * Math.PI / 12)); };
@@ -890,16 +893,76 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
     thumbR.r.setClearColor(0, 0); thumbR.r.render(thumbR.scene, thumbR.cam); const url = thumbR.r.domElement.toDataURL("image/png");
     thumbR.scene.remove(grp); m.material.dispose(); return (thumbCache[key] = url);
   }
+  // ================= the deck's graphic: a gallery of all the drawn ones (by category), your own image placed on the board =================
+  const ICON = {
+    grid: "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#1d1d1b' stroke-width='1.6'><rect x='4' y='4' width='6.5' height='6.5' rx='1.5'/><rect x='13.5' y='4' width='6.5' height='6.5' rx='1.5'/><rect x='4' y='13.5' width='6.5' height='6.5' rx='1.5'/><rect x='13.5' y='13.5' width='6.5' height='6.5' rx='1.5'/></svg>").replace(/'/g, "%27"),
+    up: "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#1d1d1b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15'/></svg>").replace(/'/g, "%27"),
+  };
+  const gal = document.createElement("div"); gal.className = "bgal"; gal.setAttribute("role", "dialog"); gal.setAttribute("aria-label", "Deck graphics"); sheet.appendChild(gal);
+  let galCat = "All";
+  function galOpen() {
+    const C = getConf(); if (!C || !C.graphicList) return; const L = C.graphicList();
+    const tabs = ["All", ...L.cats].map((c) => `<button type="button" class="bg-tab${c === galCat ? " on" : ""}" data-cat="${c}">${c}</button>`).join("");
+    const items = L.list.filter((x) => galCat === "All" || x.cat === galCat);
+    const tile = (id, name, img, extra = "") => `<button type="button" class="bg-it${id === L.now ? " on" : ""}${extra}" data-id="${id}" title="${name}"><span class="bg-pic"${img ? ` style="--im:url(${img})"` : ""}></span><b>${name}</b></button>`;
+    gal.innerHTML = `<div class="bg-card"><header><b>Deck graphic</b><span>The underside of the board · it changes as you pick</span><button type="button" class="bg-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+      <nav class="bg-tabs">${tabs}</nav>
+      <div class="bg-grid">${tile("__upload", "Upload your image", ICON.up, " up")}${L.upload ? tile("upload", "Your image", C.graphicThumb("upload")) : ""}${items.map((x) => tile(x.id, x.name, C.graphicThumb(x.id))).join("")}</div></div>`;
+    gal.classList.add("on");
+    gal.querySelector(".bg-x").onclick = galClose;
+    gal.querySelectorAll(".bg-tab").forEach((b) => (b.onclick = () => { galCat = b.dataset.cat; galOpen(); }));
+    gal.querySelectorAll(".bg-it").forEach((b) => (b.onclick = () => {
+      const id = b.dataset.id; if (id === "__upload") { galClose(); pickImage(); return; }
+      C.choose("deck", "graphic", id); gal.querySelectorAll(".bg-it").forEach((x) => x.classList.toggle("on", x === b)); setMsg(`Graphic · ${b.title}`, "ok");
+    }));
+  }
+  function galClose() { gal.classList.remove("on"); }
+  function gfxStep(k) {
+    const C = getConf(); if (!C || !C.graphicList) return; const L = C.graphicList(), ids = [...(L.upload ? ["upload"] : []), ...L.list.map((x) => x.id)];
+    const i = Math.max(0, ids.indexOf(L.now)), j = (i + k + ids.length * 4) % ids.length, id = ids[j];
+    C.choose("deck", "graphic", id); const nm = id === "upload" ? "Your image" : (L.list.find((x) => x.id === id) || {}).name; setMsg(`Graphic · ${nm} · ${j + 1}/${ids.length}`, "ok");
+  }
+  gal.addEventListener("pointerdown", (e) => { if (e.target === gal) galClose(); });
+  // your own image: chosen from this computer (it stays in this browser), then placed on the underside, held up to the eye
+  const fileIn = document.createElement("input"); fileIn.type = "file"; fileIn.accept = "image/*"; fileIn.hidden = true; sheet.appendChild(fileIn);
+  function pickImage() { fileIn.value = ""; fileIn.click(); }
+  fileIn.onchange = () => { const f = fileIn.files && fileIn.files[0]; if (!f) return; const im = new Image(); im.onload = () => placeStart(im); im.src = URL.createObjectURL(f); };
+  const placeBar = document.createElement("div"); placeBar.className = "bplace"; sheet.appendChild(placeBar);
+  placeBar.innerHTML = `<span>Drag to move · wheel to scale · Q E or Shift+wheel to turn</span><button type="button" data-p="fit">Fit</button><button type="button" data-p="cancel">Cancel</button><button type="button" class="pri" data-p="done">Done</button>`;
+  function placeStart(img) {
+    const C = getConf(); if (!C || !C.placeImage) return; galClose(); versClose(); drag = null; S.tool = false; S.knife = false;
+    // the deck held up, underside to the eye, turned so the print reads upright
+    const cam = getCam(), rt = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), toCam = new THREE.Vector3(0, 0, 1).applyQuaternion(cam.quaternion);
+    const y = toCam.clone().negate(), x = rt.clone().negate(), z = new THREE.Vector3().crossVectors(x, y).normalize(); x.crossVectors(y, z).normalize();
+    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+    const asp = Math.min(1.6, Math.max(0.6, pad.clientWidth / Math.max(1, pad.clientHeight))), d = clamp((0.86 * 1.1) / (2 * Math.tan(THREE.MathUtils.degToRad(15)) * asp), 0.16, 1.4);
+    S.insp = { it: deckItem, back: null, d, dMin: d * 0.6, dMax: d * 1.6, size: 0.86, q, rot: null };
+    S.place = { P: C.placeImage(img), last: null };
+    placeBar.classList.add("on"); setMsg("Place your image on the underside", "ok"); setCur("grab");
+  }
+  function placeEnd(ok) { if (!S.place) return; if (ok) S.place.P.commit(); else S.place.P.cancel(); S.place = null; S.insp = null; placeBar.classList.remove("on"); setCur("base"); setMsg(ok ? "Your image is on the deck" : "Back to the graphic it had", ok ? "ok" : undefined); steps(); }
+  placeBar.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (!b || !S.place) return; if (b.dataset.p === "fit") S.place.P.draw({ x: 0, y: 0, s: 1, r: 0 }); else placeEnd(b.dataset.p === "done"); });
+  // the print's axes on the screen (from the deck as it is held): a drag moves the image along them, so it follows the hand
+  function placeAxes() { const P0 = deckItem.cur.p, qd = deckItem.cur.q, a = screenOf(P0), bx = screenOf(new THREE.Vector3(0.4, 0, 0).applyQuaternion(qd).add(P0)), bz = screenOf(new THREE.Vector3(0, 0, 0.105).applyQuaternion(qd).add(P0));
+    return { ux: { x: (bx.x - a.x) / 0.5, y: (bx.y - a.y) / 0.5 }, uz: { x: (bz.x - a.x) / 0.5, y: (bz.y - a.y) / 0.5 } }; }      /* screen px per half print */
+  function placeMove(dx, dy) { const { ux, uz } = placeAxes(), st = S.place.P.get(), sx = PRINT_X, sz = PRINT_Z;
+    const lx = ux.x * ux.x + ux.y * ux.y, lz = uz.x * uz.x + uz.y * uz.y;
+    S.place.P.draw({ x: st.x + sx * (dx * ux.x + dy * ux.y) / Math.max(1, lx) * 0.5, y: st.y + sz * (dx * uz.x + dy * uz.y) / Math.max(1, lz) * 0.5 }); }
+  const PRINT_X = 1, PRINT_Z = 1;     /* which way the print runs on the deck (checked on the board: the image follows the hand) */
+  addEventListener("keydown", (e) => { if (!S.place) return; if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); placeEnd(false); return; }
+    if (e.key === "Enter") { e.preventDefault(); placeEnd(true); return; }
+    if (/^[qe]$/i.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); const st = S.place.P.get(); S.place.P.draw({ r: st.r + (e.key.toLowerCase() === "q" ? -1 : 1) * (Math.PI / 36) }); } }, true);
   function versOpen(e, what) {
     // what: a part (its kind decides the ring; a loose bushing has its own) or a kind
     const kind = typeof what === "string" ? what : what.kind === "tpart" ? (what.sub === "bushing" ? (what.hard ? "spare" : "bushing") : null) : what.kind;
     if (kind === "spare") { setMsg(`A spare: ${what.hard === "81A" ? "81A · Soft" : "94A · Hard"}`); return; }
     const C = getConf && getConf(), o = kind && C && C.options && C.options(kind);
     if (!o || !o.list.length) { setMsg("This part comes in one version"); return; }
+    if (o.gfx) o.preview = "gfx";
     const r = sheet.getBoundingClientRect(), n = o.list.length, R = o.preview ? (n > 6 ? 96 : 84) : n > 6 ? 74 : 62;
     vw.style.left = e.clientX - r.left + "px"; vw.style.top = e.clientY - r.top + "px";
     vw.innerHTML = (o.preview ? "" : `<b class="bv-t">${o.title}</b>`) + o.list.map((it, i) => { const a = -Math.PI / 2 + (i / n) * TAU;
-      return `<button type="button" role="menuitem" class="bv-s${String(it.v) === String(o.now) ? " on" : ""}" data-i="${i}" style="--x:${(Math.cos(a) * R).toFixed(1)}px;--y:${(Math.sin(a) * R).toFixed(1)}px;--c:${it.c}${o.preview ? `;--im:url(${thumb(o.preview, it.c)})` : ""}" aria-label="${it.name}" title="${it.name}"><i></i>${o.preview ? `<em class="bd">${it.badge || it.name}</em>` : `<span>${it.name}</span>`}</button>`; }).join("");
+      return `<button type="button" role="menuitem" class="bv-s${String(it.v) === String(o.now) ? " on" : ""}" data-i="${i}" style="--x:${(Math.cos(a) * R).toFixed(1)}px;--y:${(Math.sin(a) * R).toFixed(1)}px;--c:${it.c || "#ddd"}${o.preview ? `;--im:url(${o.gfx ? (it.img || ICON[it.icon] || "") : thumb(o.preview, it.c)})` : ""}" aria-label="${it.name}" title="${it.name}"><i></i>${o.preview ? `<em class="bd">${it.badge || it.name}</em>` : `<span>${it.name}</span>`}</button>`; }).join("");
     vw.querySelectorAll(".bv-s").forEach((bt, i) => { bt.style.setProperty("--d", `${i * 38}ms`); bt.style.setProperty("--do", `${(n - 1 - i) * 26}ms`); });
     vw.classList.toggle("prev", !!o.preview); if (o.preview) vw.querySelectorAll(".bv-s").forEach((bt) => bt.classList.add("img"));
     vw.querySelectorAll(".bv-s").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); versPick(+b.dataset.i); }; });
@@ -910,7 +973,9 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
     V.hi = Math.hypot(dx, dy) < 24 ? -1 : (Math.round(((Math.atan2(dy, dx) + Math.PI / 2) / TAU) * V.n) % V.n + V.n) % V.n;
     vw.querySelectorAll(".bv-s").forEach((b, i) => b.classList.toggle("hi", i === V.hi));
   }
-  function versPick(i) { if (!V) return; const it = V.o.list[i], C = getConf(); for (const [g, k] of V.o.keys) C.choose(g, k, it.v); setMsg(`${V.o.title} · ${it.name}`, "ok"); versClose(); setTimeout(steps, 1400); }
+  function versPick(i) { if (!V) return; const it = V.o.list[i], C = getConf();
+    if (it.v === "__all") { versClose(); galOpen(); return; }
+    if (it.v === "__upload") { versClose(); pickImage(); return; } for (const [g, k] of V.o.keys) C.choose(g, k, it.v); setMsg(`${V.o.title} · ${it.name}`, "ok"); versClose(); setTimeout(steps, 1400); }
   pad.addEventListener("contextmenu", (e) => e.preventDefault());
   vw.addEventListener("contextmenu", (e) => e.preventDefault());
   addEventListener("keydown", (e) => {
@@ -930,9 +995,12 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
   let drag = null;
   pad.addEventListener("pointerdown", (e) => {
     if (!S.active) return; e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (_) {}
+    if (S.place) { S.place.last = { x: e.clientX, y: e.clientY }; setCur("hold"); return; }
     if (V) { versClose(); if (e.button !== 2) return; }
     if (e.button === 2 && S.tool && !drag) { S.tool = false; steps(); return; }
-    if (e.button === 2) { if (S.insp) { if (S.insp.it) versOpen(e, S.insp.it); return; } if (drag) { if (drag.kind === "move") versOpen(e, drag.it); return; } const hv = pickAt(e); if (hv && hv.item) versOpen(e, hv.item); return; }
+    if (e.button === 2 && !drag && ((S.insp && S.insp.it === deckItem) || (!S.insp && (() => { const hv = pickAt(e); return hv && hv.item === deckItem; })()))) {
+      drag = { kind: "gswipe", x0: e.clientX, y0: e.clientY, acc: 0, moved: false, ev: { clientX: e.clientX, clientY: e.clientY } }; setCur("hold"); return; }      /* swipe = next graphic, a click = the ring */
+    if (e.button === 2) { if (S.insp) { if (S.insp.it) versOpen(e, S.insp.it); return; } if (drag) { if (drag.kind === "move") versOpen(e, drag.it); return; } const hv = pickAt(e); if (hv && hv.item) versOpen(e, hv.item.kind === "truck" && ["baseplate", "kingpin", "pivot_cup", "riser"].includes(hv.key) ? "baseplate" : hv.item); return; }      /* on a truck: the baseplate end changes the baseplate, the hanger end the hanger */
     if (S.insp) { S.insp.rot = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false }; setCur("hold"); return; }
     if (e.button === 0 && gripPointerDown(e)) return;
     const h = pickAt(e), prop = h ? null : propAt(e);
@@ -945,6 +1013,9 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
     if (!h) { drag = null; return; }
     if (h.tool) { if (G.stage === "smooth") { G.stage = "score"; G.score.visible = true; S.tool = true; if (S.card) cardDown(null); advance(); return; }
       { S.tool = !S.tool; if (S.tool) { S.knife = false; if (S.card) cardDown(null); } steps(); } return; }
+    if (h.item === deckItem && !flip && !S.tool && !S.knife && !S.card && !trimOn()) {      // the deck itself: hold it and move it a little, the wheel turns it
+      toNdc(e); ray.setFromCamera(ndc, getCam()); const p0 = onPlane(TOP + 0.03); if (!p0) return;
+      drag = { kind: "deck", x0: e.clientX, y0: e.clientY, moved: false, p0, off0: (S.deckOff || new THREE.Vector2()).clone() }; S.deckLift = 1; setCur("hold"); return; }
     const it = h.item; if (S.step === "done") return;
     if (S.tool && it.kind === "truck" && !it.mount && !it.open) { const sc = screenOf(atTruck(it, kpNut(it))); drag = { kind: "loosen", it, cx: sc.x, cy: sc.y, last: null, turns: 0 }; setMsg("Undo the kingpin nut"); return; }
     if ((it.kind === "nut" || it.kind === "axlenut" || (it.kind === "tpart" && it.sub === "nut")) && it.mount) { const sc = screenOf(it.cur.p); drag = { kind: "screw", it, cx: sc.x, cy: sc.y, last: null }; return; }
@@ -970,6 +1041,8 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
     setMsg(held === deckItem ? "Turn it: drag · set it down at that angle: a click (upside down turns it over)" : "Turn it: drag · nearer: the wheel · put it back: a click"); setCur("base");
   });
   pad.addEventListener("wheel", (e) => { if (!S.active) return; e.preventDefault(); if (V) return;
+    if (S.place) { const st = S.place.P.get(); if (e.shiftKey) S.place.P.draw({ r: st.r + Math.sign(e.deltaY || e.deltaX) * (Math.PI / 72) }); else S.place.P.draw({ s: clamp(st.s * Math.exp(-e.deltaY * 0.0012), 0.15, 6) }); return; }
+    if (drag && drag.kind === "deck") { S.deckYaw = (S.deckYaw || 0) + Math.sign(e.deltaY) * THREE.MathUtils.degToRad(Math.min(8, 2 + Math.abs(e.deltaY) * 0.03)); drag.moved = true; return; }      /* a few degrees a notch */
     if (drag && (drag.kind === "move" || drag.kind === "prop")) { S.wAcc = (S.wAcc || 0) + e.deltaY; while (Math.abs(S.wAcc) >= 50) { const sg = Math.sign(S.wAcc); turnHeld(sg); S.wAcc -= sg * 50; } return; }
     if (S.insp) { S.insp.d = clamp(S.insp.d * Math.exp(e.deltaY * 0.0012), S.insp.dMin, S.insp.dMax); return; } zoomAt(e, clamp(S.zoom * Math.exp(e.deltaY * 0.0012), 0.22, 1.9)); }, { passive: false });
   // the wheel zooms toward what is under the pointer (the desk point there stays put); zooming back out drifts home to the middle
@@ -986,6 +1059,9 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
   pad.addEventListener("pointermove", (e) => {
     if (!S.active) return;
     if (V) { versHi(e); return; }
+    if (drag && drag.kind === "gswipe") { const dx = e.clientX - drag.x0; if (Math.abs(dx) > 8 || Math.abs(e.clientY - drag.y0) > 8) drag.moved = true;
+      const n = Math.trunc(dx / 70) - drag.acc; if (n) { drag.acc += n; gfxStep(-Math.sign(n) * Math.min(3, Math.abs(n))); } return; }
+    if (S.place) { if (S.place.last) { placeMove(e.clientX - S.place.last.x, e.clientY - S.place.last.y); S.place.last = { x: e.clientX, y: e.clientY }; } return; }
     if (e.button === 2 && drag && drag.kind === "move") { versOpen(e, drag.it); return; }
     if (!(drag && (drag.kind === "screw" || drag.kind === "flip")) && !trimOn()) { const r = pad.getBoundingClientRect(); S.look.set((e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5); }
     // the focus: on whatever is under the pointer (its distance along the view)
@@ -1008,6 +1084,9 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
     if (drag.kind === "prop") { if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) drag.moved = true; if (!drag.moved) return;
       toNdc(e); ray.setFromCamera(ndc, getCam()); const p = onPlane(TOP + 0.05); if (!p) return; const u = drag.o.userData;
       u.homeP.set(clamp(p.x + drag.ox, -1.5, 1.5), u.baseY + 0.05, clamp(p.z + drag.oz, -0.44, 0.7)); return; }
+    if (drag.kind === "deck") { if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) drag.moved = true; if (!drag.moved) return;
+      toNdc(e); ray.setFromCamera(ndc, getCam()); const p = onPlane(TOP + 0.03); if (!p) return;
+      S.deckOff.set(clamp(drag.off0.x + p.x - drag.p0.x, -0.32, 0.32), clamp(drag.off0.y + p.z - drag.p0.z, -0.2, 0.16)); return; }      /* a little, not off the mat */
     if (drag.kind === "sheet") { gripMove(e); return; }
     if (drag.kind === "grip") { gripWork(e, drag); return; }
     if (drag.kind === "loosen") {
@@ -1080,10 +1159,13 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
     if (deckState !== was) advance(); else steps();
   }
   const up = (e) => {
+    if (drag && drag.kind === "gswipe") { const d = drag; drag = null; setCur("base"); if (!d.moved) versOpen(d.ev, deckItem); return; }
+    if (S.place) { S.place.last = null; setCur("grab"); return; }
     if (S.hold) { clearTimeout(S.hold.t); S.hold = null; }
     if (V) { if (e.button === 2) { if (V.hi >= 0) versPick(V.hi); return; } if (drag) versClose(); else return; }      /* letting go of a carried part closes the ring and puts the part down */
     if (S.insp) { if (S.insp.rot && !S.insp.rot.moved) { if (S.insp.it && S.insp.back) S.insp.it.goal.p.copy(S.insp.back); if (S.insp.it === deckItem) setDeckDown(S.insp.q); S.insp = null; steps(); } else if (S.insp) S.insp.rot = null; setCur("base"); return; }
     if (!drag) return; const d = drag; drag = null; setCur("base");
+    if (d.kind === "deck") { S.deckLift = 0; if (!d.moved && S.step === "flip") { deckState = "over"; flip = { t: 0, to: "over" }; } return; }      /* put down where it is (a tap at the turn-over step still turns it) */
     if (d.kind === "sheet") { gripUp(d); return; }
     if (d.kind === "grip") { G.focusW = null; steps(); return; }
     if (d.kind === "prop") { d.o.userData.homeP.y = d.o.userData.baseY;
@@ -1112,7 +1194,7 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
   // ------------------------------------------------------------------ each frame (after the app has placed the parts): put them where the build has them
   const _p = new THREE.Vector3(), _q = new THREE.Quaternion();
   function update(dt) {
-    if (!S.active || !P) return; S.t += dt;
+    if (!S.active || !P) return; S.t += dt; S.deckLiftK = (S.deckLiftK || 0) + ((S.deckLift || 0) - (S.deckLiftK || 0)) * (1 - Math.exp(-dt * 12));
     // turning the deck over (and at the end onto its wheels): it lifts, rolls over in the air, settles
     if (flip) {
       flip.t = Math.min(1, flip.t + dt / 1.0); const k = flip.t, e = k * k * (3 - 2 * k), a = flip.from || (flip.from = { p: deckItem.cur.p.clone(), q: deckItem.cur.q.clone() }), b = deckPose(flip.to);
@@ -1134,7 +1216,7 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
         if (o.position.distanceToSquared(o.userData.homeP) > 1e-9 || Math.abs(o.quaternion.dot(o.userData.homeQ)) < 0.9999995) S.moving = true;
         o.position.lerp(o.userData.homeP, 1 - Math.exp(-dt * 8)); o.quaternion.slerp(o.userData.homeQ, 1 - Math.exp(-dt * 8)); } }
     if (insp && insp.it) { insp.it.goal.p.copy(inspAt); insp.it.goal.q.copy(inspQ); }
-    for (const it of items) {
+    for (const it of (items[0] === deckItem ? items : [deckItem, ...items.filter((x) => x !== deckItem)])) {      /* the deck first: what is mounted on it follows where it is now */
       if (insp && insp.it === it) { it.cur.p.lerp(it.goal.p, 1 - Math.exp(-dt * 10)); it.cur.q.slerp(it.goal.q, 1 - Math.exp(-dt * 10)); for (const part of it.parts) { const A = part.A; _p.copy(A.p).sub(it.pivot).applyQuaternion(it.cur.q).add(it.cur.p); _q.copy(it.cur.q).multiply(A.q); part.obj.position.copy(_p).applyMatrix4(A.parInv); part.obj.quaternion.copy(A.parQi).multiply(_q); } continue; }
       if ((it.kind === "wheel" || (it.kind === "tpart" && it.sub !== "nut")) && it.mount && it.s > 0) it.s = Math.max(0, it.s - dt / 0.35);       // it slides on along the axle
       if (it.mount) mountedGoal(it, it.goal);
@@ -1146,7 +1228,7 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
         it.goal.p.y = (it.kind === "truck" ? TOP + truckRest(it.T) : it.loose.y) + (it.lift ? 0.07 : S.hover === it && !drag ? 0.008 : 0);
         if (it.lift && it.snapY != null) it.goal.p.y = Math.max(it.goal.p.y, it.snapY);
       }
-      const snap = it === deckItem && flip;
+      const snap = (it === deckItem && flip) || (it.mount && !(it.s > 0) && it !== deckItem && ((drag && drag.kind === "deck") || (S.deckLiftK || 0) > 0.01));      /* while the deck is carried, what is mounted on it sits on it exactly (no lag) */
       if (it.cur.p.distanceToSquared(it.goal.p) > 1e-9 || Math.abs(it.cur.q.dot(it.goal.q)) < 0.9999995) S.moving = true;
       it.cur.p.lerp(it.goal.p, snap ? 1 : k); it.cur.q.slerp(it.goal.q, snap ? 1 : k);
       for (const part of it.parts) { const A = part.A; _p.copy(A.p).sub(it.pivot).applyQuaternion(it.cur.q).add(it.cur.p); _q.copy(it.cur.q).multiply(A.q); part.obj.position.copy(_p).applyMatrix4(A.parInv); part.obj.quaternion.copy(A.parQi).multiply(_q); }
@@ -1239,6 +1321,7 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
   return { get active() { return S.active; }, enter, exit, update, floorY: TOP - 0.75, preload: () => loadWorkshop(),
     setTier: (t) => applyTier(t), dofAmount: () => (S.tierCfg && !S.tierCfg.dof ? 0 : S.insp ? 0.6 : 0.5 * (1 - clamp((S.zoom - 0.3) / 0.3))),      /* only when really close (or a thing is held up to the eye) */
     dofRange: () => (S.insp ? Math.max(0.09, S.insp.size * 0.6) : 0.14 + 0.12 * S.zoom),        /* a wide sharp zone round the focus, a gentle fall-off */ focusDist: () => { if (S.insp) return S.insp.d; if (S.focusT == null) return null; S.focusS = S.focusS == null ? S.focusT : S.focusS + (S.focusT - S.focusS) * 0.18; return S.focusS; },
+    loadK: () => (S.wsTotal ? Math.min(1, S.wsDone / S.wsTotal) : 0),      /* the workshop's own loading, 0..1 */
     test: { drag: () => drag, V: () => V, G: () => G, pick: (x, y) => { const h = pickAt({ clientX: x, clientY: y }); return h ? (h.tool ? "tool" : h.item.kind + (h.item.mount ? "*" : "")) : null; }, S, items: () => items, P: () => P, deck: () => deckItem,
       trucks: () => trucksI, bolts: () => boltI, nuts: () => nutI, wheels: () => wheelI, axle: () => axleI, screenOf } };
 }

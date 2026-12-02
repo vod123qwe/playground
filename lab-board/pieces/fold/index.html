@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fold · lab</title>
+<meta name="theme-color" content="#eeede9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=21">
+<style>
+  /* Fold the laundry: a T-shirt or a pair of jeans lies on the table; grab the fabric anywhere and pull, and it folds over along the
+     line halfway between where you took it and where your hand is, rolling softly at the crease like real cloth. Folds stack in
+     layers; near the neat shop fold (sides in, then in half) the line clicks onto a guide. Ctrl+Z unfolds the last fold. */
+  :root { --bg: #eeede9; --ink: #141414; --muted: rgba(20,20,20,.5); --ease: cubic-bezier(.22,.61,.36,1); --page: #fff; --boxbg: #eeede9; --morph: .55s cubic-bezier(.3,1.12,.4,1); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--lab-font); overflow: hidden; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+  body.tuning { background: var(--page); }
+  .stage { position: fixed; inset: 0; overflow: hidden; background: var(--bg); transition: inset var(--morph), border-radius var(--morph); touch-action: none; cursor: grab; }
+  .stage.over { cursor: grab; } .stage.dragging { cursor: grabbing; } .stage.off { cursor: default; }
+  body.tuning .stage { background: var(--boxbg); border-radius: 26px; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; pointer-events: none; transition: opacity .4s; } body.ready .loading { opacity: 0; }
+  .back, .tune { position: fixed; top: 16px; z-index: 6; transition: top var(--morph), left var(--morph); }
+  body.tuning .back { top: 30px; left: 30px; }
+  .back { left: 16px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px; background: #fff; color: #1b1c20; }
+  .back:hover { translate: -2px 0; } .back svg { width: 20px; height: 20px; }
+  .tune { right: 16px; display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 20px 0 16px; border: 0; border-radius: 999px; background: #fff; color: #1b1c20; font: 600 14px var(--lab-font); cursor: pointer; transition: transform .2s var(--ease), opacity .3s; }
+  .tune:hover { transform: translateY(-1px); } .tune svg { width: 19px; height: 19px; } body.tuning .tune { opacity: 0; pointer-events: none; }
+  .hint { position: fixed; left: 50%; top: 30px; z-index: 3; transform: translateX(-50%); margin: 0; color: var(--muted); font-size: 13px; pointer-events: none; white-space: nowrap; transition: left var(--morph), opacity .4s; }
+  .dock { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 4; transform: translateX(-50%); transition: left var(--morph), bottom var(--morph); }
+  .tools { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 4; transform: translateX(-50%); display: flex; gap: 8px; transition: left var(--morph); }
+  .tb { display: flex; align-items: center; gap: 2px; height: 46px; padding: 4px; border-radius: 999px; background: #fff; font: 600 13px var(--lab-font); }
+  .tb button { height: 38px; min-width: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: rgba(20,20,20,.62); font: inherit; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
+  .tb button:hover { color: #1b1c20; background: rgba(20,20,20,.05); } .tb button:disabled { opacity: .35; cursor: default; background: transparent; }
+  .tb button.on { background: #1b1c20; color: #fff; }
+  body.bare .back, body.bare .tune, body.bare .dock, body.bare .tools, body.bare .panel, body.bare .hint, body.bare .loading { display: none !important; }
+  /* the panel: a card beside the stage (lab-ui soft) */
+  .panel { position: fixed; top: 16px; right: 16px; bottom: 16px; width: 340px; z-index: 5; display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; padding: 0 20px; --ui-pad: 20px;
+    font-family: var(--lab-font); border-radius: 26px; border: 1px solid var(--ui-card-line, rgba(20,20,20,.08)); opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
+  body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
+  .panel::-webkit-scrollbar { width: 0; }
+  .ph { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 -20px; padding: 22px 20px 12px; background: var(--ui-bg); }
+  .ph h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; } .ph p { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ui-muted); }
+  .pc { flex: none; width: 32px; height: 32px; margin: -4px -6px 0 0; display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent; color: var(--ui-ink); cursor: pointer; } .pc:hover { background: var(--ui-field); } .pc svg { width: 18px; height: 18px; }
+  .lab-ui { font-family: var(--lab-font); }
+  @media (min-width: 761px) { body.tuning .stage { inset: 16px 368px 16px 16px; } body.tuning .hint, body.tuning .dock, body.tuning .tools { left: calc(50% - 176px); } }
+  @media (max-width: 760px) { .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); }
+    body.tuning .panel { translate: 0 0; } body.tuning .stage { inset: 8px 8px calc(56vh + 16px) 8px; border-radius: 22px; } body.tuning .hint, body.tuning .dock, body.tuning .tools { display: none; }
+    .hint { top: 76px; font-size: 12px; } }
+</style>
+</head>
+<body>
+<a class="back" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+<button class="tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
+<main class="stage" id="stage" aria-label="A garment on a table: drag the fabric to fold it"></main>
+<p class="loading" id="loading">Laying it out…</p>
+<p class="hint" id="hint">Grab the fabric and fold it · Ctrl+Z unfolds</p>
+<div class="tools" id="tools"><div class="tb">
+  <button type="button" id="bUndo">Undo</button><button type="button" id="bReset">Unfold</button><button type="button" id="bAuto">Fold it for me</button>
+</div></div>
+<div class="dock" id="dock"><div class="vars" id="vars" role="group" aria-label="Garments">
+  <button id="prev" type="button" aria-label="Previous garment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <span class="vn" id="nm" aria-live="polite">T-shirt</span>
+  <button id="next" type="button" aria-label="Next garment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</div></div>
+<aside class="panel lab-ui soft" id="panel" aria-label="Customize the fabric"></aside>
+<script src="../../shared/lab-ui.js?v=20"></script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// ---------- the settings; kept in the browser ----------
+const KEY = 'lab.fold.v1';
+const DEF = { garment: 'tshirt', shirt: 'sage', print: 'logo', wash: 'indigo', stiff: 55, settle: 50, soft: .5, guides: true, snap: true };
+const q = new URLSearchParams(location.search), THUMB = q.has('thumb');
+let P = (() => { const p = { ...DEF }; try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k in DEF) if (typeof o[k] === typeof DEF[k]) p[k] = o[k]; } catch { } return p; })();
+if (THUMB) { P = { ...DEF }; document.body.classList.add('bare'); }
+const save = () => { if (THUMB) return; try { const d = {}; for (const k in P) if (P[k] !== DEF[k]) d[k] = P[k]; localStorage.setItem(KEY, JSON.stringify(d)); } catch { } };
+const $ = id => document.getElementById(id), stage = $('stage');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+
+// ---------- the garments: a silhouette (metres, collar up), the fabric, and the neat shop fold as guide lines
+// (a guide: a point on the line and the side that folds over, n pointing at it) ----------
+const SHIRTS = { chalk: ['#ecebe5', 'Chalk'], black: ['#2b2b2e', 'Black'], sage: ['#a6b098', 'Sage'], clay: ['#c98b6a', 'Clay'], navy: ['#2e3b55', 'Navy'] };
+const WASHES = { indigo: ['#304b73', 'Indigo'], light: ['#7f9fc6', 'Light'], black: ['#2c2d31', 'Black'] };
+const GARMENTS = {
+  tshirt: { name: 'T-shirt', W: .9, H: .74, thick: .0045, rough: .93, sheen: .85, knit: 'jersey', knitSize: .022,
+    outline(c) { c.m(.088, .332); c.l(.205, .305); c.l(.405, .172); c.l(.338, .080); c.l(.255, .150); c.q(.262, -.10, .258, -.352); c.q(0, -.364, -.258, -.352);
+      c.q(-.262, -.10, -.255, .150); c.l(-.338, .080); c.l(-.405, .172); c.l(-.205, .305); c.l(-.088, .332); c.q(0, .302, .088, .332); },
+    guides: [{ p: [-.105, 0], n: [-1, 0], label: 'Left side in' }, { p: [.105, 0], n: [1, 0], label: 'Right side in' }, { p: [0, -.03], n: [0, -1], label: 'Bottom up' }] },
+  jeans: { name: 'Jeans', W: .52, H: 1.06, thick: .007, rough: .88, sheen: .25, knit: 'twill', knitSize: .016,
+    outline(c) { c.m(-.2, .5); c.l(.2, .5); c.l(.214, .40); c.q(.224, .05, .19, -.5); c.l(.035, -.5); c.q(.03, -.10, .012, .12); c.q(0, .136, -.012, .12); c.q(-.03, -.10, -.035, -.5);
+      c.l(-.19, -.5); c.q(-.224, .05, -.214, .40); c.l(-.2, .5); },
+    guides: [{ p: [0, 0], n: [-1, 0], label: 'One leg over the other' }, { p: [0, -.05], n: [0, -1], label: 'Legs up' }, { p: [0, .2], n: [0, 1], label: 'Waist down' }] } };
+let G = GARMENTS[P.garment] || GARMENTS.tshirt;
+
+// ---------- the room: a light table seen from above, soft light from the room, one key light with shadows ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: THUMB });
+renderer.setPixelRatio(Math.min(devicePixelRatio, THUMB ? 2 : 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor(0, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .92;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, .05, 20);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .4;
+const key = new THREE.DirectionalLight(0xfff6ea, 1.9); key.position.set(-.7, .9, 1.9); key.castShadow = true;
+Object.assign(key.shadow.camera, { left: -.9, right: .9, top: .9, bottom: -.9, near: .5, far: 4 }); key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0012; key.shadow.normalBias = 0;   // (no normal offset: a fold turns the cloth over, and the offset would push the shadow into the layer below) key.shadow.radius = 5;
+scene.add(key, new THREE.HemisphereLight(0xffffff, 0xd8d2c8, .35));
+const table = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ opacity: .22, color: 0x3a3226 })); table.position.z = -.0008; table.receiveShadow = true; scene.add(table);
+
+// ---------- the fabric's pictures, drawn in canvas: the outside (colour, seams, stitching, print), the inside (paler, no print),
+// the silhouette (alpha) and a tiling weave for the normal map (jersey knit or denim twill) ----------
+function drawer(ctx, k, W, H) { const X = x => (x + W / 2) * k, Y = y => (H / 2 - y) * k;
+  return { X, Y, m: (x, y) => ctx.moveTo(X(x), Y(y)), l: (x, y) => ctx.lineTo(X(x), Y(y)), q: (a, b, x, y) => ctx.quadraticCurveTo(X(a), Y(b), X(x), Y(y)) }; }
+function shade(hex, f) { const c = new THREE.Color(hex); c.offsetHSL(0, 0, f); return '#' + c.getHexString(); }
+let grain = null; function noiseTile() { if (grain) return grain; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() - .5) * 40; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return grain = c; }
+function maps(g) {
+  const k = Math.min(1400 / g.W, 2048 / g.H), w = Math.round(g.W * k), h = Math.round(g.H * k), mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const shape = new Path2D(), sh = { X: x => (x + g.W / 2) * k, Y: y => (g.H / 2 - y) * k }; const sp = { m: (x, y) => shape.moveTo(sh.X(x), sh.Y(y)), l: (x, y) => shape.lineTo(sh.X(x), sh.Y(y)), q: (a, b, x, y) => shape.quadraticCurveTo(sh.X(a), sh.Y(b), sh.X(x), sh.Y(y)) };
+  g.outline(sp); shape.closePath();
+  // the silhouette: corners rounded a touch (a stroke with round joins), as cut cloth
+  const mask = mk(), mg = mask.getContext('2d'); mg.fillStyle = '#000'; mg.fillRect(0, 0, w, h); mg.fillStyle = mg.strokeStyle = '#fff'; mg.lineJoin = 'round'; mg.lineWidth = .006 * k; mg.fill(shape); mg.stroke(shape);
+  const front = mk(), back = mk(), F = front.getContext('2d'), B = back.getContext('2d'), base = g === GARMENTS.jeans ? WASHES[P.wash][0] : SHIRTS[P.shirt][0];
+  for (const [ctx, col] of [[F, base], [B, g === GARMENTS.jeans ? shade(base, .22) : shade(base, -.05)]]) { ctx.fillStyle = col; ctx.fillRect(0, 0, w, h);
+    ctx.globalAlpha = .18; ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = ctx.createPattern(noiseTile(), 'repeat'); ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    // (a soft darker rim: the cloth's edge rolls a little)
+    ctx.save(); ctx.clip(shape); ctx.strokeStyle = 'rgba(0,0,0,.16)'; ctx.lineWidth = .012 * k; ctx.filter = `blur(${(.004 * k).toFixed(1)}px)`; ctx.stroke(shape); ctx.restore(); }
+  const d = drawer(F, k, g.W, g.H), db = drawer(B, k, g.W, g.H);
+  const stitch = (ctx, dd, pts, col, wdt = .0016, dash = [.006, .004]) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = wdt * k; ctx.setLineDash(dash.map(v => v * k)); ctx.lineCap = 'round'; ctx.beginPath(); pts(dd); ctx.stroke(); ctx.restore(); };
+  const line = (ctx, dd, pts, col, wdt) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = wdt * k; ctx.lineCap = 'round'; ctx.beginPath(); pts(dd); ctx.stroke(); ctx.restore(); };
+  if (g === GARMENTS.tshirt) {
+    const thread = shade(base, .12), seam = 'rgba(0,0,0,.13)', dark = base === SHIRTS.navy[0] || base === SHIRTS.black[0];
+    if (P.print === 'stripes') for (const [ctx, a] of [[F, 1], [B, .7]]) { ctx.save(); ctx.clip(shape); ctx.globalAlpha = a; ctx.fillStyle = dark ? '#ecebe5' : '#2e3b55'; for (let y = .19; y > -.4; y -= .034) ctx.fillRect(0, (g.H / 2 - y) * k, w, .012 * k); ctx.restore(); }
+    // the inside of the back panel, seen through the neck, with a small woven label
+    F.save(); F.beginPath(); d.m(-.088, .332); d.q(-.055, .268, 0, .262); d.q(.055, .268, .088, .332); d.q(0, .302, -.088, .332); F.fillStyle = shade(base, -.09); F.fill(); F.restore();
+    F.fillStyle = '#f4f2ec'; F.fillRect(d.X(-.018), d.Y(.305), .036 * k, .016 * k); F.fillStyle = 'rgba(0,0,0,.35)'; F.fillRect(d.X(-.011), d.Y(.298), .022 * k, .002 * k);
+    // the collar: a ribbed band along the front neckline
+    line(F, d, dd => { dd.m(-.09, .334); dd.q(-.058, .26, 0, .252); dd.q(.058, .26, .09, .334); }, shade(base, -.035), .016);
+    for (let i = 0; i <= 60; i++) { const t = i / 60, s = t < .5 ? -1 : 1, tt = t < .5 ? 1 - t * 2 : (t - .5) * 2, x = s * (tt * tt * .09 + (1 - tt) * 0) , y = .252 + tt * tt * .082;
+      F.strokeStyle = 'rgba(0,0,0,.07)'; F.lineWidth = .0012 * k; F.beginPath(); F.moveTo(d.X(x), d.Y(y + .007)); F.lineTo(d.X(x), d.Y(y - .007)); F.stroke(); }
+    stitch(F, d, dd => { dd.m(-.098, .328); dd.q(-.064, .247, 0, .239); dd.q(.064, .247, .098, .328); }, thread);
+    // seams: shoulders, sleeves set in; hems double-stitched at the cuffs and the bottom
+    for (const s of [1, -1]) { line(F, d, dd => { dd.m(s * .088, .332); dd.l(s * .205, .305); }, seam, .0016); line(F, d, dd => { dd.m(s * .205, .305); dd.q(s * .236, .23, s * .255, .150); }, seam, .0018);
+      for (const o of [.016, .022]) stitch(F, d, dd => { const ax = .405, ay = .172, bx = .338, by = .080, nx = -(ay - by), ny = (ax - bx), L = Math.hypot(nx, ny), ox = nx / L * o, oy = ny / L * o; dd.m(s * (ax - ox), ay - oy); dd.l(s * (bx - ox), by - oy); }, thread); }
+    for (const o of [.022, .028]) stitch(F, d, dd => { dd.m(-.257, -.352 + o); dd.q(0, -.362 + o, .257, -.352 + o); }, thread);
+    for (const o of [.022, .028]) stitch(B, db, dd => { dd.m(-.257, -.352 + o); dd.q(0, -.362 + o, .257, -.352 + o); }, 'rgba(255,255,255,.25)');
+    if (P.print === 'logo') { const cx = d.X(.105), cy = d.Y(.175), r = .028 * k; F.save(); F.strokeStyle = F.fillStyle = dark ? 'rgba(240,238,232,.88)' : 'rgba(30,30,34,.82)'; F.lineWidth = .0026 * k; F.beginPath(); F.arc(cx, cy, r, 0, 7); F.stroke();
+      F.font = `600 ${(.017 * k).toFixed(1)}px Geist, system-ui, sans-serif`; F.textAlign = 'center'; F.textBaseline = 'middle'; F.fillText('lab', cx, cy + .001 * k); F.restore(); }
+  } else {
+    const thread = P.wash === 'black' ? '#8d8f94' : '#d4913a', seam = 'rgba(0,0,0,.18)';
+    // the fades: lighter thighs, knees and whiskers (the outside only; the inside is the pale weft)
+    F.save(); F.clip(shape); F.globalCompositeOperation = 'screen';
+    for (const s of [1, -1]) { for (const [y, r, a] of [[.18, .16, .22], [-.12, .08, .13]]) { const gr = F.createRadialGradient(d.X(s * .11), d.Y(y), 0, d.X(s * .11), d.Y(y), r * k); gr.addColorStop(0, `rgba(190,205,225,${a})`); gr.addColorStop(1, 'rgba(190,205,225,0)'); F.fillStyle = gr; F.fillRect(0, 0, w, h); }
+      F.strokeStyle = 'rgba(200,214,232,.18)'; F.lineCap = 'round'; for (let i = 0; i < 5; i++) { F.lineWidth = (.004 + i * .0007) * k; F.beginPath(); F.moveTo(d.X(s * .03), d.Y(.24 - i * .022)); F.quadraticCurveTo(d.X(s * .08), d.Y(.25 - i * .022), d.X(s * (.13 + i * .008)), d.Y(.29 - i * .02)); F.stroke(); } }
+    F.restore();
+    // the inside: the pocket bags show through
+    for (const s of [1, -1]) { B.save(); B.fillStyle = '#e9e5dc'; B.beginPath(); db.m(s * .085, .46); db.q(s * .07, .27, s * .14, .25); db.q(s * .205, .26, s * .212, .36); db.l(s * .2, .46); B.closePath(); B.fill(); B.restore(); }
+    // waistband, belt loops, button and rivets; the fly's J; front pockets and the coin pocket; side seams and hems
+    F.fillStyle = shade(WASHES[P.wash][0], -.03); F.fillRect(d.X(-.2), d.Y(.5), .4 * k, .045 * k);
+    for (const y of [.497, .458]) stitch(F, d, dd => { dd.m(-.199, y); dd.l(.199, y); }, thread);
+    for (const x of [-.17, -.075, .075, .17]) { F.fillStyle = shade(WASHES[P.wash][0], .03); F.fillRect(d.X(x - .006), d.Y(.508), .012 * k, .06 * k); stitch(F, d, dd => { dd.m(x, .506); dd.l(x, .45); }, thread, .0012, [.003, .003]); }
+    F.fillStyle = '#b9a27a'; F.beginPath(); F.arc(d.X(.0), d.Y(.478), .009 * k, 0, 7); F.fill(); F.fillStyle = 'rgba(0,0,0,.25)'; F.beginPath(); F.arc(d.X(.0), d.Y(.478), .004 * k, 0, 7); F.fill();
+    stitch(F, d, dd => { dd.m(.035, .455); dd.l(.035, .29); dd.q(.035, .25, .0, .238); }, thread); line(F, d, dd => { dd.m(0, .455); dd.l(0, .24); }, seam, .0016);
+    for (const s of [1, -1]) { line(F, d, dd => { dd.m(s * .085, .455); dd.q(s * .1, .37, s * .212, .36); }, seam, .002); stitch(F, d, dd => { dd.m(s * .095, .455); dd.q(s * .11, .38, s * .212, .372); }, thread);
+      F.fillStyle = '#c08a4e'; for (const [x, y] of [[.212, .366], [.09, .452]]) { F.beginPath(); F.arc(d.X(s * x), d.Y(y), .0035 * k, 0, 7); F.fill(); }
+      line(F, d, dd => { dd.m(s * .214, .40); dd.q(s * .224, .05, s * .19, -.5); }, seam, .0022); stitch(F, d, dd => { dd.m(s * .206, .40); dd.q(s * .216, .05, s * .182, -.49); }, thread);
+      for (const o of [.018, .024]) stitch(F, d, dd => { dd.m(s * .036, -.5 + o); dd.l(s * .19, -.5 + o); }, thread); }
+    stitch(F, d, dd => { dd.m(.13, .455); dd.l(.13, .41); dd.l(.18, .41); dd.l(.18, .44); }, thread, .0012);
+  }
+  // the weave: one tile of height turned into a normal map (jersey: columns of small vee stitches; denim: a diagonal twill)
+  const N = 256, hg = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) hg[y * N + x] = g.knit === 'jersey' ? Math.pow(.5 + .5 * Math.cos(2 * Math.PI * (x / 8 + .35 * Math.abs(((y / 8) % 1) - .5))), 1.4) + (Math.random() - .5) * .15
+    : .5 + .5 * Math.cos(2 * Math.PI * (x + y) / 6) + .18 * Math.sin(y * .7 + Math.sin(x * .05) * 3) + (Math.random() - .5) * .2;
+  const nc = document.createElement('canvas'); nc.width = nc.height = N; const ng = nc.getContext('2d'), nd = ng.createImageData(N, N), at = (x, y) => hg[((y + N) % N) * N + ((x + N) % N)];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx = (at(x - 1, y) - at(x + 1, y)) * 1.6, dy = (at(x, y + 1) - at(x, y - 1)) * 1.6, L = Math.hypot(dx, dy, 1), i = (y * N + x) * 4;
+    nd.data[i] = (dx / L * .5 + .5) * 255; nd.data[i + 1] = (dy / L * .5 + .5) * 255; nd.data[i + 2] = (1 / L * .5 + .5) * 255; nd.data[i + 3] = 255; }
+  ng.putImageData(nd, 0, 0);
+  const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const normal = tex(nc); normal.wrapS = normal.wrapT = THREE.RepeatWrapping; normal.repeat.set(g.W / g.knitSize, g.H / g.knitSize);
+  const soft = mk(), sg = soft.getContext('2d'); sg.fillStyle = '#000'; sg.fillRect(0, 0, w, h); sg.filter = `blur(${(.007 * k).toFixed(1)}px)`; sg.fillStyle = '#fff'; sg.fill(shape);
+  return { soft: tex(soft), front: tex(front, true), back: tex(back, true), mask: tex(mask), normal, maskData: mg.getImageData(0, 0, w, h).data, mw: w, mh: h }; }
+
+// ---------- the cloth: a fine grid over the garment's box, cut by the silhouette; a fold moves the vertices on one side of a line ----------
+let contact = null, BB = null, mesh = null, M = null, BASE = null, INSIDE = null, UVS = null;
+const CELL = .004;
+function buildGarment() { if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); for (const t of ['front', 'back', 'mask', 'normal', 'soft']) M[t].dispose(); scene.remove(contact); contact.material.dispose(); }
+  M = maps(G); const sx = Math.round(G.W / CELL), sy = Math.round(G.H / CELL), geo = new THREE.PlaneGeometry(G.W, G.H, sx, sy), pos = geo.attributes.position.array, uv = geo.attributes.uv.array;
+  const alpha = (u, v) => { const x = clamp(Math.round(u * (M.mw - 1)), 0, M.mw - 1), y = clamp(Math.round((1 - v) * (M.mh - 1)), 0, M.mh - 1); return M.maskData[(y * M.mw + x) * 4]; };
+  const n = pos.length / 3; INSIDE = new Uint8Array(n); UVS = uv;
+  const du = 1 / sx, dv = 1 / sy;
+  for (let i = 0; i < n; i++) { const u = uv[i * 2], v = uv[i * 2 + 1]; INSIDE[i] = alpha(u, v) > 10 || alpha(u + du, v) > 10 || alpha(u - du, v) > 10 || alpha(u, v + dv) > 10 || alpha(u, v - dv) > 10 ? 1 : 0;
+    // (the cloth never lies quite flat: soft, low ripples a millimetre or two high)
+    const x = pos[i * 3], y = pos[i * 3 + 1]; pos[i * 3 + 2] = .0011 * (Math.sin(x * 23 + y * 7) + Math.sin(y * 31 - x * 11 + 1.3) * .7 + Math.sin(x * 61 + y * 43) * .25) + .0012; }
+  geo.computeVertexNormals(); BASE = new Float32Array(pos);
+  const mat = new THREE.MeshPhysicalMaterial({ map: M.front, alphaMap: M.mask, alphaTest: .5, normalMap: M.normal, normalScale: new THREE.Vector2(.55, .55), roughness: G.rough, metalness: 0,
+    sheen: G.sheen, sheenRoughness: .6, sheenColor: new THREE.Color(1, 1, 1).multiplyScalar(.55), side: THREE.DoubleSide });
+  // (the inside of the cloth: its own picture where a face is turned away)
+  mat.onBeforeCompile = sh => { sh.uniforms.backMap = { value: M.back };
+    sh.fragmentShader = 'uniform sampler2D backMap;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+      vec4 sampledDiffuseColor = gl_FrontFacing ? texture2D( map, vMapUv ) : texture2D( backMap, vMapUv );
+      diffuseColor *= sampledDiffuseColor;
+    #endif`); };
+  mesh = new THREE.Mesh(geo, mat); mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
+  // (a soft contact shadow round every layer: the blurred silhouette on the same geometry, a hair lower, nudged away from the light)
+  contact = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x2a2219, alphaMap: M.soft, transparent: true, opacity: .42, depthWrite: false, side: THREE.DoubleSide }));
+  contact.position.set(0, 0, -.0009); contact.renderOrder = -1; scene.add(contact); bounds();
+  UNDO.length = 0; USED.clear(); F = null; frameView(); syncTools(); }
+
+// ---------- folding: the line halfway between where the cloth was taken (g) and the hand (p); the part on the taken side turns
+// over the line by an angle th. Near the line it rolls round a soft cylinder (every layer round the same axis, so the outer layers
+// take the wider turn), then runs on straight. At th = pi it lies flat on top, one cloth's thickness above what was there ----------
+let F = null; const UNDO = [], USED = new Set();
+function foldLine(f) { let dx = f.g[0] - f.p[0], dy = f.g[1] - f.p[1], L = Math.hypot(dx, dy); if (L < 1e-5) { dx = 1; dy = 0; L = 1; }
+  let n = [dx / L, dy / L], m = [(f.g[0] + f.p[0]) / 2, (f.g[1] + f.p[1]) / 2]; f.snap = null;
+  // (near a guide of the neat fold, the line clicks onto it)
+  if (f.snapOn && P.snap) for (let i = 0; i < G.guides.length; i++) { const gd = G.guides[i], dot = n[0] * gd.n[0] + n[1] * gd.n[1];
+    if (Math.abs(dot) < Math.cos(10 * Math.PI / 180)) continue; const off = (m[0] - gd.p[0]) * gd.n[0] + (m[1] - gd.p[1]) * gd.n[1]; if (Math.abs(off) > .035) continue;
+    const s = Math.sign(dot); n = [gd.n[0] * s, gd.n[1] * s]; m = [m[0] - off * gd.n[0], m[1] - off * gd.n[1]]; f.snap = i; break; }
+  f.n = n; f.m = m; f.dG = Math.max(.001, (f.g[0] - m[0]) * n[0] + (f.g[1] - m[1]) * n[1]);
+  // (the axis height: the folded layers come to rest one thickness above the highest layer they cover)
+  let zs = 0, zf = -1; const B = f.before; for (let i = 0; i < INSIDE.length; i++) { if (!INSIDE[i]) continue; const d = (B[i * 3] - m[0]) * n[0] + (B[i * 3 + 1] - m[1]) * n[1], z = B[i * 3 + 2]; if (d > 0) { if (z > zf) zf = z; } else if (z > zs) zs = z; }
+  f.zs = zs; f.a = (zs + Math.max(zf, 0) + G.thick) / 2; }
+function applyFold(f) { const B = f.before, pos = mesh.geometry.attributes.position.array, [nx, ny] = f.n, [mx, my] = f.m, th = f.th, Rmin = .0015 + P.soft * .006, sinT = Math.sin(th), cosT = Math.cos(th), lift = f.lift || 0;
+  for (let i = 0, n = B.length / 3; i < n; i++) { const x = B[i * 3], y = B[i * 3 + 1], z = B[i * 3 + 2], d = (x - mx) * nx + (y - my) * ny;
+    if (d <= 0) { pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z; continue; }
+    const R = Math.max(f.a - z, Rmin), L = th * R; let u, h;
+    if (d <= L) { const ph = d / R; u = R * Math.sin(ph); h = R * (1 - Math.cos(ph)); } else { u = R * sinT + (d - L) * cosT; h = R * (1 - cosT) + (d - L) * sinT; }
+    // (held up, the cloth sags between the crease and the hand, and hangs down past it)
+    if (lift > 0 && d > L) { const s = (d - L) / Math.max(.01, f.dG - L); h -= s <= 1 ? lift * .5 * f.dG * 4 * s * (1 - s) * .5 : (d - f.dG) * Math.sin(lift) * .7; h = Math.max(h, f.zs + G.thick * .6 - z); }
+    pos[i * 3] = x + (u - d) * nx; pos[i * 3 + 1] = y + (u - d) * ny; pos[i * 3 + 2] = z + h; }
+  mesh.geometry.attributes.position.needsUpdate = true; mesh.geometry.computeVertexNormals(); }
+function bake() { BASE = new Float32Array(mesh.geometry.attributes.position.array); mesh.geometry.computeBoundingSphere(); mesh.geometry.computeBoundingBox(); bounds(); }
+// (the box of the cloth itself, without the empty margin round it)
+function bounds() { const p = mesh.geometry.attributes.position.array; BB = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9, z1: 0 }; for (let i = 0; i < INSIDE.length; i++) if (INSIDE[i]) { const x = p[i * 3], y = p[i * 3 + 1]; if (x < BB.x0) BB.x0 = x; if (x > BB.x1) BB.x1 = x; if (y < BB.y0) BB.y0 = y; if (y > BB.y1) BB.y1 = y; if (p[i * 3 + 2] > BB.z1) BB.z1 = p[i * 3 + 2]; } }
+
+// ---------- the springs: Stiffness and Settle, as on the bill ----------
+const springK = () => lerp(50, 520, P.stiff / 100), springC = () => 2 * lerp(.3, 1.05, P.settle / 100) * Math.sqrt(springK());
+function step(dt) { if (!F) return; const k = springK(), c = springC(), n = Math.max(1, Math.ceil(dt / .004)), h = dt / n;
+  for (let i = 0; i < n; i++) {
+    if (F.phase === 'drag' || F.phase === 'commit') { const a = k * (F.liftT - F.lift) - c * F.vlift; F.vlift += a * h; F.lift += F.vlift * h; if (F.lift < 0) { F.lift = 0; F.vlift = -F.vlift * .3; } F.th = Math.PI - F.lift; }
+    else { const a = k * (F.thT - F.th) - c * F.vth; F.vth += a * h; F.th += F.vth * h; if (F.th < 0) { F.th = 0; F.vth = -F.vth * .3; } F.lift = 0; } }
+  applyFold(F);
+  if (F.phase === 'commit' && F.lift < 2e-4 && Math.abs(F.vlift) < .01) { F.th = Math.PI; F.lift = 0; applyFold(F); bake(); UNDO.push({ before: F.before, m: F.m, n: F.n, a: F.a, zs: F.zs, dG: F.dG, snap: F.snap }); if (F.snap != null) USED.add(F.snap); F = null; syncTools(); next(); }
+  else if ((F.phase === 'cancel' || F.phase === 'undo') && F.th < 2e-3 && Math.abs(F.vth) < .02) { mesh.geometry.attributes.position.array.set(F.before); mesh.geometry.attributes.position.needsUpdate = true; mesh.geometry.computeVertexNormals(); bake(); F = null; syncTools(); next(); } }
+// (queued work: the next unfold of Unfold, the next step of Fold it for me)
+let QUEUE = []; function next() { const fn = QUEUE.shift(); if (fn) setTimeout(fn, 90); }
+function finishNow() { if (!F) return; if (F.phase === 'drag') return; if (F.phase === 'commit') { F.lift = 0; F.vlift = 0; F.th = Math.PI; step(0); } else { F.th = 0; F.vth = 0; step(0); } }
+function undo() { if (F || !UNDO.length) return false; const r = UNDO.pop(); if (r.snap != null) USED.delete(r.snap); F = { ...r, before: r.before, th: Math.PI, vth: 0, thT: 0, lift: 0, phase: 'undo' }; syncTools(); return true; }
+function unfoldAll() { QUEUE = []; AUTO = null; const go = () => { if (undo()) QUEUE.push(go); }; go(); }
+
+// ---------- the hand ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), TABLE = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), V = new THREE.Vector3();
+function setRay(e) { const r = stage.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1)); ray.setFromCamera(ndc, camera); }
+function pickCloth(e) { setRay(e); for (const h of ray.intersectObject(mesh, false)) { const u = h.uv; if (!u) continue; const x = clamp(Math.round(u.x * (M.mw - 1)), 0, M.mw - 1), y = clamp(Math.round((1 - u.y) * (M.mh - 1)), 0, M.mh - 1); if (M.maskData[(y * M.mw + x) * 4] > 127) return h.point; } return null; }
+function onTable(e) { setRay(e); return ray.ray.intersectPlane(TABLE, V) ? [V.x, V.y] : null; }
+let hand = null;
+stage.addEventListener('pointerdown', e => { if (e.button > 0 || THUMB) return; AUTO = null; QUEUE = []; finishNow(); if (F) return; const p = pickCloth(e); if (!p) return;
+  hand = { id: e.pointerId, t: performance.now(), x: e.clientX, y: e.clientY, v: 0 }; try { stage.setPointerCapture(e.pointerId); } catch { } stage.classList.add('dragging');
+  F = { g: [p.x, p.y], p: [p.x, p.y], before: BASE, th: Math.PI, lift: 0, vlift: 0, liftT: .5, phase: 'drag', snapOn: true }; foldLine(F); hint(); });
+stage.addEventListener('pointermove', e => { if (!hand || e.pointerId !== hand.id) { if (!hand && !F && mesh && e.pointerType === 'mouse') stage.classList.toggle('off', !pickCloth(e)); return; }
+  const t = performance.now(), dt = Math.max(1, t - hand.t), sp = Math.hypot(e.clientX - hand.x, e.clientY - hand.y) / dt; hand.v = lerp(hand.v, sp, .3); hand.t = t; hand.x = e.clientX; hand.y = e.clientY;
+  const p = onTable(e); if (!p || !F) return; F.p = p; F.liftT = .5 + Math.min(.4, hand.v * .3); foldLine(F); });
+function release(e) { if (!hand || e.pointerId !== hand.id) return; hand = null; stage.classList.remove('dragging'); if (!F) return;
+  const far = Math.hypot(F.g[0] - F.p[0], F.g[1] - F.p[1]);
+  if (far < .03) { F.phase = 'cancel'; F.thT = 0; F.vth = 0; } else { F.phase = 'commit'; F.liftT = 0; } }
+stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release);
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); finishNow(); undo(); }
+  if (e.target.closest?.('input, .panel')) return; if (e.key === 'ArrowRight') stepGarment(1); if (e.key === 'ArrowLeft') stepGarment(-1); if (e.key === 'Escape' && document.body.classList.contains('tuning')) openPanel(false); });
+
+// ---------- Fold it for me: the neat fold, step by step, as a hand would pull it ----------
+let AUTO = null;
+function autoFold() { finishNow(); if (F) return; const todo = G.guides.map((g, i) => i).filter(i => !USED.has(i)); if (!todo.length) return; QUEUE = []; const run = () => { const i = todo.shift(); if (i == null) return; if (!startAuto(i)) return; QUEUE.push(run); }; run(); }
+function startAuto(i, freezeAt) { const gd = G.guides[i], B = BASE; let cx = 0, cy = 0, cnt = 0, dmax = 0;
+  for (let j = 0; j < INSIDE.length; j++) { if (!INSIDE[j]) continue; const d = (B[j * 3] - gd.p[0]) * gd.n[0] + (B[j * 3 + 1] - gd.p[1]) * gd.n[1]; if (d <= .002) continue; cx += B[j * 3]; cy += B[j * 3 + 1]; cnt++; if (d > dmax) dmax = d; }
+  if (!cnt) return false; cx /= cnt; cy /= cnt; const off = (cx - gd.p[0]) * gd.n[0] + (cy - gd.p[1]) * gd.n[1], fx = cx - off * gd.n[0], fy = cy - off * gd.n[1], dg = dmax * .8;
+  const g = [fx + gd.n[0] * dg, fy + gd.n[1] * dg], p1 = [fx - gd.n[0] * dg, fy - gd.n[1] * dg];
+  F = { g, p: g.slice(), before: BASE, th: Math.PI, lift: 0, vlift: 0, liftT: .05, phase: 'drag', snapOn: false }; foldLine(F); AUTO = { t: 0, dur: 1.05, g, p1, i, freezeAt }; return true; }
+function autoStep(dt) { if (!AUTO || !F) return; AUTO.t += dt; const k = clamp(AUTO.t / AUTO.dur, 0, 1), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  F.p = [lerp(AUTO.g[0], AUTO.p1[0], e), lerp(AUTO.g[1], AUTO.p1[1], e)]; F.liftT = .95 * Math.sin(Math.PI * Math.min(1, k * 1.1)) + .05; foldLine(F); if (k >= 1 && F.phase === 'drag') { F.snap = AUTO.i; F.phase = 'commit'; F.liftT = 0; AUTO = null; } }
+
+// ---------- the guide of the next neat step: a faint dashed line on the cloth; solid while a fold sits on it ----------
+const guideMat = new THREE.LineDashedMaterial({ color: 0x141414, dashSize: .012, gapSize: .009, transparent: true, opacity: 0, depthTest: false });
+const guide = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), guideMat); guide.renderOrder = 5; scene.add(guide);
+function guideFrame() { let i = F && F.phase === 'drag' && F.snap != null ? F.snap : null, strong = i != null;
+  if (i == null && !F && P.guides) { const nx = G.guides.findIndex((g, j) => !USED.has(j)); if (nx >= 0) i = nx; }
+  const target = i == null ? 0 : strong ? .5 : .16; guideMat.opacity += (target - guideMat.opacity) * .15; if (i == null) return;
+  const gd = G.guides[i], tx = -gd.n[1], ty = gd.n[0], L = 1.2, z = BB.z1 + .02;
+  guide.geometry.setFromPoints([new THREE.Vector3(gd.p[0] - tx * L, gd.p[1] - ty * L, z), new THREE.Vector3(gd.p[0] + tx * L, gd.p[1] + ty * L, z)]); guide.computeLineDistances();
+  // (the line only over the cloth's box)
+  const bb = { min: { x: BB.x0, y: BB.y0 }, max: { x: BB.x1, y: BB.y1 } }; const a = new THREE.Vector3(gd.p[0] - tx * L, gd.p[1] - ty * L, z), b = new THREE.Vector3(gd.p[0] + tx * L, gd.p[1] + ty * L, z);
+  const t0 = Math.abs(tx) > Math.abs(ty) ? [(bb.min.x - .02 - a.x) / (b.x - a.x), (bb.max.x + .02 - a.x) / (b.x - a.x)] : [(bb.min.y - .02 - a.y) / (b.y - a.y), (bb.max.y + .02 - a.y) / (b.y - a.y)];
+  const s0 = clamp(Math.min(...t0), 0, 1), s1 = clamp(Math.max(...t0), 0, 1); guide.geometry.setFromPoints([a.clone().lerp(b, s0), a.clone().lerp(b, s1)]); guide.computeLineDistances(); }
+
+// ---------- the view: the table from above, tilted a touch; the garment fits the free part of the screen ----------
+function frameView() { const w = stage.clientWidth, h = stage.clientHeight; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
+  const free = { w: Math.max(200, w - 48), h: Math.max(200, h - (THUMB ? 40 : 200)) }, vf = 2 * Math.tan(camera.fov * Math.PI / 360);
+  const dist = Math.max(G.H * 1.08 / vf * h / free.h, G.W * 1.08 / (vf * camera.aspect) * w / free.w), tilt = .16, cy = THUMB ? 0 : -(36 / h) * dist * vf;   // (centred in what the bars leave free)
+  camera.position.set(0, -Math.sin(tilt) * dist + cy, Math.cos(tilt) * dist); camera.up.set(0, 1, 0); camera.lookAt(0, cy, 0); if (THUMB) renderer.render(scene, camera); }
+new ResizeObserver(frameView).observe(stage);
+
+// ---------- the bar, the hint, the garments ----------
+function syncTools() { $('bUndo').disabled = !UNDO.length; $('bReset').disabled = !UNDO.length; $('bAuto').disabled = USED.size >= G.guides.length; }
+$('bUndo').onclick = () => { finishNow(); undo(); }; $('bReset').onclick = () => { finishNow(); unfoldAll(); }; $('bAuto').onclick = () => autoFold();
+let hinted = false; function hint() { if (hinted) return; hinted = true; $('hint').style.opacity = '0'; }
+const NAMES = Object.keys(GARMENTS);
+function setGarment(k) { if (!GARMENTS[k]) return; P.garment = k; save(); G = GARMENTS[k]; $('nm').textContent = G.name; buildGarment(); buildPanel(); }
+const stepGarment = d => setGarment(NAMES[(NAMES.indexOf(P.garment) + d + NAMES.length) % NAMES.length]);
+
+// ---------- the panel ----------
+const panel = $('panel'), ctl = {};
+function rebuildCloth() { buildGarment(); }
+function buildPanel() { if (THUMB) return; panel.innerHTML = '';
+  const head = document.createElement('header'); head.className = 'ph'; head.innerHTML = '<div><h2>Tune</h2><p>The cloth, and how it folds.</p></div><button class="pc" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  head.querySelector('.pc').onclick = () => openPanel(false); panel.appendChild(head);
+  const set = (k, v, then) => { P[k] = v; save(); then && then(); };
+  const g1 = LabUI.group(panel, G.name, { key: KEY + '.g.cloth', open: true });
+  if (G === GARMENTS.tshirt) { ctl.shirt = LabUI.seg(g1, { label: 'Colour', options: Object.entries(SHIRTS).map(([k, v]) => [k, v[1]]), value: P.shirt, onChange: v => set('shirt', v, rebuildCloth) });
+    ctl.print = LabUI.seg(g1, { label: 'Print', options: [['plain', 'Plain'], ['logo', 'Logo'], ['stripes', 'Stripes']], value: P.print, onChange: v => set('print', v, rebuildCloth) }); }
+  else ctl.wash = LabUI.seg(g1, { label: 'Wash', options: Object.entries(WASHES).map(([k, v]) => [k, v[1]]), value: P.wash, onChange: v => set('wash', v, rebuildCloth) });
+  const g2 = LabUI.group(panel, 'Fold', { key: KEY + '.g.fold', open: true });
+  ctl.stiff = LabUI.slider(g2, { label: 'Stiffness', min: 0, max: 100, step: 1, unit: '', value: P.stiff, def: DEF.stiff, onInput: v => set('stiff', v) });
+  ctl.settle = LabUI.slider(g2, { label: 'Settle', min: 0, max: 100, step: 1, unit: '', value: P.settle, def: DEF.settle, onInput: v => set('settle', v) });
+  ctl.soft = LabUI.slider(g2, { label: 'Soft crease', min: 0, max: 1, step: .01, unit: '', value: P.soft, def: DEF.soft, onInput: v => set('soft', v) });
+  ctl.guides = LabUI.check(g2, { label: 'Show the next neat fold', value: P.guides, onChange: v => set('guides', v) });
+  ctl.snap = LabUI.check(g2, { label: 'Snap onto the neat fold', value: P.snap, onChange: v => set('snap', v) }); }
+function openPanel(on) { document.body.classList.toggle('tuning', on); $('tune').setAttribute('aria-expanded', String(on)); }
+$('tune').onclick = () => openPanel(true);
+
+// ---------- the loop ----------
+let last = 0;
+function frame(now) { requestAnimationFrame(frame); const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now; if (THUMB) return;
+  autoStep(dt); step(dt); guideFrame(); renderer.render(scene, camera); }
+
+// ---------- start (?thumb=1: the board's still: the T-shirt, its left side half way over) ----------
+$('nm').textContent = G.name; buildGarment(); buildPanel();
+if (!THUMB) LabUI.variants($('vars'), { prev: $('prev'), next: $('next'), name: $('nm'), onStep: stepGarment, items: () => NAMES.map(k => GARMENTS[k].name), current: () => G.name, onPick: n => setGarment(NAMES.find(k => GARMENTS[k].name === n)) });
+if (THUMB) { frameView(); startAuto(0); AUTO.t = AUTO.dur * .58; autoStep(0); F.lift = F.liftT; F.th = Math.PI - F.lift; applyFold(F); renderer.render(scene, camera); }
+else requestAnimationFrame(frame);
+document.body.classList.add('ready');
+window.FOLD = { key, autoStep, get P() { return P; }, get F() { return F; }, UNDO, USED, autoFold, undo, unfoldAll, setGarment, startAuto, applyFold, step, camera, renderer, scene, get mesh() { return mesh; } };
+</script>
+</body>
+</html>

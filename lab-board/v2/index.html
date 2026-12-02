@@ -1,0 +1,1324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab · v2 test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* v2 test of the lab board: masonry, 3 columns (max 1600), Projects on a dark lit stage + Sketches (light grey), covers = the object alone on a transparent ground */
+  :root{
+    --font:-apple-system, BlinkMacSystemFont, "Geist", system-ui, sans-serif;
+    --page:#ffffff; --tile:#f3f2ee; --line:rgba(20,20,20,.07); --ink:#141414; --muted:#7d7b76; --chip:#f2f1ed;
+    --maxw:1600px; --side:max(24px, calc((100% - var(--maxw)) / 2));
+    --gap:12px; --radius:28px; --pad:24px; --ease:cubic-bezier(.2,.8,.2,1);
+    /* a Figma-like arrow: dark with a white rim and a soft shadow */
+    --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cdefs%3E%3Cfilter id='s' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeDropShadow dx='0' dy='1' stdDeviation='1' flood-opacity='.28'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23s)' d='M5 3.5 L5 21.2 L9.6 16.9 L12.6 23.6 L15.6 22.3 L12.7 15.7 L19 15.5 Z' fill='%23141414' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, auto;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0; background:var(--page); color:var(--ink); font:400 14px/1.4 var(--font); -webkit-font-smoothing:antialiased}
+  @media (pointer:fine){ html, a, button, label{cursor:var(--arrow)} }
+  body.modal-open{overflow:hidden}
+
+  /* header */
+  .head{position:sticky; top:0; z-index:5; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:16px; padding:16px var(--side) 12px; background:color-mix(in srgb, var(--page) 88%, transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px)}
+  .mark{font-weight:600; font-size:17px; letter-spacing:-.01em}
+  .tabs{display:flex; gap:2px; padding:3px; border-radius:999px; background:var(--chip)}
+  .tabs button{height:34px; padding:0 16px; border:0; border-radius:999px; background:transparent; color:var(--muted); font:500 13.5px/1 var(--font)}
+  .tabs button[aria-selected=true]{background:#fff; color:var(--ink); box-shadow:0 1px 2px rgba(20,20,20,.08)}
+  .archive{justify-self:end; color:var(--muted); text-decoration:none; font-weight:500; font-size:13.5px}
+  .archive:hover{color:var(--ink)}
+  .filters{position:relative; display:flex; gap:6px; padding:0 var(--side) 18px}
+  .filters button{position:relative; z-index:1; height:34px; padding:0 14px; border:0; border-radius:999px; background:transparent; color:var(--ink); font:500 13.5px/1 var(--font); transition:color .3s var(--ease)}
+  .filters button small{margin-left:6px; color:var(--muted); font-size:12px; transition:color .3s var(--ease)}
+  .filters button[aria-pressed=true]{color:#fff} .filters button[aria-pressed=true] small{color:rgba(255,255,255,.6)}
+  .filters .ind{position:absolute; top:0; left:0; height:34px; border-radius:999px; background:var(--ink); transition:transform .45s var(--ease), width .45s var(--ease)}
+
+  /* masonry */
+  .grid{position:relative; margin:0 var(--side) 96px}
+  .tile{position:absolute; display:flex; flex-direction:column; border-radius:var(--radius); background:var(--tile); color:inherit; text-decoration:none; overflow:hidden; isolation:isolate;
+    transition:transform .5s var(--ease), opacity .5s var(--ease), top .6s var(--ease), left .6s var(--ease); outline:none}
+  .tile::after{content:''; position:absolute; inset:0; z-index:2; border-radius:inherit; box-shadow:inset 0 0 0 1px var(--line); pointer-events:none}
+  .tile:active{transform:scale(.985)}
+  .tile:focus-visible{box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--ink)}
+  .tile.out{opacity:0; transform:scale(.96); pointer-events:none}
+  .cover{position:relative; z-index:1; display:grid; place-items:center; perspective:900px}
+  .obj{display:block; max-width:62%; max-height:62%; filter:drop-shadow(0 6px 10px rgba(20,20,20,.07)); transition:opacity .25s linear}
+  .cover.full .obj{max-width:none; max-height:none; width:100%; height:100%; object-fit:cover; filter:none; transform-origin:50% 50%}
+  .meta{position:relative; z-index:1; padding:0 var(--pad) 22px}
+  .meta b{display:block; font-weight:600; font-size:15px; letter-spacing:-.005em}
+  .meta .line{display:block; margin-top:3px; color:var(--muted); font-size:13.5px}
+
+  /* project: a stage of its own, a badge, Play and Techniques */
+  .tile.project{background:var(--accent)}
+  .tile.project .obj{max-width:80%; max-height:74%}
+  .badge{position:absolute; left:18px; top:18px; z-index:3; height:26px; padding:0 11px; border-radius:999px; display:flex; align-items:center; background:rgba(255,255,255,.9); font-size:12px; font-weight:600}
+  .acts{display:flex; gap:8px; margin-top:16px}
+  .acts .play, .acts button{display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 16px; border:0; border-radius:999px; font:600 13.5px/1 var(--font); text-decoration:none; transition:transform .25s var(--ease), background .25s}
+  .acts .play{background:var(--ink); color:#fff}
+  .acts .tech{background:rgba(255,255,255,.62); color:var(--ink)}
+  .acts .play:active, .acts button:active{transform:scale(.96)}
+  .acts svg{width:12px; height:12px}
+
+  /* project looks: a dark stage and a light falling on the object (?look=spot|window|night) */
+  .fx{position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.82; transition:opacity .8s var(--ease)}
+  .fx::before, .fx::after{content:''; position:absolute; pointer-events:none}
+  .tile.project:hover .fx{opacity:1}
+  .tile.project.dark{color:#f4f1ea}
+  .tile.project.dark::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+  .tile.project.dark .meta .line{color:rgba(244,241,234,.58)}
+  .tile.project.dark .badge{background:rgba(255,255,255,.12); color:#f4f1ea; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px)}
+  .tile.project.dark .acts .play{background:#f4f1ea; color:#141414}
+  .tile.project.dark .acts .tech{background:rgba(255,255,255,.1); color:#f4f1ea}
+  .tile.project.dark .acts .tech:hover{background:rgba(255,255,255,.18)}
+  .tile.project.dark .obj{filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+  .tile.project.dark:hover .obj{filter:drop-shadow(0 22px 24px rgba(0,0,0,.35))}
+  /* spot: a pendant lamp above, a cone of warm light, a pool on the floor */
+  [data-look=spot]{--accent:#131211}
+  [data-look=spot] .fx{background:
+      radial-gradient(34% 7% at calc(50% + var(--sx,0%)) 61%, rgba(255,212,160,.22), transparent 72%),
+      radial-gradient(60% 55% at calc(50% + var(--sx,0%)) 18%, rgba(255,222,180,.13), transparent 72%),
+      radial-gradient(5% 1.8% at 50% 4.2%, rgba(255,238,210,1), rgba(255,220,170,.4) 50%, transparent 100%)}
+  [data-look=spot] .fx::before{left:50%; top:4%; width:96%; height:60%; translate:-50% 0; transform-origin:50% 0; transform:rotate(var(--rot,0deg));
+      background:linear-gradient(to bottom, rgba(255,228,190,.24), rgba(255,228,190,.06) 72%, transparent); clip-path:polygon(47% 0, 53% 0, 100% 100%, 0 100%); filter:blur(16px); transition:transform .9s var(--ease)}
+  [data-look=spot] .fx::after{left:50%; top:0; width:1px; height:3.6%; background:rgba(255,255,255,.22)}
+  /* window: low light through a window, two soft panes across the wall */
+  [data-look=window]{--accent:#1b1a18}
+  [data-look=window] .fx{inset:-12%; transform:translateX(var(--sx,0%)); transition:opacity .8s var(--ease), transform .9s var(--ease); filter:blur(10px); background:
+      linear-gradient(116deg, transparent 14%, rgba(255,234,204,.14) 24%, rgba(255,234,204,.14) 36%, transparent 44%),
+      linear-gradient(116deg, transparent 42%, rgba(255,234,204,.10) 50%, rgba(255,234,204,.10) 60%, transparent 68%),
+      radial-gradient(55% 40% at 26% 12%, rgba(255,226,190,.12), transparent 70%)}
+  /* night: a cool room, one warm lamp from the side */
+  [data-look=night]{--accent:#0f1217}
+  [data-look=night] .fx{background:
+      radial-gradient(70% 55% at calc(88% + var(--sx,0%)) 12%, rgba(255,196,140,.24), transparent 66%),
+      radial-gradient(42% 7% at calc(56% + var(--sx,0%)) 61%, rgba(255,200,150,.12), transparent 72%),
+      radial-gradient(80% 60% at 8% 100%, rgba(110,140,205,.16), transparent 70%)}
+
+  /* the look switcher (the lab's variant pill) */
+  .looks{position:fixed; left:50%; bottom:20px; z-index:10; translate:-50% 0; display:flex; align-items:center; gap:2px; height:46px; padding:0 4px; border-radius:999px; background:#fff;
+    box-shadow:0 0 0 1px rgba(20,20,20,.06), 0 10px 24px -12px rgba(20,20,20,.3); font:600 13.5px/1 var(--font); transition:opacity .3s}
+  .looks button{width:38px; height:38px; border:0; border-radius:999px; background:transparent; font-size:18px; color:var(--ink)}
+  .looks button:hover{background:var(--chip)}
+  .looks span{min-width:84px; text-align:center}
+  body.modal-open .looks{opacity:0; pointer-events:none}
+
+  /* a sketch's looks, tried on the tile: a small bar slides in on hover, each press plays the next look live */
+  .vbar{position:absolute; right:16px; bottom:16px; z-index:3; display:grid; place-items:center; width:40px; height:40px; padding:0; border:0; border-radius:999px; background:#fff; color:var(--ink); box-shadow:inset 0 0 0 1px rgba(20,20,20,.1);
+    opacity:0; transform:translateY(10px) scale(.9); pointer-events:none; transition:opacity .3s var(--ease), transform .45s var(--ease)}
+  .tile:hover .vbar, .tile:focus-within .vbar, .tile.playing .vbar{opacity:1; transform:none; pointer-events:auto}
+  .vbar:active{transform:scale(.92)}
+  .vbar:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
+  .vbar .stars{position:relative; width:18px; height:18px}
+  .vbar .stars svg{position:absolute; fill:currentColor}
+  .vbar .stars svg:first-child{left:0; top:4px; width:12px; height:12px; animation:twinkle 2.4s ease-in-out infinite}
+  .vbar .stars svg:last-child{right:0; top:1px; width:8px; height:8px; animation:twinkle 2.4s ease-in-out -1.2s infinite}
+  @keyframes twinkle{0%,100%{transform:scale(1) rotate(0)} 50%{transform:scale(.6) rotate(45deg); opacity:.5}}
+  .vbar.twirl .stars svg{animation:starPop .6s var(--ease)}
+  @keyframes starPop{40%{transform:scale(1.6) rotate(90deg)}}
+  /* the count sits on the button's top right corner, a ring in the tile's colour sets it apart */
+  .vbar .ct{position:absolute; right:-10px; top:-9px; display:inline-flex; align-items:center; height:18px; padding:0 6px; border-radius:999px; background:var(--ink); color:#fff;
+    box-shadow:0 0 0 2px var(--tile); font:600 10.5px/18px var(--font); font-variant-numeric:tabular-nums; pointer-events:none}
+  .vbar .ct .of{opacity:.6; line-height:1}
+  .vbar .ct .lt-roll{vertical-align:middle}
+  .tile.has-looks .obj, .tile.has-looks:hover .obj, .tile.has-looks:focus-visible .obj{transform:none; filter:none}
+  .pv{position:absolute; inset:0; opacity:0; transition:opacity .35s var(--ease)}
+  .pv iframe{display:block; width:100%; height:100%; border:0; background:transparent}
+  .tile.playing .pv{opacity:1}
+  .tile.playing .obj{opacity:0; transition:opacity .2s}
+  @media (pointer:coarse){ .vbar{opacity:1; transform:none; pointer-events:auto} }
+
+  /* the cursor's label (Figma-like), only with a mouse */
+  .clabel{position:fixed; left:0; top:0; z-index:40; height:22px; padding:0 8px; display:flex; align-items:center; border-radius:3px 9px 9px 9px; background:var(--ink); color:#fff;
+    font:600 12px/1 var(--font); white-space:nowrap; pointer-events:none; opacity:0; transform:translate(-100px,-100px); transition:opacity .2s}
+  .clabel.on{opacity:1}
+  .clabel.inv{background:#f4f1ea; color:#141414}
+  @media (pointer:coarse){ .clabel{display:none} }
+
+  /* ---------- techniques popup ---------- */
+  .scrim{position:fixed; inset:0; z-index:30; background:rgba(20,20,20,.4); opacity:0; pointer-events:none; transition:opacity .45s var(--ease)}
+  .pop{position:fixed; left:50%; top:50%; z-index:31; width:min(1280px, 86vw); height:min(820px, 84vh); translate:-50% -50%; display:grid; grid-template-columns:320px 1fr; border-radius:28px; overflow:hidden; background:#fff;
+    box-shadow:0 40px 100px -30px rgba(20,20,20,.45); opacity:0; scale:.94; pointer-events:none; transition:opacity .45s var(--ease), scale .55s var(--ease)}
+  body.modal-open .scrim{opacity:1; pointer-events:auto}
+  body.modal-open .pop{opacity:1; scale:1; pointer-events:auto}
+  .side{display:flex; flex-direction:column; min-height:0; border-right:1px solid var(--line)}
+  .side header{padding:24px 24px 14px}
+  .side header small{display:block; color:var(--muted); font-size:12.5px; font-weight:500}
+  .side header b{display:block; margin-top:2px; font-size:19px; font-weight:600; letter-spacing:-.01em}
+  .tlist{flex:1; min-height:0; overflow:auto; margin:0; padding:4px 12px 16px; list-style:none; scrollbar-width:none}
+  .tlist::-webkit-scrollbar{display:none}
+  .tlist button{display:grid; grid-template-columns:56px 1fr; align-items:center; gap:14px; width:100%; padding:8px; border:0; border-radius:16px; background:transparent; color:inherit; text-align:left; font:inherit; transition:background .25s}
+  .tlist button:hover{background:#f7f6f3}
+  .tlist button[aria-current=true]{background:var(--chip)}
+  .tlist .th{width:56px; height:56px; border-radius:14px; background:var(--tile); display:grid; place-items:center; box-shadow:inset 0 0 0 1px var(--line); transition:transform .4s var(--ease)}
+  .tlist button:hover .th{transform:scale(1.04)}
+  .tlist .th svg{width:34px; height:34px}
+  .tlist b{display:block; font-weight:600; font-size:14px}
+  .tlist i{display:block; margin-top:2px; font-style:normal; color:var(--muted); font-size:12.5px}
+  .main{position:relative; display:grid; grid-template-rows:auto 1fr auto; min-width:0; min-height:0}
+  .mhead{display:flex; align-items:center; gap:12px; padding:18px 18px 0 28px}
+  .mhead .tt{flex:1; min-width:0}
+  .mhead .tt b{display:block; font-size:19px; font-weight:600; letter-spacing:-.01em}
+  .mhead .tt span{display:block; margin-top:2px; color:var(--muted); font-size:13.5px}
+  .mhead .tags{display:flex; gap:6px}
+  .mhead .tags span{height:26px; padding:0 10px; border-radius:999px; display:grid; place-items:center; background:var(--chip); font-size:12px; font-weight:500}
+  .round{width:40px; height:40px; flex:none; border:0; border-radius:999px; background:var(--chip); color:var(--ink); font-size:18px; line-height:1; display:grid; place-items:center; transition:background .2s, transform .2s var(--ease)}
+  .round:hover{background:#e9e7e1} .round:active{transform:scale(.94)}
+  .stage{position:relative; margin:18px 28px 0; border-radius:22px; background:var(--tile); overflow:hidden; min-height:0; display:grid; place-items:center}
+  .stage .swap{position:absolute; inset:0; display:grid; place-items:center; animation:swapIn .5s var(--ease)}
+  @keyframes swapIn{from{opacity:0; transform:translateY(8px)}}
+  .ctrls{display:flex; flex-wrap:wrap; gap:8px; padding:16px 28px 28px; min-height:64px}
+  .ctrls > *{flex:1 1 220px; min-width:0}
+  .ctrls > .swatches, .ctrls > .note{flex-basis:100%}
+  .ctrls .note{grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--muted); font-size:13.5px}
+  .ctrls .note a{height:40px; padding:0 16px; border-radius:999px; display:inline-flex; align-items:center; background:var(--ink); color:#fff; font-weight:600; text-decoration:none}
+
+  /* a technique as a page (the Devouring Details way): what it is and what to look for on the left, the piece itself to try on the right */
+  /* a technique: the piece to try fills the left; on the right what it is, its settings, and two folded sections (what to notice, the rest of the project) */
+  .pop.tm{grid-template-columns:minmax(0, 1fr) 400px}
+  .pop.tm .main{order:1; grid-template-rows:minmax(0, 1fr)}
+  .pop.tm .stage{margin:16px}
+  .pop.tm .side{order:2; border-right:0; border-left:1px solid var(--line); overflow-y:auto; scrollbar-width:none}
+  .pop.tm .side::-webkit-scrollbar{display:none}
+  .pop.tm .side > *{flex-shrink:0}   /* (the panel scrolls; its parts keep their height instead of squeezing over each other) */
+  .pop.tm .side .mhead{padding:16px 16px 0 32px}
+  .pop.tm .mhead .tt, .pop.tm .mhead .tags{display:none}
+  .pop.tm .mhead{justify-content:flex-end}
+  .pop.tm .side header{padding:4px 32px 0}
+  .pop.tm .side header small{font-size:12.5px; letter-spacing:.01em}
+  .pop.tm .side header b{margin-top:10px; font-size:28px; line-height:1.1; letter-spacing:-.02em}
+  .tinfo{padding:12px 32px 0}
+  .tinfo > p{margin:0; color:var(--muted); font-size:15px; line-height:1.5}
+  .pop.tm .ctrls{padding:28px 32px 4px; min-height:0}
+  .pop.tm .ctrls > *{flex-basis:100%}
+  .pop.tm .ctrls .note{flex-wrap:wrap}
+  .tacc{padding:24px 32px 32px}
+  .acc{border-top:1px solid var(--line)}
+  .acc:last-child{border-bottom:1px solid var(--line)}
+  .acc summary{display:flex; align-items:center; gap:8px; padding:18px 0; list-style:none; font:600 13.5px/1 var(--font); color:var(--ink)}
+  .acc summary::-webkit-details-marker{display:none}
+  .acc summary small{font:inherit; font-weight:500; color:var(--muted); font-variant-numeric:tabular-nums}
+  .acc summary i{margin-left:auto; width:8px; height:8px; border-right:1.5px solid var(--muted); border-bottom:1.5px solid var(--muted); rotate:45deg; translate:0 -2px; transition:rotate .3s var(--ease), translate .3s var(--ease)}
+  .acc[open] summary i{rotate:225deg; translate:0 2px}
+  .acc summary:focus-visible{outline:2px solid var(--ink); outline-offset:2px; border-radius:6px}
+  .acc ol{margin:0; padding:0 0 20px; list-style:none; counter-reset:n; display:flex; flex-direction:column; gap:12px}
+  .acc li{position:relative; padding-left:30px; font-size:14px; line-height:1.5; counter-increment:n}
+  .acc li::before{content:counter(n); position:absolute; left:0; top:1px; width:20px; height:20px; border-radius:999px; display:grid; place-items:center; background:var(--chip); font:600 11px/1 var(--font); font-variant-numeric:tabular-nums}
+  .pop.tm .tlist{flex:none; overflow:visible; padding:0 0 14px; margin:0 -12px}
+  .pop.tm .tlist button{grid-template-columns:36px 1fr; gap:12px; padding:6px 12px; border-radius:12px}
+  .pop.tm .tlist .th{width:36px; height:36px; border-radius:10px}
+  .pop.tm .tlist .th svg{width:24px; height:24px}
+  .pop.tm .tlist b{font-size:13.5px}
+  .pop.tm .tlist i{display:none}
+  .stage .tplay{position:absolute; inset:0; width:100%; height:100%; border:0}
+  .stage .tloop{max-width:86%; max-height:86%; border-radius:16px; box-shadow:0 0 0 1px var(--line)}
+  @media (max-width:760px){ .pop.tm{grid-template-columns:1fr; grid-template-rows:minmax(240px, 42%) minmax(0, 1fr)} .pop.tm .side{border-left:0; border-top:1px solid var(--line); max-height:none} .pop.tm .stage{margin:10px} .pop.tm .side .mhead{padding:12px 12px 0 20px} .pop.tm .side header{padding:0 20px} .pop.tm .side header b{font-size:22px} .tinfo{padding:8px 20px 0} .pop.tm .ctrls{padding:20px 20px 4px} .tacc{padding:16px 20px 24px} }
+
+  /* sketches in the popup: the list shows each sketch's own cover, the stage holds the live piece, no sliders under it */
+  .pop.sk .tlist .th{overflow:hidden; background:var(--tile)}
+  .pop.sk .tlist .th img{width:84%; height:84%; object-fit:contain}
+  .pop.sk .ctrls{display:none}
+  .pop.sk .stage{margin-bottom:28px}
+  .pop.sk .stage iframe{position:absolute; inset:0; width:100%; height:100%; border:0; display:block; opacity:0; transition:opacity .35s var(--ease)}
+  .pop.sk .stage iframe.ready{opacity:1}
+  a.round{text-decoration:none}
+  .round svg{width:19px; height:19px}
+  /* a sketch's simple options on the left: its looks, a line about it; the full customise is one press away (full screen) */
+  .pop.sk .opts{display:flex; flex-direction:column; gap:22px; padding:6px 24px 24px; overflow:auto}
+  .pop.sk .opts h4{margin:0 0 8px; font:600 12px/1 var(--font); color:var(--muted); letter-spacing:.02em}
+  .pop.sk .opts p{margin:0; color:var(--muted); font-size:13.5px; line-height:1.5}
+  .looklist{display:flex; flex-direction:column; gap:2px}
+  .looklist button{display:flex; align-items:center; gap:12px; height:44px; padding:0 12px; border:0; border-radius:12px; background:transparent; color:var(--ink); font:500 14px/1 var(--font); text-align:left; transition:background .2s}
+  .looklist button:hover{background:#f7f6f3}
+  .looklist button i{width:8px; height:8px; border-radius:999px; box-shadow:inset 0 0 0 1.5px rgba(20,20,20,.3); transition:background .2s, box-shadow .2s}
+  .looklist button[aria-current=true]{background:var(--chip); font-weight:600}
+  .looklist button[aria-current=true] i{background:var(--ink); box-shadow:none}
+  .pop.sk .more{display:inline-flex; align-items:center; gap:8px; align-self:flex-start; height:40px; padding:0 16px; border-radius:999px; background:var(--ink); color:#fff; font-weight:600; text-decoration:none}
+  .pop.sk .more svg{width:16px; height:16px}
+
+  /* slider row (bencho-like): name left, value right, the fill is the slider */
+  .sl{position:relative; display:flex; align-items:center; justify-content:space-between; height:44px; padding:0 16px; border-radius:14px; background:var(--chip); overflow:hidden; font-weight:500; font-size:13.5px; user-select:none}
+  .sl .fill{position:absolute; inset:0 auto 0 0; width:var(--p,50%); background:rgba(20,20,20,.07); border-right:2px solid rgba(20,20,20,.28)}
+  .sl b, .sl output{position:relative; font-weight:500} .sl output{font-variant-numeric:tabular-nums; font-weight:600}
+  .sl input{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0}
+  .sl:focus-within{box-shadow:0 0 0 2px var(--ink)}
+
+  /* playground: snap handles */
+  .pg-snap{width:min(560px, 80%)}
+  .pg-snap .val{text-align:center; line-height:1; font-size:44px; font-weight:600; letter-spacing:-.02em; font-variant-numeric:tabular-nums; margin-bottom:28px}
+  .pg-snap .val small{font-size:18px; color:var(--muted); margin-left:4px}
+  .pg-snap .track{position:relative; height:56px}
+  .pg-snap .rail{position:absolute; left:0; right:0; top:27px; height:2px; background:rgba(20,20,20,.12)}
+  .pg-snap .ticks{position:absolute; inset:0}
+  .pg-snap .ticks i{position:absolute; top:20px; width:1px; height:16px; background:rgba(20,20,20,.2)}
+  .pg-snap .ticks i.big{top:14px; height:28px; background:rgba(20,20,20,.35)}
+  .pg-snap .knob{position:absolute; top:12px; width:32px; height:32px; margin-left:-16px; border-radius:999px; background:#fff; box-shadow:0 0 0 1px rgba(20,20,20,.12), 0 6px 16px -6px rgba(20,20,20,.35); touch-action:none}
+  .pg-snap .ghost{position:absolute; top:24px; width:8px; height:8px; margin-left:-4px; border-radius:999px; background:var(--ink); opacity:0; transition:opacity .25s}
+  .pg-snap .knob{transition:scale .3s var(--ease)}
+  .pg-snap .rail b{position:absolute; left:0; top:0; bottom:0; width:0; background:var(--ink); border-radius:2px}
+  .pg-snap .ticks i{transform-origin:50% 100%}
+  .pg-snap .ticks i.hit{animation:tickHit .5s var(--ease)}
+  @keyframes tickHit{30%{transform:scaleY(1.6); background:var(--ink)}}
+  .roll{display:inline-flex; height:1em; line-height:1em; overflow:hidden; vertical-align:top}
+  .roll .rd{display:inline-block; height:1em; overflow:hidden}
+  .roll .rd > span{display:flex; flex-direction:column; transition:transform .55s cubic-bezier(.2,.9,.25,1.12)}
+  .roll .rd i{display:block; height:1em; font-style:normal; text-align:center}
+
+  /* playground: quiet UI on idle */
+  .pg-quiet{position:relative; width:min(620px, 84%)}
+  .pg-quiet img{display:block; width:100%}
+  .pg-quiet .h{position:absolute; width:28px; height:28px; margin:-14px 0 0 -14px; display:grid; place-items:center; border-radius:50%; background:#fff; color:#1b1c20; box-shadow:0 0 0 1px rgba(20,20,20,.14), 0 4px 12px -4px rgba(20,20,20,.35)}
+  .pg-quiet .h svg{width:15px; height:15px}
+  .pg-quiet .dim{position:absolute; left:4%; right:4%; top:-26px; display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600}
+  .pg-quiet .dim span{height:24px; padding:0 10px; border-radius:999px; display:grid; place-items:center; background:#fff; box-shadow:0 0 0 1px rgba(20,20,20,.12)}
+  .pg-quiet .dim i{flex:1; height:1px; background:rgba(20,20,20,.35)}
+  .pg-quiet .ui{transition:opacity var(--fade,600ms) var(--ease)}
+  .pg-quiet.idle .ui{opacity:var(--dimto,0)}
+  .pg-hint{position:absolute; left:50%; bottom:16px; translate:-50% 0; color:var(--muted); font-size:12.5px}
+  .big-th svg{width:160px; height:160px}
+
+  /* render look: the path traced shot fills the tile, the floor runs on into the caption */
+  [data-look=render]{--accent:#dcd4c9}
+  [data-look=render] .fx{display:none}
+  .tile.project[data-look=render] .cover.full .obj{max-width:none; max-height:none; width:100%; height:100%; object-fit:cover; filter:none}
+  /* a project's shot never grows on hover (it stays inside its frame and under its fade); it moves in its own way instead */
+  .tile.project .cover{overflow:hidden}
+  .tile.project[data-look=render] .obj, .tile.project[data-look=render]:hover .obj, .tile.project[data-look=render].fplay .obj{transform:none; filter:none}
+  /* the hover: frames shot from the real piece, drawn over the picture (frame 0 or the middle one is the picture itself) */
+  .frames{position:absolute; z-index:0; pointer-events:none; opacity:0; transition:opacity .25s linear}
+  .cover:not(.full) .frames{filter:drop-shadow(0 6px 10px rgba(20,20,20,.07))}
+  .tile.fplay .frames{opacity:1}
+  .tile.fplay .obj{opacity:0}
+  .tile.project .cover::after{z-index:1}
+  /* a light piece plays itself on hover (Badge): its frame is loaded near the screen, laid exactly on the picture, the mouse goes in */
+  /* (.lhov, not .live: .live is the technique popup's piece, and these rules hid it) */
+  .lhov{position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:0; transition:opacity .25s linear}
+  .lhov iframe{position:absolute; left:0; top:0; border:0; transform-origin:0 0; pointer-events:none; visibility:hidden}
+  .tile.lplay .lhov{opacity:1}
+  .tile.lplay .lhov iframe{visibility:visible}
+  .tile.lplay .obj{opacity:0}
+  .badge.wip{background:rgba(20,20,20,.06); color:var(--muted)}
+  /* a light piece that works right in its tile (the bencho way): the piece itself laid exactly on its picture, so the swap does not show */
+  .linl{position:absolute; inset:0; z-index:2; overflow:hidden; pointer-events:none; visibility:hidden}
+  .linl iframe{position:absolute; left:0; top:0; border:0; transform-origin:0 0; background:transparent; pointer-events:none}
+  .tile.inl .linl{visibility:visible}
+  .tile.inl .linl iframe{pointer-events:auto}
+  .tile.inl .obj{visibility:hidden}
+  /* a tile you can play with opens from its corner (and from its caption): a press on the piece is the piece's own */
+  .topen{position:absolute; right:16px; top:16px; z-index:3; display:grid; place-items:center; width:36px; height:36px; padding:0; border:0; border-radius:999px; background:#fff; color:var(--ink);
+    box-shadow:inset 0 0 0 1px rgba(20,20,20,.1); opacity:0; transition:opacity .25s linear}
+  .topen svg{width:16px; height:16px}
+  .tile:hover .topen, .topen:focus-visible{opacity:1}
+  .topen:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+  @media (pointer:coarse){ .topen{opacity:1} }
+  [data-look=render] .cover::after{content:''; position:absolute; left:0; right:0; bottom:0; height:22%; background:linear-gradient(to bottom, transparent, var(--accent)); pointer-events:none}
+  [data-look=render] .meta .line{color:rgba(20,20,20,.58)}
+
+  /* the live piece behind a technique (one frame for the whole project, loaded once) */
+  .live{position:absolute; inset:0; opacity:0; pointer-events:none; transition:opacity .45s var(--ease)}
+  .live.on{opacity:1; pointer-events:auto}
+  .live iframe{display:block; width:100%; height:100%; border:0}
+  .live.on.hide{opacity:0; pointer-events:none}
+  .strip{position:absolute; right:16px; bottom:16px; display:flex; align-items:flex-end; gap:8px}
+  .strip .cap{height:34px; padding:0 14px; border:0; border-radius:999px; background:var(--ink); color:#fff; font:600 12.5px/1 var(--font); align-self:flex-end}
+  .strip figure{margin:0; display:flex; flex-direction:column; align-items:center; gap:5px}
+  .strip figure span{display:block; width:84px; height:84px; border-radius:12px; background:#fff center/cover no-repeat; box-shadow:0 0 0 1px var(--line); opacity:.5; transition:opacity .3s, transform .35s var(--ease)}
+  .strip figure.got span{opacity:1}
+  .strip figure:hover span{transform:scale(2.2) translateY(-24%); position:relative; z-index:2; box-shadow:0 14px 30px -10px rgba(20,20,20,.35)}
+  .strip figcaption{font-size:11.5px; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums}
+  .swatches{grid-column:1 / -1; display:flex; align-items:center; gap:14px; height:56px; padding:0 16px; border-radius:14px; background:var(--chip); font-weight:500; font-size:13.5px}
+  .swatches span{display:flex; gap:8px}
+  .swatches output{margin-left:auto; font-weight:600}
+  .swatches button{width:36px; height:36px; padding:0; border:0; border-radius:999px; overflow:hidden; background:none; box-shadow:0 0 0 1px rgba(20,20,20,.12); transition:box-shadow .2s, transform .25s var(--ease)}
+  .swatches button canvas{display:block; width:100%; height:100%}
+  .swatches button:hover{transform:scale(1.08)}
+  .swatches button[aria-pressed=true]{box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--ink)}
+  .swap.over{pointer-events:none} .swap.over > *{pointer-events:auto}
+  .readout{position:absolute; left:16px; bottom:16px; height:30px; padding:0 12px; border-radius:999px; display:flex; align-items:center; gap:8px; background:#fff; box-shadow:0 0 0 1px var(--line); font-size:12.5px; font-weight:600; font-variant-numeric:tabular-nums}
+  .readout i{width:8px; height:8px; border-radius:999px; background:#d0a33a; transition:background .3s}
+  .readout.done i{background:#2f9e5b}
+  .pg-hint.top{bottom:auto; top:16px}
+  .ghost-panel{position:absolute; top:12px; right:12px; bottom:12px; width:min(372px, 46%); border-radius:18px; background:rgba(255,255,255,.72); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    box-shadow:inset 0 0 0 1px var(--line); display:grid; place-items:center; color:var(--muted); font-size:12.5px; font-weight:500; transform:translateX(calc(100% + 24px)); transition:transform .55s var(--ease)}
+  .ghost-panel.on{transform:none}
+  .sheet-plan{width:min(92%, 900px); max-height:86%; overflow:auto; padding:22px; border-radius:16px; background:#fff; box-shadow:0 0 0 1px var(--line), 0 14px 30px -18px rgba(20,20,20,.3)}
+  .sheet-plan svg{display:block; width:100%; height:auto}
+  .pg-grain{width:92%; height:auto; max-height:88%; display:block}
+
+  /* a toggle row and a segmented row, same family as the slider row */
+  .tg{display:flex; align-items:center; justify-content:space-between; height:44px; padding:0 16px; border:0; border-radius:14px; background:var(--chip); color:var(--ink); font:500 13.5px/1 var(--font); text-align:left}
+  .tg .sw{position:relative; width:34px; height:20px; border-radius:999px; background:rgba(20,20,20,.18); transition:background .25s}
+  .tg .sw::after{content:''; position:absolute; left:2px; top:2px; width:16px; height:16px; border-radius:999px; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.2); transition:transform .3s var(--ease)}
+  .tg[aria-pressed=true] .sw{background:var(--ink)} .tg[aria-pressed=true] .sw::after{transform:translateX(14px)}
+  .tg:focus-visible{outline:2px solid var(--ink)}
+  .seg{display:flex; align-items:center; justify-content:space-between; gap:10px; height:44px; padding:0 6px 0 16px; border-radius:14px; background:var(--chip); font-weight:500; font-size:13.5px}
+  .seg span{display:flex; gap:2px}
+  .seg button{height:32px; min-width:34px; padding:0 10px; border:0; border-radius:10px; background:transparent; color:var(--ink); font:600 12.5px/1 var(--font)}
+  .seg button[aria-pressed=true]{background:#fff; box-shadow:0 1px 2px rgba(20,20,20,.1)}
+
+  /* ---------- techniques view: a table of contents by category (two columns when wide), or a grid of cards; both laid out like the board, so a filter moves them ---------- */
+  [hidden]{display:none !important}
+  .techs{margin:0 var(--side) 96px}
+  .tbar{display:flex; align-items:center; justify-content:space-between; gap:16px}
+  .tbar .filters{padding:0; overflow-x:auto; scrollbar-width:none}
+  .tbar .filters::-webkit-scrollbar{display:none}
+  .vt{flex:none; display:flex; gap:2px; padding:3px; border-radius:999px; background:var(--chip)}
+  .vt button{width:36px; height:28px; padding:0; border:0; border-radius:999px; background:transparent; color:var(--muted); display:grid; place-items:center; transition:color .2s}
+  .vt button svg{width:16px; height:16px}
+  .vt button:hover{color:var(--ink)}
+  .vt button[aria-pressed=true]{background:#fff; color:var(--ink); box-shadow:0 1px 2px rgba(20,20,20,.08)}
+  #tbody{position:relative; margin-top:44px}
+  .tel{position:absolute; left:0; top:0; transition:top .6s var(--ease), left .6s var(--ease), opacity .45s var(--ease), transform .5s var(--ease)}
+  .tel.out{opacity:0; transform:scale(.97); pointer-events:none}
+  #tbody.snap .tel{transition:none}
+  .thead{display:flex; align-items:baseline; gap:8px; padding:0 0 20px; margin:0; font:600 12px/1 var(--font); color:var(--muted); letter-spacing:.02em}
+  .thead small{font:inherit; font-variant-numeric:tabular-nums; opacity:.7}
+  /* a quiet row: a lot of air, the project small and greyed on the right, nothing grows on hover (the picture by the cursor is the answer) */
+  .trow{display:grid; grid-template-columns:44px minmax(0, 1fr) auto; align-items:center; column-gap:24px; padding:32px 0; border:0; border-top:1px solid var(--line); background:transparent; color:inherit; text-align:left; font:inherit}
+  .trow.last{border-bottom:1px solid var(--line)}
+  .trow:focus-visible{outline:2px solid var(--ink); outline-offset:4px; border-radius:8px}
+  .ic{display:grid; place-items:center; width:44px; height:44px; border-radius:12px; background:var(--tile); color:var(--ink)}
+  .ic svg{width:28px; height:28px}
+  .trow b{display:block; font-weight:600; font-size:16px; letter-spacing:-.01em}
+  .trow .ln{display:block; margin-top:6px; color:var(--muted); font-size:14px; line-height:1.45}
+  .trow .pj{font-size:12.5px; color:var(--muted); opacity:.75; white-space:nowrap}
+  .tcard{display:flex; flex-direction:column; padding:20px var(--pad) 22px; border:0; border-radius:var(--radius); background:var(--tile); color:inherit; text-align:left; font:inherit; box-shadow:inset 0 0 0 1px var(--line)}
+  .tcard:active{scale:.985}
+  .tcard:focus-visible{box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--ink)}
+  .tcard .big{flex:1; display:grid; place-items:center; color:var(--ink)}
+  .tcard .big svg{width:76px; height:76px}
+  .tcard b{display:block; font-weight:600; font-size:15px; letter-spacing:-.005em}
+  .tcard small{display:block; margin-top:3px; color:var(--muted); font-size:13.5px}
+  /* the row's picture: follows the cursor a little behind it, held inside the section you are in (mouse only) */
+  .tthumb{position:fixed; left:0; top:0; z-index:40; width:260px; aspect-ratio:4 / 3; border-radius:16px; overflow:hidden; background:var(--tile); pointer-events:none;
+    box-shadow:0 0 0 1px var(--line), 0 22px 44px -18px rgba(20,20,20,.4); opacity:0; transition:opacity .2s linear}
+  .tthumb.on{opacity:1}
+  .tthumb img, .tthumb video{display:block; width:100%; height:100%; object-fit:cover}
+  .tthumb video{position:absolute; inset:0; opacity:0; transition:opacity .15s linear}
+  .tthumb video.on{opacity:1}
+  .tthumb .g{display:grid; place-items:center; width:100%; height:100%; color:var(--ink)}
+  .tthumb .g svg{width:96px; height:96px}
+  @media (pointer:coarse){ .tthumb{display:none} }
+  .big-shot{max-width:86%; max-height:86%; border-radius:16px; box-shadow:0 0 0 1px var(--line)}
+
+  @media (max-width:760px){
+    .trow{grid-template-columns:40px minmax(0, 1fr); column-gap:18px; padding:24px 0} .ic{width:40px; height:40px} .trow .pj{grid-column:2; margin-top:8px}
+    .tcard .big svg{width:56px; height:56px}
+    .head{grid-template-columns:1fr auto} .tabs{grid-column:1 / -1; grid-row:2; justify-self:start} .archive{grid-row:1; grid-column:2}
+    .filters{padding-bottom:14px; overflow-x:auto} .grid{margin-bottom:96px} :root{--side:16px; --radius:22px; --pad:20px}
+    .pop{width:calc(100vw - 16px); height:calc(100dvh - 32px); grid-template-columns:1fr; grid-template-rows:auto 1fr} .side{border-right:0; border-bottom:1px solid var(--line); max-height:34vh}
+  }
+  @media (prefers-reduced-motion:reduce){ .obj, .tile, .filters .ind, .pop, .scrim{transition:none !important} .tile:hover .obj{transform:none} }
+</style>
+</head>
+<body>
+<header class="head">
+  <div class="mark">Lab</div>
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" type="button" aria-selected="true" aria-controls="grid" id="tabWork">Projects &amp; Sketches</button>
+    <button role="tab" type="button" aria-selected="false" aria-controls="techs" id="tabTech">Techniques</button>
+  </div>
+  <a class="archive" href="../?archive">Archive</a>
+</header>
+<nav class="filters" id="workFilters" aria-label="Filter"><span class="ind" aria-hidden="true"></span></nav>
+<main class="grid" id="grid"></main>
+<section class="techs" id="techs" aria-labelledby="tabTech" hidden>
+  <div class="tbar">
+    <nav class="filters" id="techFilters" aria-label="Category"><span class="ind" aria-hidden="true"></span></nav>
+    <div class="vt" role="group" aria-label="View">
+      <button type="button" data-v="list" aria-label="List" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
+      <button type="button" data-v="grid" aria-label="Grid" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.2"/></svg></button>
+    </div>
+  </div>
+  <div id="tbody"></div>
+</section>
+<div class="tthumb" id="tthumb" aria-hidden="true"></div>
+<div class="clabel" id="clabel"></div>
+
+<div class="scrim" id="scrim"></div>
+<section class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="popTitle" aria-hidden="true">
+  <aside class="side">
+    <header><small id="popKind">Techniques inside</small><b id="popProject"></b></header>
+    <div class="tinfo" id="tinfo" hidden></div>
+    <ul class="tlist" id="tlist"></ul>
+    <div class="opts" id="opts" hidden></div>
+  </aside>
+  <div class="main">
+    <div class="mhead">
+      <div class="tt"><b id="popTitle"></b><span id="popLine"></span></div>
+      <div class="tags" id="popTags"></div>
+      <button class="round" type="button" id="prevT" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+      <button class="round" type="button" id="nextT" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      <a class="round" id="openFull" href="#" aria-label="Full screen, with everything to customise" title="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></a>
+      <button class="round" type="button" id="closeP" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="ctrls" id="ctrls"></div>
+  </div>
+</section>
+
+<script src="../shared/techniques/snap.js?v=3"></script>
+<script>
+const P = '../pieces/';
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.6 4.5 10.9 12 12-7.5 1.1-11.1 5.4-12 12-.9-6.6-4.5-10.9-12-12C7.5 10.9 11.1 6.6 12 0z"/></svg>';
+const ink = 'stroke="#141414" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+// small drawings, one per technique: what it does, not a screenshot
+const GLYPH = {
+  trace: `<svg viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" rx="5" ${ink}/><g fill="#141414">${[[10,11],[14,15],[11,19],[16,23],[10,27],[13,30],[17,12],[15,28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.1"/>`).join('')}</g><path d="M20 6v28" ${ink} stroke-dasharray="2 3"/><path d="M23 30c3-1 6-5 8-12" ${ink}/></svg>`,
+  grain: `<svg viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" rx="5" ${ink}/><path d="M10 14c5-3 9 3 14 0s6-2 6-2M10 21c4-2 8 2 12 0s8-1 8-1M10 28c5-3 9 2 13 0s7-1 7-1" ${ink}/></svg>`,
+  snap: `<svg viewBox="0 0 40 40"><path d="M5 20h30" ${ink}/><path d="M8 16v8M14 17v6M20 16v8M26 17v6M32 16v8" ${ink} stroke-width="1.5"/><circle cx="20" cy="20" r="4.5" fill="#fff" ${ink}/></svg>`,
+  frame: `<svg viewBox="0 0 40 40"><rect x="13" y="15" width="14" height="10" rx="2" ${ink}/><path d="M6 12V6h6M28 6h6v6M34 28v6h-6M12 34H6v-6" ${ink}/></svg>`,
+  quiet: `<svg viewBox="0 0 40 40"><rect x="8" y="12" width="24" height="16" rx="3" ${ink}/><circle cx="8" cy="12" r="2.6" fill="#141414"/><circle cx="32" cy="12" r="2.6" fill="#141414" opacity=".45"/><circle cx="32" cy="28" r="2.6" fill="#141414" opacity=".2"/></svg>`,
+  peek: `<svg viewBox="0 0 40 40"><rect x="7" y="9" width="26" height="22" rx="2" ${ink}/><path d="M20 9v22" ${ink}/><path d="M20 9l9 3v22l-9-3" fill="#fff" ${ink}/></svg>`,
+  export: `<svg viewBox="0 0 40 40"><path d="M11 5h13l6 6v24H11z" ${ink}/><path d="M15 22h12M15 22l2-2M15 22l2 2M27 22l-2-2M27 22l-2 2" ${ink} stroke-width="1.5"/><path d="M15 28h8" ${ink} stroke-width="1.5"/></svg>`,
+};
+const COVERS = {"code-input":{"w":1128,"h":312,"fill":0.385,"v":4,"inline":{"url":"code-input/?thumb=1","full":[900,700],"crop":[168,272,564,156]}},"variant-pill":{"w":886,"h":304,"fill":0.418,"v":4,"inline":{"url":"variant-pill/?thumb=1","full":[900,700],"crop":[229,274,443,152]}},"badge":{"w":522,"h":1146,"fill":0.558,"v":5,"live":{"url":"badge/?thumb=1","full":[600,800],"crop":[169.0,0.0,261.0,573.0],"move":"badge","fadeTop":0.12}},"card-flow":{"w":779,"h":317,"fill":0.638,"weight":1.3},"card-roll":{"w":788,"h":855,"fill":0.302},"card-spiral":{"w":762,"h":713,"fill":0.216},"keyboard":{"w":859,"h":426,"fill":0.43,"weight":1.2,"frames":{"n":94,"fps":24.0,"v":2},"v":4},"supercar-light":{"w":1000,"h":590,"fill":0.623,"weight":1.0},"ai-blob":{"w":513,"h":524,"fill":0.5,"frames":{"n":188,"fps":24.0,"v":2},"v":3},"orbit-gallery":{"w":747,"h":672,"fill":0.201},"gravity":{"w":450,"h":647,"fill":0.23,"frames":{"n":188,"fps":24.0,"v":2},"v":4},"line-studio":{"w":768,"h":472,"fill":0.236},"instruments":{"w":778,"h":460,"fill":0.243},"like-button":{"w":738,"h":292,"fill":0.425,"v":2,"inline":{"url":"like-button/?thumb=1","full":[900,700],"crop":[266,277,369,146]}},"multiselect":{"w":908,"h":668,"fill":0.322,"weight":1.6,"v":2,"inline":{"url":"multiselect/?thumb=1","full":[900,700],"crop":[223,36,454,334]}},"control-studio":{"w":900,"h":899,"fill":0.776},"apartment-walk":{"render":"covers/apartment-walk-render.webp","accent":"#e8e5de"},"glass-button":{"render":"covers/glass-button-render.webp","accent":"#a8acb3"},"gazeciarz-express":{"render":"covers/gazeciarz-express-render.webp","accent":"#ececec"},"furniture-configurator":{"render":"covers/furniture-configurator-render.webp","accent":"#dcd4c9"},"instruments-drums":{"w":1000,"h":731,"fill":0.362,"render":"covers/instruments-drums-render.webp","accent":"#eeede9","v":3},"instruments-xylophone":{"w":719,"h":546,"fill":0.299,"frames":{"n":42,"fps":30.0,"v":2},"v":3},"skate-build":{"render":"covers/skate-build-render.webp?v=2","accent":"#804c2a","frames":{"grid":[11,3],"v":1,"blend":1}},"skate-anatomy":{"render":"covers/skate-anatomy-render.webp","accent":"#221d1d","frames":{"grid":[11,3],"v":1}},"skate-tricks":{"render":"covers/skate-tricks-render.webp","accent":"#dbd8d4","frames":{"n":100,"fps":60,"v":2}},"skate-explode":{"frames":{"n":49,"scrub":1,"v":2},"v":3}};
+const sk = (slug, title, line, ar, x = {}) => ({ slug, kind:'sketch', title, line, cover:`covers/${slug}.webp?v=${COVERS[slug]?.v || 1}`, ar, ...x });   // (v: bumped when a cover is shot again)
+const pj = (slug, title, line, x = {}) => ({ slug, kind:'project', title, line, ar:1, render:COVERS[slug]?.render, ...x });
+const ITEMS = [
+  { slug:'like-button', kind:'sketch', title:'Like Button', line:'A like, made to feel like a small reward', cover:`covers/like-button.webp?v=${COVERS['like-button'].v || 1}`, ar:1.6129, looks:['Classic', 'Liquid'] },
+  { slug:'furniture-configurator', kind:'project', title:'Furniture Configurator', line:'Build a sideboard by hand, then render it in 4K', cover:'covers/furniture-configurator.webp', render:'covers/furniture-configurator-render.webp', ar:1,
+    techniques:[
+      { id:'trace', name:'Path trace on idle', tag:'Render', tech:'three.js', line:'A quick preview while you move, a clean path traced image once you stop', play:'trace', live:true },
+      { id:'grain', name:'Wood grain mapping', tag:'Material', tech:'Canvas', line:'Grain at true scale, turned and shifted for each part', play:'grain' },
+      { id:'snap', name:'Snap handles', tag:'Input', tech:'DOM', line:'A handle that falls into a grid as you drag it', play:'snap' },
+      { id:'frame', name:'Auto framing', tag:'Camera', tech:'three.js', line:'The camera keeps the object in view and makes room for the panel', play:'frame', live:true },
+      { id:'quiet', name:'Quiet UI on idle', tag:'Motion', tech:'CSS', line:'Handles and sizes step back when the mouse rests', play:'quiet' },
+      { id:'peek', name:'Peek on select', tag:'Motion', tech:'three.js', line:'The chosen front opens a little, to say it is picked', play:'peek', live:true },
+      { id:'export', name:'Joiner plan export', tag:'Export', tech:'SVG', line:'A print-ready plan with sizes, drawn from the build itself', play:'export', live:true },
+    ] },
+  // (2026-12-02: the sort Jarek made, v2/sort.json; covers v2/covers/covers.json)
+  sk('multiselect', 'Multiselect', 'Pick many, see them as pills', 1.15),
+  sk('code-input', 'Code Input', 'Six slots for a one-time code', 1.6129),
+  pj('glass-button', 'Glass Button', 'An Ask AI button made of ray-traced glass'),
+  sk('ai-blob', 'AI Blob', 'A living orb for an AI assistant', .9843),
+  sk('card-flow', 'Card Flow', 'A shelf of square cards in depth', 1.6129),
+  sk('badge', 'Badge', 'A badge on a lanyard, hanging from two straps', .8),
+  pj('apartment-walk', 'Apartment Walk', 'A flat traced from its plan, walked in real daylight'),
+  sk('keyboard', 'Keyboard', 'A low-profile keyboard drawn in lines', 1.6129),
+  sk('card-spiral', 'Card Spiral', 'Two-sided cards turning on a spiral', 1.056),
+  pj('gazeciarz-express', 'Gazeciarz Express', 'A paper round on a bike, one street at a time'),
+  sk('variant-pill', 'Variant Pill', 'A pill with the name of what is on', 1.6129),
+  sk('supercar-light', 'Supercar Light', 'Ten thousand triangles that look real', 1.4205),
+  sk('card-roll', 'Card Roll', 'A wallet of cards on a roll', .9328),
+  sk('line-studio', 'Line Interactions', 'Figures drawn like a technical plate', 1.4045),
+  sk('instruments-drums', 'Drums', 'Play along to Hall of the Mountain King', 1.35, { href:'instruments/?look=Drums' }),
+  sk('instruments-xylophone', 'Xylophone', 'Play along to The Entertainer', 1.25, { href:'instruments/?look=Xylophone' }),
+  sk('orbit-gallery', 'Orbit Gallery', 'A gallery you fly into', 1.0893, { wip:true }),
+  sk('gravity', 'Gravity', 'Things fall on a shape in the middle', .8, { wip:true }),
+  // (2026-12-02: Skate Anatomy split in three, the skate thread; covers are screenshots for now)
+  pj('skate-anatomy', 'Skate Anatomy', 'A board to turn, take apart and make your own'),
+  pj('skate-build', 'Skate Build', 'Put a board together on a workbench, grip tape first'),
+  pj('skate-tricks', 'Skate Tricks', 'Draw tricks with a finger, ride a street for points'),
+  sk('skate-explode', 'Explode', 'A board that comes apart and back together', 1.25, { old:true }),   // (a full-bleed close-up, cut at the top)
+];
+
+const $ = id => document.getElementById(id);
+const grid = $('grid'), label = $('clabel');
+const playIcon = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg>';
+
+// ---------- tiles ----------
+for (const it of ITEMS) {
+  const a = document.createElement('a');
+  a.className = 'tile ' + it.kind; a.href = P + (it.href || it.slug + '/'); a.dataset.kind = it.kind; a.dataset.label = it.kind === 'project' ? 'Open project' : it.title;
+  a.innerHTML = `
+    ${it.kind === 'project' ? '<span class="fx" aria-hidden="true"></span><span class="badge">Project</span>' : it.wip ? '<span class="badge wip">In progress</span>' : ''}
+    <div class="cover ${it.old ? 'full' : ''}"><img class="obj" src="${it.cover || it.render}" alt="" decoding="async" draggable="false"></div>
+    <div class="meta"><b>${it.title}</b><span class="line">${it.line}</span>
+      ${it.kind === 'project' ? `<div class="acts"><span class="play">${playIcon}Play</span>${it.techniques ? `<button class="tech" type="button">Techniques · ${it.techniques.length}</button>` : ''}</div>` : ''}
+    </div>`;
+  it.el = a; grid.appendChild(a);
+  if (it.looks) { a.classList.add('has-looks'); looksBar(a, it); }
+  if (COVERS[it.slug]?.frames) framesHover(a, it);
+  else if (COVERS[it.slug]?.live) liveHover(a, it);
+  else if (COVERS[it.slug]?.inline) liveTile(a, it);
+  if (it.kind === 'sketch') a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || e.defaultPrevented) return; e.preventDefault(); openSketches(it); });
+
+  // the mouse over the tile (-1..1 both ways): a project's light follows a little, the frames follow the hand
+  a.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = a.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width * 2 - 1, ny = (e.clientY - r.top) / r.height * 2 - 1;
+    if (it.kind === 'project') { a.style.setProperty('--sx', (nx * 5).toFixed(2) + '%'); a.style.setProperty('--rot', (-nx * 4).toFixed(2) + 'deg'); }
+    a._move && a._move(nx, ny, e);
+  });
+  a.addEventListener('pointerleave', () => { a.style.setProperty('--sx', '0%'); a.style.setProperty('--rot', '0deg'); });
+  if (it.techniques) a.querySelector('.tech').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openPop(it, 0); });
+}
+
+// ---------- a sketch's looks on its own tile: no recording, the piece itself plays inside the cover ----------
+function looksBar(a, it) {
+  const n = it.looks.length, bar = document.createElement('button');
+  bar.type = 'button'; bar.className = 'vbar'; bar.setAttribute('aria-label', `Play the next look of ${it.title}`);
+  bar.innerHTML = `<span class="stars">${STAR}${STAR}</span><span class="ct"><span class="i"></span><span class="of">/${n}</span></span>`;
+  a.querySelector('.cover').insertAdjacentHTML('beforeend', '<div class="pv"></div>');
+  a.appendChild(bar);
+  const roll = LabTech.snap.roller(bar.querySelector('.i')); roll(1);
+  let k = -1, W = null, loading = null, nameT = 0, leaveT = 0;
+  const live = !!COVERS[it.slug]?.inline;   // (a tile that is already the live piece: the looks play on it, no second frame)
+  const load = () => loading || (loading = live ? new Promise(res => { a._prefetch(); const poll = () => { const w = a._liveWin; w && w.LIKE && w.document.querySelector('.like') ? res(w) : setTimeout(poll, 60); }; poll(); }) : new Promise(res => {   // the piece, once, in its still mode (no chrome, the default look)
+    const fr = document.createElement('iframe'); fr.title = it.title + ' preview'; fr.tabIndex = -1; fr.src = P + it.slug + '/?thumb=1';
+    fr.addEventListener('load', () => {
+      const w = fr.contentWindow;
+      w.Storage.prototype.setItem = function () {};   // trying looks here never touches the piece's saved settings
+      const poll = () => w.LIKE && w.document.querySelector('.like') ? res(w) : setTimeout(poll, 60); poll();
+    });
+    a.querySelector('.pv').appendChild(fr);
+  }));
+  const fit = w => {   // the same size as the cover: the button in the frame matches the button in the picture
+    const img = a.querySelector('.obj').getBoundingClientRect(), btn = w.document.querySelector('.like').getBoundingClientRect();
+    w.LIKE.P.scale *= (img.width * .895) / btn.width;   // (the pill fills 89.5% of the cover picture, measured from its alpha)
+  };
+  bar.addEventListener('click', async e => {
+    e.preventDefault(); e.stopPropagation();
+    k = (k + 1) % n; roll(k + 1);
+    bar.setAttribute('aria-label', `${it.title}: ${it.looks[k]}, look ${k + 1} of ${n}. Play the next one`);
+    bar.classList.remove('twirl'); void bar.offsetWidth; bar.classList.add('twirl');   // (not 'pop': that is the techniques dialog)
+    W = await load();
+    if (!live && !a.classList.contains('playing')) { fit(W); a.classList.add('playing'); }
+    if (W.LIKE.state.liked) { W.LIKE.toggle(); await new Promise(r => setTimeout(r, 380)); }
+    W.LIKE.applyLook(it.looks[k], true);
+  });
+  // leave the tile: the picture comes back a moment later; the frame stays loaded for the next visit
+  a.addEventListener('pointerleave', () => { clearTimeout(leaveT); leaveT = setTimeout(() => a.classList.remove('playing'), 500); });
+  a.addEventListener('pointerenter', () => clearTimeout(leaveT));
+}
+
+// ---------- the hover: frames shot from the real piece (tools/frames.mjs, loops.mjs), no scene loaded on the board ----------
+// They load when the tile comes near the screen, so the hover answers at once. Three kinds:
+//   grid  (11 x 3 shots at angles): the frame under the hand, eased (Anatomy turns the truck, Build moves the head)
+//   loop  (a seamless loop from frame 0, the picture): plays while the mouse is over
+//   scrub (a change from frame 0 to the last one): goes forward on hover and back when the mouse leaves (Explode)
+function near() {   // (a function, not a const: the tiles are built above this line)
+  return near.io || (near.io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { near.io.unobserve(e.target); e.target._prefetch(); } }, { rootMargin: '900px 0px' }));
+}
+function framesHover(a, it) {
+  const F = COVERS[it.slug].frames, [NX, NY] = F.grid || [F.n, 1], n = NX * NY, mid = { x: (NX - 1) / 2, y: (NY - 1) / 2 };
+  const cover = a.querySelector('.cover'), obj = a.querySelector('.obj'), cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  cv.className = 'frames'; cv.setAttribute('aria-hidden', 'true'); cover.appendChild(cv);
+  let imgs = [], ready = false, over = false, raf = 0, shown = '', t0 = 0, p = 0, offAt = 0;
+  const cur = { ...mid }, goal = { ...mid };
+  a._prefetch = () => {
+    imgs = Array.from({ length: n }, (_, i) => { const im = new Image(); im.src = `covers/frames/${it.slug}/${i}.webp?v=${F.v || 1}`; return im; });
+    Promise.all(imgs.map(im => im.decode().catch(() => {}))).then(() => { ready = true; if (over) go(); });
+  };
+  near().observe(a);
+  const fit = () => {   // the canvas sits exactly on the picture
+    const w = obj.offsetWidth, h = obj.offsetHeight, d = Math.min(2, devicePixelRatio || 1);
+    Object.assign(cv.style, { left: obj.offsetLeft + 'px', top: obj.offsetTop + 'px', width: w + 'px', height: h + 'px' });
+    if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); shown = -1; }
+  };
+  const put = (c, im, al) => {   // one frame onto a canvas, laid as the picture is (object-fit: cover on a full cover)
+    if (!im || !im.naturalWidth || al < .004) return; const W = c.canvas.width, H = c.canvas.height; c.globalAlpha = al;
+    if (cover.classList.contains('full')) { const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; c.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); }
+    else c.drawImage(im, 0, 0, W, H);
+    c.globalAlpha = 1;
+  };
+  const row = document.createElement('canvas').getContext('2d');
+  // with frames.blend, between two shots the picture is a blend of both, so a hand moving slowly never sees a step (x along a row, y between rows)
+  const draw = (x, y = 0) => {
+    if (!F.blend) { x = Math.round(x); y = Math.round(y); }   // (a blend only where the shots differ a little, as Build's head: a turning truck would show two trucks)
+    const key = x.toFixed(2) + ',' + y.toFixed(2); if (key === shown) return; shown = key;
+    const W = cv.width, H = cv.height, x0 = Math.floor(x), fx = x - x0, y0 = Math.floor(y), fy = y - y0, x1 = Math.min(x0 + 1, NX - 1), y1 = Math.min(y0 + 1, NY - 1);
+    ctx.clearRect(0, 0, W, H); put(ctx, imgs[y0 * NX + x0], 1); put(ctx, imgs[y0 * NX + x1], fx);
+    if (fy > .004) {
+      if (row.canvas.width !== W || row.canvas.height !== H) { row.canvas.width = W; row.canvas.height = H; }
+      row.clearRect(0, 0, W, H); put(row, imgs[y1 * NX + x0], 1); put(row, imgs[y1 * NX + x1], fx);
+      ctx.globalAlpha = fy; ctx.drawImage(row.canvas, 0, 0); ctx.globalAlpha = 1;
+    }
+  };
+  const ease = x => x * x * (3 - 2 * x);
+  const frame = now => {
+    let done = false;
+    if (F.grid) {
+      cur.x += (goal.x - cur.x) * .16; cur.y += (goal.y - cur.y) * .16;
+      draw(cur.x, cur.y);
+      done = !over && Math.abs(cur.x - mid.x) < .3 && Math.abs(cur.y - mid.y) < .3;
+    } else if (F.scrub) {
+      p = Math.max(0, Math.min(1, p + (over ? 1 : -1) * 16.7 / 1100)); draw(ease(p) * (n - 1));
+      done = !over && p === 0;
+    } else {
+      draw(Math.floor((now - t0) / 1000 * F.fps) % n);   // (a loop is shot at the rate it plays: no blend)
+      done = !over && now - offAt > 300;   // (it keeps playing while it fades out)
+    }
+    if (done) { a.classList.remove('fplay'); raf = 0; return; }
+    if (!over && F.fps) a.classList.remove('fplay');   // (a loop fades back to the picture while it plays on)
+    raf = requestAnimationFrame(frame);
+  };
+  const go = () => {
+    if (!ready || !over) return; fit();
+    if (!raf) { if (F.fps) t0 = performance.now(); if (F.grid) Object.assign(cur, mid); shown = -1; F.grid ? draw(mid.x, mid.y) : draw(F.scrub ? ease(p) * (n - 1) : 0); raf = requestAnimationFrame(frame); }
+    a.classList.add('fplay');
+  };
+  a._move = (nx, ny) => { goal.x = (nx + 1) / 2 * (NX - 1); goal.y = (ny + 1) / 2 * (NY - 1); };
+  a.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return; over = true; if (!imgs.length) a._prefetch(); go(); });
+  a.addEventListener('pointerleave', () => { over = false; offAt = performance.now(); Object.assign(goal, mid); });
+  addEventListener('resize', () => raf && fit());
+}
+
+// ---------- a light piece live on hover: the piece itself (its still mode), the same view the picture was cut from ----------
+function liveHover(a, it) {
+  const D = COVERS[it.slug].live, cover = a.querySelector('.cover'), obj = a.querySelector('.obj');
+  const wrap = document.createElement('div'), fr = document.createElement('iframe');
+  wrap.className = 'lhov'; wrap.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1; fr.title = it.title + ' preview'; wrap.appendChild(fr); cover.appendChild(wrap);
+  let W = null, stage = null, ready = false, over = false, k = 1, lx = null, run = null, sleepT = 0;
+  a._prefetch = () => { if (fr.src) return; fr.src = P + D.url;
+    fr.addEventListener('load', () => { W = fr.contentWindow; try { W.Storage.prototype.setItem = function () {}; } catch (e) {}   // (nothing done here is saved in the piece)
+      stage = W.document.querySelector('.stage') || W.document.body; place();
+      if (D.move === 'badge') {   // the still mode draws once and stands: its own loop is started here on hover and put to sleep after
+        const raf = W.requestAnimationFrame.bind(W); let held = null, on = false;
+        W.requestAnimationFrame = f => on ? raf(f) : (held = f, 0);
+        run = v => { if (v === on) return; on = v; if (on) { if (held) { const f = held; held = null; raf(f); } else W.eval('requestAnimationFrame(t => { last = t; tick(t); })'); } };
+      } setTimeout(() => { ready = true; if (over) { run && run(true); a.classList.add('lplay'); } }, 400); }, { once: true }); };
+  near().observe(a);
+  if (D.fadeTop) new ResizeObserver(() => {   // (the straps run off the top of the shot: they fade in, both on the picture and on the piece)
+    const t = obj.offsetTop, m = `linear-gradient(to bottom, transparent ${t}px, #000 ${t + D.fadeTop * obj.offsetHeight}px)`; cover.style.webkitMaskImage = cover.style.maskImage = m; }).observe(obj);
+  const place = () => {   // the frame keeps the size it was shot at (so the piece lays out the same) and is scaled onto the picture
+    const [fw, fh] = D.full, [x0, y0, cw] = D.crop; k = obj.offsetWidth / cw;
+    Object.assign(fr.style, { width: fw + 'px', height: fh + 'px', transform: `translate(${obj.offsetLeft - x0 * k}px, ${obj.offsetTop - y0 * k}px) scale(${k})` });
+  };
+  const send = (type, e) => { if (!stage) return; const r = fr.getBoundingClientRect(), x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k;
+    stage.dispatchEvent(new W.PointerEvent(type, { clientX: x, clientY: y, pointerType: 'mouse', pointerId: 1, bubbles: true })); return x; };
+  a._move = (nx, ny, e) => {
+    if (!ready || !over || !e) return; const x = send('pointermove', e);   // the eye on the card follows the hand
+    if (D.move === 'badge' && lx != null) { const d = Math.max(-.4, Math.min(.4, (x - lx) * .004));   /* (gentle: a sweep across the tile swings it about a sixth of the view) */ try { W.eval(`for (const p of [BL, BR]) p.px -= ${d.toFixed(2)}`); } catch (er) {} }   // and a quick hand gives it a swing
+    lx = x;
+  };
+  a.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return; over = true; lx = null; a._prefetch(); clearTimeout(sleepT); if (ready) { place(); run && run(true); a.classList.add('lplay'); } });
+  a.addEventListener('pointerleave', e => { over = false; a.classList.remove('lplay'); lx = null; if (stage) send('pointerleave', e); clearTimeout(sleepT); sleepT = setTimeout(() => run && !over && run(false), 3000); });   // (the swing settles first)
+  addEventListener('resize', () => ready && place());
+}
+
+// ---------- a light piece that works right in its tile (studied on bencho.dev): loaded only near the screen, stood still off it,
+// laid on its picture to the pixel (the cover is cut from this very view: covers.json inline.crop), a press on it is its own ----------
+function offNear() {   // (one watcher for every live tile: 200 px past the screen they stop)
+  return offNear.io || (offNear.io = new IntersectionObserver(es => { for (const e of es) e.target._vis && e.target._vis(e.isIntersecting); }, { rootMargin: '200px 0px' }));
+}
+function liveTile(a, it) {
+  const D = COVERS[it.slug].inline, cover = a.querySelector('.cover'), obj = a.querySelector('.obj');
+  const wrap = document.createElement('div'), fr = document.createElement('iframe');
+  wrap.className = 'linl'; fr.title = it.title; fr.tabIndex = -1; wrap.appendChild(fr); cover.appendChild(wrap);
+  const open = document.createElement('button'); open.type = 'button'; open.className = 'topen'; open.setAttribute('aria-label', `Open ${it.title}`); open.title = 'Open'; open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg>';   // (here, not a const above: the tiles are built before that line runs)
+  open.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openSketches(it); }); a.appendChild(open);
+  let W = null, on = true, off = null; const held = [];
+  const place = () => {   // the frame keeps the size it was shot at (the piece lays out the same) and is scaled onto the picture
+    const [fw, fh] = D.full, [x0, y0, cw] = D.crop, k = obj.offsetWidth / cw;
+    Object.assign(fr.style, { width: fw + 'px', height: fh + 'px', transform: `translate(${obj.offsetLeft - x0 * k}px, ${obj.offsetTop - y0 * k}px) scale(${k})` });
+  };
+  a._prefetch = () => { if (fr.src) return; fr.src = P + D.url;
+    fr.addEventListener('load', () => {
+      W = fr.contentWindow; a._liveWin = W;
+      try { W.Storage.prototype.setItem = function () {}; } catch (e) {}   // (playing here never touches the piece's saved settings)
+      const raf = W.requestAnimationFrame.bind(W);   // off the screen its frames wait, and its CSS animations stand still
+      W.requestAnimationFrame = f => on ? raf(f) : (held.push(f), 0);
+      off = W.document.createElement('style'); W.document.head.appendChild(off);
+      place(); setTimeout(() => { place(); a.classList.add('inl'); }, 300);   // (its fonts and first frame in, then it takes the picture's place)
+    }, { once: true }); };
+  a._vis = v => { on = v; if (off) off.textContent = v ? '' : '*, ::before, ::after { animation-play-state: paused !important }'; if (v && W) for (const f of held.splice(0)) W.requestAnimationFrame(f); };
+  near().observe(a); offNear().observe(a);
+  new ResizeObserver(() => fr.src && place()).observe(obj);
+  fr.addEventListener('pointerenter', () => label.classList.remove('on'));   // (over the piece the hand is the piece's: no "open" label)
+}
+
+// ---------- masonry: each tile goes to the shortest column; its height comes from its cover ----------
+let filter = 'all';
+function layout() {
+  const W = grid.clientWidth, cols = W >= 1000 ? 3 : W >= 640 ? 2 : 1, gap = 12, cw = (W - gap * (cols - 1)) / cols;
+  const h = new Array(cols).fill(0);
+  for (const it of ITEMS) {
+    const show = filter === 'all' || it.kind === filter;
+    it.el.classList.toggle('out', !show);
+    if (!show) continue;
+    const coverH = it.kind === 'project' ? cw * 1.02 : cw / it.ar;
+    it.el.querySelector('.cover').style.height = coverH + 'px';
+    const cv = COVERS[it.slug];
+    if (it.kind === 'sketch' && cv && cv.w) {   // the same visual weight for every object: the box grows as the object gets sparser (by the square root of how much it fills)
+      const a = cv.w / cv.h, area = .17 * cw * coverH / Math.sqrt(Math.max(cv.fill, .15)) * (cv.weight || 1);
+      let w = Math.sqrt(area * a), h = w / a; const k = Math.min(1, .78 * cw / w, .72 * coverH / h);
+      const img = it.el.querySelector('.obj'); img.style.maxWidth = img.style.maxHeight = 'none'; img.style.width = w * k + 'px'; img.style.height = h * k + 'px';
+    }
+    it.el.style.width = cw + 'px';
+    const c = h.indexOf(Math.min(...h));
+    it.el.style.left = c * (cw + gap) + 'px'; it.el.style.top = h[c] + 'px';
+    h[c] += it.el.offsetHeight + gap;
+  }
+  grid.style.height = Math.max(...h) + 'px';
+}
+
+// ---------- filters with a sliding indicator ----------
+const nav = $('workFilters'), ind = nav.querySelector('.ind');
+const count = k => ITEMS.filter(i => k === 'all' || i.kind === k).length;
+for (const [k, name] of [['all', 'All'], ['project', 'Projects'], ['sketch', 'Sketches']]) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', k === filter);
+  b.innerHTML = `${name}<small>${count(k)}</small>`;
+  b.addEventListener('click', () => { filter = k; for (const x of nav.querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); moveInd(); layout(); });
+  nav.appendChild(b);
+}
+function moveInd(snap) {
+  const b = nav.querySelector('[aria-pressed=true]');
+  if (snap) ind.style.transition = 'none';
+  ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`;
+  if (snap) { ind.offsetWidth; ind.style.transition = ''; }
+}
+
+// ---------- the cursor's label: follows the arrow over a tile ----------
+let lx = -100, ly = -100, tx = -100, ty = -100, raf = 0;
+function tick() { lx += (tx - lx) * .35; ly += (ty - ly) * .35; label.style.transform = `translate(${lx}px, ${ly}px)`; raf = Math.abs(tx - lx) + Math.abs(ty - ly) > .3 ? requestAnimationFrame(tick) : 0; }
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  const t = e.target.closest('.tile'), onBtn = e.target.closest('.acts, .vbar');
+  tx = e.clientX + 14; ty = e.clientY + 20;
+  if (t && !onBtn && !document.body.classList.contains('modal-open')) { label.textContent = t.dataset.label; label.classList.toggle('inv', t.classList.contains('dark')); label.classList.add('on'); }
+  else label.classList.remove('on');
+  if (!raf) raf = requestAnimationFrame(tick);
+});
+document.addEventListener('pointerleave', () => label.classList.remove('on'));
+
+// ---------- project looks ----------
+const LOOKS = [['render', 'Render']];   // (Jarek: the render stays, the dark stages and the switcher are gone)
+let look = 0;
+function setLook(i) {
+  look = (i + LOOKS.length) % LOOKS.length;
+  const k = LOOKS[look][0];
+  for (const it of ITEMS.filter(x => x.kind === 'project')) {
+    const t = it.el, img = t.querySelector('.obj'), full = !!it.render && (k === 'render' || !it.cover);   // (a project with no cut-out keeps its shot)
+    const acc = full ? COVERS[it.slug].accent : '', lum = acc ? (h => (0.2126 * h[0] + 0.7152 * h[1] + 0.0722 * h[2]) / 255)([1, 3, 5].map(i => parseInt(acc.slice(i, i + 2), 16))) : 1;
+    t.dataset.look = full ? 'render' : k; t.classList.toggle('dark', !full || lum < .4);   // (a dark shot gets light words)
+    t.querySelector('.cover').classList.toggle('full', full);
+    if (full) t.style.setProperty('--accent', COVERS[it.slug].accent); else t.style.removeProperty('--accent');   // the floor runs on into the caption
+    const src = full ? it.render : it.cover; if (img.getAttribute('src') !== src) img.src = src;
+  }
+}
+setLook(look);
+
+// ---------- techniques popup: a list with small drawings, a stage, sliders ----------
+let cur = null, ti = 0, stopPlay = null, lastFocus = null, showToken = 0;
+function slider(name, min, max, step, val, fmt, on) {
+  const l = document.createElement('label'); l.className = 'sl';
+  l.innerHTML = `<span class="fill"></span><b>${name}</b><output></output><input type="range" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${name}">`;
+  const inp = l.querySelector('input'), out = l.querySelector('output');
+  let queued = false;   // the fill and the number follow every move; the heavier work runs at most once a frame
+  const upd = () => {
+    const v = +inp.value; l.style.setProperty('--p', ((v - min) / (max - min) * 100) + '%'); out.textContent = fmt(v);
+    if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; on(+inp.value); }); }
+  };
+  inp.addEventListener('input', upd);
+  l.style.setProperty('--p', ((val - min) / (max - min) * 100) + '%'); out.textContent = fmt(val); on(val);
+  return l;
+}
+const roller = el => LabTech.snap.roller(el);   // (shared: lab-board/shared/techniques/snap.js)
+const PLAY = {
+  // a handle that falls into a grid: it follows the hand on a spring, pulls toward the nearest mark, the number rolls
+  snap(stage, ctrls) {
+    const S = { ...LabTech.snap.DEF };
+    stage.innerHTML = `<div class="pg-snap"><div class="val"><span class="roll" id="sv"></span><small>cm</small></div><div class="track"><div class="rail"><b></b></div><div class="ticks"></div><span class="ghost"></span><span class="knob" role="slider" tabindex="0" aria-label="Width" aria-valuemin="100" aria-valuemax="300"></span></div></div><div class="pg-hint">Drag along the line, or use the arrow keys</div>`;
+    const track = stage.querySelector('.track'), ticks = stage.querySelector('.ticks'), knob = stage.querySelector('.knob'), ghost = stage.querySelector('.ghost'), fillb = stage.querySelector('.rail b');
+    const roll = roller(stage.querySelector('#sv'));
+    const pos = x => (x - 100) / 200 * 100;   // 100 to 300 cm
+    const snapTo = r => Math.min(300, Math.max(100, LabTech.snap.value(r, S.step)));
+    let raw = 120, target = 120, x = 120, vel = 0, drag = false, lastV = null, raf = 0, last = 0;
+    function drawTicks() {
+      ticks.innerHTML = '';
+      for (let c = 100; c <= 300; c += S.step) { const i = document.createElement('i'); if (c % 50 === 0) i.className = 'big'; i.dataset.c = c; i.style.left = pos(c) + '%'; ticks.appendChild(i); }
+    }
+    function aim() {   // while dragging: the raw spot, pulled toward the nearest mark by Pull; once let go: the mark
+      const sn = snapTo(raw);
+      target = drag ? LabTech.snap.pulled(raw, S.step, S.pull) : sn;
+      const v = sn;
+      if (v !== lastV) {
+        roll(v); knob.setAttribute('aria-valuenow', v);
+        const hit = ticks.querySelector(`i[data-c="${v}"]`); if (hit) { hit.classList.remove('hit'); void hit.offsetWidth; hit.classList.add('hit'); }
+        if (lastV !== null && drag) LabTech.snap.pulse(knob);
+        lastV = v;
+      }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+    }
+    function step(now) {   // a spring toward the target: Stiffness sets how quick and how lively
+      const dt = Math.min(.033, (now - last) / 1000); last = now;
+      const k = S.stiff, c = 2 * Math.sqrt(k) * .72;
+      vel += ((target - x) * k - vel * c) * dt; x += vel * dt;
+      knob.style.left = pos(x) + '%'; fillb.style.width = pos(x) + '%'; ghost.style.left = pos(raw) + '%';
+      ghost.style.opacity = drag ? .3 : 0;
+      knob.style.scale = drag ? 1.12 : 1;
+      raf = Math.abs(target - x) > .01 || Math.abs(vel) > .01 ? requestAnimationFrame(step) : 0;
+    }
+    const at = e => { const r = track.getBoundingClientRect(); raw = Math.min(300, Math.max(100, 100 + (e.clientX - r.left) / r.width * 200)); aim(); };
+    track.style.touchAction = 'none';
+    track.addEventListener('pointerdown', e => { drag = true; try { track.setPointerCapture(e.pointerId); } catch {} at(e); });
+    track.addEventListener('pointermove', e => { if (drag) at(e); });
+    const up = () => { if (!drag) return; drag = false; raw = snapTo(raw); aim(); };
+    track.addEventListener('pointerup', up); track.addEventListener('pointercancel', up);
+    knob.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); raw = snapTo(snapTo(raw) + (e.key === 'ArrowRight' ? S.step : -S.step)); aim(); } });
+    ctrls.append(
+      slider('Grid', 1, 25, 1, S.step, v => v + ' cm', v => { S.step = v; drawTicks(); lastV = null; raw = snapTo(raw); aim(); }),
+      slider('Pull', 0, 100, 5, S.pull * 100, v => v + '%', v => { S.pull = v / 100; }),
+      slider('Stiffness', 60, 900, 10, S.stiff, v => v < 200 ? 'Calm' : v < 500 ? 'Lively' : 'Snappy', v => { S.stiff = v; }));
+    drawTicks(); aim();
+    return () => cancelAnimationFrame(raf);
+  },
+
+  // the handles step back when the mouse rests: the same handles and size label as in the configurator
+  quiet(stage, ctrls) {
+    const S = { delay:2.6, fade:600, dim:0 };
+    const ARX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M4 12h16"/></svg>';
+    const ARY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l4-4 4 4M8 16l4 4 4-4M12 4v16"/></svg>';
+    stage.innerHTML = `<div class="pg-quiet"><img src="covers/furniture-configurator.webp" alt="" draggable="false"><div class="ui">
+        <div class="dim"><i></i><span>200 cm</span><i></i></div>
+        <span class="h" style="left:94%;top:44%">${ARX}</span><span class="h" style="left:50%;top:13%">${ARY}</span><span class="h" style="left:48.6%;top:47%">${ARX}</span></div></div>
+      <div class="readout"><i></i><span></span></div><div class="pg-hint">Move the mouse over the stage, then let it rest</div>`;
+    const box = stage.querySelector('.pg-quiet'), ro = stage.querySelector('.readout'), txt = ro.querySelector('span');
+    let t = 0, t0 = performance.now(), iv = 0;
+    const wake = () => { box.classList.remove('idle'); t0 = performance.now(); clearTimeout(t); t = setTimeout(() => box.classList.add('idle'), S.delay * 1000); };
+    iv = setInterval(() => {   // say what is going on, so the wait is visible
+      const left = S.delay - (performance.now() - t0) / 1000;
+      if (box.classList.contains('idle')) { txt.textContent = 'Resting · move to wake'; ro.classList.add('done'); }
+      else { txt.textContent = `Awake · rests in ${Math.max(0, left).toFixed(1)} s`; ro.classList.remove('done'); }
+    }, 100);
+    stage.addEventListener('pointermove', wake); stage.addEventListener('pointerdown', wake);
+    ctrls.append(
+      slider('Wait', .5, 5, .1, S.delay, v => v.toFixed(1) + ' s', v => { S.delay = v; wake(); }),
+      slider('Fade', 100, 1500, 50, S.fade, v => v + ' ms', v => { S.fade = v; box.style.setProperty('--fade', v + 'ms'); }),
+      slider('Rest at', 0, 60, 5, S.dim, v => v + '%', v => { S.dim = v; box.style.setProperty('--dimto', v / 100); }));
+    wake();
+    return () => { clearTimeout(t); clearInterval(iv); };
+  },
+
+  // the veneer photo on a front view of the sideboard: one tile = N cm, each part turned with its length and cut from its own spot
+  grain(stage, ctrls) {
+    const S = { tile:140, turn:true, own:true, wood:'natural' };
+    const WOODS = { natural:['Natural oak', [1, 1, 1]], white:['White oak', [1.18, 1.14, 1.08]], honey:['Honey oak', [1.05, .88, .66]], smoked:['Smoked oak', [.62, .52, .43]], dark:['Dark oak', [.36, .29, .24]] };
+    const tintOf = t => ({ mul: t.map(v => Math.min(255, Math.round(255 * Math.min(v, 1)))), add: t.map(v => Math.round(255 * Math.max(0, v - 1) * 1.4)) });
+    stage.innerHTML = `<canvas class="pg-grain"></canvas><div class="pg-hint">The real veneer from the configurator, on a front view</div>`;
+    const cv = stage.querySelector('canvas'), x = cv.getContext('2d'), img = new Image();
+    img.src = P + 'furniture-configurator/assets/oak_diff.jpg';
+    // [x, y, w, h, along] in cm, y down from the top; along = the way the grain should run (v: up, h: across)
+    const PARTS = [[0,0,200,2.4,'h'],[0,2.4,1.8,47.6,'v'],[198.2,2.4,1.8,47.6,'v'],[49.1,2.4,1.8,47.6,'v'],[99.1,2.4,1.8,47.6,'v'],
+      [2.1,2.7,46.7,46.9,'v'],[51.2,2.7,47.6,46.9,'v'],[101.2,22.4,96.7,1.8,'h'],[101.2,24.8,47.9,24.8,'h'],[149.6,24.8,48.3,24.8,'h'],[0,48.6,200,1.4,'h']];
+    const rnd = i => { const s = Math.sin(i * 127.1 + 31.7) * 43758.5453; return s - Math.floor(s); };
+    function draw() {
+      const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), Wp = Math.max(300, r.width) * dpr, sc = Wp / 212;
+      cv.width = Wp; cv.height = 72 * sc;
+      x.clearRect(0, 0, cv.width, cv.height);
+      const ox = 6 * sc, oy = 3 * sc;
+      x.fillStyle = '#1d1b18'; x.fillRect(ox + 101.2 * sc, oy + 2.7 * sc, 96.7 * sc, 19.7 * sc);   // the open niche, dark inside
+      x.fillStyle = '#1b1c20';                                                                     // the steel frame and legs
+      x.fillRect(ox + 3 * sc, oy + 50 * sc, 194 * sc, 1.6 * sc);
+      for (const lx of [5, 97, 193]) x.fillRect(ox + lx * sc, oy + 50 * sc, 1.6 * sc, 17 * sc);
+      if (!img.complete || !img.naturalWidth) return;
+      const pat = x.createPattern(img, 'repeat'), k = S.tile * sc / img.naturalWidth;
+      PARTS.forEach(([px, py, pw, ph, along], i) => {
+        x.save(); x.beginPath(); x.rect(ox + px * sc, oy + py * sc, pw * sc, ph * sc); x.clip();
+        const turn = S.turn && along === 'h' ? 90 : 0, sx = S.own ? rnd(i) * S.tile * sc : 0, sy = S.own ? rnd(i + 9) * S.tile * sc : 0;
+        pat.setTransform(new DOMMatrix().translate(ox + (S.own ? px * sc : 0) - sx, oy + (S.own ? py * sc : 0) - sy).rotate(turn).scale(k));
+        x.fillStyle = pat; x.fillRect(ox + px * sc, oy + py * sc, pw * sc, ph * sc);
+        const { mul, add } = tintOf(WOODS[S.wood][1]);
+        x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(${mul.join(',')})`; x.fillRect(ox + px * sc, oy + py * sc, pw * sc, ph * sc);
+        if (add.some(v => v > 0)) { x.globalCompositeOperation = 'screen'; x.fillStyle = `rgb(${add.join(',')})`; x.fillRect(ox + px * sc, oy + py * sc, pw * sc, ph * sc); }
+        x.globalCompositeOperation = 'source-over';
+        x.restore();
+        x.strokeStyle = 'rgba(40,24,8,.35)'; x.lineWidth = Math.max(1, sc * .12); x.strokeRect(ox + px * sc, oy + py * sc, pw * sc, ph * sc);
+      });
+      x.fillStyle = '#1b1c20';                                                                     // bar handles
+      for (const [hx, hy] of [[20, 6], [70, 6], [118, 28], [168, 28]]) x.fillRect(ox + hx * sc, oy + hy * sc, 9 * sc, .9 * sc);
+    }
+    img.onload = draw; draw();
+    const ro = new ResizeObserver(draw); ro.observe(stage);
+    // round samples of each finish, painted from the same veneer
+    const sw = document.createElement('div'); sw.className = 'swatches';
+    sw.innerHTML = `<b>Finish</b><span>${Object.entries(WOODS).map(([k, [n]]) => `<button type="button" data-k="${k}" aria-pressed="${k === S.wood}" title="${n}" aria-label="${n}"><canvas width="64" height="64"></canvas></button>`).join('')}</span><output>${WOODS[S.wood][0]}</output>`;
+    const paintSw = () => { if (!img.naturalWidth) return; for (const b of sw.querySelectorAll('button')) { const c = b.querySelector('canvas'), g = c.getContext('2d'), { mul, add } = tintOf(WOODS[b.dataset.k][1]);
+      g.drawImage(img, img.naturalWidth * .3, img.naturalHeight * .3, img.naturalWidth * .12, img.naturalHeight * .12, 0, 0, 64, 64);
+      g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${mul.join(',')})`; g.fillRect(0, 0, 64, 64);
+      if (add.some(v => v > 0)) { g.globalCompositeOperation = 'screen'; g.fillStyle = `rgb(${add.join(',')})`; g.fillRect(0, 0, 64, 64); }
+      g.globalCompositeOperation = 'source-over'; } };
+    for (const b of sw.querySelectorAll('button')) b.addEventListener('click', () => { S.wood = b.dataset.k; for (const o of sw.querySelectorAll('button')) o.setAttribute('aria-pressed', o === b); sw.querySelector('output').textContent = WOODS[S.wood][0]; draw(); });
+    img.addEventListener('load', paintSw); paintSw();
+    ctrls.append(
+      sw,
+      slider('Veneer covers', 60, 300, 5, S.tile, v => v + ' cm', v => { S.tile = v; draw(); }),
+      toggle('Turn with the part', S.turn, v => { S.turn = v; draw(); }),
+      toggle('Own cut for each part', S.own, v => { S.own = v; draw(); }));
+    return () => ro.disconnect();
+  },
+
+  // ----- the ones below drive the real configurator in the frame behind -----
+  async trace(stage, ctrls, W) {
+    const FC = W.FC, S = FC.S();
+    S.pt = true; FC.changed();
+    stage.innerHTML = `<div class="readout"><i></i><span>Live preview</span></div><div class="pg-hint top">Drag to turn it, then let go</div>`;
+    const ro = stage.querySelector('.readout'), txt = ro.querySelector('span');
+    const iv = setInterval(() => { const n = Math.floor(FC.pt.samples); txt.textContent = n < 1 ? 'Live preview · the tracer is warming up' : `Path traced · ${n} samples`; ro.classList.toggle('done', n > 64); }, 200);
+    const keep = { fade: FC.pt.fadeDuration, delay: FC.pt.renderDelay };
+    // a strip of stills: the same view at 1, 50, 100 and 500 samples, to see how the picture clears
+    const MARKS = [1, 50, 100, 500];
+    const strip = document.createElement('div'); strip.className = 'strip';
+    strip.innerHTML = `<button type="button" class="cap">Capture 1 · 50 · 100 · 500</button>` + MARKS.map(m => `<figure data-m="${m}"><span></span><figcaption>${m}</figcaption></figure>`).join('');
+    stage.appendChild(strip);
+    let want = null;
+    strip.querySelector('.cap').addEventListener('click', () => {
+      for (const f of strip.querySelectorAll('figure')) { f.classList.remove('got'); f.querySelector('span').style.backgroundImage = ''; }
+      want = [...MARKS]; FC.pt.reset(); W.dispatchEvent(new Event('resize'));
+    });
+    const grab = () => {   // copy the canvas as each mark is passed (the canvas keeps its picture: preserveDrawingBuffer)
+      if (!want || !want.length) return;
+      const n = FC.pt.samples;
+      while (want.length && n >= want[0]) {
+        const m = want.shift(), c = FC.renderer.domElement, t = document.createElement('canvas'), k = 200 / Math.max(c.width, c.height);
+        t.width = Math.round(c.width * k); t.height = Math.round(c.height * k); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+        const f = strip.querySelector(`figure[data-m="${m}"]`); f.querySelector('span').style.backgroundImage = `url(${t.toDataURL('image/jpeg', .86)})`; f.classList.add('got');
+      }
+    };
+    const iv2 = setInterval(grab, 50);
+    ctrls.append(
+      slider('Bounces', 1, 8, 1, S.bounces, v => String(v), v => { S.bounces = v; FC.changed(); }),
+      slider('Fade in', 0, 1500, 50, FC.pt.fadeDuration, v => v + ' ms', v => { FC.pt.fadeDuration = v; }),
+      slider('Start after', 0, 1000, 25, FC.pt.renderDelay, v => v + ' ms', v => { FC.pt.renderDelay = v; }));
+    return () => { clearInterval(iv); clearInterval(iv2); FC.pt.fadeDuration = keep.fade; FC.pt.renderDelay = keep.delay; };
+  },
+  async frame(stage, ctrls, W) {
+    const FC = W.FC, C = FC.C(), base = structuredClone(C);
+    const S = FC.S();
+    stage.innerHTML = `<div class="pg-hint top">Change the size: the camera glides to keep it all in view</div>`;
+    const setW = v => { C.W = v; C.cuts = base.cuts.map(c => Math.round(c * v / base.W / 5) * 5); FC.changed(); };
+    ctrls.append(
+      slider('Width', 100, 300, 5, C.W, v => v + ' cm', setW),
+      slider('Height', 35, 90, 5, C.H, v => v + ' cm', v => { C.H = v; FC.changed(); }),
+      toggle('Legs', S.legs === 'frame', v => { S.legs = v ? 'frame' : 'none'; C.leg = v ? base.leg : 8; FC.changed(); }));
+  },
+  async peek(stage, ctrls, W) {
+    const FC = W.FC, S = FC.S();
+    stage.innerHTML = `<div class="pg-hint top">Pick a front here or click one on the sideboard</div>`;
+    ctrls.append(
+      seg('Front', [['1', 0], ['2', 1], ['3', 2], ['None', -1]], 0, v => FC.select(v)),
+      toggle('Peek open', S.peek, v => { S.peek = v; FC.changed(); }));
+  },
+  async export(stage, ctrls, W) {
+    const FC = W.FC, C = FC.C();
+    stage.innerHTML = `<div class="sheet-plan"></div>`;
+    const sheet = stage.querySelector('.sheet-plan');
+    live.el.classList.add('hide');   // the piece works behind, unseen: a plain grey desk under the sheet
+    const draw = () => { sheet.innerHTML = FC.planSvg(); };
+    ctrls.append(
+      slider('Width', 100, 300, 5, C.W, v => v + ' cm', v => { const b = C.W; C.W = v; C.cuts = C.cuts.map(c => Math.round(c * v / b / 5) * 5); FC.changed(); draw(); }),
+      slider('Height', 35, 90, 5, C.H, v => v + ' cm', v => { C.H = v; FC.changed(); draw(); }),
+      slider('Depth', 30, 60, 1, C.D, v => v + ' cm', v => { C.D = v; FC.changed(); draw(); }));
+    draw();
+    return () => { if (live) live.el.classList.remove('hide'); };
+  },
+};
+function toggle(name, val, on) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'tg'; b.setAttribute('aria-pressed', val);
+  b.innerHTML = `<span>${name}</span><span class="sw" aria-hidden="true"></span>`;
+  b.addEventListener('click', () => { val = !val; b.setAttribute('aria-pressed', val); on(val); });
+  return b;
+}
+function seg(name, opts, val, on) {
+  const d = document.createElement('div'); d.className = 'seg';
+  d.innerHTML = `<b style="font-weight:500">${name}</b><span>${opts.map(([l, v]) => `<button type="button" data-v="${v}" aria-pressed="${v === val}">${l}</button>`).join('')}</span>`;
+  for (const b of d.querySelectorAll('button')) b.addEventListener('click', () => { for (const x of d.querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); on(+b.dataset.v); });
+  on(val);
+  return d;
+}
+
+// ---------- the live piece: one frame per project, kept while the popup lives ----------
+let live = null;   // { slug, el, ready: Promise<Window>, snap }
+function liveFor(it) {
+  if (live && live.slug === it.slug) return live;
+  if (live) live.el.remove();
+  const el = document.createElement('div'); el.className = 'live';
+  el.innerHTML = `<iframe src="${P + it.slug}/?thumb=1" title="${it.title}" loading="eager"></iframe>`;
+  const fr = el.querySelector('iframe');
+  const ready = new Promise(res => {
+    const poll = () => { const W = fr.contentWindow; if (W && W.FC && W.FC.C) { const C = W.FC.C(), S = W.FC.S(); live.snap = { C: structuredClone(C), S: { ...S } }; res(W); } else setTimeout(poll, 150); };
+    fr.addEventListener('load', poll);
+  });
+  live = { slug: it.slug, el, ready, snap: null };
+  return live;
+}
+function resetLive(W) {   // every technique starts from the piece as it opened
+  const FC = W.FC, C = FC.C(), S = FC.S();
+  for (const k of Object.keys(C)) delete C[k];
+  Object.assign(C, structuredClone(live.snap.C)); Object.assign(S, live.snap.S);
+  W.document.body.classList.remove('tuning'); FC.select(-1); FC.changed(); W.dispatchEvent(new Event('resize'));
+}
+function showTech(i) {
+  ti = (i + cur.techniques.length) % cur.techniques.length;
+  const T = cur.techniques[ti];
+  if (stopPlay) { stopPlay(); stopPlay = null; }
+  for (const [k, b] of [...$('tlist').querySelectorAll('button')].entries()) b.setAttribute('aria-current', k === ti);
+  $('popTitle').textContent = T.name; $('popLine').textContent = T.line;
+  $('popKind').textContent = `${TAGCAT[T.tag] || T.tag} · ${cur.title}`; $('popProject').textContent = T.name;
+  const nn = T.notice || NOTICE[T.id] || [], notes = typeof nn === 'string' ? nn.split(/(?<=[.!?])\s+/).filter(Boolean) : nn;   // (skate.json gives one text: a point per sentence)
+  $('tinfo').innerHTML = `<p>${T.line}.</p>`;
+  const acc = techAcc(); acc.querySelector('ol').innerHTML = notes.map(n => `<li>${n}</li>`).join(''); acc.querySelector('.acc').hidden = !notes.length;
+  acc.querySelector('.more-name').textContent = `More in ${cur.title}`; acc.querySelector('.more-n').textContent = cur.techniques.length;
+  $('popTags').innerHTML = [T.tag, T.tech].filter(Boolean).map(s => `<span>${s}</span>`).join('');
+  const stage = $('stage'), ctrls = $('ctrls'), token = ++showToken;
+  for (const n of [...stage.children]) if (!n.classList.contains('live')) n.remove();
+  ctrls.innerHTML = '';
+  const swap = document.createElement('div'); swap.className = 'swap'; stage.appendChild(swap);
+  if (T.live) {
+    const L = liveFor(cur);
+    if (!L.el.isConnected) stage.prepend(L.el);
+    L.el.classList.add('on'); swap.classList.add('over');
+    swap.innerHTML = '<div class="readout"><i></i><span>Loading the piece…</span></div>';
+    L.ready.then(async W => {
+      if (token !== showToken) return;
+      resetLive(W);
+      swap.innerHTML = '';
+      const stop = await PLAY[T.play](swap, ctrls, W);
+      if (token !== showToken) { if (stop) stop(); return; }
+      stopPlay = stop || null;
+    });
+  } else if (live) live.el.classList.remove('on');
+  if (T.live) { /* set up above, once the piece is ready */ }
+  else if (typeof T.play === 'string') stopPlay = PLAY[T.play](swap, ctrls) || null;
+  else {
+    swap.innerHTML = T.play ? `<iframe class="tplay" src="${T.play.url}" title="${T.name}"></iframe>` : T.loop ? `<video class="tloop" src="${T.loop}" muted loop playsinline autoplay></video>` : T.thumb ? `<img class="big-shot" src="${T.thumb}" alt="">` : `<div class="big-th">${GLYPH[T.id]}</div>`;
+    ctrls.innerHTML = `<div class="note">${T.play ? `Part of ${cur.title}.` : `Lives inside ${cur.title} for now.`}<a href="${P + (cur.href || cur.slug + '/')}">Open in project</a></div>`;
+    const tf = swap.querySelector('.tplay');   // the piece's own meter and way back stay in full screen (as with the sketches)
+    if (tf) tf.addEventListener('load', () => { try { const st = tf.contentDocument.createElement('style'); st.textContent = '.back,.tune,.fpsm{display:none !important}'; tf.contentDocument.head.appendChild(st); } catch (e) {} });
+  }
+  const tv = swap.querySelector('video'); if (tv) { tv.muted = true; tv.play().catch(() => {}); }
+  $('tlist').querySelectorAll('button')[ti].scrollIntoView({ block:'nearest' });
+}
+// a technique's popup: the piece on the left; its name, settings and two folded sections on the right (the same parts, moved; put back on close)
+let TACC = null;
+function techAcc() {   // (made once and kept: a section you opened stays open from one technique to the next)
+  if (!TACC) { TACC = document.createElement('div'); TACC.className = 'tacc';
+    TACC.innerHTML = `<details class="acc"><summary><span>What to notice</span><i aria-hidden="true"></i></summary><ol></ol></details><details class="acc acc-more"><summary><span class="more-name"></span><small class="more-n"></small><i aria-hidden="true"></i></summary></details>`; }
+  return TACC;
+}
+function techLayout(on) {
+  const pop = $('pop'), side = pop.querySelector('.side'), main = pop.querySelector('.main'), mh = pop.querySelector('.mhead'), acc = techAcc();
+  if (on) { side.prepend(mh); $('tinfo').after($('ctrls')); $('ctrls').after(acc); acc.querySelector('.acc-more').appendChild($('tlist')); }
+  else { main.prepend(mh); main.appendChild($('ctrls')); $('tinfo').after($('tlist')); acc.remove(); }
+}
+function openPop(it, i) {
+  mode = 'tech'; cur = it; lastFocus = document.activeElement;
+  $('pop').classList.add('tm'); $('tinfo').hidden = false; techLayout(true);
+  $('popProject').textContent = it.title;
+  $('tlist').innerHTML = it.techniques.map((T, k) => `<li><button type="button" data-i="${k}"><span class="th">${GLYPH[T.id]}</span><span><b>${T.name}</b><i>${T.tag}</i></span></button></li>`).join('');
+  for (const b of $('tlist').querySelectorAll('button')) b.addEventListener('click', () => showTech(+b.dataset.i));
+  document.body.classList.add('modal-open'); $('pop').setAttribute('aria-hidden', 'false');
+  showTech(i);
+  setTimeout(() => $('closeP').focus({ preventScroll:true }), 50);
+}
+// ---------- sketches open here too: the live piece in the popup, the list to step through them ----------
+let skList = [], si = 0, mode = 'tech';
+function showSketch(i) {
+  si = (i + skList.length) % skList.length;
+  const it = skList[si], url = P + (it.href || it.slug + '/'), token = ++showToken;
+  $('popKind').textContent = `Sketch ${si + 1} of ${skList.length}`; $('popProject').textContent = it.title;
+  renderOpts(it, null);
+  $('popTitle').textContent = it.title; $('popLine').textContent = it.line;
+  $('popTags').innerHTML = it.wip ? '<span>In progress</span>' : '';
+  $('openFull').href = url;
+  const stage = $('stage'); stage.innerHTML = '';
+  const fr = document.createElement('iframe'); fr.title = it.title; fr.src = url;
+  fr.addEventListener('load', () => {
+    if (token !== showToken) return;
+    try {   // the piece's own way back would load the lab inside the frame: the popup has its own close
+      const d = fr.contentDocument, st = d.createElement('style');
+      st.textContent = '.back,.tune,.fpsm{display:none !important}'; d.head.appendChild(st);   // (customise and the FPS meter live in full screen; the popup has its own close)
+      const pill = d.querySelector('.vars'); if (pill && pill._lab && pill._lab.items().length > 1) { pill.closest('.dock, .vars').style.display = 'none'; renderOpts(it, pill._lab); }
+    } catch (e) {}
+    fr.classList.add('ready');
+  });
+  stage.appendChild(fr);
+}
+function renderOpts(it, V) {   // the sketch's looks (from its own variant pill) and one line about it
+  const box = $('opts'), items = V ? V.items() : [];
+  box.innerHTML = (items.length ? `<section><h4>Looks</h4><div class="looklist">${items.map(n => `<button type="button" data-n="${n}" aria-current="${n === V.current()}"><i></i>${n}</button>`).join('')}</div></section>` : '')
+    + `<section><h4>About</h4><p>${it.line}.</p></section>`
+    + `<a class="more" href="${P + (it.href || it.slug + '/')}">${$('openFull').innerHTML}Full screen</a>`;
+  box.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => { V.pick(b.dataset.n); box.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-current', x.dataset.n === V.current())); }));
+}
+function openSketches(it) {
+  mode = 'sk'; lastFocus = document.activeElement;
+  skList = ITEMS.filter(x => x.kind === 'sketch');
+  $('pop').classList.add('sk'); $('openFull').hidden = false;
+  $('tlist').hidden = true; $('opts').hidden = false;
+  document.body.classList.add('modal-open'); $('pop').setAttribute('aria-hidden', 'false');
+  showSketch(Math.max(0, skList.indexOf(it)));
+  setTimeout(() => $('closeP').focus({ preventScroll:true }), 50);
+}
+const stepPop = d => mode === 'sk' ? showSketch(si + d) : showTech(ti + d);
+
+function closePop() {
+  if (stopPlay) { stopPlay(); stopPlay = null; }
+  if (mode === 'sk') { $('stage').innerHTML = ''; $('tlist').hidden = false; $('opts').hidden = true; $('pop').classList.remove('sk'); $('openFull').hidden = true; $('popKind').textContent = 'Techniques inside'; mode = 'tech'; }
+  if ($('pop').classList.contains('tm')) techLayout(false);
+  $('pop').classList.remove('tm'); $('tinfo').hidden = true; $('popKind').textContent = 'Techniques inside';
+  showToken++;
+  if (live) { live.el.remove(); live = null; }   // (the piece is let go with the popup: no WebGL left running behind the board)
+  document.body.classList.remove('modal-open'); $('pop').setAttribute('aria-hidden', 'true');
+  if (lastFocus) lastFocus.focus({ preventScroll:true });
+}
+$('closeP').addEventListener('click', closePop); $('scrim').addEventListener('click', closePop);
+$('prevT').addEventListener('click', () => stepPop(-1)); $('nextT').addEventListener('click', () => stepPop(1));
+document.addEventListener('keydown', e => {
+  if (!document.body.classList.contains('modal-open')) return;
+  if (e.key === 'Escape') closePop();
+  else if ((e.key === 'ArrowDown' || e.key === 'ArrowRight') && !e.target.matches?.('input')) { e.preventDefault(); stepPop(1); }
+  else if ((e.key === 'ArrowUp' || e.key === 'ArrowLeft') && !e.target.matches?.('input')) { e.preventDefault(); stepPop(-1); }
+});
+
+// ---------- techniques view: every technique of every project, by category; a press opens it in the popup ----------
+const CATS = ['Input', 'Motion', 'Feel', 'Camera', 'Render', 'Export'];
+// what to look for while you try each one (the skate ones come with their own, from v2/tech/skate.json)
+const NOTICE = {
+  trace: ['While you move, you see a quick preview.', 'Stop, and a clean path traced picture fades in over it.', 'The strip shows how the picture clears at 1, 50, 100 and 500 samples.'],
+  grain: ['One photo of real veneer, at its true size in centimetres.', 'Parts that run across get the grain turned with them.', 'Each part is cut from its own spot, so no two fronts repeat.'],
+  snap: ['The handle follows your hand on a spring and leans toward the nearest mark.', 'The number rolls, and the mark it lands on gives a small tick.', 'Arrow keys step one mark at a time.'],
+  frame: ['Change the size and the camera glides to keep the whole sideboard in view.', 'It never cuts the sideboard off, even at its widest.'],
+  quiet: ['Handles and the size label stay while you move.', 'Rest the mouse and they step back after a short wait.', 'Move again and they come straight back.'],
+  peek: ['The chosen front opens a little, so you can see what is picked.', 'Pick a front with the buttons or click it on the sideboard.'],
+  export: ['The plan is drawn from the build itself, so it always matches.', 'Front and side views, with a size on every part.'],
+};
+const FC_LOOPS = ['grain', 'snap', 'frame', 'quiet', 'peek', 'export'];   // (the path tracer does not run in the shooting browser: its row keeps a still)
+const TAGCAT = { Material: 'Render' };   // (wood grain mapping is drawn on the render: no category of its own)
+let TECHS = null, tcat = 'all', tview = 'list';
+try { tview = localStorage.getItem('lab.techView') === 'grid' ? 'grid' : 'list'; } catch (e) {}
+async function loadTechs() {
+  if (TECHS) return TECHS;
+  const list = [];
+  for (const it of ITEMS.filter(x => x.techniques)) it.techniques.forEach((T, k) =>
+    list.push({ id: T.id, name: T.name, cat: TAGCAT[T.tag] || T.tag, line: T.line, project: it, icon: GLYPH[T.id], thumb: `tech/thumbs/${it.slug}-${T.id}.webp`, loop: FC_LOOPS.includes(T.id) ? `tech/loops/${it.slug}-${T.id}.mp4` : null, open: () => openPop(it, k) }));
+  let more = [];
+  try { more = await (await fetch('tech/skate.json?v=1')).json(); } catch (e) {}   // (the skate thread's techniques: v2/tech/)
+  const svgs = await Promise.all(more.map(t => fetch(t.icon).then(r => r.ok ? r.text() : '').catch(() => '')));
+  const byProject = {};
+  more.forEach((t, i) => {
+    const p = ITEMS.find(x => x.slug === t.project) || { slug: t.project, title: t.project };
+    GLYPH[t.id] = svgs[i];
+    const box = byProject[t.project] || (byProject[t.project] = { slug: p.slug, title: p.title, href: p.href, techniques: [] });   // (the popup lists the techniques of one project)
+    const k = box.techniques.push({ id: t.id, name: t.name, tag: t.cat, line: t.line, thumb: t.thumb, loop: t.loop, play: t.play ? { url: t.play } : null, notice: t.notice }) - 1;
+    list.push({ id: t.id, name: t.name, cat: t.cat, line: t.line, project: p, icon: svgs[i], thumb: t.thumb, loop: t.loop || null, open: () => openPop(box, k) });
+  });
+  return TECHS = list;
+}
+const tnav = $('techFilters'), tind = tnav.querySelector('.ind'), tbody = $('tbody'), thumb = $('tthumb');
+function techFilters() {
+  if (tnav.querySelector('button')) return;
+  const n = c => TECHS.filter(t => c === 'all' || t.cat === c).length;
+  for (const c of ['all', ...CATS]) {
+    if (!n(c)) continue;
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', c === tcat);
+    b.innerHTML = `${c === 'all' ? 'All' : c}<small>${n(c)}</small>`;
+    b.addEventListener('click', () => { tcat = c; for (const x of tnav.querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); moveTInd(); thumb.classList.remove('on'); tlayout(); });
+    tnav.appendChild(b);
+  }
+}
+function moveTInd(snap) {
+  const b = tnav.querySelector('[aria-pressed=true]'); if (!b) return;
+  if (snap) tind.style.transition = 'none';
+  tind.style.width = b.offsetWidth + 'px'; tind.style.transform = `translateX(${b.offsetLeft}px)`;
+  if (snap) { tind.offsetWidth; tind.style.transition = ''; }
+}
+function renderTechs() {   // every technique once, in the view's shape; tlayout() places them and the filter only moves them
+  thumb.classList.remove('on');
+  const at = t => `data-i="${TECHS.indexOf(t)}" data-c="${t.cat}"`;
+  const row = t => `<button class="tel trow" type="button" ${at(t)}><span class="ic" aria-hidden="true">${t.icon}</span><span><b>${t.name}</b><span class="ln">${t.line}</span></span><span class="pj">${t.project.title}</span></button>`;
+  const card = t => `<button class="tel tcard" type="button" ${at(t)}><span class="big" aria-hidden="true">${t.icon}</span><b>${t.name}</b><small>${t.cat} · ${t.project.title}</small></button>`;
+  const by = CATS.map(c => [c, TECHS.filter(t => t.cat === c)]).filter(([, g]) => g.length);
+  tbody.innerHTML = tview === 'list'
+    ? by.map(([c, g]) => `<h3 class="tel thead" data-c="${c}">${c}<small>${g.length}</small></h3>${g.map(row).join('')}`).join('')
+    : by.map(([, g]) => g.map(card).join('')).join('');
+  for (const b of tbody.querySelectorAll('[data-i]')) {
+    const t = TECHS[+b.dataset.i];
+    b.addEventListener('click', () => { thumb.classList.remove('on'); t.open(); });
+    if (b.classList.contains('trow')) thumbOn(b, t);
+  }
+  for (const t of TECHS) if (t.thumb && !t.pre) { t.pre = new Image(); t.pre.src = t.thumb; if (t.loop) fetch(t.loop).catch(() => {}); }   // (pictures and loops ready before the first hover)
+  tlayout(true);
+}
+// the same way the board lays out its tiles: each one placed by hand, so a filter fades some out and slides the rest into place
+function tlayout(snap) {
+  if (!TECHS || $('techs').hidden) return;
+  const W = tbody.clientWidth, show = el => tcat === 'all' || el.dataset.c === tcat;
+  if (snap) tbody.classList.add('snap');
+  let H = 0;
+  if (tview === 'list') {   // one column, two when wide; a whole category goes to the shorter column
+    const cols = W >= 1100 ? 2 : 1, gap = 96, cw = (W - gap * (cols - 1)) / cols, h = new Array(cols).fill(0);
+    for (const head of tbody.querySelectorAll('.thead')) {
+      const rows = [...tbody.querySelectorAll(`.trow[data-c="${head.dataset.c}"]`)], vis = rows.filter(show);
+      for (const el of [head, ...rows]) { el.style.width = cw + 'px'; el.classList.toggle('out', !vis.includes(el) && el !== head); }
+      head.classList.toggle('out', !vis.length);
+      if (!vis.length) continue;
+      const k = h.indexOf(Math.min(...h)), x = k * (cw + gap); let y = h[k] + (h[k] ? 72 : 0);
+      head.querySelector('small').textContent = vis.length;
+      head.style.left = x + 'px'; head.style.top = y + 'px'; y += head.offsetHeight;
+      for (const r of vis) { r.classList.toggle('last', r === vis[vis.length - 1]); r.style.left = x + 'px'; r.style.top = y + 'px'; y += r.offsetHeight; }
+      h[k] = y;
+    }
+    H = Math.max(...h);
+  } else {   // cards in rows, the board's gap
+    const gap = 12, cols = Math.max(2, Math.floor((W + gap) / (232 + gap))), cw = (W - gap * (cols - 1)) / cols, ch = cw * 1.08;
+    let n = 0;
+    for (const c of tbody.querySelectorAll('.tcard')) {
+      const on = show(c); c.classList.toggle('out', !on); c.style.width = cw + 'px'; c.style.height = ch + 'px';
+      if (!on) continue;
+      c.style.left = (n % cols) * (cw + gap) + 'px'; c.style.top = Math.floor(n / cols) * (ch + gap) + 'px'; n++;
+    }
+    H = Math.ceil(n / cols) * (ch + gap) - gap;
+  }
+  tbody.style.height = Math.max(0, H) + 'px';
+  if (snap) { tbody.offsetWidth; tbody.classList.remove('snap'); }
+}
+// the row's picture: it trails the cursor and leans a little with its speed, kept inside the category you are in
+let thx = 0, thy = 0, ttx = 0, tty = 0, thr = 0, tilt = 0;
+function thTick() {
+  const dx = ttx - thx; thx += dx * .18; thy += (tty - thy) * .18; tilt += (Math.max(-5, Math.min(5, dx * .06)) - tilt) * .2;
+  thumb.style.transform = `translate(${thx}px, ${thy}px) rotate(${tilt.toFixed(2)}deg)`;
+  thr = Math.abs(ttx - thx) + Math.abs(tty - thy) + Math.abs(tilt) > .2 ? requestAnimationFrame(thTick) : 0;
+}
+function thumbOn(b, t) {
+  const aim = e => {
+    const w = thumb.offsetWidth || 260, h = thumb.offsetHeight || 195;
+    ttx = e.clientX + 32 + w > innerWidth - 12 ? e.clientX - 32 - w : e.clientX + 32;
+    const head = tbody.querySelector(`.thead[data-c="${t.cat}"]`), last = tbody.querySelector(`.trow.last[data-c="${t.cat}"]`);
+    const top = head.getBoundingClientRect().top, bot = (last || b).getBoundingClientRect().bottom;
+    tty = Math.max(top, Math.min(e.clientY - h / 2, bot - h));   // (the category's own height; a short one keeps it at its top)
+    tty = Math.max(12, Math.min(tty, innerHeight - h - 12));
+    if (!thr) thr = requestAnimationFrame(thTick);
+  };
+  b.addEventListener('pointerenter', e => {
+    if (e.pointerType !== 'mouse') return;
+    thumb.innerHTML = (t.thumb ? `<img src="${t.thumb}" alt="">` : `<div class="g">${t.icon}</div>`) + (t.loop ? `<video src="${t.loop}" muted loop playsinline autoplay preload="auto"></video>` : '');
+    const vid = thumb.querySelector('video'); if (vid) { vid.addEventListener('playing', () => vid.classList.add('on'), { once: true }); vid.muted = true; vid.play().catch(() => {}); }   // (muted set by hand: a muted attribute put in by innerHTML does not count for autoplay)
+    const was = thumb.classList.contains('on'); aim(e);
+    if (!was) { thx = ttx; thy = tty; tilt = 0; thumb.style.transform = `translate(${thx}px, ${thy}px)`; }
+    thumb.classList.add('on');
+  });
+  b.addEventListener('pointermove', e => e.pointerType === 'mouse' && aim(e));
+  b.addEventListener('pointerleave', () => thumb.classList.remove('on'));
+}
+for (const b of document.querySelectorAll('.vt button')) b.addEventListener('click', () => {
+  tview = b.dataset.v; try { localStorage.setItem('lab.techView', tview); } catch (e) {}
+  for (const x of document.querySelectorAll('.vt button')) x.setAttribute('aria-pressed', x === b);
+  renderTechs();
+});
+function setView(v) {
+  const tech = v === 'tech';
+  $('tabWork').setAttribute('aria-selected', !tech); $('tabTech').setAttribute('aria-selected', tech);
+  nav.hidden = grid.hidden = tech; $('techs').hidden = !tech; thumb.classList.remove('on'); label.classList.remove('on');
+  history.replaceState(null, '', tech ? '#techniques' : location.pathname + location.search);
+  if (tech) loadTechs().then(() => {
+    techFilters(); renderTechs(); moveTInd(true);
+    for (const x of document.querySelectorAll('.vt button')) x.setAttribute('aria-pressed', x.dataset.v === tview);
+  });
+  else { layout(); moveInd(true); }
+}
+$('tabWork').addEventListener('click', () => setView('work'));
+$('tabTech').addEventListener('click', () => setView('tech'));
+if (location.hash === '#techniques') setView('tech');
+
+addEventListener('resize', () => { if (!grid.hidden) { layout(); moveInd(true); } else { moveTInd(true); tlayout(true); } });
+document.fonts.ready.then(() => { layout(); moveInd(true); moveTInd(true); tlayout(true); });
+layout(); moveInd(true);
+for (const img of grid.querySelectorAll('img')) img.addEventListener('load', () => grid.hidden || layout(), { once: true });
+</script>
+</body>
+</html>

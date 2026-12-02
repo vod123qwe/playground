@@ -3,13 +3,15 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createReal } from "./real.js?v=45";
-import { createGame } from "./game.js?v=73";
+import { createGame } from "./game.js?v=79";
 import { createConfigurator } from "./config.js?v=53";
+import { UIS } from "./kit.js?v=1";          // UI: the game's hub (its own settings, the device)
+import { createShell } from "./shell.js?v=2";   // UI: the loader, the menus, the pause
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const THUMB = Q.has("thumb"), DEMO = Q.has("demo");
-if (THUMB || DEMO) document.body.classList.add("bare");
+if (THUMB || DEMO) { document.body.classList.add("bare"); UIS.mode = "play"; }      // UI: the still and the loop have no loader and no menu
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
@@ -120,7 +122,8 @@ const WHEELSET = ["washer_in", "bearing_in", "wheel", "wheel_conical", "spacer",
 const STACK = ["washer_top", "bushing_top", "hanger", "axle", "bushing_bottom", "washer_bottom", "kingpin_nut"];
 
 // the loader's line and number (the file's progress; if its size is not known, an easing guess that stops short of the end)
-let loadK = 0; const setLoad = (k) => { loadK = Math.max(loadK, k); $("bar").style.setProperty("--lp", `${(loadK * 100).toFixed(1)}%`); $("pct").textContent = `${Math.round(loadK * 100)}%`; };
+let loadK = 0; const gBar = document.querySelector("#gm .gm-bar b");      // UI: the game's loader: a thin line under the title (the file is most of the wait)
+const setLoad = (k) => { loadK = Math.max(loadK, k); if (gBar && UIS.mode === "boot") gBar.style.transform = `scaleX(${(Math.min(0.85, loadK * 0.85)).toFixed(3)})`; };
 const loader = new GLTFLoader();
 loader.load("../../shared/skate-assets/skateboard.glb?v=10", (g) => {
   root.add(g.scene); g.scene.updateMatrixWorld(true);
@@ -149,7 +152,7 @@ loader.load("../../shared/skate-assets/skateboard.glb?v=10", (g) => {
   for (const i of LIST) if (WHEELSET.includes(i.key)) i.set = `${i.truck}_${i.out > 0 ? "P" : "N"}`;
   ready = true;
   setLoad(1);
-  { const el = $("loading"), wait = Math.max(0, 500 - performance.now()); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add("gone"); setTimeout(() => { el.style.display = "none"; }, 700); })), wait); } setView("board"); buildWheelMats();
+  setView("board"); buildWheelMats();      // UI: (the anatomy loader is gone: the shell's loader stays until the spot is ready)
   REAL = createReal({ renderer, scene, fx, root, techCam: cam, LIST, wheelMats, sheet });
   if (REAL.setGrain) REAL.setGrain(QS.grain);
   try { const g = JSON.parse(localStorage.getItem(SKEY) || "null"); if (g && REAL.setGrainValue) for (const k in g) g[k].forEach((v, i) => REAL.setGrainValue(k, i, v)); } catch (_) {}
@@ -160,12 +163,18 @@ loader.load("../../shared/skate-assets/skateboard.glb?v=10", (g) => {
     onExit: toLab });
   if (Q.get("debug") != null) window.__skateGame = GAME;
   requestAnimationFrame(() => requestAnimationFrame(() => GAME.enter()));          /* this piece is the game: straight in */
+  // UI: the loader stays up until the scene and the spot are drawn; then the title stays, the line fills and the menu slides in
+  if (!THUMB && !DEMO) {
+    SHELL = createShell({ sheet, game: GAME, host: { getQuality: () => QS.mode, setQuality: (m) => { QS.mode = m; Object.assign(QS, QMODES[m]); applyQ(); saveQ(); qUI(); }, setFps: (v) => { FPS_ON = !!v; } } });
+    const t0 = performance.now(), waitReady = () => { if (GAME.ready() && REAL && !REAL.busy && performance.now() - t0 > 700) SHELL.ready(); else requestAnimationFrame(waitReady); };
+    waitReady(); if (Q.get("debug") != null) window.__skateShell = SHELL;
+  }
   REAL.setDraw = (v) => { lineMat.uniforms.uDraw.value = v; outlineMat.uniforms.uDraw.value = v; lineMat.uniformsNeedUpdate = outlineMat.uniformsNeedUpdate = true; };
   setupLooks();
 }, (e) => { const k = e.total ? e.loaded / e.total : 1 - Math.exp(-e.loaded / 3e6); setLoad(Math.min(e.total ? 1 : 0.9, k)); });
 let workMode = "custom";
 const toLab = () => { location.href = (document.querySelector(".labback") || {}).href || "../../"; };
-let GAME = null, BUILD = null;
+let GAME = null, BUILD = null, SHELL = null, FPS_ON = false;      // UI: FPS_ON: the game's own FPS setting (not the anatomy panel's)
 // ---- on a phone: a start menu: look around, build the board, or do tricks (and a button to come back to it)
 const PHONE = matchMedia("(max-width: 760px), (pointer: coarse)").matches;
 const mmenu = document.createElement("div"); mmenu.className = "mmenu"; mmenu.setAttribute("role", "dialog"); mmenu.setAttribute("aria-label", "What to do");
@@ -556,7 +565,7 @@ const fpsEl = document.createElement("div"); fpsEl.className = "fpsm"; fpsEl.set
 fpsEl.innerHTML = `<b>--</b><span>FPS</span><i class="fpsb">${"<em></em>".repeat(24)}</i>`; sheet.appendChild(fpsEl);
 const fpsBars = [...fpsEl.querySelectorAll("em")], fpsHist = []; let fpsN = 0, fpsT = performance.now();
 function placeFps() {
-  fpsEl.classList.toggle("on", !!QS.fps); if (!QS.fps) return;
+  fpsEl.classList.toggle("on", FPS_ON); if (!FPS_ON) return;      // UI: only the game's own setting
   fpsN++; const now = performance.now(); if (now - fpsT < 500) return;
   const f = (fpsN * 1000) / (now - fpsT); fpsN = 0; fpsT = now; fpsEl.firstElementChild.textContent = Math.round(f);
   fpsHist.push(f); if (fpsHist.length > 24) fpsHist.shift();

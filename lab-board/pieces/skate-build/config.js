@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { MORE_GRAPHICS, CATS } from "./graphics.js?v=1";
 
 // ---------------------------------------------------------------- the catalogue
 const SHAPES = {   // width / max width against s (0 nose tip … 1 tail tip), the same measured tables the model is built from
@@ -75,6 +76,10 @@ const GRAPHICS = {
   } },
   bare: { name: "Bare wood", draw(g) { g.clearRect(0, 0, GW, GH); } },
 };
+// the gallery: a category each, and the drawn ones from graphics.js
+Object.assign(GRAPHICS.fig004, { cat: "Retro" }); Object.assign(GRAPHICS.stripes, { cat: "Lines" }); Object.assign(GRAPHICS.grid, { cat: "Dots" });
+Object.assign(GRAPHICS.sunset, { cat: "Gradients" }); Object.assign(GRAPHICS.type, { cat: "Type" }); Object.assign(GRAPHICS.checker, { cat: "Blocks" }); Object.assign(GRAPHICS.bare, { cat: "Wood" });
+Object.assign(GRAPHICS, MORE_GRAPHICS);
 
 // grip patterns, bearing shields and precision, hardware colours, the nose bolt
 const GRIP_PATTERNS = { plain: ["Plain", "All one tone"], speckle: ["Speckle", "Fine flecks"], stripes: ["Stripes", "Diagonal cuts"], checker: ["Checker", "Quiet blocks"], rails: ["Rail lines", "Two cuts by the rails"] };
@@ -152,10 +157,13 @@ export function createConfigurator({ REAL, LIST, sheet, app }) {
     grainTex = textureOf(c); return grainTex;
   }
   function textureOf(canvas) { const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; }
-  const thumbs = {}, thumbsV = {};
+  // the small pictures of each graphic, made the first time they are asked for (there are thirty-odd, drawn at full size)
+  const thumbsS = {}, thumbsVS = {};
+  const mkThumb = (id) => { const c = graphicCanvas(id), t = document.createElement("canvas"); t.width = 256; t.height = 66; t.getContext("2d").drawImage(c, 0, 0, 256, 66); thumbsS[id] = t.toDataURL(); thumbsVS[id] = standUp(c); };
+  const lazy = (store) => new Proxy(store, { get: (t, id) => { if (typeof id === "string" && !(id in t) && GRAPHICS[id]) mkThumb(id); return t[id]; } });
+  const thumbs = lazy(thumbsS), thumbsV = lazy(thumbsVS);
   const standUp = (src) => { const t = document.createElement("canvas"); t.width = 132; t.height = 512; const g = t.getContext("2d");
     g.translate(132, 0); g.rotate(Math.PI / 2); g.drawImage(src, 0, 0, 512, 132); return t.toDataURL("image/jpeg", 0.88); };   // nose (the right of the print) up
-  for (const id in GRAPHICS) { const c = graphicCanvas(id), t = document.createElement("canvas"); t.width = 256; t.height = 66; t.getContext("2d").drawImage(c, 0, 0, 256, 66); thumbs[id] = t.toDataURL(); thumbsV[id] = standUp(c); }
   let uploadV = null; const makeUploadV = () => { if (!upload) return; const im = new Image(); im.onload = () => { uploadV = standUp(im); if (sideOpen && tab === "deck") renderSide(); }; im.src = upload; };
   makeUploadV();
   // the deck's own outline, standing, as a mask for those thumbnails
@@ -799,18 +807,37 @@ export function createConfigurator({ REAL, LIST, sheet, app }) {
   C.sideWidth = () => (sideOpen ? side.offsetWidth + (parseFloat(getComputedStyle(side).right) || 0) : 0);   /* a floating editor also covers its margin */
   C.apply = () => applyAll("all");
   // for the build mode: choose an option as the panel would, and the deck shapes with their outline (width along the deck, 0 nose … 1 tail)
-  C.choose = (g, k, v) => choose(g, k, v);
+  C.choose = (g, k, v) => { if (g === "deck" && k === "graphic") C.markRecent(v); choose(g, k, v); };
+  // ---- the graphics gallery (the workshop): the list by category, a picture each, the recent ones, your own image placed on the deck
+  const RKEY = "skate.build.gfxRecent";
+  C.recentGraphics = () => { let r = null; try { r = JSON.parse(localStorage.getItem(RKEY) || "null"); } catch (_) {} r = (r || ["fig004", "sunburst", "waves", "halftone", "bauhaus", "stripes"]).filter((v) => GRAPHICS[v] || (v === "upload" && upload)); return r.slice(0, 6); };
+  C.markRecent = (v) => { if (!(GRAPHICS[v] || v === "upload")) return; const r = [v, ...C.recentGraphics().filter((x) => x !== v)].slice(0, 6); try { localStorage.setItem(RKEY, JSON.stringify(r)); } catch (_) {} };
+  C.graphicList = () => ({ cats: ["Wood", ...CATS], list: Object.keys(GRAPHICS).map((id) => ({ id, name: GRAPHICS[id].name, cat: GRAPHICS[id].cat || "Retro" })), now: cfg.deck.graphic, upload: upload ? "upload" : null });
+  C.graphicThumb = (id) => (id === "upload" ? upload : thumbs[id]);
+  // your image on the deck: drawn into the print with an offset (in print widths/heights), a scale (1 = covers the print) and a turn;
+  // live on the board while you place it, kept (in this browser only) when you are done
+  C.placeImage = (img) => {
+    const c = document.createElement("canvas"); c.width = GW; c.height = GH; const g = c.getContext("2d"), tex = textureOf(c), was = { g: cfg.deck.graphic };
+    const base = Math.max(GW / img.width, GH / img.height); let st = { x: 0, y: 0, s: 1, r: 0 };
+    const draw = (t) => { st = { ...st, ...t }; g.clearRect(0, 0, GW, GH); g.save(); g.translate(GW / 2 + st.x * GW, GH / 2 + st.y * GH); g.rotate(st.r); const k = base * st.s; g.drawImage(img, (-img.width * k) / 2, (-img.height * k) / 2, img.width * k, img.height * k); g.restore(); tex.needsUpdate = true; REAL.setGraphic(tex); return st; };
+    draw({});
+    return { draw, get: () => st,
+      commit: () => { upload = c.toDataURL("image/webp", 0.9); try { localStorage.setItem(GKEY, upload); } catch (_) { try { upload = c.toDataURL("image/jpeg", 0.85); localStorage.setItem(GKEY, upload); } catch (_) {} } makeUploadV(); C.markRecent("upload"); cfg.deck.graphic = "upload"; save(); applyGraphic(); },
+      cancel: () => { cfg.deck.graphic = was.g; applyGraphic(); } };
+  };
   C.shapes = () => Object.keys(SHAPES).map((k) => ({ k, name: SHAPES[k].name, w: (t) => widthAt(k, t) }));
   C.cfg = () => cfg;
   C.graphicTex = (id) => (gcache[id] ||= textureOf(graphicCanvas(GRAPHICS[id] ? id : "fig004")));
   // for the build's right-click ring: what a part comes in (a colour each), which choices it sets, which one is on now
   C.options = (kind) => {
     const L = (obj, f) => Object.entries(obj).map(([v, a]) => f(v, a));
-    if (kind === "truck") return { title: "Trucks", keys: [["trucks", "hanger"]], now: cfg.trucks.hanger, list: L(FINISHES, (v, a) => ({ v, name: a.name, c: a.color })) };
+    if (kind === "truck") return { title: "Hanger", keys: [["trucks", "hanger"]], now: cfg.trucks.hanger, list: L(FINISHES, (v, a) => ({ v, name: a.name, c: a.color })) };
+    if (kind === "baseplate") return { title: "Baseplate", keys: [["trucks", "baseplate"]], now: cfg.trucks.baseplate, list: L(FINISHES, (v, a) => ({ v, name: a.name, c: a.color })) };      /* the part under the pointer: the baseplate has its own finish */
     if (kind === "wheel") return { title: "Wheels", preview: "wheel", keys: [["wheels", "color"]], now: cfg.wheels.color, list: WHEEL_COLORS.map(([v, n]) => ({ v, name: n, c: v })) };
     if (kind === "bushing") return { title: "Bushings", preview: "bushing", keys: [["bushings", "hard"]], now: cfg.bushings.hard, list: L(BUSHINGS, (v, a) => ({ v, name: `${v} · ${a.name}`, badge: a.name.replace("Medium soft", "Med-soft"), c: a.color })) };
     if (kind === "bolt" || kind === "nut") return { title: "Hardware", keys: [["hardware", "color"]], now: cfg.hardware.color, list: L(HW_COLORS, (v, a) => ({ v, name: a[0], c: a[1] })) };
-    if (kind === "deck") return { title: "Grip", keys: [["grip", "color"]], now: cfg.grip.color, list: L(GRIPS, (v, a) => ({ v, name: a[0], c: a[1] })) };
+    if (kind === "deck") { const rec = C.recentGraphics(); return { title: "Graphic", gfx: true, keys: [["deck", "graphic"]], now: cfg.deck.graphic,
+      list: [...rec.map((v) => ({ v, name: v === "upload" ? "Your image" : GRAPHICS[v].name, img: v === "upload" ? upload : thumbs[v] })), { v: "__all", name: "All graphics", icon: "grid" }, { v: "__upload", name: "Upload", icon: "up" }] }; }
     return null;
   };
   addEventListener("keydown", (e) => { if (e.key === "Escape" && (popInfo || crop.classList.contains("on"))) { e.stopImmediatePropagation(); crop.classList.remove("on"); C.hidePop(); } }, true);

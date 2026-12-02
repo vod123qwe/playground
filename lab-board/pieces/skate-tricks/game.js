@@ -9,22 +9,28 @@
 // a list: it is whatever touches the rail, from the board's angle, its lean and how far it is from the rail.
 // A gesture mechanic of our own: names, look and rules are this lab's.
 import * as THREE from "three";
-import { createPark } from "./park.js?v=13";
-import { createGameUI, pointsFor, STEPS } from "./gameui.js?v=9";
-import { levelById, nextLevel } from "./levels.js?v=9";
+import { createPark } from "./park.js?v=14";
+import { createGameUI, pointsFor, STEPS } from "./gameui.js?v=11";
+import { levelById, nextLevel } from "./levels.js?v=10";
+import { UIS, settings, gtext } from "./kit.js?v=1";      // UI: the game's own settings, the device, the glyph text
 
 const G = 9.81;                                  // the earth's: the board is 82 cm long, everything is in metres and seconds
 // the physics engine for what touches the world (bails, the board hitting the rail or a post). Loaded on demand; without it the old bail animation plays.
-let CANNON = null; import("https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js").then((m) => { CANNON = m; }).catch(() => {});
+// PHYS: ?phys=old runs the old kinematic code (and the cannon bail); otherwise the board is a Rapier rigid body all the time (phys.js)
+import { loadRapier, createPhys } from "./phys.js?v=2";
+const PHYS_ON = new URLSearchParams(location.search).get("phys") !== "old";
+let RAPIER = null, PH = null, physErr = null; if (PHYS_ON) loadRapier().then((r) => { RAPIER = r; }).catch((e) => { physErr = e; console.error(e); });
+let CANNON = null; if (!PHYS_ON) import("https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js").then((m) => { CANNON = m; }).catch(() => {});
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const TAU = Math.PI * 2;
 const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
-// the name of what the board did: flips (+ kickflip), half turns about the vertical (+ backside), impossibles
+// the name of what the board did: flips (+ kickflip), half turns about the vertical (+ anticlockwise from above = frontside for a
+// regular rider, chest to +z; backside is clockwise, h < 0), impossibles
 export function trickName(r, h, p) {
   if (p) return (Math.abs(p) > 1 ? "Double " : "") + "Impossible";
-  const flips = Math.abs(r), ah = Math.abs(h), kick = r > 0, bs = h > 0;
+  const flips = Math.abs(r), ah = Math.abs(h), kick = r > 0, bs = h < 0;
   const mult = flips === 2 ? "Double " : flips === 3 ? "Triple " : flips > 3 ? flips + "× " : "";
   if (!flips) return ah === 0 ? "Ollie" : ah === 1 ? (bs ? "Pop shove-it" : "FS shove-it") : ah === 2 ? (bs ? "360 shove-it" : "FS 360 shove-it") : `${ah * 180} shove-it`;
   if (ah === 0) { const s = mult + (kick ? "kickflip" : "heelflip"); return s[0].toUpperCase() + s.slice(1); }
@@ -34,9 +40,8 @@ export function trickName(r, h, p) {
 }
 
 export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, sheet, getReal, getConf, setLookReal, onExit }) {
-  let ctl0 = "two"; try { ctl0 = localStorage.getItem("skate.game.ctl") || "two"; } catch (_) {}
-  const S = { off: new THREE.Vector3(), v: 0, dir: 0, h: 0, lean: 0, active: false, mode: "park", hard: false, ctl: ctl0 === "one" ? "one" : "two", state: "idle", streak: 0, best: 0, cam: null,
-    dev: matchMedia && matchMedia("(pointer: coarse)").matches ? "touch" : "kb" };
+    const S = { off: new THREE.Vector3(), v: 0, dir: 0, h: 0, lean: 0, active: false, mode: "park", hard: settings.get("diff") === "hard", ctl: "two", state: "idle", streak: 0, best: 0, cam: null,
+    dev: UIS.dev };      // UI: the device lives in the shared hub
   const groundY = -0.0956, SPEED = 2.4;
   // ?thumb=1: a still for the lab's cover (no screens; the board caught mid kickflip on the street, seen from three quarters; window.__ready when set)
   // ?demo=1: the same still, alive: a loop of 5 s (from that very frame) for the hover on the lab's tile; no screens, nothing saved
@@ -64,85 +69,56 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     m.renderOrder = 2; world.add(m); return m;
   })();
 
-  // ---- DOM: the panel (spot, catch, streak, how it works; it folds), the drawing layer over the whole view, the line of results
-  const hud = document.createElement("div"); hud.className = "ghud";
-  hud.innerHTML = `<div class="pop-h"><i class="grip" aria-hidden="true"></i><b>Tricks</b><button type="button" class="ix gmin" aria-label="Fold the panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" class="ix" data-gexit aria-label="Leave the trick mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="gbody">
-    <div class="ghrow"><span>Spot</span><div class="qseg" data-gk="mode"><i class="qseg-hl"></i><button type="button" data-v="flat">Flat</button><button type="button" data-v="rail">Rail</button><button type="button" data-v="park">Park</button><button type="button" data-v="street">Street</button><button type="button" data-v="estate">Estate</button></div></div>
-    <div class="ghrow"><span>Levels</span><button type="button" class="gbtn2 sm" data-g="levels">Pick a round</button></div>
-    <div class="ghrow grestart" hidden><span>Round</span><button type="button" class="gbtn2 sm" data-g="restart">Restart the round</button></div>
-    <div class="ghrow ghctl"><span>Control</span><div class="qseg" data-gk="ctl"><i class="qseg-hl"></i><button type="button" data-v="one">1 hand</button><button type="button" data-v="two">2 hands</button></div></div>
-    <div class="ghrow"><span>Catch</span><div class="qseg" data-gk="hard"><i class="qseg-hl"></i><button type="button" data-v="easy">Easy</button><button type="button" data-v="hard">Hard</button></div></div>
-    <div class="ghrow"><span>Streak</span><b class="gstk">00 <em>best 00</em></b></div>
-    <div class="ghrow"><span>Playing with</span><b class="gdev"></b></div>
-    <div class="ghow"></div>
-    <div class="ghrow ghbtns"><button type="button" class="gbtn2 sm" data-g="tut">How to</button><button type="button" class="gbtn2 sm" data-g="book">Trick list</button></div></div>`;
-  const HOW = {
-    one: [["Pop", "Pull down, then flick up: deeper and faster goes higher"], ["Flip", "Lean the flick left or right; it turns while you hold"], ["Spin", "Circle your finger: as far as you turn"], ["Wrap", "Flick up, then drag back down"], ["Catch", "Lift your finger when it has come round"], ["Ride", "Keys A D W S, or a pad's left stick · R starts over"]],
-    two: [["Pop", "Right thumb, mouse or right stick: pull down, flick up; deeper and faster goes higher"], ["Flip", "Lean the flick; it turns while you hold"], ["Spin", "Left thumb sideways · A D · left stick; as long as held"], ["Ride", "Left on the ground: steer · up or A pushes · down brakes · keys A D W S"],
-      ["Grind", "Landing: hold up (front truck) or down (back) · W S"], ["Catch", "Let go of both"], ["Pad", "Right stick board, left stick body, A picks up"]] };
-  const modeOf = () => (S.dev === "pad" ? "pad" : S.dev === "touch" ? (S.ctl === "two" ? "thumbs" : "finger") : S.ctl === "two" ? "keys" : "mouse");
-  const DEVN = { touch: "Touch", kb: "Mouse + keys", pad: "Pad" };
-  const howUI = () => { const m = modeOf();
-    const extra = S.dev === "pad" ? [["Camera", "Y"], ["Start over", "Start"], ["Pick up", "A"]] : S.dev === "kb" ? [["Camera", "C"], ["Start over", "R"], ["Pick up", "click or a key"]] : [["Start over", "the ↺ button"], ["Pick up", "tap"]];
-    hud.querySelector(".ghow").innerHTML = STEPS.map((s) => `<p><b>${s.k}</b><span>${s.say[m]}</span></p>`).join("") + extra.map(([a, b2]) => `<p><b>${a}</b><span>${b2}</span></p>`).join("");
-    hud.querySelector(".gdev").textContent = DEVN[S.dev]; hud.querySelector(".ghctl").style.display = S.dev === "pad" ? "none" : "";
-    camSw.querySelector(".gkey").textContent = S.dev === "pad" ? "Y" : S.dev === "kb" ? "C" : ""; };
-  const setDev = (d) => { if (S.dev === d) return; S.dev = d; howUI(); };
+  // UI: ---- DOM: the drawing layer over the whole view, the line of messages, the top buttons. The old side panel (.ghud: spot, levels, control,
+  // UI: catch, streak, how to) is gone: its functions live in the shell (main menu, settings, pause) and in the pad / key handling below.
   const draw = document.createElement("canvas"); draw.className = "gdraw";
   const msg = document.createElement("div"); msg.className = "gmsg";
-  const camSw = document.createElement("div"); camSw.className = "gcam";
-  camSw.innerHTML = `<div class="qseg" data-gk="cam" role="group" aria-label="Camera"><i class="qseg-hl"></i><button type="button" data-v="behind">Behind</button><button type="button" data-v="follow">Follow</button><button type="button" data-v="side">Side</button><button type="button" data-v="wide">Wide</button></div><kbd class="gkey" aria-hidden="true"></kbd>
-    <button type="button" class="ix gres" aria-label="Start over (R)" title="Start over (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.6h3.6"/></svg></button>
-    <button type="button" class="ix ghelp" aria-label="How to ride" title="How to ride"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.1 2.6c-.8.4-1.3 1-1.3 1.9v.6M12 17.6v.1"/></svg></button>`;
   const PHONE = (matchMedia && matchMedia("(pointer: coarse)").matches) || innerWidth <= 760;
   const mbar = document.createElement("div"); mbar.className = "gmb";
   const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-  mbar.innerHTML = `<button type="button" data-m="menu" aria-label="Menu">${ico("M5 8h14M5 12h14M5 16h14")}</button>
+  mbar.innerHTML = `<button type="button" data-m="menu" aria-label="Pause menu">${ico("M5 8h14M5 12h14M5 16h14")}</button>
     <button type="button" data-m="cam" aria-label="Next view">${ico("M4 8.5h3l1.6-2h6.8l1.6 2h3V18H4zM12 15.6a2.9 2.9 0 1 0 0-5.8 2.9 2.9 0 0 0 0 5.8")}<span class="gmb-cam">Behind</span></button>
     <button type="button" data-m="reset" aria-label="Back to the start">${ico("M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.6h3.6")}</button>
     <button type="button" data-m="help" aria-label="How to ride">${ico("M9.2 9.3a2.9 2.9 0 1 1 4.1 2.6c-.8.4-1.3 1-1.3 1.9v.6M12 17.6v.1")}</button>`;
+  const topr = document.createElement("div"); topr.className = "gtopr";      // desktop: three quiet buttons, top right
+  topr.innerHTML = `<button type="button" class="ix" data-t="pause" aria-label="Pause menu" title="Pause menu">${ico("M7 5.5v13M17 5.5v13")}</button>
+    <button type="button" class="ix" data-t="reset" aria-label="Start over" title="Start over">${ico("M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.6h3.6")}</button>
+    <button type="button" class="ix" data-t="help" aria-label="How to ride" title="How to ride">${ico("M9.2 9.3a2.9 2.9 0 1 1 4.1 2.6c-.8.4-1.3 1-1.3 1.9v.6M12 17.6v.1")}</button>`;
   const zones = document.createElement("div"); zones.className = "gzones"; zones.setAttribute("aria-hidden", "true");
   zones.innerHTML = `<div class="gz l"><i></i><span>Steer · push up · spin in the air</span></div><div class="gz r"><i></i><span>Pull down, flick up: pop · lean it: flip</span></div>`;
-  const scrim = document.createElement("div"); scrim.className = "gscrim";
-  sheet.append(draw, hud, msg, camSw, mbar, zones, scrim);
+  sheet.append(draw, msg, topr, mbar, zones);
   if (PHONE) document.body.classList.add("gphone");
-  const sheetOpen = (on) => { hud.classList.toggle("open", on); scrim.classList.toggle("on", on); if (on) requestAnimationFrame(segUI); };
-  scrim.onclick = () => sheetOpen(false);
-  mbar.querySelector("[data-m=menu]").onclick = () => sheetOpen(!hud.classList.contains("open"));
+  const goPause = () => { if (UIS.hooks.pause) UIS.hooks.pause(); };
+  mbar.querySelector("[data-m=menu]").onclick = goPause;
   mbar.querySelector("[data-m=cam]").onclick = () => nextCam();
   mbar.querySelector("[data-m=reset]").onclick = () => startOver();
   mbar.querySelector("[data-m=help]").onclick = () => ui.tut(0);
+  topr.querySelector("[data-t=pause]").onclick = goPause;
+  topr.querySelector("[data-t=reset]").onclick = () => startOver();
+  topr.querySelector("[data-t=help]").onclick = () => ui.tut(0);
+  // the device in the hand: the shell's glyphs, prompts and the diagram follow it. The settings can pin it (Controls: Auto · Pad · Mouse + keys · Touch 1 hand · Touch 2 hands).
+  const pinnedCtl = () => settings.get("ctl") !== "auto";
+  const setDev = (d, why) => { if (S.dev === d || pinnedCtl()) return; S.dev = d; UIS.setDev(d, why); };
+  function applyCtl() {
+    const c = settings.get("ctl");
+    if (c === "auto") S.ctl = "two";
+    else { S.ctl = c === "t1" ? "one" : "two"; S.dev = c === "pad" ? "pad" : c === "mk" ? "kb" : "touch"; UIS.setDev(S.dev, "pin"); }
+  }
+  UIS.dev = S.dev; UIS.hooks.setDev = setDev;
   const camNow = () => S.cam || "behind";
   const CAMS = ["behind", "follow", "side", "wide"];
   const nextCam = () => { S.cam = CAMS[(CAMS.indexOf(camNow()) + 1) % CAMS.length]; camUI(); };
-  function camUI() {
-    { const n = mbar && mbar.querySelector(".gmb-cam"); if (n) n.textContent = camNow()[0].toUpperCase() + camNow().slice(1); }
-    const sg = camSw.querySelector(".qseg"), bs = [...sg.querySelectorAll("button")], on = bs.find((b) => b.dataset.v === camNow());
-    bs.forEach((b) => b.classList.toggle("on", b === on)); if (on) { sg.style.setProperty("--hx", on.offsetLeft + "px"); sg.style.setProperty("--hw", on.offsetWidth + "px"); }
-  }
-  camSw.querySelectorAll(".qseg button").forEach((b) => b.onclick = () => { S.cam = b.dataset.v; camUI(); });
-  camSw.querySelector(".gres").onclick = () => startOver();
-  camSw.querySelector(".ghelp").onclick = () => ui.tut(0);
+  const setCam = (c) => { if (CAMS.includes(c)) { S.cam = c; camUI(); } };
+  function camUI() { const n = mbar.querySelector(".gmb-cam"); if (n) n.textContent = camNow()[0].toUpperCase() + camNow().slice(1); UIS.emit("cam", camNow()); }
   const dctx = draw.getContext("2d");
-  const setMsg = (t, kind = "") => { msg.textContent = t; msg.className = "gmsg on " + (kind === "hint" ? "tip" : kind); };
-  function segUI() {
-    camUI();
-    hud.querySelectorAll(".qseg").forEach((sg) => {
-      const val = sg.dataset.gk === "mode" ? S.mode : sg.dataset.gk === "ctl" ? S.ctl : S.hard ? "hard" : "easy", bs = [...sg.querySelectorAll("button")], on = bs.find((b) => b.dataset.v === val);
-      bs.forEach((b) => b.classList.toggle("on", b === on)); if (on) { sg.style.setProperty("--hx", on.offsetLeft + "px"); sg.style.setProperty("--hw", on.offsetWidth + "px"); }
-    });
-    hud.querySelector(".gstk").innerHTML = `${String(S.streak).padStart(2, "0")} <em>best ${String(S.best).padStart(2, "0")}</em>`;
-  }
-  hud.querySelectorAll(".qseg button").forEach((b) => b.onclick = () => { const k = b.parentElement.dataset.gk; if (k === "mode") { endRun(true); S.mode = b.dataset.v; reset(); if (PHONE) setTimeout(() => sheetOpen(false), 250); } else if (k === "ctl") { S.ctl = b.dataset.v; try { localStorage.setItem("skate.game.ctl", S.ctl); } catch (_) {} howUI(); } else S.hard = b.dataset.v === "hard"; segUI(); });
-  hud.querySelector("[data-gexit]").onclick = () => exit();
-  hud.querySelector("[data-g=levels]").onclick = () => { sheetOpen(false); ui.levels(); };
-  hud.querySelector("[data-g=restart]").onclick = () => restartRound();
-  hud.querySelector("[data-g=tut]").onclick = () => { sheetOpen(false); ui.tut(0); };
-  hud.querySelector("[data-g=book]").onclick = () => { sheetOpen(false); ui.book(); };
+  // a message at the bottom: {tokens} turn into the glyphs of the device in the hand ({camera} {restart} {push} {key:W} {pad:a}…)
+  const setMsg = (t, kind = "") => { gtext(msg, String(t).replace(/R or Start/g, "{restart}")); msg.className = "gmsg on " + (kind === "hint" ? "tip" : kind); };
+  const segUI = () => {};      // (the old panel's repaint: nothing to repaint now)
+  const startHint = () => { const go = UIS.dev === "touch" ? "Push the left thumb up" : "Hold {push} to push off";
+    return S.mode === "park" ? `${go} and ride the park` : S.mode === "street" ? `${go} and ride the street` : S.mode === "vert" ? `${go}, roll off the deck to drop in; crouch going down, stand up going up` : S.mode === "city" ? `${go}: the whole city is yours` : S.mode === "estate" ? `${go}: the line runs along this lane and back the other side` : `${go} and ride, or flick up to pop`; };
 
   // ---- the screens (callouts, the round's strip, the how-to, the trick list, the levels)
-  const ui = createGameUI({ sheet, getDev: () => ({ dev: S.dev, ctl: S.ctl }), onPickLevel: (id) => startLevel(id), onFreeRide: () => { endRun(true); reset(); } });
+  const ui = createGameUI({ sheet, getDev: () => ({ dev: S.dev, ctl: S.ctl }), getBoard: () => ({ root, LIST }), onPickLevel: (id) => { if (UIS.hooks.leaveMenu) UIS.hooks.leaveMenu(); S.cam = settings.get("cam"); camUI(); startLevel(id); }, onFreeRide: () => { if (UIS.hooks.leaveMenu) UIS.hooks.leaveMenu(); S.cam = settings.get("cam"); camUI(); endRun(true); reset(); } });
   // ---- the combo: each trick and grind adds its points; landing banks them times how many there were, a bail loses them
   const combo = { pts: 0, list: [], cur: null, tickT: 0 };
   const comboReset = () => { combo.pts = 0; combo.list = []; combo.cur = null; };
@@ -189,19 +165,17 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     S.mode = L.spot.layout; reset(); segUI();
     Object.assign(run, { on: false, id, spot: L.spot, lv: L.level, t: L.level.time, score: 0, done: L.level.goals.map(() => false), best: { pts: 0, list: [] }, count: 0, wait: 0, allT: 0, line: L.spot.line ? { g: L.spot.line, i: 0 } : null });
     ui.runShow(L.spot, L.level); ui.runTick(run.t, 0); gatesBuild(L.spot.line); if (run.line) ui.lineTick(0, run.line.g.length);
-    ui.intro(L.spot, L.level).then((ok) => { if (ok && run.id === id) { run.on = true; setMsg("Go", "hint"); hud.querySelector(".grestart").hidden = false; } else if (run.id === id && !run.on) endRun(true); });
+    ui.intro(L.spot, L.level).then((ok) => { if (ok && run.id === id) { run.on = true; setMsg("Go", "hint"); } else if (run.id === id && !run.on) endRun(true); });
   }
   function endRun(quiet) {
-    if (!run.id) return; const was = run.on; run.on = false; ui.runHide(); gatesBuild(null); hud.querySelector(".grestart").hidden = true;
+    if (!run.id) return; const was = run.on; run.on = false; ui.runHide(); gatesBuild(null);
     if (quiet || !was) { run.id = null; return; }
     const d = { id: run.id, spot: run.spot.name, name: run.lv.name, score: run.score, best: run.best, count: run.count, stars: run.done.filter(Boolean).length,
       goals: run.lv.goals.map((g, i) => ({ t: g.t, ok: run.done[i] })), next: nextLevel(run.id) };
     const id = run.id; run.id = null; ui.summary(d, { again: () => startLevel(id), next: () => d.next && startLevel(d.next) });
   }
   function startOver() { ui.close(); if (run.on) { reset(); if (run.line) { run.line.i = 0; ui.lineTick(0, run.line.g.length); gatesPaint(); } return; } if (run.id) startLevel(run.id); else reset(); }
-  function restartRound() { sheetOpen(false); if (run.id) startLevel(run.id); }
-  const fold = (on) => { hud.classList.toggle("min", on); hud.querySelector(".gmin").setAttribute("aria-label", on ? "Open the panel" : "Fold the panel"); hud.querySelector(".gmin svg").innerHTML = on ? '<path d="M6 12h12M12 6v12"/>' : '<path d="M6 12h12"/>'; };
-  hud.querySelector(".gmin").onclick = () => { fold(!hud.classList.contains("min")); requestAnimationFrame(segUI); };
+  function restartRound() { if (run.id) startLevel(run.id); }      // UI: (the panel's fold is gone)
 
   // ---- the board
   const B = { x: 0, y: 0, z: 0, q: new THREE.Quaternion() };
@@ -242,7 +216,8 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     PARK.setLayout(S.mode); const st = PARK.starts[S.mode] || [0, 0];
     air = null; settle = null; grind = null; phys = null; chain = []; runDone = false; comboReset(); ui.clear(); B.q.identity(); B.x = st[0]; B.z = st[1]; B.y = geo ? geo.rest + ter(B.x, B.z).h : 0;
     S.v = S.mode === "rail" ? SPEED : 0; S.dir = S.h = S.lean = S.wob = S.turnW = 0; mo.ok = false; susp.y = susp.v = 0;
-    if (S.mode === "rail") { S.state = "roll"; setMsg("Ollie onto the rail", "hint"); } else { S.state = "idle"; setMsg(S.mode === "park" ? "Push off and ride the park" : S.mode === "street" ? "Push off and ride the street" : S.mode === "estate" ? "Push off: the line runs along this lane and back the other side" : "Push off and ride, or flick up to pop", "hint"); }
+    if (PH) PH.reset();   // PHYS: the body goes to the start
+    if (S.mode === "rail") { S.state = "roll"; setMsg("Ollie onto the rail", "hint"); } else { S.state = "idle"; setMsg(startHint(), "hint"); }      // UI: the hint holds the key for the device in hand
   }
 
   // ---- the pop: from the flick; from then on the finger drives the board until it lets go
@@ -256,9 +231,10 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     else { const g = ter(B.x, B.z), n = nrm(g), m = g.gx * Math.cos(S.dir) - g.gz * Math.sin(S.dir), c = 1 / Math.sqrt(1 + m * m);
       h0 = S.h; vel = new THREE.Vector3(S.v * c * Math.cos(S.dir), S.v * c * m, -S.v * c * Math.sin(S.dir)); base = tilt(n); }
     const vUp = v0 + vel.y; if (!grind) { B.x += S.off.x; B.y += S.off.y; B.z += S.off.z; } S.off.set(0, 0, 0);
-    air = { t: 0, y0: B.y, v0: vUp, T: (2 * Math.max(0.5, vUp)) / G, vx: vel.x, vz: vel.z, h0, base, peak: 0, ground0: B.y - geo.rest, roll: r0, roll0: r0, yaw: 0, pitch: 0, wr, held: true, caught: false, snap: null, ok: false, fromGrind, yaw0: grind ? grind.rail.psi + grind.yaw - h0 : 0, two: !!two, board: true };
+    air = { t: 0, y0: B.y, v0: vUp, T: (2 * Math.max(0.5, vUp)) / G, vx: vel.x, vz: vel.z, h0, base, peak: 0, ground0: B.y - geo.rest, roll: r0, roll0: r0, yaw: 0, pitch: 0, wr, held: true, caught: false, snap: null, ok: false, fromGrind, yaw0: grind ? grind.rail.psi + grind.yaw - h0 : 0, two: !!two, board: true, pv0: v0 };
     if (!fromGrind) { chain = []; comboReset(); } air.fromId = grind ? "rail" : ter(B.x, B.z).id || "ground";
     if (fromGrind) { const side = spinIn(); air.vx += side * 0.9 * Math.sin(S.dir); air.vz += side * 0.9 * Math.cos(S.dir); air.spinDelay = 0.12; }
+    if (PH) { const sd = fromGrind ? spinIn() : 0; PH.onPop(v0, fromGrind, fromGrind ? { x: sd * Math.sin(S.dir), z: sd * Math.cos(S.dir) } : null); }      // PHYS: the pop is an impulse on the body
     grind = null; S.state = "air"; msg.className = "gmsg"; S.pops = (S.pops || 0) + 1; if (S.pops === 6) zones.classList.add("known");
   }
   // the catch: the board stops where it is; if it is round enough (straight on its wheels, or across a rail), it settles true
@@ -335,8 +311,8 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
       return grindFor(along + Math.sign(off || 1) * Math.PI / 2, tilt, z, dirSign, false, false);
     }
     if (dark) {                                                  // upside down: the grip tape takes the rail
-      // the trucks are on top now: any angle slides, wherever the rail crosses the deck
-      if (deg < 40) { if (Math.abs(z) > 0.2) return { bail: "slipped off the rail" }; return { type: "Darkslide", dark: true, y: geo.oDarkAlong, yaw, pitch: 0, z: 0 }; }
+      // the trucks are on top now: across, it slides wherever the rail crosses the deck
+      if (deg < 40) return { bail: "upside down along the rail: a darkslide goes across it" };      /* a darkslide is across the rail (Wikipedia, Red Bull), never along */
       const sd = z / sy; if (Math.abs(sd) > D - 0.03) return { bail: "missed: the rail went past the board" };
       return { type: "Darkslide", dark: true, y: geo.oDark, yaw, pitch: 0, z };
     }
@@ -377,6 +353,7 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
   const KEYMAP = { KeyA: "l", ArrowLeft: "l", KeyD: "r", ArrowRight: "r", KeyW: "u", ArrowUp: "u", KeyS: "d", ArrowDown: "d" };
   addEventListener("keydown", (e) => {
     if (!S.active) return;
+    if (UIS.mode !== "play") return;      // UI: in the loader, the menu and the pause the shell owns the keys
     if (e.key === "Escape" && ui.open) { e.preventDefault(); if (ui.open !== "intro") ui.close(); else { ui.close(); endRun(true); } return; }
     if (e.code === "KeyR") { startOver(); return; }
     if (ui.open) return;
@@ -385,18 +362,20 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     if (!KEYMAP[e.code]) return; setDev("kb"); keys[KEYMAP[e.code]] = 1; e.preventDefault(); if (S.state === "down") pickUp(); }, true);
   addEventListener("keyup", (e) => { if (e.key === "Shift") keys.boost = 0; if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = 0; });
   addEventListener("blur", () => { keys.l = keys.r = keys.u = keys.d = keys.boost = 0; });
-  const boostIn = () => keys.boost || (pad.on && pad.boost) || (spinP && (spinP.y0 - spinP.y) > unit() * 0.085);
+  // UI: the left thumb's stick on a touch screen: big (a thumb, not a fingertip), it appears where the thumb lands and follows it past the rim
+  const stickR = () => clamp(unit() * 0.18, 64, 100);
+  const boostIn = () => keys.boost || (pad.on && pad.boost) || (spinP && (spinP.y0 - spinP.y) > stickR() * 0.92);
   const dz = (v, z = 0.22) => (Math.abs(v) < z ? 0 : (v - Math.sign(v) * z) / (1 - z));
   function spinIn() {
     if (keys.l || keys.r) return keys.r - keys.l;
     if (pad.on && pad.lx) return pad.lx;
-    if (spinP) { const U = unit(); return dz(clamp((spinP.x - spinP.x0) / (U * 0.09), -1, 1), 0.15); }
+    if (spinP) return dz(clamp((spinP.x - spinP.x0) / stickR(), -1, 1), 0.15);
     return 0;
   }
   function throttleIn() {
     if (keys.u || keys.d) return keys.u - keys.d;
     if (pad.on && (pad.aBtn || pad.ly)) return pad.aBtn ? 1 : -pad.ly;
-    if (spinP) { const U = unit(); return -dz(clamp((spinP.y - spinP.y0) / (U * 0.09), -1, 1), 0.3); }
+    if (spinP) return -dz(clamp((spinP.y - spinP.y0) / stickR(), -1, 1), 0.28);
     return 0;
   }
   function tiltIn() {
@@ -422,10 +401,10 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     if (gp.axes.some((a) => Math.abs(a) > 0.4) || gp.buttons.some((x) => x && x.pressed)) setDev("pad");
     pad.boost = !!((gp.buttons[5] && gp.buttons[5].pressed) || (gp.buttons[7] && gp.buttons[7].value > 0.4)); pad.lx = dz(gp.axes[0]); pad.ly = dz(gp.axes[1], 0.35); pad.rx = gp.axes[2]; pad.ry = gp.axes[3]; pad.aBtn = !!(gp.buttons[0] && gp.buttons[0].pressed);
     const bt = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed), was = pad.btn || [];
-    const now3 = [bt(0) || bt(1) || bt(2), bt(3), bt(9)]; pad.btn = now3;
+    const now3 = [bt(0) || bt(1) || bt(2), bt(3), bt(8)]; pad.btn = now3;      // UI: Start (9) is the pause, the shell takes it; View (8) starts over
     if (now3[0] && !was[0] && S.state === "down") pickUp();                         // A, B or X: pick it up
     if (now3[1] && !was[1]) nextCam();                                             // Y: the next view
-    if (now3[2] && !was[2]) startOver();                                            // Start: from the top (a round from its start)
+    if (now3[2] && !was[2]) startOver();                                            // UI: View: from the top (a round from its start)
     const now = performance.now() / 1000, mag = Math.hypot(pad.rx, pad.ry);
     pad.hist.push({ t: now, y: pad.ry }); while (pad.hist.length > 2 && now - pad.hist[0].t > 0.25) pad.hist.shift();
     if (!pad.popped) {
@@ -484,6 +463,11 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     b.wakeUp(); phys = { t: 0 }; return true;
   }
 
+  // PHYS: what phys.js reaches in the game through (accessors: the game's own `let`s stay here)
+  const host = { S, B, PARK, fx, LIST, G, THREE, get geo() { return geo; }, ter, nrm, tilt, rails, railAt, qAxis, poseOf,
+    get air() { return air; }, set air(v) { air = v; }, get grind() { return grind; }, set grind(v) { grind = v; }, get phys() { return phys; }, set phys(v) { phys = v; }, get chain() { return chain; },
+    combo, susp, ui, catchIt, bail, grindFor, grindPose, addChain, bankCombo, emit, setMsg, segUI, msgClear: () => { msg.className = "gmsg"; },
+    spinCurve, GRIND_DRAG, throttleIn, boostIn, tiltIn, loadIn };
   // the board ran into the side of something (a curb, the planter, a ledge): which way the face looks, from the heights round the nose
   function bump(x, z) {
     // (the nose is already a little inside it when this is seen: sample wide enough to straddle the face)
@@ -502,7 +486,7 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     const kept = combo.list.length && (!why || /turning|sideways|round/.test(why)) ? { pts: combo.pts, list: combo.list.slice() } : null;      /* only a turn not quite finished can be saved */
     if (kept) comboReset(); else loseCombo(why);
     // the physics takes it; the bail is only said once it is clear the board did not come down on its wheels
-    if (startPhys(nudge)) { S.state = "down"; S.streak = 0; segUI(); phys.why = why || "not round: it got away"; phys.kept = kept; msg.className = "gmsg"; return; }
+    if (PH ? PH.beginBail(nudge) : startPhys(nudge)) { S.state = "down"; S.streak = 0; segUI(); phys.why = why || "not round: it got away"; phys.kept = kept; msg.className = "gmsg"; return; }
     if (kept) ui.bail(why);
     const up = Y.clone().applyQuaternion(B.q), fwd = X.clone().applyQuaternion(B.q); fwd.y = 0; if (fwd.lengthSq() < 1e-4) fwd.set(1, 0, 0); fwd.normalize();
     const heading = Math.atan2(-fwd.z, fwd.x) + (Math.random() - 0.5) * 0.5;
@@ -519,7 +503,7 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     const f = X.clone().applyQuaternion(B.q); f.y = 0; const hd = f.lengthSq() > 1e-4 ? Math.atan2(-f.z, f.x) : S.h;
     S.h = S.dir = hd; S.v = 0; S.lean = 0;
     settle = { t: 0, q0: B.q.clone(), q1: tilt(nrm(ter(B.x, B.z))).multiply(qAxis(Y, hd)), y0: B.y, y1: geo.rest + ter(B.x, B.z).h, x0: B.x, x1: B.x, pick: true };
-    S.state = "pickup"; setMsg("Push off and ride, or flick up to pop", "hint");
+    S.state = "pickup"; if (PH) PH.onPickUp(); setMsg("Push off and ride, or flick up to pop", "hint");
   }
 
   // ---- the finger: anywhere on the view. Its stroke is drawn as a soft trail that fades.
@@ -527,16 +511,19 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
   let strokeId = 0;
   const unit = () => Math.max(320, Math.min(draw.clientWidth, draw.clientHeight));
   draw.addEventListener("pointerdown", (e) => {
+    if (UIS.mode !== "play") return;      // UI: not under a menu
     e.preventDefault(); try { draw.setPointerCapture(e.pointerId); } catch (_) {} setDev(e.pointerType === "touch" ? "touch" : "kb");
     if (S.state === "down") { pickUp(); return; }
-    if (S.ctl === "two" && e.pointerType !== "mouse" && e.offsetX < draw.clientWidth * 0.42) { spinP = { id: e.pointerId, x0: e.offsetX, y0: e.offsetY, x: e.offsetX, y: e.offsetY }; return; }
+    if (S.ctl === "two" && e.pointerType !== "mouse" && e.offsetX < draw.clientWidth * 0.45) { spinP = { id: e.pointerId, x0: e.offsetX, y0: e.offsetY, x: e.offsetX, y: e.offsetY }; zones.classList.add("held"); return; }      // UI: the left 45% is the stick's
     if (touch) return;
     const p = { x: e.offsetX, y: e.offsetY, t: performance.now() / 1000 };
     strokeId++; touch = { id: e.pointerId, pts: [p], lowY: p.y, low: p, popped: false, lastA: null, cum: 0, topY: p.y, turnTop: 0 };
     trail.push({ ...p, s: strokeId });
   });
   draw.addEventListener("pointermove", (e) => {
-    if (spinP && e.pointerId === spinP.id) { spinP.x = e.offsetX; spinP.y = e.offsetY; return; }
+    if (spinP && e.pointerId === spinP.id) { spinP.x = e.offsetX; spinP.y = e.offsetY;
+      const R = stickR(), dx = spinP.x - spinP.x0, dy = spinP.y - spinP.y0, d = Math.hypot(dx, dy); if (d > R) { spinP.x0 = spinP.x - (dx / d) * R; spinP.y0 = spinP.y - (dy / d) * R; }      /* UI: the base follows the thumb */
+      return; }
     if (!touch || e.pointerId !== touch.id) return;
     const raw = { x: e.offsetX, y: e.offsetY, t: performance.now() / 1000 }, last = touch.pts[touch.pts.length - 1];
     const p = { x: last.x + (raw.x - last.x) * 0.6, y: last.y + (raw.y - last.y) * 0.6, t: raw.t };     // smoothed: the trail stays soft
@@ -555,6 +542,7 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
         touch.popped = true; touch.topY = p.y; touch.lastA = Math.atan2(p.y - last.y, p.x - last.x);
         const crouch = clamp((touch.lowY - touch.pts[0].y) / (U * 0.08)), quick = clamp((touch.vmax - 0.7) / 2.4);
         pop({ strength: 0.4 * crouch + 0.6 * quick, lean: dx / Math.max(0.03, dy) }, S.state === "grind", S.ctl === "two");
+        if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}      // UI: a tick in the hand at the pop
       }
       return;
     }
@@ -569,7 +557,7 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     if (!air.wr && down > 0.03 && touch.cum - touch.turnTop < 1.0) air.pitch = ((down - 0.03) / (flick * 0.8)) * TAU;
   });
   const lift = (e) => {
-    if (spinP && e.pointerId === spinP.id) { spinP = null; return; }
+    if (spinP && e.pointerId === spinP.id) { spinP = null; zones.classList.remove("held"); return; }
     if (!touch || e.pointerId !== touch.id) return; const t = touch; touch = null;
     if (t.popped && air && !air.caught && !air.two) catchIt();          /* two hands: the frame catches it once the spin is let go too */
   };
@@ -592,10 +580,12 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
         dctx.stroke();
       }
     }
-    if (spinP) {
-      const r = unit() * 0.09, k = clamp((spinP.x - spinP.x0) / r, -1, 1), ky = clamp((spinP.y - spinP.y0) / r, -1, 1);
-      dctx.lineWidth = 1.5; dctx.strokeStyle = "rgba(29,29,27,.28)"; dctx.beginPath(); dctx.arc(spinP.x0, spinP.y0, r, 0, TAU); dctx.stroke();
-      dctx.fillStyle = "rgba(29,29,27,.7)"; dctx.beginPath(); dctx.arc(spinP.x0 + k * r, spinP.y0 + ky * r, 9, 0, TAU); dctx.fill();
+    if (spinP) {      // UI: the stick: a soft disc and its rim, a thumb-sized knob; a tick mark up for the push (past it: the hard push)
+      const r = stickR(), k = clamp((spinP.x - spinP.x0) / r, -1, 1), ky = clamp((spinP.y - spinP.y0) / r, -1, 1), L = Math.hypot(k, ky), m = L > 1 ? 1 / L : 1;
+      dctx.fillStyle = "rgba(29,29,27,.06)"; dctx.beginPath(); dctx.arc(spinP.x0, spinP.y0, r, 0, TAU); dctx.fill();
+      dctx.lineWidth = 1.5; dctx.strokeStyle = "rgba(29,29,27,.3)"; dctx.beginPath(); dctx.arc(spinP.x0, spinP.y0, r, 0, TAU); dctx.stroke();
+      dctx.strokeStyle = "rgba(29,29,27,.35)"; dctx.beginPath(); dctx.moveTo(spinP.x0, spinP.y0 - r + 6); dctx.lineTo(spinP.x0, spinP.y0 - r + 16); dctx.stroke();
+      dctx.fillStyle = "rgba(29,29,27,.72)"; dctx.beginPath(); dctx.arc(spinP.x0 + k * m * r, spinP.y0 + ky * m * r, Math.max(24, r * 0.34), 0, TAU); dctx.fill();
     }
   }
 
@@ -605,7 +595,11 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     if (!S.active) return;
     // the game keeps real time (the finger does): its own clock, not the scene's smoothed step
     const nowT = performance.now() / 1000, dt = clock ? Math.min(0.1, nowT - clock) : 0.016; clock = nowT;
-    if (!geo) { if (view.explode > 0.01) return; geo = measure(); reset(); if (!ui.seenTut() && !THUMB) ui.tut(0); }
+    if (!geo) { if (view.explode > 0.01) return; geo = measure(); reset(); }      // UI: (the how-to opens when play starts, not here)
+    if (PHYS_ON && !PH && !THUMB) {      // PHYS: wait for the engine, then build the world and the board
+      if (!RAPIER) { if (physErr) setMsg("The physics engine did not load: " + physErr.message, "bad"); drawTrail(); return; }
+      PH = createPhys(RAPIER, host); reset();
+    }
     if (THUMB) {
       if (S.mode !== "street") { S.mode = "street"; reset(); } msg.className = "gmsg"; ui.close();
       if (DEMO && !S.decorOff) { S.decorOff = true; PARK.group.traverse((o) => { if (o.userData && o.userData.decor) o.visible = false; }); }      /* the loop moves 6 m: things along the way would pop in at its seam; the long facade and the curb stay */
@@ -626,6 +620,9 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
       const RL = getReal(); if (RL && RL.setPerspective) RL.setPerspective(true); if (RL) { RL.fogNear = 14; RL.fogFar = 46; }
       if (++thumbN > 45) window.__ready = true; return;
     }
+    // UI: the shell holds the game: the loader and the main menu (the spot alive, the camera drifting round the board) and the pause (stopped)
+    if (UIS.mode === "boot" || UIS.mode === "menu") { menuStep(dt); return; }
+    if (UIS.mode === "pause") { drawTrail(); return; }
     if (ui.open) { drawTrail(); return; }
     if (run.on) {
       run.t -= dt; ui.runTick(run.t, run.score); gatesCheck();
@@ -634,7 +631,7 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     }
     readPad(dt);
     const spin = spinIn();
-    if (S.state === "roll" || S.state === "idle") {
+    if (!PH && (S.state === "roll" || S.state === "idle")) {
       // riding: push off (each push adds less the faster you go), brake, roll out; the left hand carves (standing still: a kickturn)
       const thr = throttleIn(); pushCD -= dt;
       const g0 = ter(B.x, B.z), m0 = g0.gx * Math.cos(S.dir) - g0.gz * Math.sin(S.dir), c0 = 1 / Math.sqrt(1 + m0 * m0), steep = Math.abs(m0) > 0.15, boost = boostIn();
@@ -674,7 +671,7 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
       { const bd = (PARK.bounds && PARK.bounds[S.mode]) || [-41.4, 57.4, -49.3, 49.3];
         if (S.state !== "air" && (B.x < bd[0] || B.x > bd[1] || B.z < bd[2] || B.z > bd[3])) { B.x = clamp(B.x, bd[0], bd[1]); B.z = clamp(B.z, bd[2], bd[3]); S.v = 0; setMsg("End of the spot · R or Start to go back", "hint"); } }
       if (S.state === "roll" && ter(B.x, B.z).soft) bail("rolled into the grass", 1);
-    } else S.lean = 0;
+    } else if (!PH) S.lean = 0;
     if (air && !air.caught && air.two) {
       air.board = (touch && touch.popped) || pad.board;
       // the spin, like a body turning: a soft curve (a little tilt is a slow, exact turn), it winds up and runs out instead of starting and stopping dead
@@ -682,6 +679,7 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
       air.w = (air.w || 0) + (wT - (air.w || 0)) * k; air.yaw += air.w * dt;
       if (!air.board && !spin && air.t > 0.06) catchIt();
     }
+    if (!PH) {      // PHYS: everything between here and the matching mark is the old kinematic air, grind and bail; phys.js does it with the body
     if (S.state === "air" && air) {
       air.t += dt; const p = air.t / air.T, yPrev = B.y;
       B.y = air.y0 + air.v0 * air.t - 0.5 * G * air.t * air.t;
@@ -766,17 +764,20 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
         if (kp && quick) { combo.pts = kp.pts; combo.list = kp.list; bankCombo(true, 0); setMsg("Saved it · sketchy", "hint"); } else if (kp) ui.bail("not round: it got away");
       } else if (b.sleepState === CANNON.Body.SLEEPING || phys.t > 4) { if (phys.kept) ui.bail(phys.why); setMsg(`Bail · ${phys.why || "it got away"} — tap to pick it up`, "bad"); phys = null; }
     }
+    }      // PHYS: end of the old block
+    if (PH) PH.update(dt, spin);
     if (settle) {
       settle.t += dt / (settle.pick ? 0.5 : 0.55); const k = clamp(settle.t), e = 1 - Math.pow(1 - k, 3);
       B.q.copy(settle.q0).slerp(settle.q1, e); B.x = settle.x0 + (settle.x1 - settle.x0) * e;
       B.y = settle.y0 + (settle.y1 - settle.y0) * e + (settle.pick ? Math.sin(k * Math.PI) * 0.12 : Math.abs(Math.sin(k * Math.PI * 2)) * (1 - k) * 0.05);
-      if (k >= 1) { const pk = settle.pick; settle = null; if (pk) S.state = "idle"; }
+      if (PH) PH.teleport();
+      if (k >= 1) { const pk = settle.pick; settle = null; if (pk) { S.state = "idle"; if (PH) PH.release(); } }
     }
     if (S.mode === "rail" && S.state === "roll" && chain.length && (B.x > 8.5 || B.x < -1.5) && !runDone) { runDone = true; setMsg(chain.join(" → ") + " · run done · R or Start: again", "ok"); }
     // the bushings: crouching loads them, a landing hits them; a damped spring
     susp.load = !air && (S.state === "idle" || S.state === "roll" || S.state === "grind") ? loadIn() : 0;
     const sk = Math.min(dt, 1 / 30); susp.v += (-260 * (susp.y + susp.load * 0.012) - 16 * susp.v) * sk; susp.y += susp.v * sk; if (phys || S.state === "down") susp.y = susp.v = 0;
-    if (S.state === "air" || S.state === "grind" || S.state === "down" || phys) S.off.set(0, 0, 0);
+    if (PH || S.state === "air" || S.state === "grind" || S.state === "down" || phys) S.off.set(0, 0, 0);
     fx.position.set(B.x + S.off.x, B.y + S.off.y + Math.max(-0.03, susp.y), B.z + S.off.z); fx.quaternion.copy(B.q);
     // how it moved this frame (the physics starts from here if it bails)
     if (dt > 0) {
@@ -806,18 +807,46 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     drawTrail();
   }
 
+  // UI: ---- what the shell drives (loader, main menu, pause, settings): the spot alive behind the menu, starting to play, back to the menu
+  let menuT = 0, menuInit = false, menuFrames = 0;
+  const reduceMo = matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function menuStep(dt) {
+    menuT += dt; menuFrames++;
+    // the board stands on the spot; the camera drifts slowly round it (still for reduced motion), the board a little right of centre: the words are on the left
+    const az = 0.82 + (reduceMo ? 0 : menuT * 0.045), asp = innerWidth / Math.max(1, innerHeight), half = innerHeight > innerWidth * 1.15 ? 0.6 : 1.05;
+    const shift = asp > 1.1 ? half * Math.min(asp, 2) * 0.46 : 0, rx = Math.cos(az), rz = -Math.sin(az);
+    Object.assign(camG, { tx: B.x - rx * shift, ty: groundY + 0.3, tz: B.z - rz * shift, half, az, el: 0.3 });
+    if (!menuInit) { menuInit = true; Object.assign(camS, camG); }
+    fx.position.set(B.x + S.off.x, B.y + S.off.y, B.z + S.off.z); fx.quaternion.copy(B.q);
+    const gS = ter(B.x, B.z); blob.position.set(B.x, groundY + gS.h + 0.004, B.z); blob.quaternion.copy(tilt(nrm(gS)).multiply(qAxis(Y, S.h))); blob.scale.set(0.95, 1, 0.34); blob.material.opacity = 0.3;
+    const RL = getReal(); if (RL) { if (RL.followShadow) RL.followShadow(B.x); if (RL.setPerspective) RL.setPerspective(true); RL.fogNear = 14; RL.fogFar = 46; }
+    drawTrail();
+  }
+  function play() {      // from the menu to riding the spot behind it
+    S.cam = settings.get("cam"); camUI(); endRun(true); ui.close(); reset();
+    if (!ui.seenTut() && !THUMB) ui.tut(0);
+  }
+  function toMenu() { endRun(true); ui.close(); ui.clear(); menuInit = false; S.streak = 0; reset(); S.v = 0; }
+  function setSpot(m) { if (S.mode === m) return; endRun(true); S.mode = m; reset(); S.v = 0; menuInit = true; }
+  const shellApi = {
+    ready: () => !!geo && menuFrames > 6, play, toMenu, setSpot, restart: () => { if (run.id) startLevel(run.id); else startOver(); }, nextCam: () => nextCam(), setCam, applyCtl,
+    setHard: (h) => { S.hard = !!h; }, ctl: () => S.ctl, streak: () => S.streak, best: () => S.best, spot: () => S.mode,
+    uiBack: () => { if (!ui.open) return; if (ui.open !== "intro") ui.close(); else { ui.close(); endRun(true); } },
+  };
+
   let savedCam = null;
   function enter() {
     if (S.active) return; const CONF = getConf(); if (CONF && CONF.isOpen && CONF.isOpen()) CONF.close();
     view.goalExplode = 0; setView("board"); setLookReal();
-    savedCam = { ...camG }; clock = 0; S.active = true; world.visible = true; document.body.classList.add("game"); if (THUMB) document.body.classList.add("gthumb"); geo = null; reset(); fold(false); sheetOpen(false); howUI(); segUI(); requestAnimationFrame(segUI); ui.setVisible(true);
+    savedCam = { ...camG }; clock = 0; S.active = true; world.visible = true; document.body.classList.add("game"); if (THUMB) document.body.classList.add("gthumb"); geo = null; if (!THUMB) S.mode = "city"; menuInit = false; reset(); ui.setVisible(true);      // UI: the spot behind the menu starts as the city
   }
   function exit() {
     if (!S.active) return; endRun(true); ui.setVisible(false); S.active = false; world.visible = false; document.body.classList.remove("game"); touch = null; spinP = null; phys = null; trail.length = 0;
     fx.position.set(0, 0, 0); fx.quaternion.identity(); const RL = getReal(); if (RL && RL.followShadow) RL.followShadow(0); if (RL && RL.setPerspective) RL.setPerspective(false); if (RL) { RL.fogNear = RL.fogFar = null; }
     if (savedCam) Object.assign(camG, savedCam); msg.className = "gmsg"; if (onExit) onExit();
   }
-  return { get active() { return S.active; }, enter, exit, update, catchNow: catchIt, canvasDown: () => { if (S.state === "down") pickUp(); },
+  return { get active() { return S.active; }, enter, exit, update, ...shellApi, catchNow: catchIt, canvasDown: () => { if (S.state === "down") pickUp(); },
     floorY: groundY - 0.001, ui: () => ui, run: () => run, startLevel: (id) => startLevel(id), combo: () => combo,
-    test: { place: (x, z, dir, v) => { air = null; grind = null; phys = null; settle = null; B.x = x; B.z = z; S.dir = S.h = dir; S.v = v; B.y = geo.rest + ter(x, z).h; S.state = v > 0.05 ? "roll" : "idle"; mo.ok = false; }, park: PARK, ter: (x, z) => ter(x, z), pw: () => PW, mo: () => mo, grindFor2: (y, t, z, sg, dk) => grindFor(y, t, z, sg, dk), throttle: () => throttleIn(), trickName, startPhys: () => startPhys(0), grindFor: (y, t, z) => grindFor(y, t, z), geo: () => geo, keys, pad, state: () => ({ why: phys && phys.why, state: S.state, x: B.x, y: B.y, z: B.z, v: S.v, phys: !!phys, physReady: !!CANNON, ctl: S.ctl, air: air && { w: air.w, board: air.board, t: air.t, roll: air.roll, yaw: air.yaw, pitch: air.pitch, held: air.held, ok: air.ok, name: air.name }, grind: grind && grind.type }) } };
+    get phys() { return PH ? { config: PH.config, set: PH.set, get: PH.get, reset: PH.resetRules } : null },      // PHYS: the rules, live (under ?debug as __skateGame.phys)
+    test: { place: (x, z, dir, v) => { air = null; grind = null; phys = null; settle = null; B.x = x; B.z = z; S.dir = S.h = dir; S.v = v; B.y = geo.rest + ter(x, z).h; S.state = v > 0.05 ? "roll" : "idle"; mo.ok = false; if (PH) PH.place(x, z, dir, v); }, ph: () => PH, host, photoReady: () => !!PH, park: PARK, ter: (x, z) => ter(x, z), pw: () => PW, mo: () => mo, grindFor2: (y, t, z, sg, dk) => grindFor(y, t, z, sg, dk), throttle: () => throttleIn(), trickName, startPhys: () => startPhys(0), grindFor: (y, t, z) => grindFor(y, t, z), geo: () => geo, keys, pad, state: () => ({ why: phys && phys.why, state: S.state, x: B.x, y: B.y, z: B.z, v: S.v, phys: !!phys, physReady: !!CANNON, ctl: S.ctl, air: air && { w: air.w, board: air.board, t: air.t, roll: air.roll, yaw: air.yaw, pitch: air.pitch, held: air.held, ok: air.ok, name: air.name }, grind: grind && grind.type }) } };
 }

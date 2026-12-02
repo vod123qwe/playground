@@ -1,0 +1,255 @@
+{
+ "code-input": {
+  "w": 1128,
+  "h": 312,
+  "fill": 0.385,
+  "v": 4,
+  "inline": {
+   "url": "code-input/?thumb=1",
+   "full": [
+    900,
+    700
+   ],
+   "crop": [
+    168,
+    272,
+    564,
+    156
+   ]
+  },
+  "from": "?thumb=1 at 900x700 (dpr 2), keyed; the live tile lays the piece exactly on it (inline.crop)"
+ },
+ "variant-pill": {
+  "w": 886,
+  "h": 304,
+  "fill": 0.418,
+  "v": 4,
+  "inline": {
+   "url": "variant-pill/?thumb=1",
+   "full": [
+    900,
+    700
+   ],
+   "crop": [
+    229,
+    274,
+    443,
+    152
+   ]
+  },
+  "from": "?thumb=1 at 900x700 (dpr 2), keyed; the live tile lays the piece exactly on it (inline.crop)"
+ },
+ "badge": {
+  "w": 522,
+  "h": 1146,
+  "fill": 0.558,
+  "v": 5,
+  "live": {
+   "url": "badge/?thumb=1",
+   "full": [
+    600,
+    800
+   ],
+   "crop": [
+    169.0,
+    0.0,
+    261.0,
+    573.0
+   ],
+   "move": "badge",
+   "fadeTop": 0.12
+  }
+ },
+ "card-flow": {
+  "w": 779,
+  "h": 317,
+  "fill": 0.638,
+  "weight": 1.3
+ },
+ "card-roll": {
+  "w": 788,
+  "h": 855,
+  "fill": 0.302
+ },
+ "card-spiral": {
+  "w": 762,
+  "h": 713,
+  "fill": 0.216
+ },
+ "keyboard": {
+  "w": 859,
+  "h": 426,
+  "fill": 0.43,
+  "weight": 1.2,
+  "frames": {
+   "n": 94,
+   "fps": 24.0,
+   "v": 2
+  },
+  "v": 4
+ },
+ "supercar-light": {
+  "w": 1000,
+  "h": 590,
+  "fill": 0.623,
+  "weight": 1.0
+ },
+ "ai-blob": {
+  "w": 513,
+  "h": 524,
+  "fill": 0.5,
+  "frames": {
+   "n": 188,
+   "fps": 24.0,
+   "v": 2
+  },
+  "v": 3
+ },
+ "orbit-gallery": {
+  "w": 747,
+  "h": 672,
+  "fill": 0.201
+ },
+ "gravity": {
+  "w": 450,
+  "h": 647,
+  "fill": 0.23,
+  "frames": {
+   "n": 188,
+   "fps": 24.0,
+   "v": 2
+  },
+  "v": 4
+ },
+ "line-studio": {
+  "w": 768,
+  "h": 472,
+  "fill": 0.236
+ },
+ "instruments": {
+  "w": 778,
+  "h": 460,
+  "fill": 0.243
+ },
+ "like-button": {
+  "w": 738,
+  "h": 292,
+  "fill": 0.425,
+  "v": 2,
+  "inline": {
+   "url": "like-button/?thumb=1",
+   "full": [
+    900,
+    700
+   ],
+   "crop": [
+    266,
+    277,
+    369,
+    146
+   ]
+  },
+  "from": "?thumb=1 at 900x700 (dpr 2), keyed; the live tile lays the piece exactly on it (inline.crop)"
+ },
+ "multiselect": {
+  "w": 908,
+  "h": 668,
+  "fill": 0.322,
+  "weight": 1.6,
+  "v": 2,
+  "inline": {
+   "url": "multiselect/?thumb=1",
+   "full": [
+    900,
+    700
+   ],
+   "crop": [
+    223,
+    36,
+    454,
+    334
+   ]
+  },
+  "from": "?thumb=1 at 900x700 (dpr 2), keyed; the live tile lays the piece exactly on it (inline.crop)"
+ },
+ "control-studio": {
+  "w": 900,
+  "h": 899,
+  "fill": 0.776
+ },
+ "apartment-walk": {
+  "render": "covers/apartment-walk-render.webp",
+  "accent": "#e8e5de"
+ },
+ "glass-button": {
+  "render": "covers/glass-button-render.webp",
+  "accent": "#a8acb3"
+ },
+ "gazeciarz-express": {
+  "render": "covers/gazeciarz-express-render.webp",
+  "accent": "#ececec"
+ },
+ "furniture-configurator": {
+  "render": "covers/furniture-configurator-render.webp",
+  "accent": "#dcd4c9"
+ },
+ "instruments-drums": {
+  "w": 1000,
+  "h": 731,
+  "fill": 0.362,
+  "render": "covers/instruments-drums-render.webp",
+  "accent": "#eeede9",
+  "v": 3
+ },
+ "instruments-xylophone": {
+  "w": 719,
+  "h": 546,
+  "fill": 0.299,
+  "frames": {
+   "n": 42,
+   "fps": 30.0,
+   "v": 2
+  },
+  "v": 3
+ },
+ "skate-build": {
+  "render": "covers/skate-build-render.webp?v=2",
+  "accent": "#804c2a",
+  "frames": {
+   "grid": [
+    11,
+    3
+   ],
+   "v": 1,
+   "blend": 1
+  }
+ },
+ "skate-anatomy": {
+  "render": "covers/skate-anatomy-render.webp",
+  "accent": "#221d1d",
+  "frames": {
+   "grid": [
+    11,
+    3
+   ],
+   "v": 1
+  }
+ },
+ "skate-tricks": {
+  "render": "covers/skate-tricks-render.webp",
+  "accent": "#dbd8d4",
+  "frames": {
+   "n": 100,
+   "fps": 60,
+   "v": 2
+  }
+ },
+ "skate-explode": {
+  "frames": {
+   "n": 49,
+   "scrub": 1,
+   "v": 2
+  },
+  "v": 3
+ }
+}

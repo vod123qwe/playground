@@ -25,6 +25,8 @@
   body.tuning .stage { background: var(--box); border-radius: 26px; }
   /* the orbs: one big, or the three sizes side by side */
   .one { width: min(54vmin, 440px); height: min(54vmin, 440px); }
+  .one[hidden] { display: none !important; }
+  ai-orbit.one { scale: .62; }   /* (the same size as the blob's ball, which leaves room for its glow) */   /* (the orbs set their own display: hidden needs a push) */
   .sizes { display: none; align-items: flex-end; gap: clamp(20px, 5vw, 64px); }
   body.view-sizes .one { display: none; } body.view-sizes .sizes { display: flex; }
   /* the Ask AI pill: the orb in a button, in its three sizes */
@@ -87,6 +89,7 @@
 <button class="tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
 <main class="stage" id="stage" aria-label="An AI orb">
   <ai-blob class="one" id="one"></ai-blob>
+  <ai-orbit class="one" id="orbit" hidden></ai-orbit>
   <div class="sizes" aria-label="The same orb in three sizes">
     <figure><ai-blob class="s1"></ai-blob><figcaption>Hero · 260</figcaption></figure>
     <figure><ai-blob class="s2"></ai-blob><figcaption>Card · 112</figcaption></figure>
@@ -103,12 +106,14 @@
 </div></div>
 <aside class="panel lab-ui soft" id="panel" aria-label="Customize the orb"></aside>
 <script src="../../shared/lab-ui.js?v=20"></script>
-<script src="ai-blob.js?v=2"></script>
+<script src="ai-blob.js?v=3"></script>
+<script src="ai-orbit.js?v=2"></script>   <!-- Loop: beads of light on a trefoil knot inside a glass ball -->
 <script src="ai-pill.js?v=2"></script>
 <script type="module">
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), THUMB = q.has('thumb'), DEMO = q.has('demo'), BARE = THUMB || DEMO;
 const KEY = 'lab.ai-blob.v1';
-const ORBS = [['glass', 'Glass'], ['soft', 'Glass Soft'], ['halo', 'Halo'], ['core', 'Core'], ['aurora', 'Aurora'], ['mercury', 'Mercury'], ['cloud', 'Cloud'], ['nebula', 'Nebula'], ['dots', 'Dots'], ['swarm', 'Swarm'], ['rings', 'Rings']];
+const ORBS = [['liquid', 'Liquid'], ['silk', 'Silk'], ['loop', 'Loop']];   // (Jarek 02.12: these three, the other orbs are gone)
+const LOOK = { liquid: { variant: 'glass', palette: 'ocean' }, silk: { variant: 'cloud', palette: 'sunset' }, loop: { variant: 'glass', palette: 'ocean' } };
 const STATES = [['default', 'Default'], ['listening', 'Listening'], ['speaking', 'Speaking'], ['thinking', 'Thinking'], ['connecting', 'Connecting'], ['error', 'Error'], ['muted', 'Muted']];
 const PALS = [['aurora', 'Aurora'], ['ocean', 'Ocean'], ['sunset', 'Sunset'], ['mint', 'Mint'], ['mono', 'Mono'], ['custom', 'Custom']];
 // (the tunables: settings key → attribute, label, min, max, step)
@@ -117,15 +122,12 @@ const TUNE = [['lines', 'lines', 'Lines (rings)', 2, 16, 1], ['sweep', 'sweep', 
 // (the component's own neutral values, and Jarek's base for the glass, 20.10: the lab starts from it)
 const NEUTRAL = { lines: 5, sweep: 1, glow: 1, halo: 1, rim: 1, core: 1, glints: 1, detail: 1, wobble: 0, cspeed: 1 };
 const GLASS_BASE = { sweep: 1.15, glow: 1.35, halo: 2.1, rim: 2.05, core: 1.55, glints: 1.7, detail: 1.05, wobble: .76, cspeed: 1.7 };
-const DEF = { variant: 'glass', state: 'default', theme: 'light', blend: 'auto', palette: 'aurora', h: 285, c: 72, t: 52, speed: 1.25, view: 'one', ground: false, lift: 1, interactive: true, intro: true,
-  lines: 5, ...GLASS_BASE };
+const DEF = { look: 'liquid', variant: 'glass', state: 'default', theme: 'light', blend: 'auto', palette: 'ocean', h: 285, c: 72, t: 52, speed: 1.25, view: 'one', ground: false, lift: 1, interactive: true, intro: true,
+  ...NEUTRAL };   // (the default is Liquid)
 // (presets: an orb, its colours and a few settings that suit it)
-const PRESETS = [['Glass', { variant: 'glass', palette: 'aurora', ...GLASS_BASE }], ['Drop of light', { variant: 'soft', palette: 'aurora', ...GLASS_BASE, halo: 1.6 }], ['Cosmos', { variant: 'nebula', palette: 'aurora', glow: 1.3, halo: 1.6 }], ['Iridescent', { variant: 'halo', palette: 'aurora' }], ['Pearl', { variant: 'halo', palette: 'mono', glow: .8, rim: .8, core: 1.3 }], ['Liquid', { variant: 'glass', palette: 'ocean' }], ['Lava lamp', { variant: 'core', palette: 'aurora' }], ['Northern', { variant: 'aurora', palette: 'mint' }],
-  ['Chrome', { variant: 'mercury', palette: 'mono' }], ['Opal', { variant: 'mercury', palette: 'aurora' }],
-  ['Silk', { variant: 'cloud', palette: 'sunset' }], ['Smoke', { variant: 'nebula', palette: 'aurora', halo: 1.4 }], ['Print', { variant: 'dots', palette: 'aurora', detail: 1.3 }],
-  ['Orbit', { variant: 'rings', palette: 'aurora', glow: .05, halo: 0, rim: .15, core: 1.65, glints: .1, detail: 2.65, wobble: .72, cspeed: 3.15 }], ['Gyro', { variant: 'rings', palette: 'ocean', lines: 12, rim: .4, wobble: .3 }], ['Stardust', { variant: 'swarm', palette: 'sunset' }]];
+const PRESETS = [['Liquid', { variant: 'glass', palette: 'ocean' }], ['Silk', { variant: 'cloud', palette: 'sunset' }]];
 let P = (() => { const p = { ...DEF }; try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k in DEF) if (typeof o[k] === typeof DEF[k]) p[k] = o[k]; } catch { } return p; })();
-if (BARE) P = { ...DEF, variant: q.get('variant') || 'glass', ground: q.has('ground'), theme: q.get('theme') === 'dark' ? 'dark' : 'light' };
+if (BARE) { P = { ...DEF, ground: q.has('ground'), theme: q.get('theme') === 'dark' ? 'dark' : 'light' }; const lk = q.get('look'); if (LOOK[lk]) Object.assign(P, LOOK[lk], { look: lk }); }
 const save = () => { if (BARE) return; try { const d = {}; for (const k in P) if (P[k] !== DEF[k] && !(k === 'state' && (P[k] === 'connecting' || P[k] === 'error'))) d[k] = P[k]; localStorage.setItem(KEY, JSON.stringify(d)); } catch { } };
 const all = () => [...document.querySelectorAll('ai-blob')];
 
@@ -146,8 +148,9 @@ function apply() { const cols = colours(), a = attrs(), names = ['blend', 'groun
   document.querySelector('meta[name=theme-color]').content = P.theme === 'dark' ? '#0e0f13' : '#f4f3ef'; $('vars').classList.toggle('dark', P.theme === 'dark');
   document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.m === P.theme)));
   requestAnimationFrame(() => all().forEach(b => b.refresh?.()));   // (the orb looks at the new background straight away)
-  $('nm').textContent = ORBS.find(o => o[0] === P.variant)?.[1] || 'Glass'; paintStates(); paintChips(); paintCode(); markPresets(); vis(); }
-function setState(s) { P.state = s; save(); for (const b of all()) b.state = s; for (const p of document.querySelectorAll('ai-pill')) p.state = s === 'thinking' ? 'thinking' : 'idle'; paintStates(); paintCode(); }
+  const orb = P.look === 'loop'; $('one').hidden = orb; $('orbit').hidden = !orb; document.body.classList.toggle('looped', orb); $('orbit').setAttribute('state', P.state);
+  $('nm').textContent = ORBS.find(o => o[0] === P.look)?.[1] || 'Liquid'; paintStates(); paintChips(); paintCode(); markPresets(); vis(); }
+function setState(s) { P.state = s; save(); for (const b of all()) b.state = s; $('orbit')?.setAttribute('state', s); for (const p of document.querySelectorAll('ai-pill')) p.state = s === 'thinking' ? 'thinking' : 'idle'; paintStates(); paintCode(); }
 // (connecting and error go back by themselves: the bar follows the orb)
 $('one').addEventListener('statechange', e => { if (e.detail.auto) { P.state = e.detail.state; for (const b of document.querySelectorAll('.sizes ai-blob')) b.state = P.state; save(); paintStates(); paintCode(); } });
 
@@ -155,9 +158,10 @@ $('one').addEventListener('statechange', e => { if (e.detail.auto) { P.state = e
 $('states').innerHTML = STATES.map(([v, l], i) => `<button type="button" data-s="${v}" aria-pressed="false"><i></i>${l}<kbd>${i + 1}</kbd></button>`).join('');
 $('states').querySelectorAll('button').forEach(b => b.onclick = () => setState(b.dataset.s));
 function paintStates() { $('states').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === P.state))); }
-const stepOrb = d => { const i = ORBS.findIndex(o => o[0] === P.variant); P.variant = ORBS[(i + d + ORBS.length) % ORBS.length][0]; save(); apply(); };
-LabUI.variants($('vars'), { prev: $('prev'), next: $('next'), name: $('nm'), onStep: stepOrb, items: () => ORBS.map(o => o[1]), current: () => ORBS.find(o => o[0] === P.variant)?.[1],
-  onPick: n => { P.variant = ORBS.find(o => o[1] === n)[0]; save(); apply(); } });
+function setLook(k) { for (const [t] of TUNE) P[t] = NEUTRAL[t]; Object.assign(P, LOOK[k], { look: k }); save(); if (typeof syncCtl === 'function') syncCtl(); apply(); }
+const stepOrb = d => { const i = Math.max(0, ORBS.findIndex(o => o[0] === P.look)); setLook(ORBS[(i + d + ORBS.length) % ORBS.length][0]); };
+LabUI.variants($('vars'), { prev: $('prev'), next: $('next'), name: $('nm'), onStep: stepOrb, items: () => ORBS.map(o => o[1]), current: () => ORBS.find(o => o[0] === P.look)?.[1],
+  onPick: n => setLook(ORBS.find(o => o[1] === n)[0]) });
 document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { P.theme = b.dataset.m; save(); apply(); });
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, .panel, textarea')) return;
   if (e.key === 'ArrowRight') stepOrb(1); else if (e.key === 'ArrowLeft') stepOrb(-1); else if (e.key === 'Escape') openPanel(false);

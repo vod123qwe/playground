@@ -3,13 +3,17 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createReal } from "./real.js?v=45";
-import { createBuild } from "./build.js?v=74";
-import { createConfigurator } from "./config.js?v=53";
+import { createBuild } from "./build.js?v=83";
+import { createConfigurator } from "./config.js?v=55";
+import { TECHS, techSetup } from "./tech.js?v=9";
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const THUMB = Q.has("thumb"), DEMO = Q.has("demo");
 if (THUMB || DEMO) document.body.classList.add("bare");
+// ?tech=<id>: one technique alone for the lab's Techniques page (tech.js does the steps before it under a veil)
+const TECH = TECHS.includes(Q.get("tech")) ? Q.get("tech") : null;
+if (TECH) document.body.classList.add("tech", "tech-" + TECH);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
@@ -120,7 +124,9 @@ const WHEELSET = ["washer_in", "bearing_in", "wheel", "wheel_conical", "spacer",
 const STACK = ["washer_top", "bushing_top", "hanger", "axle", "bushing_bottom", "washer_bottom", "kingpin_nut"];
 
 // the loader's line and number (the file's progress; if its size is not known, an easing guess that stops short of the end)
-let loadK = 0; const setLoad = (k) => { loadK = Math.max(loadK, k); $("bar").style.setProperty("--lp", `${(loadK * 100).toFixed(1)}%`); $("pct").textContent = `${Math.round(loadK * 100)}%`; };
+// the loader: the board model is the first 55%, the workshop (its models and scanned textures) the rest; the sketch draws in with it
+let loadK = 0; const paintLoad = () => { $("bar").style.setProperty("--lp", `${(loadK * 100).toFixed(1)}%`); $("pct").textContent = `${Math.round(loadK * 100)}%`; const sk = document.querySelector(".bl-ln"); if (sk) sk.style.setProperty("--lk", loadK.toFixed(3)); };
+const setLoad = (k) => { loadK = Math.max(loadK, k * 0.55); paintLoad(); };
 const loader = new GLTFLoader();
 loader.load("../../shared/skate-assets/skateboard.glb?v=10", (g) => {
   root.add(g.scene); g.scene.updateMatrixWorld(true);
@@ -149,7 +155,12 @@ loader.load("../../shared/skate-assets/skateboard.glb?v=10", (g) => {
   for (const i of LIST) if (WHEELSET.includes(i.key)) i.set = `${i.truck}_${i.out > 0 ? "P" : "N"}`;
   ready = true;
   setLoad(1);
-  { const el = $("loading"), wait = Math.max(0, 500 - performance.now()); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add("gone"); setTimeout(() => { el.style.display = "none"; }, 700); })), wait); } setView("board"); buildWheelMats();
+  { // the loader stays until the workshop is in too (nothing of the old sheet or the bare board is ever seen); then a soft fade
+    const el = $("loading"), t0 = performance.now();
+    const poll = () => { const wk = BUILD && BUILD.active && BUILD.loadK ? BUILD.loadK() : 0; loadK = Math.max(loadK, 0.55 + 0.45 * wk); paintLoad();
+      if ((wk >= 1 || performance.now() - t0 > 25000 || THUMB || DEMO || (TECH && (wk >= 0.5 || performance.now() - t0 > 4000))) && performance.now() > 600)      /* a technique in the lab: the desk and the deck are enough, the scans come in after */ { loadK = 1; paintLoad(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add("gone"); setTimeout(() => { el.style.display = "none"; }, 750); })), 350); return; }
+      setTimeout(poll, 100); };
+    poll(); } setView("board"); buildWheelMats();
   REAL = createReal({ renderer, scene, fx, root, techCam: cam, LIST, wheelMats, sheet });
   if (REAL.setGrain) REAL.setGrain(QS.grain);
   try { const g = JSON.parse(localStorage.getItem(SKEY) || "null"); if (g && REAL.setGrainValue) for (const k in g) g[k].forEach((v, i) => REAL.setGrainValue(k, i, v)); } catch (_) {}
@@ -159,7 +170,7 @@ loader.load("../../shared/skate-assets/skateboard.glb?v=10", (g) => {
     setLookReal: () => { if (REAL && REAL.mode !== "real") { const b = $("looks").querySelector('[data-v="real"]'); if (b) b.click(); } },
     onExit: toLab, onRide: null, setPixelCap: (c) => { buildCap = c; applySharp(); }, getQS: () => QS });
   if (Q.get("debug") != null) window.__skateBuild = BUILD;
-  requestAnimationFrame(() => requestAnimationFrame(() => BUILD.enter()));        /* this piece is the workshop: straight in */
+  requestAnimationFrame(() => requestAnimationFrame(() => { BUILD.enter(); if (TECH) techSetup(BUILD, TECH, sheet, scene); }));        /* this piece is the workshop: straight in */
   REAL.setDraw = (v) => { lineMat.uniforms.uDraw.value = v; outlineMat.uniforms.uDraw.value = v; lineMat.uniformsNeedUpdate = outlineMat.uniformsNeedUpdate = true; };
   setupLooks();
 }, (e) => { const k = e.total ? e.loaded / e.total : 1 - Math.exp(-e.loaded / 3e6); setLoad(Math.min(e.total ? 1 : 0.9, k)); });

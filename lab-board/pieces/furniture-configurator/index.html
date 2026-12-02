@@ -141,6 +141,7 @@
   .status{transition:left var(--morph), bottom var(--morph)} body.tuning .status{left:30px; bottom:calc(34px + env(safe-area-inset-bottom))}
 </style>
 <script src="../../shared/lab-ui.js?v=20"></script>
+<script src="../../shared/techniques/snap.js?v=2"></script>   <!-- the snap handles technique: shared with the lab's playground -->
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
@@ -200,7 +201,7 @@ const Q = new URLSearchParams(location.search), STILL = Q.has('still');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const snap = (v, st = 5) => Math.round(v / st) * st;
+const snap = (v, st = LabTech.snap.DEF.step) => LabTech.snap.value(v, st);   // (shared: lab-board/shared/techniques/snap.js)
 
 // ---------- the furniture, in cm: an outline (width, cuts between segments) and what each segment holds ----------
 const T = 1.8, BACK = 0.8, GAP = 0.3, LIP = 1.4;      // board, back panel, gap around fronts, height of the top rail
@@ -434,7 +435,7 @@ function frame() {
   const idle = performance.now() - lastEdit > 220 && !dragging && !moving;
   if (S.pt && idle) {
     if (ptDirty) { pt.bounces = S.bounces; pt.setScene(scene, camera); ptDirty = false; }
-    pt.renderSample();
+    if (!(window.FC && FC.ptMax) || pt.samples < FC.ptMax) pt.renderSample();   // FC.ptMax: stop at N samples, the picture stays (the lab's playground sets it)
     setStatus(pt.samples < 1 ? 'Path tracing…' : `Path traced · ${Math.floor(pt.samples)} samples`, pt.samples > 64);
   } else {
     if (S.pt && !ptDirty && !idle) ptDirty = true;       // the scene will be handed to the tracer again when it settles
@@ -515,8 +516,8 @@ function makeOverlay() {
     it.pos = pos; it.el.removeAttribute('title'); it.el.setAttribute('aria-label', title); it.el._def = { axis, onDrag, onClick, hl, cut: key.startsWith('cut') ? +key.slice(3) : null };
   };
   const lbl = (key, pos, text, big) => {
-    const it = put(key, () => { const el = document.createElement('div'); el.className = 'lbl' + (big ? ' big' : ''); return el; });
-    it.pos = pos; it.label = text; it.el.textContent = text();
+    const it = put(key, () => { const el = document.createElement('div'); el.className = 'lbl' + (big ? ' big' : ''); el._roll = LabTech.snap.roller(el); return el; });
+    it.pos = pos; it.label = text; const t0 = text(); if (it._t !== t0) { it._t = t0; it.el._roll(t0); }
   };
   const bayKey = i => 'bay' + i;
   // the total width: the right side
@@ -561,7 +562,7 @@ function placeOverlay() {
     it.el.style.opacity = it.op.toFixed(3);
     // handles: the position goes in `translate`, applied before the hover `scale`, so they grow in place (in `transform` the scale multiplied the position)
     if (isLbl) it.el.style.transform = `translate(${it.sx}px, ${it.sy}px) translate(-50%, -50%) scale(${it.sc})`; else it.el.style.translate = `${it.sx}px ${it.sy}px`;
-    if (it.label) { const t = it.label(); if (it.el.textContent !== t) it.el.textContent = t; }   // the sizes follow the build
+    if (it.label) { const t = it.label(); if (it._t !== t) { it._t = t; it.el._roll(t); } }   // the sizes follow the build, their digits roll
   }
   if (mpopCut >= 0) { const it = pool.get('cut' + mpopCut); if (it && it.sx != null) mpop.style.translate = `${it.sx - mpop.offsetWidth / 2}px ${it.sy - mpop.offsetHeight - 22}px`; else closeMerge(true); }
   drawHl();
@@ -580,7 +581,7 @@ function dragBind(el) {                                // the handle reads what 
     const p0 = worldAt(e); if (!p0) return;
     try { el.setPointerCapture(e.pointerId); } catch (err) {}   // a synthetic pointer cannot be captured
     closeMerge(true); el.classList.add('on'); dragging = { el, axis: d.axis }; controls.enabled = false; document.body.classList.add('hdrag');
-    const move = ev => { const p = worldAt(ev); if (!p) return; const before = JSON.stringify(C); el._def.onDrag(p0[d.axis], p[d.axis]); if (JSON.stringify(C) !== before) changed(false); };
+    const move = ev => { const p = worldAt(ev); if (!p) return; const before = JSON.stringify(C); el._def.onDrag(p0[d.axis], p[d.axis]); if (JSON.stringify(C) !== before) { changed(false); LabTech.snap.pulse(el); } };   // a small click on each new mark
     const up = () => { el.classList.remove('on'); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
       dragging = null; controls.enabled = true; document.body.classList.remove('hdrag'); changed(true); };
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
