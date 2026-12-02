@@ -3,6 +3,23 @@
 // e: { type: "trick", name } · { type: "grind", name, on } · { type: "combo", list: [{ kind, name, on }], pts } · { type: "land", on, from }
 const has = (s) => (e) => e.type === "trick" && e.name.toLowerCase().includes(s);
 export const SPOTS = [
+  { id: "estate", name: "Estate", layout: "estate", note: "A closed courtyard: one lap out along the south lane, back along the north, through every gate",
+    // the gates, in order: [x, z, along] (along: the way the lane runs there, x or z)
+    line: [[-6, 3.6, "x"], [-1.6, 3.6, "x"], [5.4, 3.6, "x"], [9.2, 3.6, "x"], [13.6, 0, "z"], [6.6, -3.6, "x"], [2.7, -3.6, "x"], [-5.5, -3.6, "x"], [-10, -3.6, "x"], [-13.6, 0, "z"]],
+    levels: [
+      { id: "estate-1", name: "The line", time: 100, goals: [
+        { t: "Ride the whole line", test: (e) => e.type === "line" },
+        { t: "Clear a set of stairs", test: (e) => e.type === "land" && /^plat/.test(e.from || "") && e.on === "ground" },
+        { t: "Score 2,000", score: 2000 }] },
+      { id: "estate-2", name: "Rails and ledges", time: 110, goals: [
+        { t: "Ride the whole line", test: (e) => e.type === "line" },
+        { t: "Grind a handrail", test: (e) => e.type === "grind" && /^handrail/.test(e.on || "") },
+        { t: "Grind the island's ledge", test: (e) => e.type === "grind" && /^island/.test(e.on || "") }] },
+      { id: "estate-3", name: "Full send", time: 130, goals: [
+        { t: "Ride the whole line", test: (e) => e.type === "line" },
+        { t: "Five tricks in one combo", test: (e) => e.type === "combo" && e.list.length >= 5 },
+        { t: "Score 10,000", score: 10000 }] },
+    ] },
   { id: "street", name: "Street corner", layout: "street", note: "A curb, a planter with a tree, two rails in a row, a plaza with stairs",
     levels: [
       { id: "street-1", name: "Warm up", time: 60, goals: [

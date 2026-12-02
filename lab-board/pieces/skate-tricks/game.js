@@ -9,9 +9,9 @@
 // a list: it is whatever touches the rail, from the board's angle, its lean and how far it is from the rail.
 // A gesture mechanic of our own: names, look and rules are this lab's.
 import * as THREE from "three";
-import { createPark } from "./park.js?v=10";
-import { createGameUI, pointsFor, STEPS } from "./gameui.js?v=8";
-import { levelById, nextLevel } from "./levels.js?v=8";
+import { createPark } from "./park.js?v=13";
+import { createGameUI, pointsFor, STEPS } from "./gameui.js?v=9";
+import { levelById, nextLevel } from "./levels.js?v=9";
 
 const G = 9.81;                                  // the earth's: the board is 82 cm long, everything is in metres and seconds
 // the physics engine for what touches the world (bails, the board hitting the rail or a post). Loaded on demand; without it the old bail animation plays.
@@ -68,7 +68,7 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
   const hud = document.createElement("div"); hud.className = "ghud";
   hud.innerHTML = `<div class="pop-h"><i class="grip" aria-hidden="true"></i><b>Tricks</b><button type="button" class="ix gmin" aria-label="Fold the panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" class="ix" data-gexit aria-label="Leave the trick mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="gbody">
-    <div class="ghrow"><span>Spot</span><div class="qseg" data-gk="mode"><i class="qseg-hl"></i><button type="button" data-v="flat">Flat</button><button type="button" data-v="rail">Rail</button><button type="button" data-v="park">Park</button><button type="button" data-v="street">Street</button></div></div>
+    <div class="ghrow"><span>Spot</span><div class="qseg" data-gk="mode"><i class="qseg-hl"></i><button type="button" data-v="flat">Flat</button><button type="button" data-v="rail">Rail</button><button type="button" data-v="park">Park</button><button type="button" data-v="street">Street</button><button type="button" data-v="estate">Estate</button></div></div>
     <div class="ghrow"><span>Levels</span><button type="button" class="gbtn2 sm" data-g="levels">Pick a round</button></div>
     <div class="ghrow grestart" hidden><span>Round</span><button type="button" class="gbtn2 sm" data-g="restart">Restart the round</button></div>
     <div class="ghrow ghctl"><span>Control</span><div class="qseg" data-gk="ctl"><i class="qseg-hl"></i><button type="button" data-v="one">1 hand</button><button type="button" data-v="two">2 hands</button></div></div>
@@ -158,6 +158,25 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     comboReset();
   }
   function loseCombo(why) { if (combo.list.length) ui.bail(why); comboReset(); }
+  const gates = new THREE.Group(); world.add(gates);
+  const gateMat = { next: new THREE.MeshBasicMaterial({ color: "#f07d2c" }), later: new THREE.MeshBasicMaterial({ color: "#1d1d1b", transparent: true, opacity: 0.22 }) };
+  function gatesBuild(line) {
+    while (gates.children.length) gates.remove(gates.children[0]); if (!line) return;
+    line.forEach(([x, z, along], i) => {
+      const g = new THREE.Group(), w = along === "x" ? 1.5 : 2.2, H = 1.15, post = new THREE.CylinderGeometry(0.022, 0.022, H, 8), bar = new THREE.BoxGeometry(0.03, 0.03, w * 2);
+      for (const s of [-1, 1]) { const m = new THREE.Mesh(post, gateMat.later); m.position.set(0, H / 2, s * w); g.add(m); }
+      const t = new THREE.Mesh(bar, gateMat.later); t.position.y = H; g.add(t);
+      g.position.set(x, groundY + ter(x, z).h, z); if (along === "z") g.rotation.y = Math.PI / 2; g.userData.i = i; gates.add(g);
+    });
+    gatesPaint();
+  }
+  function gatesPaint() { const L = run.line; gates.children.forEach((g) => { const i = g.userData.i; g.visible = !L || i >= L.i; g.children.forEach((m) => { m.material = L && i === L.i ? gateMat.next : gateMat.later; }); }); }
+  function gatesCheck() {
+    const L = run.line; if (!L || L.i >= L.g.length) return; const [x, z, along] = L.g[L.i];
+    const da = along === "x" ? Math.abs(B.x - x) : Math.abs(B.z - z), dc = along === "x" ? Math.abs(B.z - z) : Math.abs(B.x - x);
+    if (da < 0.55 && dc < (along === "x" ? 1.6 : 2.3)) { L.i++; ui.lineTick(L.i, L.g.length); gatesPaint(); emit({ type: "gate", i: L.i });
+      if (L.i >= L.g.length) { emit({ type: "line" }); setMsg("Line done", "ok"); } }
+  }
   // ---- a round: its time, its score, its goals; the end shows what you did
   const run = { on: false, id: null, spot: null, lv: null, t: 0, score: 0, done: [], best: { pts: 0, list: [] }, count: 0, wait: 0, allT: 0 };
   function emit(e) {
@@ -168,18 +187,18 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
   function startLevel(id) {
     const L = levelById(id); if (!L || L.spot.soon) return; endRun(true);
     S.mode = L.spot.layout; reset(); segUI();
-    Object.assign(run, { on: false, id, spot: L.spot, lv: L.level, t: L.level.time, score: 0, done: L.level.goals.map(() => false), best: { pts: 0, list: [] }, count: 0, wait: 0, allT: 0 });
-    ui.runShow(L.spot, L.level); ui.runTick(run.t, 0);
+    Object.assign(run, { on: false, id, spot: L.spot, lv: L.level, t: L.level.time, score: 0, done: L.level.goals.map(() => false), best: { pts: 0, list: [] }, count: 0, wait: 0, allT: 0, line: L.spot.line ? { g: L.spot.line, i: 0 } : null });
+    ui.runShow(L.spot, L.level); ui.runTick(run.t, 0); gatesBuild(L.spot.line); if (run.line) ui.lineTick(0, run.line.g.length);
     ui.intro(L.spot, L.level).then((ok) => { if (ok && run.id === id) { run.on = true; setMsg("Go", "hint"); hud.querySelector(".grestart").hidden = false; } else if (run.id === id && !run.on) endRun(true); });
   }
   function endRun(quiet) {
-    if (!run.id) return; const was = run.on; run.on = false; ui.runHide(); hud.querySelector(".grestart").hidden = true;
+    if (!run.id) return; const was = run.on; run.on = false; ui.runHide(); gatesBuild(null); hud.querySelector(".grestart").hidden = true;
     if (quiet || !was) { run.id = null; return; }
     const d = { id: run.id, spot: run.spot.name, name: run.lv.name, score: run.score, best: run.best, count: run.count, stars: run.done.filter(Boolean).length,
       goals: run.lv.goals.map((g, i) => ({ t: g.t, ok: run.done[i] })), next: nextLevel(run.id) };
     const id = run.id; run.id = null; ui.summary(d, { again: () => startLevel(id), next: () => d.next && startLevel(d.next) });
   }
-  function startOver() { ui.close(); if (run.on) { reset(); return; } if (run.id) startLevel(run.id); else reset(); }
+  function startOver() { ui.close(); if (run.on) { reset(); if (run.line) { run.line.i = 0; ui.lineTick(0, run.line.g.length); gatesPaint(); } return; } if (run.id) startLevel(run.id); else reset(); }
   function restartRound() { sheetOpen(false); if (run.id) startLevel(run.id); }
   const fold = (on) => { hud.classList.toggle("min", on); hud.querySelector(".gmin").setAttribute("aria-label", on ? "Open the panel" : "Fold the panel"); hud.querySelector(".gmin svg").innerHTML = on ? '<path d="M6 12h12M12 6v12"/>' : '<path d="M6 12h12"/>'; };
   hud.querySelector(".gmin").onclick = () => { fold(!hud.classList.contains("min")); requestAnimationFrame(segUI); };
@@ -223,7 +242,7 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     PARK.setLayout(S.mode); const st = PARK.starts[S.mode] || [0, 0];
     air = null; settle = null; grind = null; phys = null; chain = []; runDone = false; comboReset(); ui.clear(); B.q.identity(); B.x = st[0]; B.z = st[1]; B.y = geo ? geo.rest + ter(B.x, B.z).h : 0;
     S.v = S.mode === "rail" ? SPEED : 0; S.dir = S.h = S.lean = S.wob = S.turnW = 0; mo.ok = false; susp.y = susp.v = 0;
-    if (S.mode === "rail") { S.state = "roll"; setMsg("Ollie onto the rail", "hint"); } else { S.state = "idle"; setMsg(S.mode === "park" ? "Push off and ride the park" : S.mode === "street" ? "Push off and ride the street" : "Push off and ride, or flick up to pop", "hint"); }
+    if (S.mode === "rail") { S.state = "roll"; setMsg("Ollie onto the rail", "hint"); } else { S.state = "idle"; setMsg(S.mode === "park" ? "Push off and ride the park" : S.mode === "street" ? "Push off and ride the street" : S.mode === "estate" ? "Push off: the line runs along this lane and back the other side" : "Push off and ride, or flick up to pop", "hint"); }
   }
 
   // ---- the pop: from the flick; from then on the finger drives the board until it lets go
@@ -609,7 +628,7 @@ export function createGame({ scene, fx, root, LIST, camG, camS, view, setView, s
     }
     if (ui.open) { drawTrail(); return; }
     if (run.on) {
-      run.t -= dt; ui.runTick(run.t, run.score);
+      run.t -= dt; ui.runTick(run.t, run.score); gatesCheck();
       if (run.allT) { run.allT -= dt; if (run.allT <= 0 && S.state !== "air" && S.state !== "grind") endRun(); }
       else if (run.t <= 0) { run.wait += dt; if ((S.state !== "air" && S.state !== "grind") || run.wait > 4) endRun(); }      /* time: the trick in the air still counts */
     }
