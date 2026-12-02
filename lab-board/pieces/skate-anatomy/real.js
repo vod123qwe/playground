@@ -29,12 +29,12 @@ export function createReal({ renderer, scene, fx, root, techCam, LIST, wheelMats
   const fog = new THREE.Fog(BG, 2.2, 7.5);
   let envTex = null;
   const pmrem = new THREE.PMREMGenerator(renderer);
-  new RGBELoader().load("assets/hdri/studio_small_09_2k.hdr", (t) => { envTex = pmrem.fromEquirectangular(t).texture; t.dispose(); });
+  new RGBELoader().load("../../shared/skate-assets/hdri/studio_small_09_2k.hdr", (t) => { envTex = pmrem.fromEquirectangular(t).texture; t.dispose(); });
 
   // ---- textures: plywood (CC0 Poly Haven), grip grit (generated), the deck graphic (generated, or the user's image later)
   const tl = new THREE.TextureLoader();
-  const ply = tl.load("assets/tex/plywood_diff_2k.jpg"); ply.colorSpace = THREE.SRGBColorSpace;
-  const plyN = tl.load("assets/tex/plywood_nor_gl_2k.jpg"), plyR = tl.load("assets/tex/plywood_rough_2k.jpg");
+  const ply = tl.load("../../shared/skate-assets/tex/plywood_diff_2k.jpg"); ply.colorSpace = THREE.SRGBColorSpace;
+  const plyN = tl.load("../../shared/skate-assets/tex/plywood_nor_gl_2k.jpg"), plyR = tl.load("../../shared/skate-assets/tex/plywood_rough_2k.jpg");
   for (const t of [ply, plyN, plyR]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; }
   function gritTex() {
     const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d"), d = g.createImageData(512, 512);
@@ -156,6 +156,7 @@ export function createReal({ renderer, scene, fx, root, techCam, LIST, wheelMats
     R.mats = mats;
   }
   R.setGraphic = (tex) => { R.graphic = tex; mats.deck.userData.u.uGraphic.value = tex; };
+  R.deckMatFor = (tex) => { const m = deckMat(); m.userData.u.uGraphic.value = tex; m.userData.u.uPlies.value = mats.deck.userData.u.uPlies.value; m.color.copy(mats.deck.color); return m; };
   // the configurator's handles
   R.setPlies = (cs) => { mats.deck.userData.u.uPlies.value = cs.map((c) => new THREE.Color(c)); };
   R.setWood = (tint) => mats.deck.color.set(tint);
@@ -194,19 +195,44 @@ export function createReal({ renderer, scene, fx, root, techCam, LIST, wheelMats
     }
     studio.visible = real;
     scene.background = real ? BG : null; scene.fog = real ? fog : null; scene.environment = real ? envTex : null;
-    scene.traverse((o) => { if (o.isLight && !studio.children.includes(o)) o.visible = !real; });
+    scene.traverse((o) => { if (o.isLight && !studio.children.includes(o) && !o.userData.keep) o.visible = !real; });      /* a light marked keep (the workshop's sun) is the room's own */
     renderer.toneMapping = real ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping; renderer.toneMappingExposure = real ? 1.0 : 1;
   }
 
   // ---- the real look is seen through exactly the drawing's camera (the same flat projection): switching looks never changes
   // the board's size or proportions, only what it is made of
+  // (a mode may ask for a camera with perspective instead: the same view, from as far as shows the same height at the target)
+  R.orthoCam = R.cam; R.persp = new THREE.PerspectiveCamera(30, 1, 0.02, 40);
+  R.setPerspective = (on) => { R.cam = on ? R.persp : R.orthoCam; };
   function syncCam() {
     const c = R.cam;
-    for (const k of ["left", "right", "top", "bottom", "near", "far", "zoom"]) c[k] = techCam[k];
-    c.updateProjectionMatrix(); c.position.copy(techCam.position); c.quaternion.copy(techCam.quaternion); c.updateMatrixWorld();
-    const d = techCam.position.distanceTo(R.target); fog.near = d + 0.6; fog.far = d + 4.5;   // the fog only fades the far floor
+    if (c.isPerspectiveCamera) {
+      const hh = (techCam.top - techCam.bottom) / 2 / (techCam.zoom || 1), dir = techCam.position.clone().sub(R.target).normalize();
+      c.aspect = (techCam.right - techCam.left) / Math.max(1e-6, techCam.top - techCam.bottom); c.near = 0.02; c.far = 40;
+      c.position.copy(R.target).addScaledVector(dir, hh / Math.tan(THREE.MathUtils.degToRad(c.fov / 2))); c.quaternion.copy(techCam.quaternion); c.updateProjectionMatrix(); c.updateMatrixWorld();
+    } else {
+      for (const k of ["left", "right", "top", "bottom", "near", "far", "zoom"]) c[k] = techCam[k];
+      c.updateProjectionMatrix(); c.position.copy(techCam.position); c.quaternion.copy(techCam.quaternion); c.updateMatrixWorld();
+    }
+    const d = techCam.position.distanceTo(R.target); fog.near = d + (R.fogNear || 0.6); fog.far = d + (R.fogFar || 4.5);   // the fog only fades the far floor
   }
+  const mood0 = { key: key.color.clone(), ki: key.intensity, fill: fill.color.clone(), fi: fill.intensity, bg: BG.clone(), floor: floor.material.color.clone() };
+  R.mood = null;
+  R.setMood = (m) => {
+    R.mood = m || null;
+    key.color.copy(m && m.key ? new THREE.Color(m.key) : mood0.key); key.intensity = m && m.ki != null ? m.ki : mood0.ki;
+    fill.color.copy(m && m.fill ? new THREE.Color(m.fill) : mood0.fill); fill.intensity = m && m.fi != null ? m.fi : mood0.fi;
+    floor.material.color.copy(m && m.floor ? new THREE.Color(m.floor) : mood0.floor);
+    if (scene.background && scene.background.isColor) scene.background.copy(m && m.bg ? new THREE.Color(m.bg) : mood0.bg); fog.color.copy(m && m.bg ? new THREE.Color(m.bg) : mood0.bg);
+    scene.environmentIntensity = m && m.env != null ? m.env : 1;
+    const ext = m && m.shadow ? m.shadow : 0.7; Object.assign(key.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, far: m && m.shadow ? 8 : 5 }); key.shadow.camera.updateProjectionMatrix();
+    key.shadow.radius = m && m.shadowSoft != null ? m.shadowSoft : 6;
+    if ("intensity" in key.shadow) key.shadow.intensity = m && m.shadowI != null ? m.shadowI : 1;
+  };
   R.target = new THREE.Vector3();
+  R.setKeyShadowSize = (n) => { if (key.shadow.mapSize.x === n) return; key.shadow.mapSize.set(n, n); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } };
+  R.shadowFrame = (draw) => { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = !!draw; };      /* the shadows only when something moved */
+  R.shadowAuto = () => { renderer.shadowMap.autoUpdate = true; };
   R.viewCam = () => (R.mode === "real" ? R.cam : techCam);
 
   // ---- render targets and the compositing pass for the switch
@@ -283,12 +309,12 @@ export function createReal({ renderer, scene, fx, root, techCam, LIST, wheelMats
   const rtD = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });     // no MSAA: its depth must be readable
   rtD.depthTexture = new THREE.DepthTexture(4, 4);
   const dofMat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false,
-    uniforms: { tColor: { value: rtD.texture }, tDepth: { value: rtD.depthTexture }, uFocus: { value: 5 }, uNear: { value: 0.01 }, uFar: { value: 60 },
+    uniforms: { tColor: { value: rtD.texture }, tDepth: { value: rtD.depthTexture }, uFocus: { value: 5 }, uNear: { value: 0.01 }, uFar: { value: 60 }, uPersp: { value: 0 },
       uAmount: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uRange: { value: 0.2 }, uMax: { value: 12 },
       tMask: { value: null }, tGlow: { value: null }, uGlow: { value: 0 }, uTime: { value: 0 } },
     vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }",
     fragmentShader: /* glsl */`
-      uniform sampler2D tColor, tDepth, tMask, tGlow; uniform float uFocus, uNear, uFar, uAmount, uRange, uMax, uGlow, uTime; uniform vec2 uRes; varying vec2 vUv;
+      uniform sampler2D tColor, tDepth, tMask, tGlow; uniform float uFocus, uNear, uFar, uAmount, uRange, uMax, uGlow, uTime, uPersp; uniform vec2 uRes; varying vec2 vUv;
       float hh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float nn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hh(i), hh(i + vec2(1, 0)), f.x), mix(hh(i + vec2(0, 1)), hh(i + vec2(1, 1)), f.x), f.y); }
       float fb(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * nn(p); p *= 2.07; a *= .5; } return s; }
@@ -296,7 +322,9 @@ export function createReal({ renderer, scene, fx, root, techCam, LIST, wheelMats
       vec3 aces(vec3 c) { const mat3 I = mat3(vec3(.59719, .07600, .02840), vec3(.35458, .90834, .13383), vec3(.04823, .01566, .83777));
         const mat3 O = mat3(vec3(1.60475, -.10208, -.00327), vec3(-.53108, 1.10813, -.07276), vec3(-.07367, -.00605, 1.07602)); c *= 1. / .6; return clamp(O * RRT(I * c), 0., 1.); }
       vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.)), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
-      float dist(vec2 uv) { return uNear + texture2D(tDepth, uv).r * (uFar - uNear); }          /* the drawing's camera is orthographic: depth is linear */
+      float dist(vec2 uv) { float d = texture2D(tDepth, uv).r;                     /* orthographic: depth is linear; with perspective it is not */
+        if (uPersp > .5) { float z = d * 2. - 1.; return 2. * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
+        return uNear + d * (uFar - uNear); }
       float coc(vec2 uv) { return clamp(abs(dist(uv) - uFocus) / uRange, 0., 1.); }
       void main() {
         vec2 px = 1. / uRes; float c0 = coc(vUv) * uAmount, r = c0 * uMax;
@@ -461,7 +489,9 @@ export function createReal({ renderer, scene, fx, root, techCam, LIST, wheelMats
     const aspect = W / H; R.target.copy(target); syncCam();
     if (T) { if (T.floorY == null) T.floorY = floorY; floorY = T.floorY; }        // a flip must not drag the floor along
     floor.position.y = floorY; floor.visible = R.cam.position.y > floorY + 0.01;   // seen from below, the floor would hide the board
-    key.target.position.set(target.x, floorY, target.z); key.position.set(target.x - 0.9, floorY + 1.7, target.z + 0.8);
+    const ko = R.mood && R.mood.keyAt ? R.mood.keyAt : [-0.9, 1.7, 0.8];
+    const kc = R.mood && R.mood.keyFix ? { x: R.mood.keyFix[0], z: R.mood.keyFix[1] } : target;      /* a room's light stays put (its shadows then need no redrawing while nothing moves) */
+    key.target.position.set(kc.x, floorY, kc.z); key.position.set(kc.x + ko[0], floorY + ko[1], kc.z + ko[2]);
     comp.uniforms.uTime.value += dt;
     if (!T) {                                   // steady: one look, straight to the screen
       R.realness = R.mode === "real" ? 1 : 0;
@@ -473,7 +503,7 @@ export function createReal({ renderer, scene, fx, root, techCam, LIST, wheelMats
         const dpr = renderer.getPixelRatio(), w = Math.round(W * dpr), h = Math.round(H * dpr);
         if (rtD.width !== w || rtD.height !== h) rtD.setSize(w, h);
         look("real"); renderer.setRenderTarget(rtD); renderer.render(scene, R.cam); hoverPass(R.cam); look("tech"); renderer.setRenderTarget(null);
-        const U = dofMat.uniforms; U.uFocus.value = R.dof.focus; U.uNear.value = R.cam.near; U.uFar.value = R.cam.far; U.uAmount.value = R.dof.amount;
+        const U = dofMat.uniforms; U.uFocus.value = R.dof.focus; U.uNear.value = R.cam.near; U.uFar.value = R.cam.far; U.uAmount.value = R.dof.amount; U.uPersp.value = R.cam.isPerspectiveCamera ? 1 : 0; U.uRange.value = R.dof.range || 0.2;
         U.uRes.value.set(w, h); U.uMax.value = 8 * dpr; U.uGlow.value = R.glow.amount; U.uTime.value += dt;
         if (R.glow.amount > 0.005) { look("real"); glowPass(w, h); look("tech"); renderer.setRenderTarget(null); }
         renderer.toneMapping = THREE.NoToneMapping; renderer.render(dofScene, quadCam);

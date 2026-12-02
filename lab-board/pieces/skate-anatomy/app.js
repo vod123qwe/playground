@@ -2,9 +2,8 @@
 // the hardware, the deck) exploded into its parts with callouts → one part with its card. A wheel unscrews and slides off to be changed.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { createReal } from "./real.js?v=36";
-import { createGame } from "./game.js?v=5";
-import { createConfigurator } from "./config.js?v=44";
+import { createReal } from "./real.js?v=45";
+import { createConfigurator } from "./config.js?v=53";
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -52,11 +51,15 @@ const sheet = $("sheet"), canvas = $("cv");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: THUMB });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setClearColor(0, 0);
 // display settings (the panel bottom-left): the focus effect, how smoothly the camera follows, how sharp the picture is
-const QKEY = "skate.quality.v4", QS = { mode: "visual", focus: true, smooth: 0.35, sharp: 2, grain: true, fps: false };
+const QKEY = "skate.quality.v4", QS = { mode: "visual", focus: true, smooth: 0.35, sharp: 2, grain: true, fps: false, ws: "balanced" };
 const QMODES = { visual: { focus: true, sharp: 2, grain: true }, optimized: { focus: false, sharp: 1, grain: false } };
-try { Object.assign(QS, JSON.parse(localStorage.getItem(QKEY) || "{}")); } catch (_) {}
+// a phone starts in the light mode (Optimized) until its own choice is saved
+{ let saved = null; try { saved = localStorage.getItem(QKEY); } catch (_) {}
+  if (!saved && matchMedia("(max-width: 760px), (pointer: coarse)").matches) Object.assign(QS, { mode: "optimized", ws: "fast" }, QMODES.optimized);
+  try { Object.assign(QS, JSON.parse(saved || "{}")); } catch (_) {} }
 const saveQ = () => { try { localStorage.setItem(QKEY, JSON.stringify(QS)); } catch (_) {} };
-const applySharp = () => renderer.setPixelRatio(Math.min(3, Math.min(devicePixelRatio || 1, 2) * QS.sharp));   /* above 1×: drawn denser than the screen, then scaled down: smoother edges */
+let buildCap = null;      /* the workshop's tier may hold the drawing density down */
+const applySharp = () => { const base = Math.min(devicePixelRatio || 1, 2); let pr = base * QS.sharp; if (buildCap) pr = Math.min(pr, base * buildCap); renderer.setPixelRatio(Math.min(3, pr)); };   /* above 1×: drawn denser than the screen, then scaled down: smoother edges */
 applySharp();
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
@@ -115,8 +118,10 @@ const parseName = (n) => { const m = n.match(/^([FB])_(?:([LR])_)?(.+?)(?:_(\d))
 const WHEELSET = ["washer_in", "bearing_in", "wheel", "wheel_conical", "spacer", "bearing_out", "washer_out", "axle_nut"];
 const STACK = ["washer_top", "bushing_top", "hanger", "axle", "bushing_bottom", "washer_bottom", "kingpin_nut"];
 
+// the loader's line and number (the file's progress; if its size is not known, an easing guess that stops short of the end)
+let loadK = 0; const setLoad = (k) => { loadK = Math.max(loadK, k); $("bar").style.setProperty("--lp", `${(loadK * 100).toFixed(1)}%`); $("pct").textContent = `${Math.round(loadK * 100)}%`; };
 const loader = new GLTFLoader();
-loader.load("assets/skateboard.glb?v=10", (g) => {
+loader.load("../../shared/skate-assets/skateboard.glb?v=10", (g) => {
   root.add(g.scene); g.scene.updateMatrixWorld(true);
   const meshes = []; g.scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
   for (const o of meshes) {
@@ -141,39 +146,41 @@ loader.load("assets/skateboard.glb?v=10", (g) => {
     for (const i of LIST) if (i.truck === T) { i.kd = d; i.out = Math.sign(i.world.z) || 1; }
   }
   for (const i of LIST) if (WHEELSET.includes(i.key)) i.set = `${i.truck}_${i.out > 0 ? "P" : "N"}`;
-  $("loading").classList.add("gone"); ready = true; setView("board"); buildWheelMats();
+  ready = true;
+  setLoad(1);
+  { const el = $("loading"), wait = Math.max(0, 500 - performance.now()); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add("gone"); setTimeout(() => { el.style.display = "none"; }, 700); })), wait); } setView("board"); buildWheelMats();
   REAL = createReal({ renderer, scene, fx, root, techCam: cam, LIST, wheelMats, sheet });
   if (REAL.setGrain) REAL.setGrain(QS.grain);
   try { const g = JSON.parse(localStorage.getItem(SKEY) || "null"); if (g && REAL.setGrainValue) for (const k in g) g[k].forEach((v, i) => REAL.setGrainValue(k, i, v)); } catch (_) {}
   CONF = createConfigurator({ REAL, LIST, sheet, app: { setDeckShape, setDeckWidth, setWheels, focus: focusOn, snapshot: () => { snapReq = true; }, explore: (i) => { if (CONF.isOpen()) CONF.close(); clickPart(i); } } });
   CONF.apply();
-  GAME = createGame({ scene, fx, root, LIST, camG, view, setView, sheet, getReal: () => REAL, getConf: () => CONF,
-    setLookReal: () => { if (REAL && REAL.mode !== "real") { const b = $("looks").querySelector('[data-v="real"]'); if (b) b.click(); } },
-    onExit: () => { if (PHONE) showMenu(true); } });
-  if (PHONE) showMenu(true);
+  if (Q.get("debug") != null) window.__skateConf = CONF;
   REAL.setDraw = (v) => { lineMat.uniforms.uDraw.value = v; outlineMat.uniforms.uDraw.value = v; lineMat.uniformsNeedUpdate = outlineMat.uniformsNeedUpdate = true; };
   setupLooks();
-}, (e) => { if (e.total) $("bar").style.setProperty("--p", `${Math.round((e.loaded / e.total) * 100)}%`); });
+}, (e) => { const k = e.total ? e.loaded / e.total : 1 - Math.exp(-e.loaded / 3e6); setLoad(Math.min(e.total ? 1 : 0.9, k)); });
 let workMode = "custom";
-let GAME = null;
+const toLab = () => { location.href = (document.querySelector(".labback") || {}).href || "../../"; };
+let GAME = null, BUILD = null;
 // ---- on a phone: a start menu: look around, build the board, or do tricks (and a button to come back to it)
 const PHONE = matchMedia("(max-width: 760px), (pointer: coarse)").matches;
 const mmenu = document.createElement("div"); mmenu.className = "mmenu"; mmenu.setAttribute("role", "dialog"); mmenu.setAttribute("aria-label", "What to do");
 mmenu.innerHTML = `<div class="mm-card"><div class="pop-h"><b>Skate anatomy</b></div>
   <button type="button" data-mm="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span><b>Explore</b><em>Turn it, zoom in, take it apart</em></span></button>
   <button type="button" data-mm="customize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span><b>Customize</b><em>Build your own board</em></span></button>
+  <button type="button" data-mm="build"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5a3.5 3.5 0 0 0 4.9 4.4l-8.6 8.6a2 2 0 1 1-2.8-2.8l8.6-8.6a3.5 3.5 0 0 0-2.1-1.6z"/><circle cx="8.2" cy="17.2" r=".6"/></svg><span><b>Build</b><em>Put a board together on the desk</em></span></button>
   <button type="button" data-mm="tricks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 10c1 1.8 2.4 2.4 4.4 2.4h10.2c2 0 3.4-.6 4.4-2.4"/><circle cx="7.6" cy="16.2" r="1.7"/><circle cx="16.4" cy="16.2" r="1.7"/></svg><span><b>Tricks</b><em>Draw them with your finger</em></span></button></div>`;
 const mbtn = document.createElement("button"); mbtn.type = "button"; mbtn.className = "mbtn"; mbtn.setAttribute("aria-label", "Menu"); mbtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg>`;
 function showMenu(on) { mmenu.classList.toggle("on", on); }
 if (PHONE) { document.body.classList.add("phone"); }
 queueMicrotask(() => {
-  sheet.append(mmenu, mbtn);
+  /* (one piece, one mode: no start menu) */
   mbtn.onclick = () => showMenu(true);
   mmenu.addEventListener("click", (e) => {
     const b = e.target.closest("[data-mm]"); if (!b) { if (e.target === mmenu) showMenu(false); return; }
     showMenu(false); const k = b.dataset.mm;
     if (k === "customize" && CONF) CONF.openSide();
     if (k === "tricks" && GAME) GAME.enter();
+    if (k === "build" && BUILD) BUILD.enter();
   });
 });
 let ready = false, REAL = null, CONF = null, lastUp = { x: 0, y: 0 }, snapReq = false;
@@ -334,7 +341,8 @@ function back() {
   if (view.level === "unit") return restore(trail.pop());
 }
 addEventListener("keydown", (e) => {
-  if (GAME && GAME.active) { if (e.key === "Escape") GAME.exit(); if (e.key === " ") { e.preventDefault(); GAME.catchNow(); } return; }
+  if (BUILD && BUILD.active) { return; }      /* the build may have used it (the ring, the tool) */
+  if (GAME && GAME.active) { if (e.key === " ") { e.preventDefault(); GAME.catchNow(); } return; }
   if (e.key === "Escape") back(); if (e.key.toLowerCase() === "e" && view.level === "board") { view.goalExplode = view.goalExplode ? 0 : 1; setView("board"); } });
 
 // ---------------------------------------------------------------- the timeline on the left: every step of taking apart what is
@@ -418,7 +426,7 @@ function placeTimeline(dt = 0.016) {
     let html = "";
     for (let k = 0; k <= n; k++) {
       html += `<i class="tml-dot" data-k="${k}" style="--k:${(k / n).toFixed(4)}"></i>`;
-      if (k < n) for (let m = 1; m <= 4; m++) html += `<i class="tml-mini" style="--k:${((k + m / 5) / n).toFixed(4)}"></i>`;   /* finer marks between the steps */
+      if (k < n) for (let m = 1; m <= 7; m++) html += `<i class="tml-mini" style="--k:${((k + m / 8) / n).toFixed(4)}"></i>`;   /* finer marks between the steps */
     }
     tlDots.innerHTML = html;
     tlBars = [...tlDots.children].map((el) => ({ el, pos: parseFloat(el.style.getPropertyValue("--k")) * n, step: el.classList.contains("tml-dot"), h: 0 }));
@@ -428,14 +436,13 @@ function placeTimeline(dt = 0.016) {
   tlRail.style.setProperty("--tp", clamp(c.shown() / n).toFixed(4)); tlRail.setAttribute("aria-valuenow", String(now)); tlRail.setAttribute("aria-valuemax", String(n)); tlRail.setAttribute("aria-valuetext", c.labels[now] || "");
   for (const d of tlDots.children) { if (d.dataset.k == null) continue; const k = +d.dataset.k; d.classList.toggle("done", k <= g + 1e-3); d.classList.toggle("now", k === now); }
   if (TL_BOTTOM) {
-    // the wake: a hump of taller bars where you are; moving fast, the bars you pass spring up and settle behind you
-    const sh = c.shown(), v = (sh - tlPrev) / Math.max(dt, 1e-3); tlPrev = sh;
-    const speed = Math.min(1, Math.abs(v) / 4);
+    // one even line of marks; only where you are it rises into a small hump
+    const sh = c.shown(); tlPrev = sh;
     for (const b of tlBars) {
-      const d = b.pos - sh, hump = Math.exp(-(d * d) / (2 * 0.2 * 0.2)), trail = Math.exp(-(d * d) / (2 * 0.7 * 0.7));
-      const target = 13 * hump + 12 * speed * trail, rate = target > b.h ? 22 : 5;
+      const d = b.pos - sh, hump = Math.exp(-(d * d) / (2 * 0.22 * 0.22));
+      const target = 13 * hump, rate = target > b.h ? 22 : 9;
       b.h += (target - b.h) * (1 - Math.exp(-dt * rate));
-      b.el.style.height = ((b.step ? 11 : 5) + b.h).toFixed(1) + "px";
+      b.el.style.height = (5 + b.h).toFixed(1) + "px";
       b.el.classList.toggle("past", b.pos <= sh + 0.02);
     }
     if (now !== tlNow) tlCountTo(now, n);
@@ -445,17 +452,21 @@ function placeTimeline(dt = 0.016) {
 // ---------------------------------------------------------------- the display panel: a quiet button bottom-left, a small table above it
 const qbtn = document.createElement("button"); qbtn.type = "button"; qbtn.className = "qbtn"; qbtn.setAttribute("aria-label", "Display"); qbtn.setAttribute("aria-expanded", "false"); qbtn.title = "Display";
 qbtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;
+const bbtn = document.createElement("button"); bbtn.type = "button"; bbtn.className = "qbtn gbtn bbtn"; bbtn.setAttribute("aria-label", "Build a board");
+bbtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5a3.5 3.5 0 0 0 4.9 4.4l-8.6 8.6a2 2 0 1 1-2.8-2.8l8.6-8.6a3.5 3.5 0 0 0-2.1-1.6z"/><circle cx="8.2" cy="17.2" r=".6"/></svg><span class="gtip">Build a board</span>`;
+bbtn.onclick = () => { if (BUILD) BUILD.enter(); };
 const gbtn = document.createElement("button"); gbtn.type = "button"; gbtn.className = "qbtn gbtn"; gbtn.setAttribute("aria-label", "Trick mode");
 gbtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 10c1 1.8 2.4 2.4 4.4 2.4h10.2c2 0 3.4-.6 4.4-2.4"/><circle cx="7.6" cy="16.2" r="1.7"/><circle cx="16.4" cy="16.2" r="1.7"/></svg><span class="gtip">Tricks</span>`;
 const qp = document.createElement("div"); qp.className = "qpanel"; qp.setAttribute("role", "dialog"); qp.setAttribute("aria-label", "Display");
 qp.innerHTML = `<div class="pop-h qh" title="Drag to move"><i class="grip" aria-hidden="true"></i><b>Display</b><button type="button" class="ix" id="qX" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="qrow qws"><span>Workshop</span><div class="qseg" data-qk="ws"><i class="qseg-hl"></i><button type="button" data-v="fast">Fast</button><button type="button" data-v="balanced">Balanced</button><button type="button" data-v="full">Full</button></div></div>
   <div class="qrow"><span>Mode</span><div class="qseg" data-qk="mode"><i class="qseg-hl"></i><button type="button" data-v="optimized">Optimized</button><button type="button" data-v="visual">Visual</button></div></div>
   <div class="qrow"><span>Focus effect</span><button type="button" class="qsw" data-qk="focus" role="switch" aria-checked="true" aria-label="Focus effect"><i></i></button></div>
   <div class="qrow"><span>Surface detail</span><span class="qend"><button type="button" class="qtune" id="qTune">Tune</button><button type="button" class="qsw" data-qk="grain" role="switch" aria-checked="true" aria-label="Surface detail"><i></i></button></span></div>
   <div class="qrow"><span>FPS meter</span><button type="button" class="qsw" data-qk="fps" role="switch" aria-checked="false" aria-label="FPS meter"><i></i></button></div>
   <div class="qrow"><span>Smooth motion</span><div class="qwake" role="slider" tabindex="0" aria-label="Smooth motion" aria-valuemin="0" aria-valuemax="100"></div></div>
   <div class="qrow"><span>Edge smoothing</span><div class="qseg" data-qk="sharp"><i class="qseg-hl"></i><button type="button" data-v="1">1×</button><button type="button" data-v="1.5">1.5×</button><button type="button" data-v="2">2×</button></div></div>`;
-sheet.append(gbtn, qbtn, qp);
+sheet.append(qbtn, qp);
 const qw = qp.querySelector(".qwake"), QB = 22;
 const applyQ = () => { applySharp(); if (REAL && REAL.setGrain) REAL.setGrain(QS.grain); };
 qw.innerHTML = Array.from({ length: QB }, () => "<i></i>").join("");
@@ -489,7 +500,7 @@ addEventListener("keydown", (e) => { if (e.key === "Escape" && qp.classList.cont
 qp.querySelectorAll(".qsw").forEach((sw) => sw.onclick = () => { QS[sw.dataset.qk] = !QS[sw.dataset.qk]; applyQ(); saveQ(); qUI(); });
 qp.querySelectorAll(".qseg").forEach((sg) => sg.querySelectorAll("button").forEach((b) => b.onclick = () => {
   const k = sg.dataset.qk;
-  if (k === "mode") { QS.mode = b.dataset.v; Object.assign(QS, QMODES[QS.mode]); } else QS[k] = +b.dataset.v;
+  if (k === "mode") { QS.mode = b.dataset.v; Object.assign(QS, QMODES[QS.mode]); } else if (k === "ws") { QS.ws = b.dataset.v; if (BUILD && BUILD.active && BUILD.setTier) BUILD.setTier(QS.ws); } else QS[k] = +b.dataset.v;
   applyQ(); saveQ(); qUI();
 }));
 const qwSet = (x) => { const r = qw.getBoundingClientRect(); QS.smooth = clamp((x - r.left) / Math.max(1, r.width)); saveQ(); qUI(); };
@@ -783,6 +794,7 @@ function panBy(dx, dy) {
 }
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 canvas.addEventListener("pointerdown", (e) => {
+  if (BUILD && BUILD.active) return;
   if (GAME && GAME.active) { GAME.canvasDown(e); return; }        /* in the trick mode the board is the game's: a click picks it up (or catches it) */
   if (e.button === 1) e.preventDefault();                    /* no autoscroll on the wheel */
   canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, moved: 0, btn: e.button, pan: e.button === 1 || e.button === 2 || (e.button === 0 && e.shiftKey) }; canvas.classList.add("drag");
@@ -818,7 +830,7 @@ canvas.addEventListener("pointermove", (e) => {
     camG.az -= dx * 0.008; camG.el = clamp(camG.el + dy * 0.006, -1.3, 1.3); camS.az = camG.az; camS.el = camG.el; return; }
   if (!ready) return; const i = pick(e); hoverInfo = i; hoverKey = i ? i.key : null; canvas.classList.toggle("hover", !!i);
   if (CONF) CONF.hover(REAL && REAL.mode === "real" && !REAL.busy ? i : null);
-  if (REAL && REAL.setHover) REAL.setHover(REAL.mode === "real" && !REAL.busy && camS.half > 0.16 && !(GAME && GAME.active) && i && i.obj ? [i.obj] : null);
+  if (REAL && REAL.setHover) REAL.setHover(REAL.mode === "real" && !REAL.busy && camS.half > 0.16 && !(GAME && GAME.active) && !(BUILD && BUILD.active) && i && i.obj ? [i.obj] : null);
 });
 canvas.addEventListener("pointerup", (e) => {
   canvas.classList.remove("drag", "panning"); const d = drag; drag = null;
@@ -829,6 +841,45 @@ canvas.addEventListener("pointerup", (e) => {
   if (d && d.part) { const st = setState(activeSet), t = st.goal - d.part.k; st.goal = t < 0.55 ? d.part.k : Math.max(d.part.k + 1, d.part.k + d.part.t0); return; }   // it snaps: on, or back off
   if (d && d.moved < 5 && ready) { lastUp = { x: e.clientX, y: e.clientY }; tap(pick(e)); }
 });
+// ---- customising: a right click (or a hold) on a part opens the ring of its versions round the pointer, as in the workshop;
+// the deck (and what has no ring) gets the card beside it
+const vw = document.createElement("div"); vw.className = "bvers"; vw.setAttribute("role", "menu"); queueMicrotask(() => sheet.append(vw));
+let V = null; const TAU2 = Math.PI * 2;
+const ringKind = (i) => { const k = (i && i.key) || ""; return /wheel/.test(k) ? "wheel" : /bushing/.test(k) ? "bushing" : /hanger|baseplate|kingpin$|axle$|pivot/.test(k) ? "truck" : /bolt|nut|washer/.test(k) ? "nut" : /^grip/.test(k) ? "deck" : null; };
+function versClose() { if (!V) return; V = null; vw.classList.remove("in"); vw.classList.add("out"); clearTimeout(vw._t); vw._t = setTimeout(() => { if (!V) vw.classList.remove("on", "out"); }, 420 + vw.querySelectorAll(".bv-s").length * 28); }
+let thumbR = null; const thumbCache = {};
+function thumb(kind, color) {
+  const key = kind + color; if (thumbCache[key]) return thumbCache[key];
+  const src = LIST.find((i) => i.key === (kind === "wheel" ? "wheel" : "bushing_top")); if (!src) return "";
+  if (!thumbR) { const cv = document.createElement("canvas"); cv.width = cv.height = 112;
+    thumbR = { r: new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true }), scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(30, 1, 0.0005, 10) };
+    thumbR.r.setPixelRatio(1); thumbR.r.outputColorSpace = THREE.SRGBColorSpace; thumbR.r.toneMapping = THREE.ACESFilmicToneMapping;
+    const hl = new THREE.HemisphereLight("#fff6ea", "#5a4a3c", 1.5), dl = new THREE.DirectionalLight("#ffffff", 2.4); dl.position.set(1, 2, 1.6); thumbR.scene.add(hl, dl); }
+  const g = src.obj.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere;
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: kind === "wheel" ? 0.5 : 0.62 })); m.position.copy(bs.center).negate();
+  const grp = new THREE.Group(); grp.add(m); grp.rotation.set(kind === "wheel" ? 0.45 : -0.55, kind === "wheel" ? 0.75 : 0.35, 0); thumbR.scene.add(grp);
+  thumbR.cam.position.set(0, 0, (bs.radius / Math.sin(THREE.MathUtils.degToRad(15))) * 1.02); thumbR.cam.lookAt(0, 0, 0);
+  thumbR.r.setClearColor(0, 0); thumbR.r.render(thumbR.scene, thumbR.cam); const url = thumbR.r.domElement.toDataURL("image/png");
+  thumbR.scene.remove(grp); m.material.dispose(); return (thumbCache[key] = url);
+}
+function versOpen(x, y, kind) {
+  const o = kind && CONF && CONF.options && CONF.options(kind); if (!o || !o.list.length) return false;
+  const r = sheet.getBoundingClientRect(), n = o.list.length, R = o.preview ? (n > 6 ? 96 : 84) : n > 6 ? 74 : 62;
+  vw.style.left = x - r.left + "px"; vw.style.top = y - r.top + "px";
+  vw.innerHTML = (o.preview ? "" : `<b class="bv-t">${o.title}</b>`) + o.list.map((it, i) => { const a = -Math.PI / 2 + (i / n) * TAU2;
+    return `<button type="button" role="menuitem" class="bv-s${String(it.v) === String(o.now) ? " on" : ""}" data-i="${i}" style="--x:${(Math.cos(a) * R).toFixed(1)}px;--y:${(Math.sin(a) * R).toFixed(1)}px;--c:${it.c}${o.preview ? `;--im:url(${thumb(o.preview, it.c)})` : ""}" aria-label="${it.name}" title="${it.name}"><i></i>${o.preview ? `<em class="bd">${it.badge || it.name}</em>` : `<span>${it.name}</span>`}</button>`; }).join("");
+  vw.querySelectorAll(".bv-s").forEach((bt, i) => { bt.style.setProperty("--d", `${i * 38}ms`); bt.style.setProperty("--do", `${(n - 1 - i) * 26}ms`); });
+  vw.classList.toggle("prev", !!o.preview); if (o.preview) vw.querySelectorAll(".bv-s").forEach((bt) => bt.classList.add("img"));
+  vw.querySelectorAll(".bv-s").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); versPick(+b.dataset.i); }; });
+  clearTimeout(vw._t); vw.classList.remove("in", "out"); vw.classList.add("on"); void vw.offsetWidth; requestAnimationFrame(() => vw.classList.add("in")); V = { o, x, y, n, hi: -1 };
+  return true;
+}
+function versHi(e) { if (!V) return; const dx = e.clientX - V.x, dy = e.clientY - V.y; V.hi = Math.hypot(dx, dy) < 24 ? -1 : (Math.round(((Math.atan2(dy, dx) + Math.PI / 2) / TAU2) * V.n) % V.n + V.n) % V.n; vw.querySelectorAll(".bv-s").forEach((b, i) => b.classList.toggle("hi", i === V.hi)); }
+function versPick(i) { if (!V) return; const it = V.o.list[i]; for (const [g, k] of V.o.keys) CONF.choose(g, k, it.v); versClose(); }
+addEventListener("pointermove", versHi);
+addEventListener("pointerdown", (e) => { if (V && !vw.contains(e.target)) versClose(); }, true);
+addEventListener("keydown", (e) => { if (e.key === "Escape" && V) { e.preventDefault(); versClose(); } }, true);
+vw.addEventListener("contextmenu", (e) => e.preventDefault());
 // ---- customising, apart from taking apart: a right click, or holding a press (a ring fills round the pointer)
 const holdRing = document.createElement("div"); holdRing.className = "hold-ring"; holdRing.innerHTML = "<i></i>"; document.body.appendChild(holdRing);
 const HOLD_MS = 560;
@@ -840,7 +891,7 @@ function pressStart(d, e) {
 function pressCancel(d) { if (d.ht) { clearTimeout(d.ht); d.ht = 0; } holdRing.classList.remove("on"); }
 // a right click (or a hold) customises: the card beside the part; in the drawing there is nothing to customise, so it takes apart
 function customise(i) {
-  if (REAL && REAL.mode === "real" && CONF && !REAL.busy) { CONF.pick(i, lastUp.x, lastUp.y); return; }
+  if (REAL && REAL.mode === "real" && CONF && !REAL.busy) { if (versOpen(lastUp.x, lastUp.y, ringKind(i))) return; CONF.pick(i, lastUp.x, lastUp.y); return; }
   clickPart(i);
 }
 function takeApart(i) {
@@ -956,6 +1007,7 @@ renderer.setAnimationLoop(() => {
     const hl = (hoverInfo && hoverInfo.key === i.key && (view.level !== "board" || hoverInfo.truck === i.truck)) || (hoverKey && hoverKey === i.key && !hoverInfo) || view.part === i.key;
     if (!i.real) i.mat.color.lerp(view.part === i.key ? PICK : hl ? HOVER : PAPER, 1 - Math.exp(-dt * 14));
   }
+  if (BUILD && BUILD.active) BUILD.update(dt);
   if (!(CONF && CONF.isOpen())) { gripLiftGoal = gripOffK; lastFocus = null; }
   gripLift += (gripLiftGoal - gripLift) * (1 - Math.exp(-dt * 4));
   root.updateMatrixWorld(true);
@@ -978,7 +1030,7 @@ renderer.setAnimationLoop(() => {
   if (DEMO) { demoT += dt; if (demoT > 4) { demoT = 0; view.goalExplode = view.goalExplode ? 0 : 1; } }
   if (REAL) {
     const box = new THREE.Box3(); for (const i of LIST) if (i.obj.visible && !i.hidden) box.expandByObject(i.obj, false);
-    REAL.render(dt, { W, H, hh, target: new THREE.Vector3(camS.tx, camS.ty, camS.tz), floorY: (box.isEmpty() ? -0.0956 : box.min.y) - 0.0004 });
+    REAL.render(dt, { W, H, hh, target: new THREE.Vector3(camS.tx, camS.ty, camS.tz), floorY: BUILD && BUILD.active ? BUILD.floorY : GAME && GAME.active ? GAME.floorY : (box.isEmpty() ? -0.0956 : box.min.y) - 0.0004 });
     REAL.onFrame && REAL.onFrame();
     if (snapReq) {                                   // the picture as it is drawn right now, saved as a PNG
       snapReq = false;
@@ -988,7 +1040,10 @@ renderer.setAnimationLoop(() => {
   drawCallouts(); placeChip(); placeBack(); placeTimeline(dt); placeQ(dt); placeSeg(); placeFps();
   // the lens: in the real look, the closer you zoom, the shallower the focus; it falls on what is under the pointer
   if (REAL) {
-    const amt = QS.focus && REAL.mode === "real" && !REAL.busy ? smooth((0.2 - camS.half) / 0.13) : 0;     // only once you are really close
+    const BD = BUILD && BUILD.active && typeof BUILD.dofAmount === "function";      /* (an older build module, still cached, may not have these: then no lens rather than a broken frame) */
+    const amt = BUILD && BUILD.active ? (QS.focus && BD ? BUILD.dofAmount() : 0) : QS.focus && REAL.mode === "real" && !REAL.busy ? smooth((0.2 - camS.half) / 0.13) : 0;     // only once you are really close (the build mode sets its own)
+    REAL.dof.range = BD ? BUILD.dofRange() : 0.2;
+    if (BD) { const fd = BUILD.focusDist(); if (fd != null) { ptr.focusT = fd; ptr.pick = performance.now(); } }
     REAL.dof.amount += (amt - REAL.dof.amount) * (1 - Math.exp(-dt * 6));
     if (amt > 0 && performance.now() - ptr.pick > 60) {
       ptr.pick = performance.now();
@@ -1004,9 +1059,9 @@ renderer.setAnimationLoop(() => {
 const focusEl = $("focus"); let focusK = -1;
 // ---- the configurator's handles on the model
 const deckLoader = new GLTFLoader(); let deckNow = "popsicle";
-function setDeckShape(shape, wells) {                // measured deck shapes, prebuilt in Blender (assets/decks)
+function setDeckShape(shape, wells) {                // measured deck shapes, prebuilt in Blender (../../shared/skate-assets/decks)
   const name = shape + (wells ? "_wells" : ""); if (name === deckNow) return; deckNow = name;
-  deckLoader.load(`assets/decks/${name}.glb?v=1`, (g) => {
+  deckLoader.load(`../../shared/skate-assets/decks/${name}.glb?v=1`, (g) => {
     const meshes = {}; g.scene.traverse((o) => { if (o.isMesh) meshes[o.name] = o; });
     for (const key of ["deck", "grip"]) {
       const i = P[key], m = meshes[key]; if (!i || !m) continue;

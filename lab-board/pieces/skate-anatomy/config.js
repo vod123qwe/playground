@@ -83,8 +83,9 @@ const BEAR_NOTE = { abec5: "Street, durable", abec7: "All-round", swiss: "Fast, 
 const BEAR_SHIELDS = { black: ["Black", "#1d1d1f", 0.4, 0.45], steel: ["Steel", "#a9adb2", 1, 0.25], red: ["Red", "#c9452c", 0.3, 0.42], blue: ["Blue", "#3a5bb0", 0.3, 0.42], yellow: ["Yellow", "#f2c230", 0.2, 0.45] };
 const HW_COLORS = { black: ["Black", "#232326", 0.8, 0.38], silver: ["Silver", "#c9ccd1", 1, 0.3], gold: ["Gold", "#d6b36a", 1, 0.26], blue: ["Blue", "#3a5bb0", 0.5, 0.35] };
 const NOSE = { none: ["None", null], red: ["Red", "#c9452c"], yellow: ["Yellow", "#f2c230"], mint: ["Mint", "#7fd3b0"] };
-function drawGripPattern(base, pat) {
-  const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 256; const g = cv.getContext("2d");
+function drawGripPattern(base, pat, k = 4) {
+  // drawn at 4× (4096 × 1024 over the 82 cm deck, ~50 px per cm): a close look at the grip stays sharp
+  const cv = document.createElement("canvas"); cv.width = 1024 * k; cv.height = 256 * k; const g = cv.getContext("2d"); g.scale(k, k);
   g.fillStyle = base; g.fillRect(0, 0, 1024, 256);
   const col = new THREE.Color(base), lum = col.r * 0.3 + col.g * 0.59 + col.b * 0.11, acc = lum < 0.5 ? "rgba(255,255,255," : "rgba(0,0,0,";
   let seed = 12345; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -150,7 +151,7 @@ export function createConfigurator({ REAL, LIST, sheet, app }) {
       g.lineWidth = 0.6 + Math.random() * 1.6; g.beginPath(); for (let x = 0; x <= 1024; x += 32) g.lineTo(x, y + Math.sin(x / 140 + i) * wob); g.stroke(); }
     grainTex = textureOf(c); return grainTex;
   }
-  function textureOf(canvas) { const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+  function textureOf(canvas) { const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; }
   const thumbs = {}, thumbsV = {};
   const standUp = (src) => { const t = document.createElement("canvas"); t.width = 132; t.height = 512; const g = t.getContext("2d");
     g.translate(132, 0); g.rotate(Math.PI / 2); g.drawImage(src, 0, 0, 512, 132); return t.toDataURL("image/jpeg", 0.88); };   // nose (the right of the print) up
@@ -271,7 +272,7 @@ export function createConfigurator({ REAL, LIST, sheet, app }) {
       <p class="lean-t"><span data-lean-t></span><button type="button" class="lean-play" aria-label="Lean again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button></p>
     </div>`;
   let boardAllP = null;
-  const boardAll = () => boardAllP || (boardAllP = new Promise((ok, no) => new GLTFLoader().load("assets/skateboard.glb?v=10", (gl) => {
+  const boardAll = () => boardAllP || (boardAllP = new Promise((ok, no) => new GLTFLoader().load("../../shared/skate-assets/skateboard.glb?v=10", (gl) => {
     gl.scene.updateMatrixWorld(true); const out = []; gl.scene.traverse((o) => { if (o.isMesh) out.push({ name: o.name, geo: o.geometry, mat: o.matrixWorld.clone() }); }); ok(out);
   }, undefined, no)));
   function setupLean(root) {
@@ -437,7 +438,7 @@ export function createConfigurator({ REAL, LIST, sheet, app }) {
     function woodTex() { return woodGrain(); }
     const grips = {};
     function gripGeo(shape) {
-      return grips[shape] || (grips[shape] = new Promise((ok, no) => loader.load(`assets/decks/${shape}.glb?v=1`, (gl) => {
+      return grips[shape] || (grips[shape] = new Promise((ok, no) => loader.load(`../../shared/skate-assets/decks/${shape}.glb?v=1`, (gl) => {
         let m = null; gl.scene.traverse((o) => { if (o.isMesh && o.name === "grip") m = o; }); if (!m) return no(new Error("no grip"));
         const gg = m.geometry.clone(), p = gg.attributes.position, uv = new Float32Array(p.count * 2);
         for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + 0.4033) / 0.8166; uv[i * 2 + 1] = (p.getZ(i) + 0.1048) / 0.2096; }
@@ -445,7 +446,7 @@ export function createConfigurator({ REAL, LIST, sheet, app }) {
       }, undefined, no)));
     }
     function deckGeo(shape) {
-      return decks[shape] || (decks[shape] = new Promise((ok, no) => loader.load(`assets/decks/${shape}.glb?v=1`, (gl) => {
+      return decks[shape] || (decks[shape] = new Promise((ok, no) => loader.load(`../../shared/skate-assets/decks/${shape}.glb?v=1`, (gl) => {
         let m = null; gl.scene.traverse((o) => { if (o.isMesh && o.name === "deck") m = o; }); if (!m) return no(new Error("no deck"));
         const dg = m.geometry, p = dg.attributes.position, uv = new Float32Array(p.count * 2);
         for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + 0.4033) / 0.8166; uv[i * 2 + 1] = (p.getZ(i) + 0.1048) / 0.2096; }
@@ -453,7 +454,7 @@ export function createConfigurator({ REAL, LIST, sheet, app }) {
       }, undefined, no)));
     }
     let board = null;
-    const boardParts = () => board || (board = new Promise((ok, no) => loader.load("assets/skateboard.glb?v=10", (gl) => {
+    const boardParts = () => board || (board = new Promise((ok, no) => loader.load("../../shared/skate-assets/skateboard.glb?v=10", (gl) => {
       gl.scene.updateMatrixWorld(true); const parts = [];
       gl.scene.traverse((o) => { if (!o.isMesh) return; const m = o.name.match(/^F_(?!L_|R_)(.+?)(?:_\d)?$/); if (m) parts.push({ key: m[1], geo: o.geometry, mat: o.matrixWorld.clone() }); });
       ok(parts);
@@ -476,7 +477,7 @@ export function createConfigurator({ REAL, LIST, sheet, app }) {
         const g = wheelGeo(a), m = new THREE.MeshPhysicalMaterial({ color: b, roughness: 0.45, clearcoat: 0.25, clearcoatRoughness: 0.4 });
         const url = mode === "prof" ? shoot(new THREE.Mesh(g, m), 360, 240, PROF, 1.1) : shoot(new THREE.Mesh(g, m), 160, 160, ROW, 1.06); g.dispose(); m.dispose(); return url; });
       else if (kind === "grip") pr = gripGeo(mode || "popsicle").then((g) => {
-        const m = new THREE.MeshStandardMaterial({ map: textureOf(drawGripPattern(b, a)), roughness: 0.95 }); init(); const e0 = sc.environmentIntensity; sc.environmentIntensity = 0.15;
+        const m = new THREE.MeshStandardMaterial({ map: textureOf(drawGripPattern(b, a, 1)), roughness: 0.95 }); init(); const e0 = sc.environmentIntensity; sc.environmentIntensity = 0.15;
         const url = shoot(new THREE.Mesh(g, m), 560, 200, TOP, 1.0); sc.environmentIntensity = e0; m.map.dispose(); m.dispose(); return url; });
       else if (kind === "bearing" || kind === "bolt") pr = Promise.resolve().then(() => {
         const it = LIST.find((i) => i.key === (kind === "bearing" ? "bearing_out" : "bolt")); const g = it.obj.geometry.clone(); g.computeBoundingBox();
@@ -568,8 +569,8 @@ export function createConfigurator({ REAL, LIST, sheet, app }) {
     if (lean && lean.dispose) { lean.dispose(); lean = null; }
     side.classList.remove("menu-open");
     const GNOTE = { deck: "Shape, width, graphic, veneers", grip: "Colour, pattern", trucks: "Hanger, baseplate", bushings: "Hardness", wheels: "Colour, size, hardness", bearings: "Shields, precision", hardware: "Colour, nose bolt" };
-    side.innerHTML = `<header class="side-h"><div class="hgrp"><i class="hgi"><img src="assets/icons/${tab}.png?v=1" alt=""></i><b>${NAMES[tab]}</b></div><span class="hnav"><button type="button" class="ix" data-gstepg="-1" aria-label="Previous part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button><button type="button" class="ix" data-gstepg="1" aria-label="Next part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg></button></span><button type="button" class="ix" id="cfgPick" aria-label="All parts" title="All parts" aria-expanded="false" aria-controls="cfgMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.5"/></svg></button><button type="button" class="ix" id="cfgClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-      <nav class="cmenu" id="cfgMenu"><div>${TABS.map(([k, n]) => `<button type="button" data-tab="${k}" aria-current="${tab === k}"><i class="gi"><img src="assets/icons/${k}.png?v=1" alt="" loading="lazy"></i><span class="gt"><b>${n}</b><span>${GNOTE[k]}</span></span></button>`).join("")}</div></nav>
+    side.innerHTML = `<header class="side-h"><div class="hgrp"><i class="hgi"><img src="../../shared/skate-assets/icons/${tab}.png?v=1" alt=""></i><b>${NAMES[tab]}</b></div><span class="hnav"><button type="button" class="ix" data-gstepg="-1" aria-label="Previous part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button><button type="button" class="ix" data-gstepg="1" aria-label="Next part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg></button></span><button type="button" class="ix" id="cfgPick" aria-label="All parts" title="All parts" aria-expanded="false" aria-controls="cfgMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.5"/></svg></button><button type="button" class="ix" id="cfgClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+      <nav class="cmenu" id="cfgMenu"><div>${TABS.map(([k, n]) => `<button type="button" data-tab="${k}" aria-current="${tab === k}"><i class="gi"><img src="../../shared/skate-assets/icons/${k}.png?v=1" alt="" loading="lazy"></i><span class="gt"><b>${n}</b><span>${GNOTE[k]}</span></span></button>`).join("")}</div></nav>
       <div class="side-b">${panel(tab)}<section class="csec"><h3><span class="lbl">Setup</span></h3><div data-stats>${stats()}</div></section></div>
       <footer class="side-f"><button type="button" class="tbtn" id="cfgSnap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Snapshot</button><button type="button" class="tbtn" id="cfgReset">Reset</button></footer>`;
     side.querySelector("#cfgClose").onclick = () => C.close();
@@ -685,7 +686,7 @@ export function createConfigurator({ REAL, LIST, sheet, app }) {
       return { k, idx, g, mat, x: 0, z: 0, ry: 0, s: 1, lift: 0 }; });
     const loader = new GLTFLoader();
     function shape(name) {
-      loader.load(`assets/decks/${name}.glb?v=1`, (gl) => {
+      loader.load(`../../shared/skate-assets/decks/${name}.glb?v=1`, (gl) => {
         const mesh = {}; gl.scene.traverse((o) => { if (o.isMesh) mesh[o.name] = o; }); if (!mesh.deck) return;
         const dg = mesh.deck.geometry, p = dg.attributes.position, uv = new Float32Array(p.count * 2);
         for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + 0.4033) / 0.8166; uv[i * 2 + 1] = (p.getZ(i) + 0.1048) / 0.2096; }
@@ -797,7 +798,21 @@ export function createConfigurator({ REAL, LIST, sheet, app }) {
   C.isOpen = () => sideOpen;
   C.sideWidth = () => (sideOpen ? side.offsetWidth + (parseFloat(getComputedStyle(side).right) || 0) : 0);   /* a floating editor also covers its margin */
   C.apply = () => applyAll("all");
+  // for the build mode: choose an option as the panel would, and the deck shapes with their outline (width along the deck, 0 nose … 1 tail)
+  C.choose = (g, k, v) => choose(g, k, v);
+  C.shapes = () => Object.keys(SHAPES).map((k) => ({ k, name: SHAPES[k].name, w: (t) => widthAt(k, t) }));
   C.cfg = () => cfg;
+  C.graphicTex = (id) => (gcache[id] ||= textureOf(graphicCanvas(GRAPHICS[id] ? id : "fig004")));
+  // for the build's right-click ring: what a part comes in (a colour each), which choices it sets, which one is on now
+  C.options = (kind) => {
+    const L = (obj, f) => Object.entries(obj).map(([v, a]) => f(v, a));
+    if (kind === "truck") return { title: "Trucks", keys: [["trucks", "hanger"]], now: cfg.trucks.hanger, list: L(FINISHES, (v, a) => ({ v, name: a.name, c: a.color })) };
+    if (kind === "wheel") return { title: "Wheels", preview: "wheel", keys: [["wheels", "color"]], now: cfg.wheels.color, list: WHEEL_COLORS.map(([v, n]) => ({ v, name: n, c: v })) };
+    if (kind === "bushing") return { title: "Bushings", preview: "bushing", keys: [["bushings", "hard"]], now: cfg.bushings.hard, list: L(BUSHINGS, (v, a) => ({ v, name: `${v} · ${a.name}`, badge: a.name.replace("Medium soft", "Med-soft"), c: a.color })) };
+    if (kind === "bolt" || kind === "nut") return { title: "Hardware", keys: [["hardware", "color"]], now: cfg.hardware.color, list: L(HW_COLORS, (v, a) => ({ v, name: a[0], c: a[1] })) };
+    if (kind === "deck") return { title: "Grip", keys: [["grip", "color"]], now: cfg.grip.color, list: L(GRIPS, (v, a) => ({ v, name: a[0], c: a[1] })) };
+    return null;
+  };
   addEventListener("keydown", (e) => { if (e.key === "Escape" && (popInfo || crop.classList.contains("on"))) { e.stopImmediatePropagation(); crop.classList.remove("on"); C.hidePop(); } }, true);
   return C;
 }
