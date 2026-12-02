@@ -36,6 +36,32 @@ function streetAt(x, z) {
   return b;
 }
 
+// the estate (Osiedle): a closed courtyard, a long concrete island in the middle; the line runs +x along the south lane
+// (kicker, manual pad, bank up to a platform, three stairs down with a handrail, a flat rail off to the side), turns round the east end,
+// and comes back -x along the north lane (a kicker the other way, a funbox, a bank up, three stairs down with a handrail), round the west end.
+// Every piece is a box, a wedge or a step, all with x-profiles; the island's two long edges are ledges.
+const EP = [];
+const ebox = (x0, x1, z0, z1, h, id) => EP.push({ x0, x1, z0, z1, id, f: () => [h, 0], polys: [[[x0, 0], [x1, 0], [x1, h], [x0, h]]] });
+const ewedge = (x0, x1, z0, z1, hA, hB, id) => { const k = (hB - hA) / (x1 - x0);
+  EP.push({ x0, x1, z0, z1, id, f: (x) => [hA + (x - x0) * k, k], polys: [hA <= 0 ? [[x0, 0], [x1, 0], [x1, hB]] : hB <= 0 ? [[x0, 0], [x1, 0], [x0, hA]] : [[x0, 0], [x1, 0], [x1, hB], [x0, hA]]] }); };
+const estairs = (xs, dir, n, step, top, rise, z0, z1, id) => { for (let i = 0; i < n; i++) { const a = xs + dir * i * step, c = a + dir * step, h = top - (i + 1) * rise; if (h > 0.001) ebox(Math.min(a, c), Math.max(a, c), z0, z1, h, id); } };
+const EST = { south: [2.6, 4.6], north: [-4.6, -2.6], island: { x0: -9, x1: 9, z: 1.3, h: 0.3 }, step: 0.36, rise: 0.125, top: 0.5 };
+// south lane, riding +x
+ewedge(-8, -7, 2.8, 4.4, 0, 0.28, "kicker");
+ebox(-3.2, 0, 2.8, 4.4, 0.18, "pad");
+ewedge(1.4, 4.4, 2.6, 4.6, 0, EST.top, "bankS"); ebox(4.4, 6.4, 2.6, 4.6, EST.top, "platS"); estairs(6.4, 1, 4, EST.step, EST.top, EST.rise, 2.6, 4.6, "stairsS");
+// north lane, riding -x
+ewedge(8, 9, -4.4, -2.8, 0.28, 0, "kickerN");
+ewedge(3.5, 5.5, -4.6, -2.6, 0.3, 0, "funbox"); ebox(1.5, 3.5, -4.6, -2.6, 0.3, "funbox"); ewedge(0, 1.5, -4.6, -2.6, 0, 0.3, "funbox");      /* low and long: you roll over it at speed */
+ewedge(-4.5, -1.5, -4.6, -2.6, EST.top, 0, "bankN"); ebox(-6.5, -4.5, -4.6, -2.6, EST.top, "platN"); estairs(-6.5, -1, 4, EST.step, EST.top, EST.rise, -4.6, -2.6, "stairsN");
+// the island
+ebox(EST.island.x0, EST.island.x1, -EST.island.z, EST.island.z, EST.island.h, "island");
+function estateAt(x, z) {
+  let b = GROUND();
+  for (const q of EP) if (x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1) { const [h, gx] = q.f(x); if (h > b.h) b = { h, gx, gz: 0, id: q.id, soft: false }; }
+  return b;
+}
+
 // one speckled concrete tile (1 m, with faint slab joints) for everything rideable in the street
 function concreteTex() {
   if (typeof document === "undefined") return null;
@@ -56,7 +82,7 @@ export function createPark({ groundY }) {
   const ink = new THREE.LineBasicMaterial({ color: "#1d1d1b", transparent: true, opacity: 0.42 });
   const steel = new THREE.MeshStandardMaterial({ color: "#c9ccd1", metalness: 1, roughness: 0.28 }), dark = new THREE.MeshStandardMaterial({ color: "#3a3b3e", metalness: 0.6, roughness: 0.5 });
   const tconc = new THREE.MeshStandardMaterial({ color: "#ffffff", map: concreteTex(), roughness: 0.96 });   // the textured concrete of the street's rideables
-  const parts = { rail: new THREE.Group(), park: new THREE.Group(), street: new THREE.Group() }; group.add(parts.rail, parts.park, parts.street);
+  const parts = { rail: new THREE.Group(), park: new THREE.Group(), street: new THREE.Group(), estate: new THREE.Group() }; group.add(parts.rail, parts.park, parts.street, parts.estate);
   const profiles = [];                         // [{ pts: [[x, y]...], z0, z1, layout }] — the solids as drawn
   const convex = [];                           // the same solids cut into convex pieces (counter-clockwise profiles): the physics' colliders, exactly their shape
   const cvx = (poly, z0, z1, layout) => convex.push({ poly, z0, z1, layout });
@@ -162,6 +188,21 @@ export function createPark({ groundY }) {
   { const x = 29, z = -4.4, base = obs(x, z, 0.25, 0.9, "bin"); dcyl(0.25, 0.9, x, base, z, WARM, 12); }
   [[18.3, -2.8], [18.3, 2.0], [27.0, -2.8], [27.0, 2.0]].forEach(([x, z], i) => { const base = obs(x, z, 0.09, 0.8, "bollard" + (i + 1)); dcyl(0.09, 0.8, x, base, z, WARM2); });
 
+  // ---- the estate: its pieces (textured concrete, inked), the blocks of flats round it (plain, no shadow), a few trees in the corners
+  for (const q of EP) for (const poly of q.polys) { solid(poly, q.z0, q.z1, "estate", tconc); cvx(poly, q.z0, q.z1, "estate"); }
+  {
+    const edeco = (x0, x1, z0, z1, y0, y1, col) => { const m = dbox(x0, x1, z0, z1, y0, y1, col); parts.street.remove(m); parts.estate.add(m); return m; };
+    const BL = "#d3cec6", BL2 = "#c4bfb7";
+    edeco(-17.5, 17.5, -9.6, -7.4, 0, 9, BL); edeco(-17.5, 17.5, 7.4, 9.6, 0, 7.5, BL2);      // the long blocks, north and south
+    edeco(-18.6, -16.4, -7.4, 7.4, 0, 6, BL2); edeco(16.4, 18.6, -7.4, 7.4, 0, 6, BL);         // the short ones, west and east
+    for (let x = -15; x <= 15; x += 2.5) for (const y of [1.2, 3.8, 6.4]) { edeco(x - 0.5, x + 0.5, -7.42, -7.38, y, y + 1.3, BL2); if (y < 6) edeco(x - 0.5, x + 0.5, 7.38, 7.42, y, y + 1.3, BL); }   // windows
+    for (const [x, z] of [[-14.6, -6.2], [14.6, 6.2], [14.6, -6.2], [-14.6, 6.2]]) {        // a tree in each corner (decoration, in a little square of grass)
+      edeco(x - 0.7, x + 0.7, z - 0.7, z + 0.7, 0, 0.02, "#b9c7a4");
+      const t = deco(new THREE.CylinderGeometry(0.09, 0.11, 2.4, 8), "#9a8f83", x, 1.2, z); parts.street.remove(t); parts.estate.add(t);
+      for (const [dx, dy, dz, r] of [[0, 2.6, 0, 1.0], [0.45, 2.3, 0.3, 0.7]]) { const c = deco(new THREE.IcosahedronGeometry(r, 1), "#a9b994", x + dx, dy, z + dz, true); parts.street.remove(c); parts.estate.add(c); }
+    }
+  }
+
   // ---- the rails: a top line from a to b (world), on posts that stand on whatever is under them
   const rails = [];
   // opts: { id, ledge }. A ledge is only the grindable edge line: no bar, no posts.
@@ -188,6 +229,7 @@ export function createPark({ groundY }) {
   // ---- the height under a point (and its slope), for a layout
   function heightAt(x, z, layout = cur) {
     if (layout === "street") return streetAt(x, z);
+    if (layout === "estate") return estateAt(x, z);
     if (layout !== "park") return GROUND();
     if (x >= KICK.x0 && x <= KICK.x1 && z >= KICK.z0 && z <= KICK.z1) { const k = KICK.h / (KICK.x1 - KICK.x0); return { h: (x - KICK.x0) * k, gx: k, gz: 0 }; }
     if (z >= BOX.z0 && z <= BOX.z1) {
@@ -217,8 +259,17 @@ export function createPark({ groundY }) {
   rail([-12, SW.h, SW.z1], [32, SW.h, SW.z1], "street", [], { id: "curb", ledge: true });
   rail([PLT.x0 + 0.1, PLT.h, PLT.z0], [PLT.x1 - 0.1, PLT.h, PLT.z0], "street", [], { id: "planterN", ledge: true });
   rail([PLT.x0 + 0.1, PLT.h, PLT.z1], [PLT.x1 - 0.1, PLT.h, PLT.z1], "street", [], { id: "planterS", ledge: true });
+  { const k = EST.rise / EST.step, s = (x) => EST.top - (x - 6.4) * k + 0.3, n = (x) => EST.top - (-6.5 - x) * k + 0.3;
+    rail([6.25, s(6.25), 2.8], [7.75, s(7.75), 2.8], "estate", [0.06, 0.94], { id: "handrailS" });
+    rail([-6.35, n(-6.35), -2.8], [-7.85, n(-7.85), -2.8], "estate", [0.06, 0.94], { id: "handrailN" }); }
+  rail([9.5, 0.3, 5.4], [12.5, 0.3, 5.4], "estate", undefined, { id: "railS" });
+  rail([-8.9, EST.island.h, EST.island.z], [8.9, EST.island.h, EST.island.z], "estate", [], { id: "islandS", ledge: true });
+  rail([8.9, EST.island.h, -EST.island.z], [-8.9, EST.island.h, -EST.island.z], "estate", [], { id: "islandN", ledge: true });
+  rail([-3.1, 0.18, 2.8], [-0.1, 0.18, 2.8], "estate", [], { id: "padL", ledge: true });
+  rail([-3.1, 0.18, 4.4], [-0.1, 0.18, 4.4], "estate", [], { id: "padR", ledge: true });
+  rail([3.4, 0.3, -2.6], [1.6, 0.3, -2.6], "estate", [], { id: "funboxL", ledge: true });
 
-  function setLayout(l) { cur = l; parts.rail.visible = l === "rail"; parts.park.visible = l === "park"; parts.street.visible = l === "street"; }
+  function setLayout(l) { cur = l; for (const k in parts) parts[k].visible = l === k; }
   setLayout("park");
 
   // ---- the colliders for the physics: every edge of every profile as a thin slab, the rails as bars, the posts as boxes
@@ -255,5 +306,5 @@ export function createPark({ groundY }) {
     return out;
   }
 
-  return { group, rails, obstacles, heightAt, setLayout, colliders, get layout() { return cur; }, bounds: { street: [-13, 33, -5.8, 8] }, starts: { flat: [0, 0], rail: [-3.4, 0], park: [-9, 0], street: [-9, 0] } };
+  return { group, rails, obstacles, heightAt, setLayout, colliders, get layout() { return cur; }, bounds: { street: [-13, 33, -5.8, 8], estate: [-15.8, 15.8, -7.0, 7.0] }, starts: { flat: [0, 0], rail: [-3.4, 0], park: [-9, 0], street: [-9, 0], estate: [-12.5, 3.6] } };
 }

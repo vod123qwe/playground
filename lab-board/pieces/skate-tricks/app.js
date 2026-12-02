@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createReal } from "./real.js?v=45";
-import { createGame } from "./game.js?v=70";
+import { createGame } from "./game.js?v=73";
 import { createConfigurator } from "./config.js?v=53";
 
 const $ = (id) => document.getElementById(id);

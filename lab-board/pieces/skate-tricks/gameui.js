@@ -2,7 +2,7 @@
 // full-screen drawing of each gesture, for the device in the hand), the trick list (each trick's gesture, its points, a tick once landed),
 // the levels, a round's intro (a bar, then 3 2 1) and its end (what you did, the points, the goals). Plain DOM; the drawings are canvases.
 import * as THREE from "three";
-import { SPOTS } from "./levels.js?v=8";
+import { SPOTS } from "./levels.js?v=9";
 
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
@@ -209,8 +209,9 @@ export function createGameUI({ sheet, getDev, onPickLevel, onFreeRide }) {
   function clear() { live = false; clearTimeout(callT); call.className = "gcall"; chainEl.innerHTML = ""; }
 
   // ---- the round's strip: name, time, score, the goals
-  const strip = el("grun", `<div class="gr-top"><b class="gr-name"></b><span class="gr-time"></span><span class="gr-score"></span></div><ol class="gr-goals"></ol>`);
-  function runShow(spot, lv) { strip.querySelector(".gr-name").textContent = `${spot.name} · ${lv.name}`; strip.querySelector(".gr-goals").innerHTML = lv.goals.map((g) => `<li>${esc(g.t)}</li>`).join(""); strip.classList.add("on"); }
+  const strip = el("grun", `<div class="gr-top"><b class="gr-name"></b><span class="gr-time"></span><span class="gr-score"></span></div><p class="gr-line" hidden></p><ol class="gr-goals"></ol>`);
+  function lineTick(i, n) { const e = strip.querySelector(".gr-line"); e.hidden = false; e.innerHTML = `<b>${i}</b> / ${n} gates`; e.classList.remove("just"); void e.offsetWidth; if (i) e.classList.add("just"); }
+  function runShow(spot, lv) { strip.querySelector(".gr-line").hidden = true; strip.querySelector(".gr-name").textContent = `${spot.name} · ${lv.name}`; strip.querySelector(".gr-goals").innerHTML = lv.goals.map((g) => `<li>${esc(g.t)}</li>`).join(""); strip.classList.add("on"); }
   function runTick(left, score) { const s = Math.max(0, Math.ceil(left)); const te = strip.querySelector(".gr-time"); te.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; te.classList.toggle("low", s <= 10); strip.querySelector(".gr-score").textContent = fmt(score); }
   function goal(i, done) { const li = strip.querySelectorAll(".gr-goals li")[i]; if (li && done && !li.classList.contains("ok")) { li.classList.add("ok", "just"); setTimeout(() => li.classList.remove("just"), 900); } }
   const runHide = () => strip.classList.remove("on");
@@ -298,6 +299,6 @@ export function createGameUI({ sheet, getDev, onPickLevel, onFreeRide }) {
     const nx = inner.querySelector("[data-a=next]"); if (nx) nx.onclick = () => { close(); act.next(); };
   }
   sheet.append(call, strip, ov);
-  return { trick, grindTick, bank, bail, clear, runShow, runTick, goal, runHide, tut, book, levels, intro, summary, close, markLanded,
+  return { trick, grindTick, bank, bail, clear, runShow, runTick, goal, runHide, lineTick, tut, book, levels, intro, summary, close, markLanded,
     get open() { return ovKind; }, seenTut: () => { try { return localStorage.getItem("skate.game.tut") === "1"; } catch (_) { return true; } }, setVisible: (on) => { call.style.display = strip.style.display = on ? "" : "none"; if (!on) close(); } };
 }

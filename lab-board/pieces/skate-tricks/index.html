@@ -1450,6 +1450,9 @@
   @media (orientation: landscape) and (max-height: 500px) { body.game.gphone .ghud { max-height: 86vh; left: auto; width: min(420px, 60vw); border-radius: 22px 0 0 0; } body.game.gphone .gz i { width: 64px; height: 64px; } }
   body.gthumb .gmb, body.gthumb .gzones, body.gthumb .gscrim { display: none !important; }      /* the still and the demo loop stay clean on a phone too */
   .ghud .ghrow[hidden] { display: none !important; }
+  /* a line round: how many gates are done */
+  .gr-line { margin: 0 0 6px; font: 400 12px/1 var(--gkf, sans-serif); color: rgba(29,29,27,.56); } .gr-line b { font-weight: 600; color: #f07d2c; font-size: 15px; }
+  .gr-line.just b { animation: gqUp .4s cubic-bezier(.22,.8,.24,1); }
 </style>
 <script type="importmap">
 { "imports": {
@@ -1486,6 +1489,6 @@
   </div>
   <div class="loading" id="loading" role="status" aria-live="polite"><div class="ld-row"><span>Loading</span><b id="pct">0%</b></div><i id="bar"></i></div>
 </main>
-<script type="module" src="app.js?v=294"></script>
+<script type="module" src="app.js?v=297"></script>
 </body>
 </html>
