@@ -1,0 +1,259 @@
+// The skatepark for the trick mode: a few plain concrete shapes drawn with ink edges (no textures), the rails, and what the game
+// needs to ride them: the height under any point (with its slope), and the colliders for the physics when the board crashes.
+// Four layouts: "flat" (nothing), "rail" (one flat rail), "park" (a kicker, a funbox with a bank, a platform, stairs and a handrail,
+// a flat rail and a mini halfpipe), "street" (a street corner: sidewalk with a curb, a planter, a kicker, transfer rails and a stair plaza).
+// Everything is in metres; heights are above the ground (groundY).
+// Street look rule: only what you can ride or grind is textured and inked; the decoration is plain flat colour, no edges, no cast shadow.
+import * as THREE from "three";
+
+// the mini halfpipe: two quarter pipes, radius R and height QH, around a flat bottom
+const R = 1.1, QH = 0.9, QD = Math.sqrt(R * R - (R - QH) * (R - QH));      // QD: how far a quarter pipe reaches across the ground
+const HP = { z0: -1.6, z1: 1.6, wB: 9.18, eB: 11.58 };                       // the flat bottom runs from wB to eB
+const qpH = (d) => R - Math.sqrt(Math.max(0, R * R - d * d)), qpG = (d) => d / Math.sqrt(Math.max(1e-6, R * R - d * d));
+const KICK = { x0: -3.2, x1: -2.0, z0: -0.6, z1: 0.6, h: 0.26 };
+const BOX = { z0: 1.4, z1: 4.0, b0: -0.2, b1: 1.6, top: 0.48, s0: 4.4, step: 0.32, rise: 0.12, n: 3 };
+
+// the street corner (x is the riding direction); every surface is a box or a wedge, so heightAt is a few rectangle tests
+const SW = { x0: -14, x1: 34, z0: -6.0, z1: -3.6, h: 0.14 };                                  // sidewalk; its curb face is at z1
+const PLT = { x0: 4, x1: 9, z0: 1.2, z1: 3.6, h: 0.28, w: 0.3, lawn: 0.23 };                    // planter: concrete rim w wide around a soft lawn
+const SK = { x0: 0, x1: 1.2, z0: 4.6, z1: 5.8, h: 0.26 };                                      // street kicker
+const PZ = { z0: -2.4, z1: 1.6, b0: 19, b1: 22, s0: 25, top: 0.6, step: 0.4, rise: 0.15, n: 3 };  // plaza: bank, flat top, then stairs down along +x
+const inR = (x, z, x0, x1, z0, z1) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
+const GROUND = () => ({ h: 0, gx: 0, gz: 0, id: "ground", soft: false });
+function streetAt(x, z) {
+  let b = GROUND();
+  const pick = (h, gx, id, soft = false) => { if (h > b.h) b = { h, gx, gz: 0, id, soft }; };      // the highest surface wins where pieces overlap
+  if (inR(x, z, SW.x0, SW.x1, SW.z0, SW.z1)) pick(SW.h, 0, "sidewalk");
+  if (inR(x, z, PLT.x0, PLT.x1, PLT.z0, PLT.z1)) {
+    if (inR(x, z, PLT.x0 + PLT.w, PLT.x1 - PLT.w, PLT.z0 + PLT.w, PLT.z1 - PLT.w)) pick(PLT.lawn, 0, "lawn", true); else pick(PLT.h, 0, "planter");
+  }
+  if (inR(x, z, SK.x0, SK.x1, SK.z0, SK.z1)) { const k = SK.h / (SK.x1 - SK.x0); pick((x - SK.x0) * k, k, "kicker"); }
+  if (z >= PZ.z0 && z <= PZ.z1) {
+    if (x >= PZ.b0 && x < PZ.b1) { const k = PZ.top / (PZ.b1 - PZ.b0); pick((x - PZ.b0) * k, k, "plaza"); }
+    else if (x >= PZ.b1 && x < PZ.s0) pick(PZ.top, 0, "plaza");
+    else if (x >= PZ.s0 && x < PZ.s0 + PZ.n * PZ.step) pick(PZ.top - (Math.floor((x - PZ.s0) / PZ.step) + 1) * PZ.rise, 0, "plaza");
+  }
+  return b;
+}
+
+// one speckled concrete tile (1 m, with faint slab joints) for everything rideable in the street
+function concreteTex() {
+  if (typeof document === "undefined") return null;
+  const S = 256, c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d");
+  g.fillStyle = "#d6d3cd"; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 2600; i++) {
+    g.fillStyle = Math.random() < 0.6 ? `rgba(60,58,52,${0.05 + Math.random() * 0.08})` : `rgba(255,255,255,${0.12 + Math.random() * 0.15})`;
+    g.fillRect(Math.random() * S, Math.random() * S, 1 + (Math.random() < 0.15), 1 + (Math.random() < 0.15));
+  }
+  g.strokeStyle = "rgba(40,38,34,0.10)"; g.lineWidth = 2; g.strokeRect(0, 0, S, S);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(1, 1);   // extruded UVs are in metres: 1 tile per metre
+  return t;
+}
+
+export function createPark({ groundY }) {
+  const group = new THREE.Group();
+  const conc = new THREE.MeshStandardMaterial({ color: "#dcd9d3", roughness: 0.96 });
+  const ink = new THREE.LineBasicMaterial({ color: "#1d1d1b", transparent: true, opacity: 0.42 });
+  const steel = new THREE.MeshStandardMaterial({ color: "#c9ccd1", metalness: 1, roughness: 0.28 }), dark = new THREE.MeshStandardMaterial({ color: "#3a3b3e", metalness: 0.6, roughness: 0.5 });
+  const tconc = new THREE.MeshStandardMaterial({ color: "#ffffff", map: concreteTex(), roughness: 0.96 });   // the textured concrete of the street's rideables
+  const parts = { rail: new THREE.Group(), park: new THREE.Group(), street: new THREE.Group() }; group.add(parts.rail, parts.park, parts.street);
+  const profiles = [];                         // [{ pts: [[x, y]...], z0, z1, layout }] — the solids as drawn
+  const convex = [];                           // the same solids cut into convex pieces (counter-clockwise profiles): the physics' colliders, exactly their shape
+  const cvx = (poly, z0, z1, layout) => convex.push({ poly, z0, z1, layout });
+
+  // a solid from a side profile (x, height), pushed out along z; drawn with its edges (the curve keeps a line per facet)
+  function solid(pts, z0, z1, layout, material = conc) {
+    const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+    const g = new THREE.ExtrudeGeometry(sh, { depth: z1 - z0, bevelEnabled: false, curveSegments: 1 });
+    const m = new THREE.Mesh(g, material); m.position.set(0, groundY, z0); m.castShadow = m.receiveShadow = true;
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 1), ink); e.position.copy(m.position);
+    parts[layout].add(m, e); profiles.push({ pts, z0, z1, layout });
+  }
+  // ---- the park
+  solid([[KICK.x0, 0], [KICK.x1, 0], [KICK.x1, KICK.h]], KICK.z0, KICK.z1, "park");
+  {
+    const p = [[BOX.b0, 0], [BOX.b1, BOX.top], [BOX.s0, BOX.top]];
+    for (let i = 0; i < BOX.n; i++) { const x = BOX.s0 + i * BOX.step, y = BOX.top - (i + 1) * BOX.rise; p.push([x, y], [x + BOX.step, y]); }
+    p.push([BOX.s0 + BOX.n * BOX.step, 0]);
+    solid(p, BOX.z0, BOX.z1, "park");
+  }
+  {
+    const N = 16, w = [[HP.wB - QD - 0.8, 0], [HP.wB - QD - 0.8, QH], [HP.wB - QD, QH]], e = [[HP.eB, 0]];
+    for (let i = 1; i <= N; i++) { const d = QD * (1 - i / N); w.push([HP.wB - d, qpH(d)]); }
+    for (let i = 1; i <= N; i++) { const d = QD * (i / N); e.push([HP.eB + d, qpH(d)]); }
+    e.push([HP.eB + QD + 0.8, QH], [HP.eB + QD + 0.8, 0]);
+    solid(w, HP.z0, HP.z1, "park"); solid(e, HP.z0, HP.z1, "park");
+  }
+  // the convex pieces: the kicker, the bank, the platform, each step, each deck, and thin slices under each quarter pipe's curve
+  cvx([[KICK.x0, 0], [KICK.x1, 0], [KICK.x1, KICK.h]], KICK.z0, KICK.z1, "park");
+  cvx([[BOX.b0, 0], [BOX.b1, 0], [BOX.b1, BOX.top]], BOX.z0, BOX.z1, "park");
+  cvx([[BOX.b1, 0], [BOX.s0, 0], [BOX.s0, BOX.top], [BOX.b1, BOX.top]], BOX.z0, BOX.z1, "park");
+  for (let i = 0; i < BOX.n; i++) { const x = BOX.s0 + i * BOX.step, y = BOX.top - (i + 1) * BOX.rise; if (y > 1e-4) cvx([[x, 0], [x + BOX.step, 0], [x + BOX.step, y], [x, y]], BOX.z0, BOX.z1, "park"); }
+  {
+    const N = 16, tw = HP.wB - QD, te = HP.eB + QD;
+    cvx([[tw - 0.8, 0], [tw, 0], [tw, QH], [tw - 0.8, QH]], HP.z0, HP.z1, "park");
+    cvx([[te, 0], [te + 0.8, 0], [te + 0.8, QH], [te, QH]], HP.z0, HP.z1, "park");
+    for (let i = 0; i < N; i++) {
+      { const da = QD * (1 - i / N), db = QD * (1 - (i + 1) / N), xa = HP.wB - da, xb = HP.wB - db, ya = qpH(da), yb = qpH(db);
+        cvx(yb < 1e-4 ? [[xa, 0], [xb, 0], [xa, ya]] : [[xa, 0], [xb, 0], [xb, yb], [xa, ya]], HP.z0, HP.z1, "park"); }
+      { const da = QD * (i / N), db = QD * ((i + 1) / N), xa = HP.eB + da, xb = HP.eB + db, ya = qpH(da), yb = qpH(db);
+        cvx(ya < 1e-4 ? [[xa, 0], [xb, 0], [xb, yb]] : [[xa, 0], [xb, 0], [xb, yb], [xa, ya]], HP.z0, HP.z1, "park"); }
+    }
+  }
+
+  // ---- the street: rideables (textured, inked, casting shadows), then the decoration (flat colour, nothing else)
+  const sbox = (x0, x1, z0, z1, h) => { solid([[x0, 0], [x1, 0], [x1, h], [x0, h]], z0, z1, "street", tconc); cvx([[x0, 0], [x1, 0], [x1, h], [x0, h]], z0, z1, "street"); };
+  sbox(SW.x0, SW.x1, SW.z0, SW.z1, SW.h);
+  {
+    const k = [[SK.x0, 0], [SK.x1, 0], [SK.x1, SK.h]]; solid(k, SK.z0, SK.z1, "street", tconc); cvx(k, SK.z0, SK.z1, "street");
+    const p = [[PZ.b0, 0], [PZ.b1, PZ.top], [PZ.s0, PZ.top]];
+    for (let i = 0; i < PZ.n; i++) { const x = PZ.s0 + i * PZ.step, y = PZ.top - (i + 1) * PZ.rise; p.push([x, y], [x + PZ.step, y]); }
+    p.push([PZ.s0 + PZ.n * PZ.step, 0]); solid(p, PZ.z0, PZ.z1, "street", tconc);
+    cvx([[PZ.b0, 0], [PZ.b1, 0], [PZ.b1, PZ.top]], PZ.z0, PZ.z1, "street");
+    cvx([[PZ.b1, 0], [PZ.s0, 0], [PZ.s0, PZ.top], [PZ.b1, PZ.top]], PZ.z0, PZ.z1, "street");
+    for (let i = 0; i < PZ.n; i++) { const x = PZ.s0 + i * PZ.step, y = PZ.top - (i + 1) * PZ.rise; cvx([[x, 0], [x + PZ.step, 0], [x + PZ.step, y], [x, y]], PZ.z0, PZ.z1, "street"); }
+  }
+  {
+    // the planter rim is one ring (a hole in the plan view), so no seams show on its top; the plan's z is flipped because the extrusion is turned upright
+    const sh = new THREE.Shape([[PLT.x0, -PLT.z1], [PLT.x1, -PLT.z1], [PLT.x1, -PLT.z0], [PLT.x0, -PLT.z0]].map(([x, y]) => new THREE.Vector2(x, y)));
+    const a = PLT.x0 + PLT.w, b = PLT.x1 - PLT.w, c = -(PLT.z1 - PLT.w), d = -(PLT.z0 + PLT.w);
+    sh.holes.push(new THREE.Path([[a, c], [a, d], [b, d], [b, c]].map(([x, y]) => new THREE.Vector2(x, y))));
+    const g = new THREE.ExtrudeGeometry(sh, { depth: PLT.h, bevelEnabled: false, curveSegments: 1 }); g.rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(g, tconc); m.position.y = groundY; m.castShadow = m.receiveShadow = true;
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 1), ink); e.position.copy(m.position); parts.street.add(m, e);
+    const w = PLT.w, h = PLT.h;
+    cvx([[PLT.x0, 0], [PLT.x1, 0], [PLT.x1, h], [PLT.x0, h]], PLT.z0, PLT.z0 + w, "street");
+    cvx([[PLT.x0, 0], [PLT.x1, 0], [PLT.x1, h], [PLT.x0, h]], PLT.z1 - w, PLT.z1, "street");
+    cvx([[PLT.x0, 0], [PLT.x0 + w, 0], [PLT.x0 + w, h], [PLT.x0, h]], PLT.z0 + w, PLT.z1 - w, "street");
+    cvx([[PLT.x1 - w, 0], [PLT.x1, 0], [PLT.x1, h], [PLT.x1 - w, h]], PLT.z0 + w, PLT.z1 - w, "street");
+    cvx([[a, 0], [b, 0], [b, PLT.lawn], [a, PLT.lawn]], PLT.z0 + w, PLT.z1 - w, "street");      // the lawn is soft for the rider, but a crashed board still lands on it
+  }
+  // decoration: plain flat colour, no ink, no cast shadow
+  const flatMats = {};
+  const fm = (col, fs) => flatMats[col + fs] || (flatMats[col + fs] = new THREE.MeshStandardMaterial({ color: col, roughness: 1, flatShading: !!fs }));
+  const deco = (geo, col, x, y, z, fs) => { const m = new THREE.Mesh(geo, fm(col, fs)); m.position.set(x, groundY + y, z); m.castShadow = false; m.receiveShadow = true; m.userData.decor = true; parts.street.add(m); return m; };
+  const dbox = (x0, x1, z0, z1, y0, y1, col) => deco(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), col, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  const dcyl = (r, h, x, y0, z, col, seg = 10) => deco(new THREE.CylinderGeometry(r, r, h, seg), col, x, y0 + h / 2, z);
+  const WARM = "#cfcac2", WARM2 = "#bdb8b0";
+  const obstacles = [], boxBodies = [];                // cylinders standing on what is under them; plus the few box-shaped static bodies (benches, facade)
+  const obs = (x, z, r, hgt, id) => { const base = heightAt(x, z, "street").h; obstacles.push({ x, z, r, top: groundY + base + hgt, layout: "street", id }); return base; };
+  dbox(PLT.x0 + PLT.w, PLT.x1 - PLT.w, PLT.z0 + PLT.w, PLT.z1 - PLT.w, 0, PLT.lawn, "#b9c7a4");      // lawn
+  {
+    const tx = (PLT.x0 + PLT.x1) / 2, tz = (PLT.z0 + PLT.z1) / 2, base = obs(tx, tz, 0.12, 2.6, "tree");
+    deco(new THREE.CylinderGeometry(0.1, 0.12, 2.6, 8), "#9a8f83", tx, base + 1.3, tz);
+    for (const [dx, dy, dz, r] of [[0, 2.75, 0, 1.1], [0.55, 2.45, 0.3, 0.8], [-0.5, 2.9, -0.35, 0.7]]) deco(new THREE.IcosahedronGeometry(r, 1), "#a9b994", tx + dx, base + dy, tz + dz, true);
+  }
+  dbox(SW.x0, SW.x1, -7.2, SW.z0, 0, 5, WARM).userData.decor = false;                                       // the facade along the north edge, with plain window slabs
+  boxBodies.push({ x: (SW.x0 + SW.x1) / 2, y: 2.5, z: -6.6, hx: (SW.x1 - SW.x0) / 2, hy: 2.5, hz: 0.6 });
+  for (let x = -12; x <= 32; x += 3.2) dbox(x - 0.6, x + 0.6, -6.04, -6.0, 2.0, 3.4, WARM2);
+  for (const [x0, x1, h, col] of [[-10, -4, 3, WARM], [2, 10, 4.5, WARM2], [16, 22, 2.5, WARM], [28, 36, 3.6, WARM2]]) dbox(x0, x1, 9, 12, 0, h, col);   // far background
+  [2, 14, 26].forEach((x, i) => {                                                    // lamp posts
+    const z = -4.1, base = obs(x, z, 0.08, 3.4, "lamp" + (i + 1));
+    dcyl(0.06, 3.4, x, base, z, WARM2); dbox(x - 0.05, x + 0.05, z, z + 0.7, base + 3.3, base + 3.4, WARM2); dbox(x - 0.1, x + 0.1, z + 0.55, z + 0.8, base + 3.2, base + 3.3, WARM);
+  });
+  [8, 22].forEach((x, i) => {                                                        // benches: two circles each for the game, a box for the physics
+    const z = -5.0, base = SW.h, id = "bench" + (i + 1);
+    obs(x - 0.5, z, 0.3, 0.45, id); obs(x + 0.5, z, 0.3, 0.45, id);
+    dbox(x - 0.8, x + 0.8, z - 0.25, z + 0.25, base + 0.4, base + 0.46, WARM2); dbox(x - 0.8, x + 0.8, z - 0.27, z - 0.22, base + 0.46, base + 0.85, WARM2);
+    for (const s of [-0.65, 0.65]) dbox(x + s - 0.03, x + s + 0.03, z - 0.22, z + 0.22, base, base + 0.4, WARM);
+    boxBodies.push({ x, y: base + 0.225, z, hx: 0.8, hy: 0.225, hz: 0.25 });
+  });
+  { const x = 17, z = -4.3, base = obs(x, z, 0.14, 0.7, "hydrant"); dcyl(0.11, 0.62, x, base, z, WARM2); dcyl(0.14, 0.08, x, base + 0.62, z, WARM2); dcyl(0.04, 0.2, x, base + 0.3, z, WARM2); }
+  { const x = 29, z = -4.4, base = obs(x, z, 0.25, 0.9, "bin"); dcyl(0.25, 0.9, x, base, z, WARM, 12); }
+  [[18.3, -2.8], [18.3, 2.0], [27.0, -2.8], [27.0, 2.0]].forEach(([x, z], i) => { const base = obs(x, z, 0.09, 0.8, "bollard" + (i + 1)); dcyl(0.09, 0.8, x, base, z, WARM2); });
+
+  // ---- the rails: a top line from a to b (world), on posts that stand on whatever is under them
+  const rails = [];
+  // opts: { id, ledge }. A ledge is only the grindable edge line: no bar, no posts.
+  function rail(a, b, layout, postsAt = [0.03, 0.97], opts = {}) {
+    const A = new THREE.Vector3(a[0], groundY + a[1], a[2]), Bv = new THREE.Vector3(b[0], groundY + b[1], b[2]);
+    const d3 = Bv.clone().sub(A), len3 = d3.length(); d3.normalize();
+    const dh = new THREE.Vector3(Bv.x - A.x, 0, Bv.z - A.z), L = dh.length(); dh.normalize();
+    const psi = Math.atan2(-dh.z, dh.x), nh = new THREE.Vector3(Math.sin(psi), 0, Math.cos(psi));   // right of the rail, horizontal (for a rail along +x: +z)
+    const tanA = (Bv.y - A.y) / L, qInc = new THREE.Quaternion().setFromUnitVectors(dh, d3);
+    const r = { A, B: Bv, L, dh, nh, psi, tanA, qInc, d3, posts: [], layout, id: opts.id, ledge: !!opts.ledge };
+    if (r.ledge) { rails.push(r); return r; }
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, len3, 24), steel);
+    bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d3); bar.position.copy(A).add(Bv).multiplyScalar(0.5).add(new THREE.Vector3(0, -0.02, 0)); bar.castShadow = true;
+    parts[layout].add(bar);
+    for (const f of postsAt) {
+      const x = A.x + (Bv.x - A.x) * f, z = A.z + (Bv.z - A.z) * f, top = A.y + (Bv.y - A.y) * f - 0.02, base = groundY + heightAt(x, z, layout).h, h = top - base;
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.03, h, 0.03), dark); post.position.set(x, base + h / 2, z); post.castShadow = true;
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.008, 0.14), dark); foot.position.set(x, base + 0.004, z);
+      parts[layout].add(post, foot); r.posts.push({ x, z, base, top });
+    }
+    rails.push(r); return r;
+  }
+
+  // ---- the height under a point (and its slope), for a layout
+  function heightAt(x, z, layout = cur) {
+    if (layout === "street") return streetAt(x, z);
+    if (layout !== "park") return GROUND();
+    if (x >= KICK.x0 && x <= KICK.x1 && z >= KICK.z0 && z <= KICK.z1) { const k = KICK.h / (KICK.x1 - KICK.x0); return { h: (x - KICK.x0) * k, gx: k, gz: 0 }; }
+    if (z >= BOX.z0 && z <= BOX.z1) {
+      if (x >= BOX.b0 && x < BOX.b1) { const k = BOX.top / (BOX.b1 - BOX.b0); return { h: (x - BOX.b0) * k, gx: k, gz: 0 }; }
+      if (x >= BOX.b1 && x < BOX.s0) return { h: BOX.top, gx: 0, gz: 0 };
+      if (x >= BOX.s0 && x < BOX.s0 + BOX.n * BOX.step) { const i = Math.floor((x - BOX.s0) / BOX.step); return { h: BOX.top - (i + 1) * BOX.rise, gx: 0, gz: 0 }; }
+    }
+    if (z >= HP.z0 && z <= HP.z1) {
+      if (x >= HP.wB - QD - 0.8 && x < HP.wB - QD) return { h: QH, gx: 0, gz: 0 };
+      if (x >= HP.wB - QD && x < HP.wB) { const d = HP.wB - x; return { h: qpH(d), gx: -qpG(d), gz: 0 }; }
+      if (x > HP.eB && x <= HP.eB + QD) { const d = x - HP.eB; return { h: qpH(d), gx: qpG(d), gz: 0 }; }
+      if (x > HP.eB + QD && x <= HP.eB + QD + 0.8) return { h: QH, gx: 0, gz: 0 };
+    }
+    return GROUND();
+  }
+
+  let cur = "park";
+  // the rail spot: the one flat rail of before
+  rail([1.0, 0.32, 0], [6.0, 0.32, 0], "rail", undefined, { id: "rail" });
+  // the park's rails: a flat rail alongside, and a handrail down the middle of the stairs
+  rail([1.0, 0.32, -2.5], [6.0, 0.32, -2.5], "park", undefined, { id: "parkRail" });
+  { const nose = (x) => BOX.top - (x - BOX.s0) * (BOX.rise / BOX.step) + 0.3; rail([4.25, nose(4.25), 2.7], [5.9, nose(5.9), 2.7], "park", [0.06, 0.94], { id: "parkHandrail" }); }
+  // the street's rails: two transfer rails, a handrail down the plaza stairs (the nosing line + 0.3 m, running on to where it meets the ground), and the grindable edges
+  rail([12, 0.32, 3.0], [15, 0.32, 3.0], "street", undefined, { id: "railA" });
+  rail([16.4, 0.32, 3.0], [19.4, 0.32, 3.0], "street", undefined, { id: "railB" });
+  { const nose = (x) => PZ.top - (x - PZ.s0) * (PZ.rise / PZ.step) + 0.3; rail([PZ.s0 - 0.15, nose(PZ.s0 - 0.15), -0.4], [PZ.s0 + 1.35, nose(PZ.s0 + 1.35), -0.4], "street", [0.06, 0.94], { id: "handrail" }); }
+  rail([-12, SW.h, SW.z1], [32, SW.h, SW.z1], "street", [], { id: "curb", ledge: true });
+  rail([PLT.x0 + 0.1, PLT.h, PLT.z0], [PLT.x1 - 0.1, PLT.h, PLT.z0], "street", [], { id: "planterN", ledge: true });
+  rail([PLT.x0 + 0.1, PLT.h, PLT.z1], [PLT.x1 - 0.1, PLT.h, PLT.z1], "street", [], { id: "planterS", ledge: true });
+
+  function setLayout(l) { cur = l; parts.rail.visible = l === "rail"; parts.park.visible = l === "park"; parts.street.visible = l === "street"; }
+  setLayout("park");
+
+  // ---- the colliders for the physics: every edge of every profile as a thin slab, the rails as bars, the posts as boxes
+  function colliders(C, mat) {
+    const out = [];
+    for (const cp of convex) {
+      // a prism: the profile at z0 and at z1, faces counter-clockwise seen from outside
+      // centred on its own middle: the engine judges which way to push from the bodies' positions, so a far-off origin pushes the wrong way
+      const n = cp.poly.length, V = [], cx = cp.poly.reduce((t, p) => t + p[0], 0) / n, cy = groundY + cp.poly.reduce((t, p) => t + p[1], 0) / n, cz = (cp.z0 + cp.z1) / 2;
+      for (const [x, y] of cp.poly) V.push(new C.Vec3(x - cx, groundY + y - cy, cp.z0 - cz));
+      for (const [x, y] of cp.poly) V.push(new C.Vec3(x - cx, groundY + y - cy, cp.z1 - cz));
+      const F = [[...Array(n).keys()].map((i) => n + i), [...Array(n).keys()].reverse()];
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; F.push([i, j, n + j, n + i]); }
+      const sh = new C.ConvexPolyhedron({ vertices: V, faces: F }); sh.material = mat.ground;
+      const b = new C.Body({ mass: 0, material: mat.ground }); b.addShape(sh); b.position.set(cx, cy, cz); b.layout = cp.layout; out.push(b);
+    }
+    for (const r of rails) {
+      if (r.ledge) continue;                         // a ledge is just a line for the grind, it has no body
+      const b = new C.Body({ mass: 0, material: mat.steel }); const cyl = new C.Cylinder(0.02, 0.02, r.A.distanceTo(r.B), 14); cyl.material = mat.steel; b.addShape(cyl);
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), r.d3); b.quaternion.set(q.x, q.y, q.z, q.w);
+      const c = r.A.clone().add(r.B).multiplyScalar(0.5); b.position.set(c.x, c.y - 0.02, c.z); b.layout = r.layout; out.push(b);
+      for (const p of r.posts) { const h = (p.top - p.base) / 2, pb = new C.Body({ mass: 0, material: mat.steel }); const bx = new C.Box(new C.Vec3(0.015, h, 0.015)); bx.material = mat.steel; pb.addShape(bx); pb.position.set(p.x, p.base + h, p.z); pb.layout = r.layout; out.push(pb); }
+    }
+    for (const o of obstacles) {                     // the decoration's solid bodies (benches get one box instead of their two circles)
+      if (o.id.startsWith("bench")) continue;
+      const bs = heightAt(o.x, o.z, "street").h, h = (o.top - groundY - bs) / 2, b = new C.Body({ mass: 0, material: mat.ground });
+      const cyl = new C.Cylinder(o.r, o.r, h * 2, 12); cyl.material = mat.ground; b.addShape(cyl); b.position.set(o.x, groundY + bs + h, o.z); b.layout = "street"; out.push(b);
+    }
+    for (const x of boxBodies) {
+      const b = new C.Body({ mass: 0, material: mat.ground }), bx = new C.Box(new C.Vec3(x.hx, x.hy, x.hz)); bx.material = mat.ground; b.addShape(bx);
+      b.position.set(x.x, groundY + x.y, x.z); b.layout = "street"; out.push(b);
+    }
+    out.forEach((b) => { b.homeY = b.position.y; });
+    return out;
+  }
+
+  return { group, rails, obstacles, heightAt, setLayout, colliders, get layout() { return cur; }, bounds: { street: [-13, 33, -5.8, 8] }, starts: { flat: [0, 0], rail: [-3.4, 0], park: [-9, 0], street: [-9, 0] } };
+}

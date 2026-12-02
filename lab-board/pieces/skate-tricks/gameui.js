@@ -1,0 +1,303 @@
+// The trick mode's screens: the trick callouts (names, points, the combo), the round's strip (time, score, goals), the how-to (a
+// full-screen drawing of each gesture, for the device in the hand), the trick list (each trick's gesture, its points, a tick once landed),
+// the levels, a round's intro (a bar, then 3 2 1) and its end (what you did, the points, the goals). Plain DOM; the drawings are canvases.
+import * as THREE from "three";
+import { SPOTS } from "./levels.js?v=8";
+
+const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const fmt = (n) => Math.round(n).toLocaleString("en-US");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// every trick there is a name for: its points, and how it is done (g: the flick; grind: how it sits on the rail)
+// lean: -1 left (kickflip) · 1 right (heelflip) · turn: half turns as a fraction of a full one, + backside (anticlockwise), − frontside
+export const TRICKS = [
+  { n: "Ollie", p: 50, g: {} }, { n: "Kickflip", p: 150, g: { lean: -1 } }, { n: "Heelflip", p: 150, g: { lean: 1 } },
+  { n: "Pop shove-it", p: 120, g: { turn: 0.5 } }, { n: "FS shove-it", p: 120, g: { turn: -0.5 } }, { n: "360 shove-it", p: 250, g: { turn: 1 } },
+  { n: "Varial flip", p: 250, g: { lean: -1, turn: 0.5 } }, { n: "Hardflip", p: 250, g: { lean: -1, turn: -0.5 } },
+  { n: "Inward heelflip", p: 250, g: { lean: 1, turn: 0.5 } }, { n: "Varial heelflip", p: 250, g: { lean: 1, turn: -0.5 } },
+  { n: "360 flip", p: 400, g: { lean: -1, turn: 1 } }, { n: "Laser flip", p: 400, g: { lean: 1, turn: -1 } },
+  { n: "Impossible", p: 300, g: { wrap: true } }, { n: "Double kickflip", p: 330, g: { lean: -1, hold: 1 } },
+  { n: "50-50", p: 100, grind: { yaw: 0 } }, { n: "Nosegrind", p: 150, grind: { yaw: 0, lean: 1 } }, { n: "5-0", p: 150, grind: { yaw: 0, lean: -1 } },
+  { n: "Crooked grind", p: 200, grind: { yaw: 16, lean: 1 } }, { n: "Smith grind", p: 200, grind: { yaw: 16, lean: -1 } },
+  { n: "Boardslide", p: 150, grind: { yaw: 90 } }, { n: "Lipslide", p: 200, grind: { yaw: 90, lip: true } },
+  { n: "Noseslide", p: 200, grind: { yaw: 90, at: 0.3 } }, { n: "Tailslide", p: 200, grind: { yaw: 90, at: -0.3 } }, { n: "Darkslide", p: 350, grind: { yaw: 0, dark: true } },
+];
+export function pointsFor(name) {
+  const n = name.replace(/ out$/, ""), t = TRICKS.find((x) => x.n === n); if (t) return t.p;
+  const m = n.match(/^(Double|Triple|\d+×) (.+)$/); if (m) { const b = pointsFor(m[2][0].toUpperCase() + m[2].slice(1)); return Math.round(b * (m[1] === "Double" ? 2.2 : m[1] === "Triple" ? 3.5 : parseInt(m[1], 10) * 1.3)); }
+  if (/half/i.test(n)) return 80; if (/flip|heel/i.test(n)) return 220; if (/shove/i.test(n)) return 160; return 100;
+}
+
+// ---- the gesture drawings. A mode: "finger" (one finger, or the mouse alone), "thumbs" (two thumbs), "keys" (mouse + keys), "pad".
+// A spec: { lean, turn, wrap, hold } for a flick; { ride: true } to push and steer; { grind } for how it sits on a rail; { catch: true }.
+function phases(sp) {     // the timeline: crouch, flick, the turn/flip held, the wrap, the lift, a rest
+  const turnT = Math.abs(sp.turn || 0) * 0.9, holdT = sp.lean ? 0.35 + (sp.hold || 0) * 0.35 : 0;
+  const air = Math.max(0.3, turnT, holdT) + (sp.wrap ? 0.35 : 0);
+  const T = { crouch: 0.5, flick: 0.16, air, lift: 0.3, rest: 0.6 }; T.all = T.crouch + T.flick + T.air + T.lift + T.rest; return T;
+}
+function fingerAt(sp, t) {      // where one finger is (in a −1..1 box, y down), and whether it touches
+  const T = phases(sp), lx = (sp.lean || 0) * 0.32, top = { x: lx, y: -0.42 };
+  if (t < T.crouch) { const k = ease(t / T.crouch); return { x: 0, y: -0.05 + 0.4 * k, on: true }; }
+  t -= T.crouch; if (t < T.flick) { const k = t / T.flick; return { x: lx * k, y: 0.35 + (top.y - 0.35) * k, on: true }; }
+  t -= T.flick;
+  if (t < T.air) {
+    const turn = sp.turn || 0, tt = Math.abs(turn) * 0.9, k = tt ? clamp(t / tt) : 1;
+    let p = { ...top };
+    if (turn && !sp.noArc) { const R = 0.24, cx = top.x, cy = top.y + R, a = -Math.PI / 2 + (turn > 0 ? -1 : 1) * TAU * Math.abs(turn) * ease(k); p = { x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R }; }
+    if (sp.wrap) { const w = clamp((t - (T.air - 0.35)) / 0.35); p.y += w * 0.75; }
+    return { ...p, on: true };
+  }
+  t -= T.air; const end = fingerAt(sp, T.crouch + T.flick + T.air - 1e-4); return { x: end.x, y: end.y, on: false, lift: clamp(t / T.lift) };
+}
+function bodyAt(sp, t) {        // the other hand (left thumb, A/D keys, left stick): sideways while the board turns in the air
+  const T = phases(sp), t0 = T.crouch + T.flick, tt = Math.abs(sp.turn || 0) * 0.9;
+  if (!sp.turn || t < t0 || t > t0 + tt + 0.05) return 0;
+  return (sp.turn > 0 ? -1 : 1) * ease(clamp((t - t0) / 0.12));
+}
+function inkStyle(c, a = 1) { return `rgba(29,29,27,${a})`; }
+function drawPath(c, pts, w, s) {      // a dashed guide of the whole stroke
+  c.save(); c.setLineDash([4 * s, 5 * s]); c.lineWidth = 1.2 * s; c.strokeStyle = "rgba(29,29,27,.28)"; c.beginPath();
+  pts.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.stroke(); c.restore();
+  const a = pts[pts.length - 2], b = pts[pts.length - 1]; if (!a || !b) return;
+  const ang = Math.atan2(b.y - a.y, b.x - a.x); c.fillStyle = "rgba(29,29,27,.4)"; c.beginPath(); c.moveTo(b.x + Math.cos(ang) * 7 * s, b.y + Math.sin(ang) * 7 * s);
+  c.lineTo(b.x + Math.cos(ang + 2.5) * 6 * s, b.y + Math.sin(ang + 2.5) * 6 * s); c.lineTo(b.x + Math.cos(ang - 2.5) * 6 * s, b.y + Math.sin(ang - 2.5) * 6 * s); c.fill();
+}
+function drawFinger(c, sp, t, box, s, kind) {      // the board hand: a dashed guide, a fading trail, the fingertip (or the cursor / the stick)
+  const T = phases(sp), z = box.zoom || 1, map = (p) => ({ x: box.x + box.w / 2 + p.x * box.w * 0.42 * z * (box.h < 140 ? 0.6 : 1), y: box.y + box.h / 2 + p.y * box.h * 0.42 * z });
+  if (kind === "stick") {          // a stick: its well, and the knob where the stroke is (clamped to the well)
+    const cx = box.x + box.w / 2, cy = box.y + box.h / 2, R = Math.min(box.w, box.h) * 0.3, f = fingerAt(sp, t);
+    c.lineWidth = 1.5 * s; c.strokeStyle = "rgba(29,29,27,.5)"; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.stroke();
+    const k = f.on ? 1 : 1 - ease(f.lift), q = { x: f.x / 0.5, y: f.y / 0.45 }, L = Math.hypot(q.x, q.y), m = L > 1 ? 1 / L : 1;
+    c.fillStyle = "rgba(29,29,27,.08)"; c.beginPath(); c.arc(cx, cy, R * 0.98, 0, TAU); c.fill();
+    c.fillStyle = "#1d1d1b"; c.beginPath(); c.arc(cx + q.x * m * R * 0.72 * k, cy + q.y * m * R * 0.72 * k, R * 0.36, 0, TAU); c.fill(); return;
+  }
+  const guide = []; for (let u = 0; u < T.crouch + T.flick + T.air; u += 0.02) guide.push(map(fingerAt(sp, u)));
+  drawPath(c, guide, box.w, s);
+  const tr = []; for (let u = Math.max(0, t - 0.45); u <= t; u += 0.015) { const f = fingerAt(sp, u); if (f.on) tr.push({ ...map(f), a: (u - (t - 0.45)) / 0.45 }); }
+  for (let i = 1; i < tr.length; i++) { c.strokeStyle = `rgba(29,29,27,${(tr[i].a * 0.75).toFixed(3)})`; c.lineWidth = (2 + 7 * tr[i].a) * s; c.lineCap = "round"; c.beginPath(); c.moveTo(tr[i - 1].x, tr[i - 1].y); c.lineTo(tr[i].x, tr[i].y); c.stroke(); }
+  const f = fingerAt(sp, t), p = map(f);
+  if (!f.on) { const k = ease(f.lift); c.strokeStyle = `rgba(29,29,27,${(0.6 * (1 - k)).toFixed(3)})`; c.lineWidth = 1.5 * s; c.beginPath(); c.arc(p.x, p.y, (10 + 26 * k) * s, 0, TAU); c.stroke(); if (k > 0.9) return; }
+  if (kind === "cursor") { c.save(); c.translate(p.x, p.y); c.scale(s * 1.1, s * 1.1); c.fillStyle = "#1d1d1b"; c.strokeStyle = "#fff"; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 17); c.lineTo(4.5, 13); c.lineTo(8, 20); c.lineTo(10.5, 19); c.lineTo(7, 12); c.lineTo(12.5, 12); c.closePath(); c.fill(); c.stroke(); c.restore(); return; }
+  c.fillStyle = f.on ? "rgba(29,29,27,.88)" : "rgba(29,29,27,.3)"; c.beginPath(); c.arc(p.x, p.y, 11 * s, 0, TAU); c.fill();
+  c.strokeStyle = "rgba(29,29,27,.25)"; c.lineWidth = 1 * s; c.beginPath(); c.arc(p.x, p.y, 17 * s, 0, TAU); c.stroke();
+}
+function keycap(c, x, y, k, lit, s) {
+  const w = 30 * s, h = 30 * s; c.lineWidth = 1.3 * s; c.strokeStyle = "#1d1d1b"; c.fillStyle = lit ? "#1d1d1b" : "#fff";
+  c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, 6 * s); c.fill(); c.stroke(); c.fillStyle = lit ? "#fff" : "#1d1d1b"; c.font = `600 ${12 * s}px "JetBrains Mono", monospace`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(k, x, y + 0.5 * s);
+}
+function drawBody(c, sp, t, box, s, kind) {      // the body hand: the left thumb's slide, the A D keys, or the left stick
+  const v = sp.ride ? rideAt(t) : { x: bodyAt(sp, t), y: 0 }, cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+  if (kind === "keys") { const y0 = cy + 4 * s; keycap(c, cx, y0 - 34 * s, "W", v.y < -0.3, s); keycap(c, cx - 34 * s, y0, "A", v.x < -0.3, s); keycap(c, cx, y0, "S", v.y > 0.3, s); keycap(c, cx + 34 * s, y0, "D", v.x > 0.3, s); return; }
+  const R = Math.min(box.w, box.h) * 0.3;
+  c.lineWidth = 1.5 * s; c.strokeStyle = kind === "stick" ? "rgba(29,29,27,.5)" : "rgba(29,29,27,.22)"; c.setLineDash(kind === "stick" ? [] : [4 * s, 5 * s]); c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.stroke(); c.setLineDash([]);
+  if (kind === "stick") { c.fillStyle = "rgba(29,29,27,.08)"; c.beginPath(); c.arc(cx, cy, R * 0.98, 0, TAU); c.fill(); }
+  const on = Math.abs(v.x) + Math.abs(v.y) > 0.05 || kind === "stick";
+  c.fillStyle = on ? "#1d1d1b" : "rgba(29,29,27,.25)"; c.beginPath(); c.arc(cx + v.x * R * 0.72, cy + v.y * R * 0.72, kind === "stick" ? R * 0.36 : 11 * s, 0, TAU); c.fill();
+}
+function rideAt(t) { const u = t % 4; return u < 0.8 ? { x: 0, y: -ease(u / 0.2) } : u < 1.2 ? { x: 0, y: 0 } : u < 2.2 ? { x: -ease((u - 1.2) / 0.2), y: 0 } : u < 2.6 ? { x: 0, y: 0 } : u < 3.4 ? { x: ease((u - 2.6) / 0.2), y: 0 } : { x: 0, y: 0 }; }
+function drawGrind(c, g, box, s, t) {      // seen from above: the rail, the board on it at its angle, the truck that takes it (lean)
+  const cx = box.x + box.w / 2, cy = box.y + box.h / 2, L = Math.min(box.w * 0.78, box.h * ((g.yaw || 0) > 45 ? 0.82 : 1.5)), W = L * 0.26;
+  c.strokeStyle = "#1d1d1b"; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(box.x + box.w * 0.06, cy); c.lineTo(box.x + box.w * 0.94, cy); c.stroke();
+  c.save(); const slide = Math.sin(t * 1.4) * box.w * 0.08; c.translate(cx + slide, cy + (g.at || 0) * L * 0.9); c.rotate(-((g.yaw || 0) * Math.PI) / 180 * (g.lip ? -1 : 1));
+  c.fillStyle = g.dark ? "rgba(29,29,27,.85)" : "rgba(255,255,255,.9)"; c.strokeStyle = "#1d1d1b"; c.lineWidth = 1.5 * s; c.beginPath(); c.roundRect(-L / 2, -W / 2, L, W, W / 2); c.fill(); c.stroke();
+  for (const sx of [-0.3, 0.3]) { const hot = g.lean && Math.sign(g.lean) === Math.sign(sx); c.fillStyle = hot ? "#1d1d1b" : g.dark ? "rgba(255,255,255,.5)" : "rgba(29,29,27,.25)"; c.fillRect(sx * L - 3 * s, -W * 0.36, 6 * s, W * 0.72); }
+  c.fillStyle = g.dark ? "#fff" : "rgba(29,29,27,.55)"; c.font = `500 ${9 * s}px "JetBrains Mono", monospace`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("NOSE →", L * 0.32, 0);
+  c.restore();
+}
+// one drawing on a canvas: the board hand on the right (or alone), the body hand on the left (two-handed modes)
+function drawSpec(cv, sp, mode, t) {
+  const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h); const s = clamp(Math.min(w, h) / 260, 0.55, 1.6);
+  if (sp.grind) { drawGrind(c, sp.grind, { x: 0, y: 0, w, h }, s, t); return; }
+  const T = phases(sp), u = sp.ride ? t : t % T.all, two = mode !== "finger" && mode !== "mouse";
+  const zm = h < 140 ? 1.9 : 1, right = two ? { x: w * 0.5, y: 0, w: w * 0.5, h, zoom: zm } : { x: 0, y: 0, w, h, zoom: zm }, left = { x: 0, y: 0, w: w * 0.5, h };
+  if (sp.ride) { drawBody(c, sp, u, mode === "finger" || mode === "mouse" ? { x: 0, y: 0, w, h } : left, s, mode === "pad" ? "stick" : mode === "keys" || mode === "mouse" ? "keys" : "thumb"); if (mode === "pad") { const bx = w * 0.75, by = h * 0.5; c.lineWidth = 1.3 * s; c.strokeStyle = "#1d1d1b"; c.fillStyle = (u % 4) < 0.8 ? "#1d1d1b" : "#fff"; c.beginPath(); c.arc(bx, by, 16 * s, 0, TAU); c.fill(); c.stroke(); c.fillStyle = (u % 4) < 0.8 ? "#fff" : "#1d1d1b"; c.font = `600 ${12 * s}px "JetBrains Mono", monospace`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("A", bx, by + 0.5 * s); } return; }
+  drawFinger(c, two ? { ...sp, noArc: true } : sp, u, right, s, mode === "pad" ? "stick" : mode === "keys" || mode === "mouse" ? "cursor" : "finger");
+  if (two) {
+    drawBody(c, sp, u, left, s, mode === "pad" ? "stick" : mode === "keys" ? "keys" : "thumb");
+    c.strokeStyle = "rgba(29,29,27,.12)"; c.lineWidth = 1; c.beginPath(); c.moveTo(w / 2, h * 0.12); c.lineTo(w / 2, h * 0.88); c.stroke();
+    c.fillStyle = "rgba(29,29,27,.45)"; c.font = `500 ${9 * s}px "JetBrains Mono", monospace`; c.textAlign = "center";
+    c.fillText(mode === "pad" ? "LEFT STICK" : mode === "keys" ? "KEYS" : "LEFT THUMB", w * 0.25, h - 10 * s); c.fillText(mode === "pad" ? "RIGHT STICK" : mode === "keys" ? "MOUSE" : "RIGHT THUMB", w * 0.75, h - 10 * s);
+  }
+}
+
+// ---- the board as the trick makes it move: a plain board (grip on top, a graphic under it, two trucks, four wheels), seen at three quarters.
+// One small renderer draws every window in turn (copied into each canvas), on the same timeline as the gesture next to it.
+let PV = null;
+function pvInit() {
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(360, 240, false); r.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1.5, 0.01, 20); cam.position.set(1.15, 0.74, 1.65); cam.lookAt(0, 0.21, 0);
+  scene.add(new THREE.HemisphereLight("#ffffff", "#9a968e", 1.7)); const dl = new THREE.DirectionalLight("#ffffff", 1.8); dl.position.set(1.2, 2.2, 1.4); scene.add(dl);
+  const L = 0.8, W = 0.21, rr = 0.1, sh = new THREE.Shape(); sh.moveTo(-L / 2 + rr, -W / 2); sh.lineTo(L / 2 - rr, -W / 2); sh.absarc(L / 2 - rr, 0, W / 2, -Math.PI / 2, Math.PI / 2, false); sh.lineTo(-L / 2 + rr, W / 2); sh.absarc(-L / 2 + rr, 0, W / 2, Math.PI / 2, Math.PI * 1.5, false);
+  const deck = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.012, bevelEnabled: false, curveSegments: 16 }).rotateX(-Math.PI / 2).translate(0, -0.006, 0), [new THREE.MeshStandardMaterial({ color: "#232322", roughness: 0.9 }), new THREE.MeshStandardMaterial({ color: "#c58b55", roughness: 0.6 })]);
+  const under = new THREE.Mesh(new THREE.ShapeGeometry(sh, 16).rotateX(Math.PI / 2).translate(0, -0.0065, 0), new THREE.MeshStandardMaterial({ color: "#e0683a", roughness: 0.6 }));
+  const board = new THREE.Group(); board.add(deck, under);
+  const metal = new THREE.MeshStandardMaterial({ color: "#b8bcc2", metalness: 0.7, roughness: 0.35 }), urethane = new THREE.MeshStandardMaterial({ color: "#f1ede4", roughness: 0.5 });
+  for (const sx of [-0.27, 0.27]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.028, 0.17), metal); t.position.set(sx, -0.026, 0); board.add(t);
+    for (const sz of [-0.095, 0.095]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.03, 20).rotateX(Math.PI / 2), urethane); w.position.set(sx, -0.047, sz); board.add(w); } }
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.5, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.14, depthWrite: false })); shadow.scale.set(0.85, 1, 0.26);
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.6, 12).rotateZ(Math.PI / 2), metal); rail.position.y = 0.2;
+  scene.add(board, shadow, rail); PV = { r, scene, cam, board, shadow, rail }; return PV;
+}
+function boardAt(sp, t) {        // the board's pose at time t of the gesture's loop: crouch, pop, the flip/turn/wrap while held, caught, down
+  const T = phases(sp), tk = T.crouch + T.flick * 0.6, tl = tk + T.air + T.lift * 0.6, base = 0.075;
+  const pose = { y: base, roll: 0, yaw: 0, pitch: 0 };
+  if (t < T.crouch) { pose.y = base - 0.01 * ease(t / T.crouch); return pose; }
+  if (t < tk) { pose.pitch = 0.3 * ease((t - T.crouch) / (tk - T.crouch)); return pose; }
+  if (t < tl) {
+    const u = (t - tk) / (tl - tk), k = ease(clamp(u / 0.78)); pose.y = base + 0.36 * 4 * u * (1 - u);
+    pose.pitch = 0.3 * (1 - clamp(u / 0.25)) + (sp.wrap ? TAU * k : 0);
+    pose.roll = sp.lean ? -sp.lean * TAU * (1 + (sp.hold || 0)) * k : 0;        /* a kickflip turns it over toward the toes */
+    pose.yaw = (sp.turn || 0) * TAU * k; return pose;
+  }
+  const d = clamp((t - tl) / 0.2); pose.y = base - 0.012 * Math.sin(d * Math.PI); return pose;
+}
+function drawBoard(cv, sp, t) {
+  const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const P = PV || pvInit(), B = P.board; B.rotation.set(0, 0, 0); B.quaternion.identity();
+  P.rail.visible = !!sp.grind; P.shadow.visible = !sp.grind;
+  if (sp.grind) {          // on a rail: it slides along, the way the grind sits (the truck it leans on, across for a slide, upside down for a darkslide)
+    const g = sp.grind, slide = ((t * 0.35) % 1.4) - 0.7, yaw = ((g.yaw || 0) * Math.PI) / 180 * (g.lip ? -1 : 1);
+    B.position.set(slide, 0.2 + (g.dark ? 0.02 : g.yaw >= 80 ? 0.018 : 0.07), (g.at || 0) * 0.8 * (g.yaw >= 80 ? 1 : 0));
+    B.quaternion.setFromEuler(new THREE.Euler(g.dark ? Math.PI : 0, yaw, (g.lean || 0) * -0.13, "YXZ"));
+  } else {
+    const T = phases(sp), u = t % T.all, q = boardAt(sp, u);
+    B.position.set(0, q.y, 0); B.quaternion.setFromEuler(new THREE.Euler(q.roll, q.yaw, q.pitch, "YXZ"));
+    P.shadow.position.set(0, 0.001, 0); const s = 1 + (q.y - 0.075) * 1.4; P.shadow.scale.set(0.85 * s, 1, 0.26 * s); P.shadow.material.opacity = 0.12 / (s * s);
+  }
+  P.r.render(P.scene, P.cam); const c = cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+  const src = P.r.domElement, ar = src.width / src.height, cw = cv.width, ch = cv.height, fw = Math.min(cw, ch * ar), fh = fw / ar; c.drawImage(src, (cw - fw) / 2, (ch - fh) / 2, fw, fh);
+}
+
+// ---- the how-to: one page per move, the words for each device
+const MODES = { finger: "Touch · 1 hand", thumbs: "Touch · 2 hands", mouse: "Mouse", keys: "Mouse + keys", pad: "Pad" };
+export const STEPS = [
+  { k: "Ride", sp: { ride: true }, say: { finger: "One finger only does tricks: switch to 2 hands to push and steer.", thumbs: "Left thumb: up pushes, sideways steers, down brakes.", mouse: "W pushes · A D steer · S brakes.", keys: "W pushes · A D steer · S brakes.", pad: "Left stick: up pushes, sideways steers, down brakes · A pushes too." } },
+  { k: "Pop", sp: {}, say: { finger: "Pull down, then flick up fast. Deeper and faster goes higher.", thumbs: "Right thumb: pull down, flick up fast.", mouse: "Drag down, then flick up fast.", keys: "Mouse: drag down, then flick up fast.", pad: "Right stick: pull down, flick up." } },
+  { k: "Flip", sp: { lean: -1 }, say: { finger: "Lean the flick: left is a kickflip, right a heelflip. It keeps flipping while you hold.", thumbs: "Lean the right thumb's flick: left kickflip, right heelflip. Hold to keep flipping.", mouse: "Lean the flick: left kickflip, right heelflip.", keys: "Lean the mouse flick: left kickflip, right heelflip.", pad: "Flick the right stick up-left (kickflip) or up-right (heelflip)." } },
+  { k: "Spin", sp: { turn: 0.5 }, say: { finger: "After the flick, circle: as far as you turn. Anticlockwise is backside.", thumbs: "Left thumb sideways in the air: it turns while held. Left is backside.", mouse: "After the flick, circle the mouse: as far as you turn.", keys: "Hold A or D in the air: it turns while held. A is backside.", pad: "Left stick sideways in the air: it turns while held." } },
+  { k: "Wrap", sp: { wrap: true }, say: { finger: "Flick up, then drag straight back down: an impossible.", thumbs: "Right thumb: flick up, then drag back down.", mouse: "Flick up, then drag back down.", keys: "Mouse: flick up, then drag back down.", pad: "Right stick: flick up, then pull it down." } },
+  { k: "Catch", sp: { lean: -1 }, say: { finger: "Lift your finger when the board has come round.", thumbs: "Let go of both thumbs when it has come round.", mouse: "Let go of the button when it has come round.", keys: "Let go of the button and the keys.", pad: "Let both sticks go back to the middle." } },
+  { k: "Grind", sp: { grind: { yaw: 0, lean: 1 } }, say: { finger: "Land on a rail or a ledge along it for a 50-50, across it for a slide. A curb's edge works too.", thumbs: "Landing on a rail: hold the left thumb up for the front truck, down for the back one.", mouse: "Land along a rail (50-50) or across it (slide).", keys: "Landing on a rail: hold W for the front truck, S for the back.", pad: "Landing on a rail: right stick up for the front truck, down for the back." } },
+];
+
+export function createGameUI({ sheet, getDev, onPickLevel, onFreeRide }) {
+  const el = (cls, html = "", tag = "div") => { const d = document.createElement(tag); d.className = cls; d.innerHTML = html; return d; };
+
+  // ---- the callouts: each trick drops in as a tag; the combo's sum under them; landing stamps it, a bail strikes it
+  const call = el("gcall", `<div class="gc-chain"></div><div class="gc-sum"><b class="gc-pts">0</b><i class="gc-x"></i></div><div class="gc-stamp"></div>`);
+  let callT = 0, live = false;
+  const chainEl = call.querySelector(".gc-chain");
+  function trick(name, pts, total, n, grind) {
+    clearTimeout(callT); if (!live) { chainEl.innerHTML = ""; call.className = "gcall on"; live = true; }
+    chainEl.querySelectorAll(".gc-t.now").forEach((t) => t.classList.remove("now"));
+    const t = el("gc-t now" + (grind ? " gr" : ""), `<span>${esc(name)}</span><em>+${fmt(pts)}</em>`); t.style.setProperty("--r", ((Math.random() - 0.5) * 4).toFixed(2) + "deg"); chainEl.append(t);
+    while (chainEl.children.length > 6) chainEl.firstChild.remove();
+    sum(total, n);
+  }
+  function grindTick(pts, total, n) { const t = chainEl.querySelector(".gc-t.now em"); if (t) t.textContent = "+" + fmt(pts); sum(total, n); }
+  function sum(total, n) { call.querySelector(".gc-pts").textContent = fmt(total); call.querySelector(".gc-x").textContent = n > 1 ? "× " + n : ""; }
+  function bank(got, clean, cm) {
+    if (!live) { chainEl.innerHTML = ""; call.className = "gcall on"; }
+    const st = call.querySelector(".gc-stamp"); st.innerHTML = `<b>${clean ? "Clean" : "Sketchy"}</b><span>+${fmt(got)}</span>${cm ? `<i class="gc-dim"><s></s>${cm} cm<s></s></i>` : ""}`;
+    call.className = "gcall on bank " + (clean ? "clean" : "sketchy"); live = false; clearTimeout(callT); callT = setTimeout(() => { call.className = "gcall"; }, 1700);
+  }
+  function bail(why) { if (!live && !chainEl.children.length) return; call.querySelector(".gc-stamp").innerHTML = `<b>Bail</b><span>${esc(why || "")}</span>`; call.className = "gcall on bail"; live = false; clearTimeout(callT); callT = setTimeout(() => { call.className = "gcall"; }, 1500); }
+  function clear() { live = false; clearTimeout(callT); call.className = "gcall"; chainEl.innerHTML = ""; }
+
+  // ---- the round's strip: name, time, score, the goals
+  const strip = el("grun", `<div class="gr-top"><b class="gr-name"></b><span class="gr-time"></span><span class="gr-score"></span></div><ol class="gr-goals"></ol>`);
+  function runShow(spot, lv) { strip.querySelector(".gr-name").textContent = `${spot.name} · ${lv.name}`; strip.querySelector(".gr-goals").innerHTML = lv.goals.map((g) => `<li>${esc(g.t)}</li>`).join(""); strip.classList.add("on"); }
+  function runTick(left, score) { const s = Math.max(0, Math.ceil(left)); const te = strip.querySelector(".gr-time"); te.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; te.classList.toggle("low", s <= 10); strip.querySelector(".gr-score").textContent = fmt(score); }
+  function goal(i, done) { const li = strip.querySelectorAll(".gr-goals li")[i]; if (li && done && !li.classList.contains("ok")) { li.classList.add("ok", "just"); setTimeout(() => li.classList.remove("just"), 900); } }
+  const runHide = () => strip.classList.remove("on");
+
+  // ---- the full-screen layer: the how-to, the trick list, the levels, a round's intro and its end
+  const ov = el("gov", `<div class="gov-card"><button type="button" class="ix gov-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="gov-in"></div></div>`);
+  const inner = ov.querySelector(".gov-in"); let ovKind = null, raf = 0, canv = [], onClose = null;
+  ov.querySelector(".gov-x").onclick = () => close();
+  ov.addEventListener("pointerdown", (e) => { if (e.target === ov && ovKind !== "intro") close(); });
+  function open(kind, html, closeCb) { cancelAnimationFrame(raf); canv = []; ovKind = kind; onClose = closeCb || null; inner.innerHTML = html; ov.className = "gov on " + kind; loop(); }
+  function close() { if (!ovKind) return; const cb = onClose; ovKind = null; onClose = null; ov.className = "gov"; cancelAnimationFrame(raf); canv = []; if (cb) cb(); }
+  let fN = 0;
+  function loop() { const t = performance.now() / 1000; fN++; const many = canv.length > 6;
+    for (const k of canv) { if (!k.cv.isConnected) continue; if (k.board) { if (!many || fN % 2 === 0) drawBoard(k.cv, k.sp, t - k.t0); } else drawSpec(k.cv, k.sp, k.mode(), t - k.t0); }
+    raf = requestAnimationFrame(loop); }
+  const modeOf = () => { const d = getDev(); return d.dev === "pad" ? "pad" : d.dev === "touch" ? (d.ctl === "two" ? "thumbs" : "finger") : d.ctl === "two" ? "keys" : "mouse"; };
+  let tutMode = null, page = 0;
+  const tabs = (cur) => `<div class="gov-tabs" role="tablist">${Object.entries(MODES).map(([k, v]) => `<button type="button" role="tab" data-m="${k}" aria-selected="${k === cur}">${v}</button>`).join("")}</div>`;
+  function bindTabs(redraw) { inner.querySelectorAll(".gov-tabs button").forEach((b) => b.onclick = () => { tutMode = b.dataset.m; redraw(); }); }
+  function tut(p = 0) {
+    page = p; const m = tutMode || modeOf(), st = STEPS[page];
+    open("tut", `<p class="gov-k">How to ride · ${page + 1}/${STEPS.length}</p>${tabs(m)}
+      <div class="gov-stage"><canvas class="gov-cv"></canvas><figure class="gov-pv"${st.sp.ride || st.sp.catch ? ' hidden' : ""}><canvas></canvas><figcaption>On the board</figcaption></figure></div>
+      <h2 class="gov-h">${st.k}</h2><p class="gov-p">${esc(st.say[m])}</p>
+      <div class="gov-nav"><button type="button" class="gbtn2" data-a="prev"${page ? "" : " disabled"}>Back</button><div class="gov-dots">${STEPS.map((s, i) => `<i class="${i === page ? "on" : ""}"></i>`).join("")}</div>
+      ${page < STEPS.length - 1 ? `<button type="button" class="gbtn2 pri" data-a="next">Next</button>` : `<button type="button" class="gbtn2 pri" data-a="done">Ride</button>`}</div>
+      <button type="button" class="gov-link" data-a="list">All the tricks →</button>`);
+    { const t0 = performance.now() / 1000; canv.push({ cv: inner.querySelector(".gov-cv"), sp: st.sp, mode: () => tutMode || modeOf(), t0 });
+      if (!st.sp.ride) canv.push({ cv: inner.querySelector(".gov-pv canvas"), sp: st.sp, board: true, t0 }); }
+    bindTabs(() => tut(page));
+    inner.querySelector("[data-a=prev]").onclick = () => tut(Math.max(0, page - 1));
+    const nx = inner.querySelector("[data-a=next]"); if (nx) nx.onclick = () => tut(page + 1);
+    const dn = inner.querySelector("[data-a=done]"); if (dn) dn.onclick = () => close();
+    inner.querySelector("[data-a=list]").onclick = () => book();
+    try { localStorage.setItem("skate.game.tut", "1"); } catch (_) {}
+  }
+  const landed = (() => { try { return new Set(JSON.parse(localStorage.getItem("skate.game.landed") || "[]")); } catch (_) { return new Set(); } })();
+  function markLanded(name) { const n = name.replace(/ out$/, ""); if (!TRICKS.some((x) => x.n === n) || landed.has(n)) return; landed.add(n); try { localStorage.setItem("skate.game.landed", JSON.stringify([...landed])); } catch (_) {} }
+  function book() {
+    const m = tutMode || modeOf(), row = (x) => `<li class="${landed.has(x.n) ? "ok" : ""}"><div class="gov-pair"><canvas class="g"></canvas><canvas class="b"></canvas></div><b>${esc(x.n)}</b><em>${fmt(x.p)}</em><i aria-label="${landed.has(x.n) ? "landed" : "not yet"}">${landed.has(x.n) ? "✓" : ""}</i></li>`;
+    const fl = TRICKS.filter((x) => !x.grind), gr = TRICKS.filter((x) => x.grind);
+    open("book", `<p class="gov-k">Trick list · ${[...landed].length}/${TRICKS.length} landed</p>${tabs(m)}
+      <h3 class="gov-sub">Flips and spins</h3><ul class="gov-list">${fl.map(row).join("")}</ul><h3 class="gov-sub">Grinds and slides <span>seen from above, nose to the right</span></h3><ul class="gov-list">${gr.map(row).join("")}</ul>
+      <button type="button" class="gov-link" data-a="tut">← How to ride</button>`);
+    const items = inner.querySelectorAll(".gov-list li"), all = [...fl, ...gr];
+    items.forEach((li, i) => { const sp = all[i].grind ? { grind: all[i].grind } : all[i].g, t0 = performance.now() / 1000 - i * 0.37;
+      if (!all[i].grind) canv.push({ cv: li.querySelector("canvas.g"), sp, mode: () => tutMode || modeOf(), t0 }); else li.querySelector("canvas.g").remove();
+      canv.push({ cv: li.querySelector("canvas.b"), sp, board: true, t0 }); });
+    bindTabs(book); inner.querySelector("[data-a=tut]").onclick = () => tut(0);
+  }
+  // levels: the spots, three rounds each; stars from the goals, the best score
+  const prog = () => { try { return JSON.parse(localStorage.getItem("skate.game.levels") || "{}"); } catch (_) { return {}; } };
+  function saveProg(id, stars, score) { const p = prog(), o = p[id] || { stars: 0, best: 0 }; p[id] = { stars: Math.max(o.stars, stars), best: Math.max(o.best, score) }; try { localStorage.setItem("skate.game.levels", JSON.stringify(p)); } catch (_) {} }
+  function levels() {
+    const p = prog(); let prevDone = true;
+    const html = SPOTS.map((s) => `<section class="gl-spot${s.soon ? " soon" : ""}"><header><b>${esc(s.name)}</b><span>${s.soon ? "Soon" : esc(s.note || "")}</span></header><div class="gl-row">${s.levels.map((l, i) => {
+      const r = p[l.id] || { stars: 0, best: 0 }, open = !s.soon; prevDone = r.stars >= 3;      /* for testing: every round open (was: the next one after three stars) */
+      return `<button type="button" class="gl-lv" data-id="${l.id}"${open ? "" : " disabled"}><em>${String(i + 1).padStart(2, "0")}</em><b>${esc(l.name)}</b><span class="gl-st">${[0, 1, 2].map((k) => `<i class="${k < r.stars ? "on" : ""}"></i>`).join("")}</span><small>${r.best ? fmt(r.best) : open ? "Play" : "Locked"}</small></button>`; }).join("")}</div></section>`).join("");
+    open("lv", `<p class="gov-k">Levels</p><h2 class="gov-h">Pick a round</h2><div class="gl">${html}</div><button type="button" class="gov-link" data-a="free">Free ride instead →</button>`);
+    inner.querySelectorAll(".gl-lv:not([disabled])").forEach((b) => b.onclick = () => { close(); onPickLevel(b.dataset.id); });
+    inner.querySelector("[data-a=free]").onclick = () => { close(); onFreeRide(); };
+  }
+  // a round's intro: the name and goals while a bar fills (the spot is set up under it), then 3 2 1
+  function intro(spot, lv, ready) {
+    return new Promise((res) => {
+      open("intro", `<p class="gov-k">${esc(spot.name)} · round ${lv.id.split("-")[1]}</p><h2 class="gov-h big">${esc(lv.name)}</h2><ol class="gov-goals">${lv.goals.map((g) => `<li>${esc(g.t)}</li>`).join("")}</ol><p class="gov-p">${lv.time} seconds</p><div class="gov-bar"><i></i></div><div class="gov-count"></div>`);
+      const bar = inner.querySelector(".gov-bar i"), cnt = inner.querySelector(".gov-count"), t0 = performance.now();
+      const step = () => { if (ovKind !== "intro") return res(false); const k = clamp((performance.now() - t0) / 1100); bar.style.transform = `scaleX(${ease(k)})`;
+        if (k < 1) return requestAnimationFrame(step); if (ready) ready();
+        let n = 3; const tick = () => { if (ovKind !== "intro") return res(false); if (n === 0) { cnt.textContent = "Go"; cnt.className = "gov-count go"; setTimeout(() => { close(); res(true); }, 380); return; } cnt.textContent = n; cnt.className = "gov-count"; void cnt.offsetWidth; cnt.className = "gov-count on"; n--; setTimeout(tick, 560); }; tick(); };
+      requestAnimationFrame(step);
+    });
+  }
+  // a round's end: the points, the best combo, the goals; again, next, the levels
+  function summary(d, act) {
+    saveProg(d.id, d.stars, d.score);
+    open("sum", `<p class="gov-k">${esc(d.spot)} · ${esc(d.name)}</p><h2 class="gov-h big">${d.stars >= 3 ? "Round done" : "Time"}</h2>
+      <div class="gs-stars">${[0, 1, 2].map((k) => `<i class="${k < d.stars ? "on" : ""}" style="--d:${k * 0.12}s"></i>`).join("")}</div>
+      <div class="gs-nums"><p><span>Points</span><b>${fmt(d.score)}</b></p><p><span>Best combo</span><b>${fmt(d.best.pts)}</b></p><p><span>Tricks landed</span><b>${d.count}</b></p></div>
+      ${d.best.list.length ? `<p class="gs-combo">${d.best.list.map(esc).join(" <i>→</i> ")}</p>` : ""}
+      <ol class="gov-goals">${d.goals.map((g) => `<li class="${g.ok ? "ok" : ""}">${esc(g.t)}</li>`).join("")}</ol>
+      <div class="gov-nav"><button type="button" class="gbtn2" data-a="levels">Levels</button><button type="button" class="gbtn2" data-a="again">Again <kbd>R</kbd></button>${d.next && d.stars >= 3 ? `<button type="button" class="gbtn2 pri" data-a="next">Next round</button>` : ""}</div>`);
+    inner.querySelector("[data-a=levels]").onclick = () => levels();
+    inner.querySelector("[data-a=again]").onclick = () => { close(); act.again(); };
+    const nx = inner.querySelector("[data-a=next]"); if (nx) nx.onclick = () => { close(); act.next(); };
+  }
+  sheet.append(call, strip, ov);
+  return { trick, grindTick, bank, bail, clear, runShow, runTick, goal, runHide, tut, book, levels, intro, summary, close, markLanded,
+    get open() { return ovKind; }, seenTut: () => { try { return localStorage.getItem("skate.game.tut") === "1"; } catch (_) { return true; } }, setVisible: (on) => { call.style.display = strip.style.display = on ? "" : "none"; if (!on) close(); } };
+}
