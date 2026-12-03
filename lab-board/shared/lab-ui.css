@@ -1,4 +1,14 @@
 :root{--lab-font:-apple-system, BlinkMacSystemFont, "Geist", system-ui, sans-serif}
+/* ---------- motion tokens (03.12.2026; the Motion page of the storybook). Durations by the size of the move: quick (a state, a hover, a press),
+   moderate (a tooltip, a menu, a chevron), gentle (unfolding, a pill gliding, panes). Curves by the job: standard (moves within sight),
+   enter (arrives, slows into place), exit (leaves, shorter), spatial (position and size: may bounce in the softer tones), linear (opacity, colour: never bounces).
+   The tone of the project re-sets them (html[data-motion]); subtle is the lab's. --m-slow slows everything for a look. ---------- */
+:root{--m-slow:1; --m-quick-b:140ms; --m-moderate-b:240ms; --m-gentle-b:400ms;
+  --m-instant:0ms; --m-quick:calc(var(--m-quick-b) * var(--m-slow)); --m-moderate:calc(var(--m-moderate-b) * var(--m-slow)); --m-gentle:calc(var(--m-gentle-b) * var(--m-slow));
+  --e-standard:cubic-bezier(.2,.8,.2,1); --e-enter:cubic-bezier(.22,1,.36,1); --e-exit:cubic-bezier(.4,0,.2,1); --e-spatial:var(--e-standard); --e-linear:linear}
+:root[data-motion=raw]{--m-quick-b:80ms; --m-moderate-b:140ms; --m-gentle-b:220ms; --e-standard:cubic-bezier(.3,0,.3,1); --e-enter:cubic-bezier(.2,0,.2,1); --e-exit:cubic-bezier(.4,0,1,1)}
+:root[data-motion=soft]{--m-quick-b:180ms; --m-moderate-b:320ms; --m-gentle-b:540ms; --e-enter:cubic-bezier(.16,1,.3,1); --e-spatial:cubic-bezier(.3,1.12,.5,1)}
+:root[data-motion=lively]{--m-quick-b:160ms; --m-moderate-b:300ms; --m-gentle-b:480ms; --e-enter:cubic-bezier(.34,1.3,.64,1); --e-spatial:cubic-bezier(.34,1.56,.64,1)}
 /* Lab UI · one style for the customise panels of every lab piece
    The lab's typeface: SF Pro on Apple devices (-apple-system), Geist everywhere else (load Geist from Google Fonts on the page): --lab-font
    Sliders, value fields, segmented choices, checks, colour wells and collapsible groups.
@@ -10,7 +20,11 @@
   --ui-track:rgba(20,20,20,.12); --ui-fill:#1b1c20; --ui-thumb:#fff; --ui-ring:rgba(20,20,20,.26); --ui-focus:rgba(20,20,20,.38); --ui-halo:rgba(20,20,20,.1);
   --ui-on:#1b1c20; --ui-on-text:#fff;
   --ui-ease:cubic-bezier(.22,.61,.36,1);
-  color:var(--ui-ink); background:var(--ui-bg); font:500 13px/1.4 var(--lab-font); -webkit-font-smoothing:antialiased;
+  /* (03.12.2026) radius: item (a row in a list), control (a bar, a readout), box (a menu, a plane), card (a popover), panel (a card beside the stage), pill;
+     type: body (the panel), small (options, chips), micro (captions); spacing: row (between rows and buttons), gap (between a label and its control) */
+  --r-item:10px; --r-control:12px; --r-box:16px; --r-card:20px; --r-panel:26px; --r-pill:999px;
+  --t-body:13px; --t-small:12.5px; --t-micro:11.5px; --s-row:8px; --s-gap:12px;
+  color:var(--ui-ink); background:var(--ui-bg); font:500 var(--t-body)/1.4 var(--lab-font); -webkit-font-smoothing:antialiased;
 }
 .lab-ui.dark{
   --ui-ink:#f2f2f0; --ui-text:rgba(255,255,255,.78); --ui-muted:rgba(255,255,255,.5); --ui-line:rgba(255,255,255,.1);
@@ -19,20 +33,25 @@
   --ui-on:#f2f2f0; --ui-on-text:#17181b;
 }
 .lab-ui *, .lab-ui *::before, .lab-ui *::after{box-sizing:border-box}
+.lab-ui [hidden]{display:none !important}   /* (LabUI.show hides a row; a row's own display:grid would win over the browser's [hidden] otherwise) */
 
 /* ---------- groups: a title that folds, full-width dividers ---------- */
 .ui-grp{margin:0 calc(-1 * var(--ui-pad, 0px)); padding:0 var(--ui-pad, 0px); border-top:1px solid var(--ui-line)}   /* --ui-pad: the panel's side padding, so dividers run edge to edge */
 .ui-grp:first-of-type{border-top:0}
 .ui-gh{display:flex; align-items:center; justify-content:space-between; width:100%; padding:18px 0 14px; border:0; background:transparent; color:var(--ui-ink);
        font:inherit; font-weight:600; font-size:13.5px; cursor:pointer; text-align:left}
-.ui-gh svg{width:16px; height:16px; color:var(--ui-muted); transition:transform .35s var(--ui-ease)}
+.ui-gh svg{width:16px; height:16px; color:var(--ui-muted); transition:transform var(--m-moderate) var(--e-standard)}
 .ui-grp.closed .ui-gh svg{transform:rotate(-90deg)}
-.ui-gb{display:grid; grid-template-rows:1fr; transition:grid-template-rows .4s var(--ui-ease)}
+.ui-gb{display:grid; grid-template-rows:1fr; transition:grid-template-rows var(--m-gentle) var(--e-enter)}   /* (unfold: gentle in, moderate out) */
+.ui-grp.closed .ui-gb{transition-duration:var(--m-moderate); transition-timing-function:var(--e-exit)}
+/* (03.12: the space under the rows folds with them; it used to drop in one frame, so the fold jumped by 12 px before it slid) */
+.ui-gi{transition:padding-bottom var(--m-gentle) var(--e-enter)}
+.ui-grp.closed .ui-gi{transition-duration:var(--m-moderate); transition-timing-function:var(--e-exit)}
 .ui-grp.closed .ui-gb{grid-template-rows:0fr}
-.ui-gi{overflow:hidden; padding-bottom:14px} .ui-grp.closed .ui-gi{padding-bottom:0}
+.ui-gi{min-height:0; overflow:hidden; padding-bottom:14px} .ui-grp.closed .ui-gi{padding-bottom:0}   /* (min-height 0: with overflow:clip an open group's rows would not shrink to the 0fr row, and unfolding would jump) */
 
 /* ---------- a row: the label on the left, the value on the right, the control underneath ---------- */
-.ui-row{display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:12px; min-height:34px; padding:4px 0}
+.ui-row{display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:var(--s-gap, 12px); min-height:34px; padding:4px 0}
 .ui-row + .ui-row{margin-top:6px}
 .ui-label{color:var(--ui-text); user-select:none; -webkit-user-select:none}
 .ui-row.scrub .ui-label{cursor:ew-resize}                          /* drag the label to scrub the value */
@@ -42,7 +61,7 @@
 /* the value: a quiet number you can click and type into */
 .ui-value{display:inline-flex; align-items:baseline; gap:3px; color:var(--ui-muted); font-variant-numeric:tabular-nums}
 .ui-num{width:4.4em; margin-right:-6px; padding:3px 6px; border:0; border-radius:6px; background:transparent; color:inherit; font:inherit; text-align:right;
-        font-variant-numeric:tabular-nums; transition:background .2s, box-shadow .2s}
+        font-variant-numeric:tabular-nums; transition:background var(--m-quick), box-shadow var(--m-quick)}
 .ui-num:hover{background:var(--ui-field)}
 .ui-num:focus{outline:none; margin-right:0; background:var(--ui-bg); color:var(--ui-ink); box-shadow:inset 0 0 0 1.5px var(--ui-focus)}
 .ui-unit{font-size:12px}
@@ -55,16 +74,16 @@
 .ui-slider input::-moz-range-progress{height:4px; border-radius:4px; background:var(--ui-fill)}
 .ui-slider input::-webkit-slider-thumb{-webkit-appearance:none; width:18px; height:18px; margin-top:-7px; border-radius:50%; background:var(--ui-thumb);
   box-shadow:0 0 0 1px var(--ui-ring), 0 0 0 0 var(--ui-halo), 0 1px 3px rgba(0,0,0,.16);
-  transition:transform .42s cubic-bezier(.22,1.2,.36,1), box-shadow .42s var(--ui-ease)}
+  transition:transform var(--m-gentle) var(--e-spatial), box-shadow var(--m-gentle) var(--e-standard)}
 .ui-slider input::-moz-range-thumb{width:18px; height:18px; border:0; border-radius:50%; background:var(--ui-thumb); box-shadow:0 0 0 1px var(--ui-ring), 0 0 0 0 var(--ui-halo), 0 1px 3px rgba(0,0,0,.16);
-  transition:transform .42s cubic-bezier(.22,1.2,.36,1), box-shadow .42s var(--ui-ease)}
+  transition:transform var(--m-gentle) var(--e-spatial), box-shadow var(--m-gentle) var(--e-standard)}
 .ui-slider input:hover::-webkit-slider-thumb{box-shadow:0 0 0 1px var(--ui-ring), 0 0 0 5px var(--ui-halo), 0 1px 3px rgba(0,0,0,.16)}
 .ui-slider input:hover::-moz-range-thumb{box-shadow:0 0 0 1px var(--ui-ring), 0 0 0 5px var(--ui-halo), 0 1px 3px rgba(0,0,0,.16)}
 /* press: the thumb swells a touch and a soft halo opens around it; on release both settle back gently */
 .ui-slider input:active::-webkit-slider-thumb{transform:scale(1.18); box-shadow:0 0 0 1px var(--ui-ring), 0 0 0 9px var(--ui-halo), 0 2px 6px rgba(0,0,0,.18);
-  transition:transform .2s cubic-bezier(.3,1.5,.5,1), box-shadow .2s var(--ui-ease)}
+  transition:transform var(--m-quick) var(--e-spatial), box-shadow var(--m-quick) var(--e-standard)}
 .ui-slider input:active::-moz-range-thumb{transform:scale(1.18); box-shadow:0 0 0 1px var(--ui-ring), 0 0 0 9px var(--ui-halo), 0 2px 6px rgba(0,0,0,.18);
-  transition:transform .2s cubic-bezier(.3,1.5,.5,1), box-shadow .2s var(--ui-ease)}
+  transition:transform var(--m-quick) var(--e-spatial), box-shadow var(--m-quick) var(--e-standard)}
 .ui-slider input:focus{outline:none}
 .ui-slider input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 1px var(--ui-ring), 0 0 0 4px var(--ui-bg), 0 0 0 6px var(--ui-focus)}
 .ui-slider input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 1px var(--ui-ring), 0 0 0 4px var(--ui-bg), 0 0 0 6px var(--ui-focus)}
@@ -77,37 +96,34 @@
 /* ---------- segmented choice: sharp chips, the chosen one filled ---------- */
 .ui-seg{grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
 .ui-seg button{min-height:32px; padding:0 12px; border:0; border-radius:0; background:var(--ui-field); color:var(--ui-text); font:inherit; font-weight:600; font-size:12.5px; cursor:pointer;
-               transition:background .2s, color .2s}
+               transition:background var(--m-quick), color var(--m-quick)}
 .ui-seg button:hover{background:var(--ui-field-hi); color:var(--ui-ink)}
-.ui-seg button:active{transform:scale(.97); transition:transform .12s ease}
-.ui-seg button{transition:background .2s, color .2s, transform .3s var(--ui-ease)}
+.ui-seg button:active{transform:scale(.97); transition:transform var(--m-quick) var(--e-standard)}
+.ui-seg button{transition:background var(--m-quick), color var(--m-quick), transform var(--m-moderate) var(--e-standard)}
 .ui-seg button[aria-pressed=true]{background:var(--ui-on); color:var(--ui-on-text)}
 .ui-seg button:focus-visible{outline:2px solid var(--ui-focus); outline-offset:2px}
 
 /* ---------- swatches: round samples of a material, the chosen one ringed ---------- */
 .ui-swatches{grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:10px; margin-top:8px}
 .ui-sw{position:relative; width:40px; height:40px; padding:0; border:0; border-radius:50% !important; overflow:hidden; background:var(--ui-field); cursor:pointer;
-       box-shadow:inset 0 0 0 1px var(--ui-line); transition:transform .3s var(--ui-ease), box-shadow .25s}
+       box-shadow:inset 0 0 0 1px var(--ui-line); transition:transform var(--m-moderate) var(--e-standard), box-shadow var(--m-moderate)}
 .ui-sw canvas{display:block; width:100%; height:100%}
 .ui-sw:hover{transform:scale(1.06)}
-.ui-sw:active{transform:scale(.96); transition:transform .12s ease}
+.ui-sw:active{transform:scale(.96); transition:transform var(--m-quick) var(--e-standard)}
 .ui-sw[aria-checked=true]{box-shadow:0 0 0 2px var(--ui-bg), 0 0 0 4px var(--ui-on)}
 .ui-sw:focus-visible{outline:2px solid var(--ui-focus); outline-offset:4px}
 @media (pointer:coarse){ .ui-sw{width:48px; height:48px} }
 
 /* ---------- check: an 18 px square that fills ---------- */
 .ui-check{-webkit-appearance:none; appearance:none; width:18px; height:18px; margin:0; border-radius:0; background:transparent; box-shadow:inset 0 0 0 1.5px var(--ui-ring); cursor:pointer;
-          display:grid; place-items:center; transition:background .2s, box-shadow .2s}
+          display:grid; place-items:center; transition:background var(--m-quick), box-shadow var(--m-quick)}
 .ui-check::after{content:""; width:10px; height:6px; margin-top:-2px; border-left:2px solid var(--ui-on-text); border-bottom:2px solid var(--ui-on-text); transform:rotate(-45deg) scale(.6); opacity:0;
-                 transition:transform .2s var(--ui-ease), opacity .2s}
+                 transition:transform var(--m-quick) var(--e-standard), opacity var(--m-quick)}
 .ui-check:checked{background:var(--ui-on); box-shadow:none} .ui-check:checked::after{opacity:1; transform:rotate(-45deg) scale(1)}
 .ui-check:focus-visible{outline:2px solid var(--ui-focus); outline-offset:2px}
 
 /* ---------- colour well: a swatch with its hex ---------- */
-.ui-color{display:inline-flex; align-items:center; gap:8px; color:var(--ui-muted); font-variant-numeric:tabular-nums; font-size:12.5px}
-.ui-color input{-webkit-appearance:none; appearance:none; width:26px; height:26px; padding:0; border:0; background:none; cursor:pointer}
-.ui-color input::-webkit-color-swatch-wrapper{padding:0} .ui-color input::-webkit-color-swatch{border:0; box-shadow:inset 0 0 0 1px var(--ui-line)}
-.ui-color input::-moz-color-swatch{border:0}
+/* (the colour well's styles: at the end, "colour well") */
 
 /* ---------- touch: 44 px targets (Apple HIG, Material 48 dp), a bigger thumb ---------- */
 @media (pointer:coarse){
@@ -123,13 +139,13 @@
   .ui-gh{padding:20px 0 16px}
   .ui-row.scrub .ui-label{cursor:default}
 }
-@media (prefers-reduced-motion:reduce){ .lab-ui *{transition:none !important} }
+@media (prefers-reduced-motion:reduce){ .lab-ui *{transition:none!important} }
 
 /* ---------- the variants pill (LabUI.variants): a white pill, ‹ Name ›, grabbed and swiped; .dark on a dark page ---------- */
-.lab-vars{display:flex; align-items:center; gap:2px; height:46px; padding:0 5px; border-radius:999px; background:#fff; color:#1b1c20;
+.lab-vars{display:flex; align-items:center; gap:2px; height:46px; padding:0 5px; border-radius:var(--r-pill, 999px); background:#fff; color:#1b1c20;
           font:600 13.5px/1 var(--lab-font); touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; will-change:transform}
 .lab-vars.dragging{cursor:grabbing}
-.lab-vars button{display:grid; place-items:center; width:36px; height:36px; padding:0; border:0; border-radius:999px; background:transparent; color:inherit; cursor:pointer}
+.lab-vars button{display:grid; place-items:center; width:36px; height:36px; padding:0; border:0; border-radius:var(--r-pill, 999px); background:transparent; color:inherit; cursor:pointer}
 .lab-vars button:hover{background:rgba(20,20,20,.06)} .lab-vars button svg{width:18px; height:18px}
 .lab-vars button:focus-visible{outline:2px solid rgba(20,20,20,.35); outline-offset:1px}
 .lab-vars .vn{display:inline-block; min-width:76px; padding:0 4px; text-align:center; white-space:nowrap}
@@ -137,7 +153,7 @@
 
 /* ---------- the variants menu (LabUI.variants with items): the pill grown up into a panel, the options in it ---------- */
 .lab-vars{position:relative; z-index:1}
-.lab-vars .lv-name{cursor:pointer; border-radius:999px; padding:9px 10px; margin:0 -6px; transition:background .2s}
+.lab-vars .lv-name{cursor:pointer; border-radius:var(--r-pill, 999px); padding:9px 10px; margin:0 -6px; transition:background var(--m-quick)}
 .lab-vars .lv-name:hover{background:rgba(20,20,20,.06)} .lab-vars.dark .lv-name:hover{background:rgba(255,255,255,.08)}
 .lab-vars .lv-name:focus-visible{outline:2px solid rgba(20,20,20,.35); outline-offset:1px}
 .lv-menu{position:absolute; z-index:0; background:#fff; color:#1b1c20; border-radius:22px; box-shadow:0 18px 40px -18px rgba(20,24,30,.35); font:600 13.5px/1 var(--lab-font, system-ui); overflow:hidden}
@@ -147,7 +163,7 @@
 .lv-opt:hover, .lv-opt:focus-visible{background:rgba(20,20,20,.06); outline:none} .lv-menu.dark .lv-opt:hover, .lv-menu.dark .lv-opt:focus-visible{background:rgba(255,255,255,.08)}
 .lv-opt svg{width:16px; height:16px; opacity:0} .lv-opt[aria-selected=true] svg{opacity:1}
 /* (a light hover on the options: the name drifts a touch to the right, the tick stays) */
-.lv-opt span{transition:transform .32s cubic-bezier(.2,.8,.3,1)}
+.lv-opt span{transition:transform var(--m-moderate) var(--e-standard)}
 .lv-opt:hover span, .lv-opt:focus-visible span{transform:translateX(3px)}
 @media (prefers-reduced-motion: reduce){ .lv-opt span{transition:none} .lv-opt:hover span, .lv-opt:focus-visible span{transform:none} }
 
@@ -158,18 +174,18 @@
 .lab-ui.soft{--ui-field:rgba(20,20,20,.045); --ui-field-hi:rgba(20,20,20,.07); --ui-bar:rgba(20,20,20,.085); --ui-bar-hi:rgba(20,20,20,.12); --ui-line:rgba(20,20,20,.07);
   --ui-spring:cubic-bezier(.3,1.35,.45,1)}
 .lab-ui.soft.dark{--ui-card-line:rgba(255,255,255,.08); --ui-field:rgba(255,255,255,.055); --ui-field-hi:rgba(255,255,255,.085); --ui-bar:rgba(255,255,255,.11); --ui-bar-hi:rgba(255,255,255,.16); --ui-line:rgba(255,255,255,.08)}
-.soft .ui-gh{padding:16px 0 10px; font-size:13px}
+.soft .ui-gh{padding:16px 0 10px; font-size:var(--t-body, 13px)}
 .soft .ui-gi{padding-bottom:12px}
-.soft .ui-row + .ui-row{margin-top:8px}
+.soft .ui-row + .ui-row{margin-top:var(--s-row, 8px)}
 .soft .ui-label{color:var(--ui-ink)}
 
 /* the slider: a bar */
-.soft .ui-row.scrub{position:relative; isolation:isolate; min-height:42px; padding:0 8px 0 14px; border-radius:12px; background:var(--ui-field); overflow:hidden;
-  transition:scale .35s var(--ui-spring), box-shadow .2s}
+.soft .ui-row.scrub{position:relative; isolation:isolate; min-height:42px; padding:0 8px 0 14px; border-radius:var(--r-control, 12px); background:var(--ui-field); overflow:hidden;
+  transition:scale var(--m-moderate) var(--e-spatial), box-shadow var(--m-quick)}
 .soft .ui-row.scrub .ui-slider{position:absolute; inset:0; z-index:0; height:auto; margin:0; grid-area:auto}   /* (auto placement: then the bar is the row's whole box, edge to edge, not its padded grid area) */
-.soft .ui-row.scrub .ui-slider::before{content:""; position:absolute; inset:0 auto 0 0; width:var(--p, 50%); background:var(--ui-bar); transition:width .14s var(--ui-ease), background .2s}
+.soft .ui-row.scrub .ui-slider::before{content:""; position:absolute; inset:0 auto 0 0; width:var(--p, 50%); background:var(--ui-bar); transition:width .14s var(--ui-ease), background var(--m-quick)}
 .soft .ui-row.scrub .ui-slider::after{content:""; position:absolute; top:50%; left:var(--p, 50%); width:2px; height:14px; margin:-7px 0 0 -3px; border-radius:2px; background:var(--ui-ink); opacity:0;
-  transition:left .14s var(--ui-ease), opacity .2s, height .35s var(--ui-spring), margin .35s var(--ui-spring)}   /* the edge: a hairline that shows on hover, grows while dragged */
+  transition:left .14s var(--ui-ease), opacity var(--m-quick), height var(--m-moderate) var(--e-spatial), margin var(--m-moderate) var(--e-spatial)}   /* the edge: a hairline that shows on hover, grows while dragged */
 .soft .ui-row.scrub:hover .ui-slider::before{background:var(--ui-bar-hi)}
 .soft .ui-row.scrub:hover .ui-slider::after{opacity:.22}
 .soft .ui-row.scrub:active{scale:.988}
@@ -186,19 +202,24 @@
 
 /* the choice: a track with a sliding thumb */
 .soft .ui-row:has(> .ui-seg) > span:not(.ui-label){display:none}
-.soft .ui-seg{position:relative; grid-column:auto; flex-wrap:nowrap; gap:0; margin:0; padding:3px; border-radius:999px; background:var(--ui-field)}
-.soft .ui-seg::before{content:""; position:absolute; left:var(--sx, 3px); top:var(--sy, 3px); width:var(--sw, 0); height:var(--sh, 0); border-radius:999px; background:var(--ui-bg);
-  box-shadow:0 0 0 .5px rgba(20,20,20,.08), 0 1px 3px rgba(20,20,20,.1); transition:left .45s var(--ui-spring), top .45s var(--ui-spring), width .45s var(--ui-spring), height .45s var(--ui-spring)}
+.soft .ui-seg{position:relative; grid-column:auto; flex-wrap:nowrap; gap:0; margin:0; padding:3px; border-radius:var(--r-pill, 999px); background:var(--ui-field)}
+.soft .ui-seg::before{content:""; position:absolute; left:var(--sx, 3px); top:var(--sy, 3px); width:var(--sw, 0); height:var(--sh, 0); border-radius:var(--r-pill, 999px); background:var(--ui-bg);
+  box-shadow:0 0 0 .5px rgba(20,20,20,.08), 0 1px 3px rgba(20,20,20,.1); transition:left var(--m-gentle) var(--e-spatial), top var(--m-gentle) var(--e-spatial), width var(--m-gentle) var(--e-spatial), height var(--m-gentle) var(--e-spatial)}
 .soft.dark .ui-seg::before{background:rgba(255,255,255,.14); box-shadow:none}
-.soft .ui-seg button, .soft .ui-seg button[aria-pressed=true], .soft .ui-seg button:hover{position:relative; z-index:1; min-height:30px; padding:0 13px; border-radius:999px; background:transparent; font-weight:500; font-size:12.5px}
+.soft .ui-seg button, .soft .ui-seg button[aria-pressed=true], .soft .ui-seg button:hover{position:relative; z-index:1; min-height:30px; padding:0 13px; border-radius:var(--r-pill, 999px); background:transparent; font-weight:500; font-size:var(--t-small, 12.5px)}
 .soft .ui-seg button{color:var(--ui-muted)} .soft .ui-seg button:hover, .soft .ui-seg button[aria-pressed=true]{color:var(--ui-ink)}
+/* (03.12.2026, Jarek: the board's filter, All / Projects / Sketches: one ink pill that glides to the choice, soft, no spring; the chosen name white) */
+.soft .ui-seg::before{background:var(--ui-on); box-shadow:none; transition:left var(--m-gentle) var(--e-spatial), top var(--m-gentle) var(--e-spatial), width var(--m-gentle) var(--e-spatial), height var(--m-gentle) var(--e-spatial)}   /* (glide) */
+.soft.dark .ui-seg::before{background:var(--ui-on)}
+.soft .ui-seg button{transition:color var(--m-moderate) var(--e-standard), transform var(--m-quick) var(--e-standard)}
+.soft .ui-seg button[aria-pressed=true], .soft .ui-seg button[aria-pressed=true]:hover{color:var(--ui-on-text)}
 .soft .ui-seg button:active{transform:scale(.94)}
-.soft .ui-row.stack .ui-seg{grid-column:1 / -1; flex-wrap:wrap; margin-top:6px; border-radius:16px}
+.soft .ui-row.stack .ui-seg{grid-column:1 / -1; flex-wrap:wrap; margin-top:6px; border-radius:var(--r-box, 16px)}
 
 /* the check: a switch */
-.soft .ui-check{position:relative; display:block; width:38px; height:22px; border-radius:999px; background:var(--ui-track); box-shadow:none; transition:background .25s}
-.soft .ui-check::after{content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; margin:0; border:0; border-radius:999px; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.2);
-  opacity:1; transform:none; transition:left .4s var(--ui-spring), width .25s var(--ui-ease)}
+.soft .ui-check{position:relative; display:block; width:38px; height:22px; border-radius:var(--r-pill, 999px); background:var(--ui-track); box-shadow:none; transition:background var(--m-moderate) var(--e-linear)}
+.soft .ui-check::after{content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; margin:0; border:0; border-radius:var(--r-pill, 999px); background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.2);
+  opacity:1; transform:none; transition:left var(--m-gentle) var(--e-spatial), width var(--m-moderate) var(--e-standard)}   /* (glide) */
 .soft .ui-check:checked{background:var(--ui-on)}
 .soft .ui-check:checked::after{left:18px; transform:none}
 .soft .ui-check:active::after{width:22px} .soft .ui-check:checked:active::after{left:14px}
@@ -207,8 +228,8 @@
 
 /* the actions at the bottom: full pills, stacked, the last one filled */
 .soft .acts{flex-direction:column; gap:8px; border-top:0}
-.soft .acts button{flex:none; height:40px; padding:0 16px; border:0; border-radius:999px; background:transparent; box-shadow:inset 0 0 0 1px var(--ui-track); color:var(--ui-ink);
-  font:600 13px var(--lab-font); cursor:pointer; transition:background .2s, scale .3s var(--ui-spring)}
+.soft .acts button{flex:none; height:40px; padding:0 16px; border:0; border-radius:var(--r-pill, 999px); background:transparent; box-shadow:inset 0 0 0 1px var(--ui-track); color:var(--ui-ink);
+  font:600 13px var(--lab-font); cursor:pointer; transition:background var(--m-quick), scale var(--m-moderate) var(--e-spatial)}
 .soft .acts button:hover{background:var(--ui-field)}
 .soft .acts button:last-child{background:var(--ui-on); color:var(--ui-on-text); box-shadow:none}
 .soft .acts button:last-child:hover{background:var(--ui-on); opacity:.9}
@@ -227,16 +248,16 @@
    the page keeps its own pill and colours, the chosen button's own fill goes. --seg-on: the thumb ---------- */
 .lab-seg{position:relative; isolation:isolate; --seg-on:#1b1c20}
 .dark .lab-seg, .lab-seg.dark{--seg-on:#f2f2f0}
-.lab-seg::before{content:""; position:absolute; z-index:-1; left:var(--sx, 4px); top:var(--sy, 4px); width:var(--sw, 0); height:var(--sh, 0); border-radius:999px; background:var(--seg-on); transition:background .3s}
-.lab-seg.ready::before{transition:left .5s cubic-bezier(.3,1.3,.45,1), width .5s cubic-bezier(.3,1.3,.45,1), background .3s}
+.lab-seg::before{content:""; position:absolute; z-index:-1; left:var(--sx, 4px); top:var(--sy, 4px); width:var(--sw, 0); height:var(--sh, 0); border-radius:var(--r-pill, 999px); background:var(--seg-on); transition:background var(--m-moderate)}
+.lab-seg.ready::before{transition:left var(--m-gentle) var(--e-spatial), width var(--m-gentle) var(--e-spatial), background var(--m-moderate)}
 .lab-seg > button[aria-checked=true], .lab-seg > button[aria-pressed=true]{background:transparent !important}
-.lab-seg > button{transition:color .35s, scale .3s cubic-bezier(.3,1.35,.45,1) !important}
+.lab-seg > button{transition:color var(--m-moderate), scale var(--m-moderate) var(--e-spatial)!important}
 .lab-seg > button:active{scale:.94}
 @media (prefers-reduced-motion:reduce){ .lab-seg.ready::before{transition:none} }
 
 /* ---------- the card (class="lab-ui soft lab-card" on a piece's panel): Customize as a white card beside the stage, a hairline,
    no shadow; the piece keeps its own open / close. On phones a sheet with the same corners ---------- */
-.lab-ui.lab-card{top:16px; right:16px; bottom:16px; left:auto; width:340px; height:auto; max-height:none; padding:0 20px; --ui-pad:20px; border-radius:26px;
+.lab-ui.lab-card{top:16px; right:16px; bottom:16px; left:auto; width:340px; height:auto; max-height:none; padding:0 20px; --ui-pad:20px; border-radius:var(--r-panel, 26px);
   background:var(--ui-bg); border:1px solid var(--ui-card-line, rgba(20,20,20,.08)); box-shadow:none; display:flex; flex-direction:column; overflow:auto; scrollbar-width:none;
   -webkit-backdrop-filter:none; backdrop-filter:none}
 .lab-ui.lab-card::-webkit-scrollbar{width:0}
@@ -246,7 +267,7 @@
 /* ---------- the stage as a box while Customize is open, for pieces drawn on a full-screen canvas: a frame in the page's colour closes
    in around the piece and leaves a rounded box beside the card (<div class="lab-frame"></div> right after the canvas) ---------- */
 .lab-frame{--lab-page:#fff; position:fixed; inset:0; z-index:1; border-radius:0; pointer-events:none; box-shadow:0 0 0 100vmax var(--lab-page);
-  transition:inset .55s cubic-bezier(.3,1.12,.4,1), border-radius .55s cubic-bezier(.3,1.12,.4,1), box-shadow .4s}
+  transition:inset var(--m-gentle) var(--e-spatial), border-radius var(--m-gentle) var(--e-spatial), box-shadow var(--m-gentle)}
 body.dark .lab-frame, .lab-frame.dark{--lab-page:#17181b}
 body.tuning .lab-frame{inset:16px 368px 16px 16px; border-radius:26px}
 @media (max-width:760px){ body.tuning .lab-frame{inset:8px 8px calc(56vh + 16px) 8px; border-radius:22px} }
@@ -260,3 +281,260 @@ body.tuning .lab-frame{inset:16px 368px 16px 16px; border-radius:26px}
   body .hint{white-space:normal; max-width:calc(100vw - 40px); text-align:center}   /* (a long hint wraps instead of running off) */
   body .hints{display:none}   /* (mouse and keyboard hints mean nothing to a finger) */
 }
+
+/* ---------- 2026-12-03: select, tabs, actions, auto values, notes, readouts (the physics sketch's panel and the lab board's popup) ---------- */
+
+/* select: the chosen name in a field with a chevron; a short list opens under it (or above, with no room under) */
+.ui-selrow{position:relative}
+.ui-select{display:inline-flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; max-width:100%; min-height:32px; padding:0 8px 0 12px; border:0; border-radius:0;
+  background:var(--ui-field); color:var(--ui-ink); font:inherit; font-weight:500; cursor:pointer; transition:background var(--m-quick)}
+.ui-select span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ui-select svg{flex:none; width:16px; height:16px; color:var(--ui-muted); transition:transform var(--m-moderate) var(--e-standard)}
+.ui-select:hover{background:var(--ui-field-hi)}
+.ui-select:focus-visible{outline:2px solid var(--ui-focus); outline-offset:2px}
+.ui-selrow.open .ui-select svg{transform:rotate(180deg)}
+.ui-menu{position:absolute; right:0; top:calc(100% + 4px); z-index:20; min-width:200px; max-width:100%; max-height:280px; overflow:auto; padding:4px; background:var(--ui-bg);
+  box-shadow:0 0 0 1px var(--ui-line), 0 16px 36px -16px rgba(20,24,30,.38); scrollbar-width:none; animation:ui-menu var(--m-moderate) var(--e-enter)}   /* (pop) */
+.ui-menu::-webkit-scrollbar{display:none}
+.ui-menu.up{top:auto; bottom:calc(100% + 4px)}
+.ui-grp:not(.closed) .ui-gi:has(.ui-selrow.open){overflow:visible}   /* an open list is not cut by its group (the group clips only to fold) */
+@keyframes ui-menu{from{opacity:0; translate:0 -4px}}
+.ui-opt{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:34px; padding:0 10px; border:0; background:transparent; color:var(--ui-ink); font:inherit; text-align:left; cursor:pointer}
+.ui-opt:focus-visible{outline:none}
+.ui-menu .ui-opt{position:relative; z-index:1}
+/* the hover mark: one ground that glides from item to item (glide: moderate, standard), fades in and out (Jarek 03.12) */
+.ui-hl{position:absolute; left:0; top:0; z-index:0; background:var(--ui-field); opacity:0; pointer-events:none;
+  transition:transform var(--m-moderate) var(--e-standard), height var(--m-moderate) var(--e-standard), opacity var(--m-quick) var(--e-linear)}
+.ui-hl.on{opacity:1}
+.soft .ui-hl{border-radius:var(--r-item, 10px)}
+@media (prefers-reduced-motion:reduce){ .ui-hl{transition:opacity var(--m-quick) linear} }
+.ui-opt svg{flex:none; width:15px; height:15px; opacity:0}
+.ui-opt[aria-selected=true] svg{opacity:1}
+
+/* tabs: a segmented choice across the full width, no label; an option can be off (Setup B until Compare) */
+.ui-row.ui-tabs{grid-template-columns:1fr}
+.ui-row.ui-tabs > .ui-label, .ui-row.ui-tabs > span:not(.ui-label){display:none}
+.ui-row.ui-tabs .ui-seg{grid-column:1 / -1; margin:0}
+.ui-row.ui-tabs .ui-seg button{flex:1}
+.ui-seg button:disabled{opacity:.35; pointer-events:none}
+
+/* actions: buttons in a row; primary filled, quiet as plain text */
+.ui-acts{display:flex; flex-wrap:wrap; gap:var(--s-row, 8px); padding:6px 0}
+.ui-btn{flex:1 1 0; min-width:fit-content; min-height:34px; padding:0 14px; border:0; border-radius:0; background:var(--ui-field); color:var(--ui-ink); font:inherit; font-weight:600; cursor:pointer;
+  transition:background var(--m-quick), color var(--m-quick), scale var(--m-moderate) var(--e-spatial)}
+.ui-btn:hover{background:var(--ui-field-hi)}
+.ui-btn.primary{background:var(--ui-on); color:var(--ui-on-text)}
+.ui-btn.primary:hover{opacity:.9}
+.ui-btn.quiet{flex:0 0 auto; background:transparent; color:var(--ui-muted)}
+.ui-btn.quiet:hover{color:var(--ui-ink); background:var(--ui-field)}
+.ui-btn:active{scale:.97}
+.ui-btn:focus-visible{outline:2px solid var(--ui-focus); outline-offset:2px}
+.ui-btn:disabled{opacity:.4; pointer-events:none}
+
+/* auto: a value that follows something else (the materials); moved by hand it gets a dot by its name and an Auto chip to go back */
+.ui-auto{display:none; height:20px; padding:0 8px; margin-right:2px; border:0; border-radius:var(--r-pill, 999px); background:var(--ui-field-hi); color:var(--ui-ink); font:600 11px/20px var(--lab-font); cursor:pointer}
+.ui-auto:hover{background:var(--ui-ink); color:var(--ui-bg)}
+.ui-auto:focus-visible{outline:2px solid var(--ui-focus); outline-offset:1px}
+.ui-row.override .ui-auto{display:inline-block}
+.ui-row.can-reset:not(.at-def) .ui-reset{display:inline-block}   /* slider({ reset:true }): the way back to the default shows once the value has left it */
+.ui-row.override .ui-label::after{content:""; display:inline-block; width:5px; height:5px; margin:0 0 2px 7px; border-radius:50%; background:currentColor; vertical-align:middle}
+
+/* a note under the controls; bold for the numbers that matter */
+.ui-note{margin:6px 0 2px; color:var(--ui-muted); font-size:12px; line-height:1.5}
+.ui-note b{color:var(--ui-text); font-weight:600}
+
+/* readouts: small measured numbers */
+.ui-reads{display:grid; grid-template-columns:repeat(auto-fit, minmax(72px, 1fr)); gap:6px; padding:4px 0}
+.ui-read{min-width:0; padding:8px 10px; background:var(--ui-field)}
+.ui-read span{display:block; color:var(--ui-muted); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ui-read b{display:block; margin-top:3px; font-weight:600; font-size:14px; font-variant-numeric:tabular-nums}
+.ui-read small{color:var(--ui-muted); font-size:11px; font-weight:500}
+
+/* soft: the same, rounded and quiet */
+.soft .ui-select{min-height:34px; padding:0 8px 0 14px; border-radius:var(--r-pill, 999px)}
+.soft .ui-menu{padding:6px; border-radius:var(--r-box, 16px)}
+.soft .ui-opt{border-radius:var(--r-item, 10px)}
+.soft .ui-acts{gap:8px}
+.soft .ui-btn{min-height:38px; border-radius:var(--r-pill, 999px); background:transparent; box-shadow:inset 0 0 0 1px var(--ui-track)}
+.soft .ui-btn:hover{background:var(--ui-field)}
+.soft .ui-btn.primary{background:var(--ui-on); box-shadow:none}
+.soft .ui-btn.quiet{box-shadow:none}
+.soft .ui-row.ui-tabs .ui-seg button{min-height:32px}
+.soft .ui-read{border-radius:var(--r-control, 12px)}
+.soft .ui-row.scrub .ui-auto{position:relative; z-index:2}
+
+@media (pointer:coarse){ .ui-select{min-height:40px} .ui-opt{min-height:44px} .ui-btn{min-height:44px} .ui-auto{height:26px; line-height:26px} }
+
+/* ---------- compact (class "compact" beside "soft"): the same controls, denser and quieter (Jarek, 03.12.2026: "less invasive,
+   more condensed"). Lower rows, thinner slider bars, choices as plain text with a chevron (the pill shows only on hover and while
+   open). Used in the board popup's left column (LabHost) and in Physics sketch. On touch the targets stay at least 36-40 px. ---------- */
+.soft.compact .ui-gh{padding:12px 0 6px; font-size:12.5px}
+.soft.compact .ui-gi{padding-bottom:8px}
+.soft.compact .ui-row{min-height:28px; padding:1px 0}
+.soft.compact .ui-row + .ui-row{margin-top:4px}
+.soft.compact .ui-label{font-size:12.5px}
+.soft.compact .ui-row.scrub{min-height:30px; padding:0 6px 0 12px; border-radius:9px; font-size:12.5px}
+.soft.compact .ui-row.scrub .ui-slider::after{height:10px; margin-top:-5px}
+.soft.compact .ui-row.scrub:active .ui-slider::after{height:16px; margin-top:-8px}
+.soft.compact .ui-row.scrub .ui-def{bottom:3px}
+.soft.compact .ui-select{min-height:28px; padding:0 4px 0 8px; background:transparent; font-size:12.5px}
+.soft.compact .ui-select:hover, .soft.compact .ui-selrow.open .ui-select{background:var(--ui-field)}
+.soft.compact .ui-seg{padding:2px}
+.soft.compact .ui-seg button, .soft.compact .ui-seg button[aria-pressed=true], .soft.compact .ui-seg button:hover{min-height:26px; padding:0 11px; font-size:12px}
+.soft.compact .ui-row.ui-tabs .ui-seg button{min-height:28px}
+.soft.compact .ui-check{width:32px; height:18px}
+.soft.compact .ui-check::after{width:14px; height:14px}
+.soft.compact .ui-check:checked::after{left:16px}
+.soft.compact .ui-check:active::after{width:17px} .soft.compact .ui-check:checked:active::after{left:13px}
+.soft.compact .ui-acts{gap:6px; padding:4px 0}
+.soft.compact .ui-btn{min-height:30px; padding:0 12px; font-size:12.5px}
+.soft.compact .ui-note{font-size:11.5px; margin-top:4px}
+.soft.compact .ui-reads{gap:4px}
+.soft.compact .ui-read{padding:6px 8px; border-radius:9px}
+.soft.compact .ui-read b{font-size:13px; margin-top:2px}
+@media (pointer:coarse){ .soft.compact .ui-row.scrub{min-height:40px} .soft.compact .ui-select{min-height:36px} .soft.compact .ui-btn{min-height:40px}
+  .soft.compact .ui-seg button{min-height:34px} .soft.compact .ui-check{width:40px; height:24px} .soft.compact .ui-check::after{width:20px; height:20px} .soft.compact .ui-check:checked::after{left:18px} }
+
+
+/* ---------- text (03.12.2026): a short text or number typed in; the field fills the row beside its label ---------- */
+.ui-row.ui-textrow{grid-template-columns:auto minmax(0, 1fr)}
+.ui-text{justify-self:end; width:100%; max-width:220px; min-height:32px; padding:0 12px; border:0; border-radius:0; background:var(--ui-field); color:var(--ui-ink); font:inherit; font-variant-numeric:tabular-nums; transition:background var(--m-quick), box-shadow var(--m-quick)}
+.ui-text:hover{background:var(--ui-field-hi)}
+.ui-text:focus{outline:none; background:var(--ui-bg); box-shadow:inset 0 0 0 1.5px var(--ui-focus)}
+.ui-text::placeholder{color:var(--ui-muted)}
+.soft .ui-text{min-height:34px; padding:0 14px; border-radius:var(--r-pill, 999px)}
+@media (pointer:coarse){ .ui-text{min-height:40px} }
+
+/* ---------- icon button (03.12.2026): a round button with one icon (close, back, the arrows, full screen, open). Sizes sm 28 / md 36 / lg 40 px
+   (44 on touch); variants soft (a field), surface (white with an outline: on tiles and pictures), solid (ink: the main one), plain (no ground).
+   Works inside a .lab-ui panel (its tokens) and on any page (the fallbacks) ---------- */
+.ui-ibtn{display:inline-grid; place-items:center; flex:none; width:36px; height:36px; padding:0; border:0; border-radius:var(--r-pill, 999px); background:var(--ui-field, rgba(20,20,20,.05)); color:var(--ui-ink, #1b1c20);
+  cursor:pointer; text-decoration:none; transition:background var(--m-quick), color var(--m-quick), box-shadow var(--m-quick), opacity var(--m-quick), scale var(--m-moderate) var(--e-spatial)}
+.ui-ibtn svg{width:16px; height:16px}
+.ui-ibtn.sm{width:28px; height:28px} .ui-ibtn.sm svg{width:14px; height:14px}
+.ui-ibtn.lg{width:40px; height:40px} .ui-ibtn.lg svg{width:18px; height:18px}
+.ui-ibtn:hover{background:var(--ui-field-hi, rgba(20,20,20,.09))}
+.ui-ibtn:active{scale:.94}
+.ui-ibtn:focus-visible{outline:2px solid var(--ui-focus, rgba(20,20,20,.38)); outline-offset:2px}
+.ui-ibtn.surface{background:var(--ui-bg, #fff); box-shadow:inset 0 0 0 1px var(--ui-track, rgba(20,20,20,.12))}
+.ui-ibtn.surface:hover{background:var(--ui-bg, #fff); box-shadow:inset 0 0 0 1px var(--ui-ring, rgba(20,20,20,.26))}
+.ui-ibtn.solid{background:var(--ui-on, #1b1c20); color:var(--ui-on-text, #fff)}
+.ui-ibtn.solid:hover{background:var(--ui-on, #1b1c20); opacity:.88}
+.ui-ibtn.plain{background:transparent}
+.ui-ibtn.plain:hover{background:var(--ui-field, rgba(20,20,20,.05))}
+.ui-ibtn:disabled, .ui-ibtn.disabled{opacity:.4; pointer-events:none}
+@media (pointer:coarse){ .ui-ibtn, .ui-ibtn.sm, .ui-ibtn.lg{width:44px; height:44px} }
+
+/* a choice's pill stands in place when it first shows; it glides only from then on */
+.soft .ui-seg:not(.ready)::before{transition:none}
+
+/* an open group clips 6 px wider than its box: rings and halos at its edge (the chosen swatch) stay whole; nothing moves.
+   A folded group keeps the tight clip, so nothing of its rows peeks out (Jarek 03.12) */
+.ui-grp:not(.closed) .ui-gi{overflow:clip; overflow-clip-margin:6px}
+
+/* ---------- tooltip and info (03.12.2026): LabUI.tip / LabUI.info. Quiet on purpose (Jarek: "very subtle, not invasive"):
+   a small card in the panel's own colours with a hairline and a soft shadow, 12.5 px text, no arrow; it fades in and rises 4 px.
+   The (i) is 14 px and faint; it darkens on hover or focus ---------- */
+.ui-tip{position:fixed; z-index:1000; left:0; top:0; max-width:248px; padding:8px 11px; border-radius:12px; background:#fff; color:rgba(20,20,20,.78);
+  box-shadow:0 0 0 1px rgba(20,20,20,.07), 0 10px 28px -12px rgba(20,20,20,.28); font:500 12.5px/1.45 var(--lab-font); -webkit-font-smoothing:antialiased;
+  pointer-events:none; opacity:0; translate:0 4px; transition:opacity var(--m-quick) var(--e-linear), translate var(--m-moderate) var(--e-enter)}   /* (rise) */
+.ui-tip.below{translate:0 -4px}
+.ui-tip.on{opacity:1; translate:0 0}
+.ui-tip.dark{background:#232428; color:rgba(255,255,255,.82); box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 10px 28px -12px rgba(0,0,0,.6)}
+@media (prefers-reduced-motion:reduce){ .ui-tip{translate:none; transition:opacity var(--m-quick) var(--e-linear)} }
+.ui-info{display:inline-grid; place-items:center; width:18px; height:18px; margin:-2px 0 -2px 3px; padding:0; border:0; border-radius:var(--r-pill, 999px); background:transparent;
+  color:var(--ui-muted, rgba(20,20,20,.5)); opacity:.55; vertical-align:-3px; cursor:help; transition:opacity var(--m-quick), color var(--m-quick)}
+.ui-info svg{width:14px; height:14px}
+.ui-info:hover, .ui-info:focus-visible{opacity:1; color:var(--ui-ink, #1b1c20)}
+.ui-info:focus-visible{outline:2px solid var(--ui-focus, rgba(20,20,20,.38)); outline-offset:1px}
+
+/* ---------- colour well (03.12.2026, after Figma's picker, in the kit's look): the row is a field with a round sample and the hex;
+   the sample unfolds the picker under the row: a plane, a hue bar (and opacity), an eyedropper, Hex / RGB / HSL, presets ---------- */
+.lab-ui{--ui-checker:repeating-conic-gradient(#dcdcdc 0 25%, #fff 0 50%) 0 0 / 8px 8px}
+.ui-crow{row-gap:0}
+.ui-cfield{justify-self:end; display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 12px 0 5px; border-radius:8px; background:var(--ui-field); transition:background var(--m-quick), box-shadow var(--m-quick)}
+.soft .ui-cfield{height:34px; padding:0 14px 0 6px; border-radius:var(--r-pill, 999px)}
+.ui-cfield:hover{background:var(--ui-field-hi)}
+.ui-cfield:focus-within{background:var(--ui-bg); box-shadow:inset 0 0 0 1.5px var(--ui-focus)}
+.ui-cswatch{position:relative; flex:none; width:22px; height:22px; padding:0; border:0; border-radius:var(--r-pill, 999px); background:var(--ui-checker); cursor:pointer}
+.ui-cswatch::after{content:""; position:absolute; inset:0; border-radius:inherit; background:var(--c); box-shadow:inset 0 0 0 1px rgba(20,20,20,.12)}
+.ui-cswatch:focus-visible{outline:2px solid var(--ui-focus); outline-offset:2px}
+.ui-crow.open .ui-cfield{background:var(--ui-bg); box-shadow:inset 0 0 0 1.5px var(--ui-focus)}   /* (open: the whole field is marked, as while typing) */
+.ui-chex, .ui-calpha{min-width:0; padding:0; border:0; background:transparent; color:var(--ui-ink); font:inherit; font-variant-numeric:tabular-nums; letter-spacing:.02em; outline:none}
+.ui-chex{width:62px; text-transform:uppercase}
+.ui-calpha{width:38px; text-align:right; color:var(--ui-muted)}
+.ui-cp{display:flex; flex-direction:column; gap:12px}
+.ui-cp.inline{grid-column:1 / -1; padding:12px 0 6px}
+.ui-cpop{position:fixed; z-index:1000; left:0; top:0; width:256px; padding:12px; border-radius:14px; box-shadow:0 0 0 1px var(--ui-line), 0 18px 44px -14px rgba(20,24,30,.32)}
+.ui-cpop.soft{border-radius:var(--r-card, 20px)}
+.ui-cpop.dark{background:#1f2023; box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 18px 44px -14px rgba(0,0,0,.7)}
+.ui-cpop[hidden]{display:none}
+.ui-cp-sv{position:relative; height:164px; border-radius:12px; cursor:crosshair; touch-action:none;
+  background:linear-gradient(to top, #000, rgba(0,0,0,0)), linear-gradient(to right, #fff, var(--hue)); box-shadow:inset 0 0 0 1px rgba(20,20,20,.06)}
+.soft .ui-cp-sv{border-radius:var(--r-box, 16px)}
+.ui-cp-thumb{position:absolute; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:var(--r-pill, 999px); background:var(--solid);
+  box-shadow:0 0 0 2.5px #fff, 0 1px 6px 1px rgba(0,0,0,.28); outline:none; transition:scale var(--m-quick) var(--e-spatial)}
+.ui-cp-thumb:focus-visible{box-shadow:0 0 0 2.5px #fff, 0 0 0 5px var(--ui-focus)}
+.drag > .ui-cp-thumb{scale:1.15} .ui-cp-thumb{transition:scale var(--m-quick) var(--e-spatial)}
+.ui-cp-bars{display:flex; align-items:center; gap:10px}
+.ui-cp-bars .ui-ibtn{color:var(--ui-muted)} .ui-cp-bars .ui-ibtn:hover{color:var(--ui-ink)}
+.ui-cp-col{flex:1; display:flex; flex-direction:column; gap:12px; min-width:0}
+.ui-cp-bar{position:relative; height:12px; border-radius:var(--r-pill, 999px); cursor:pointer; touch-action:none; box-shadow:inset 0 0 0 1px rgba(20,20,20,.06)}
+.ui-cp-bar .ui-cp-thumb{top:50%; left:calc(8px + var(--p, 0) * (100% - 16px))}
+.ui-cp-hue{background:linear-gradient(to right, #f00, #ff0 16.66%, #0f0 33.33%, #0ff 50%, #00f 66.66%, #f0f 83.33%, #f00)}
+.ui-cp-hue .ui-cp-thumb{background:var(--hue)}
+.ui-cp-alpha{background:linear-gradient(to right, rgba(0,0,0,0), var(--solid)), var(--ui-checker)}
+.ui-cp-alpha .ui-cp-thumb{background:linear-gradient(var(--c), var(--c)), var(--ui-checker)}
+.ui-cp .ui-row.ui-cp-fmt{margin:0}
+.ui-cp-vals{display:flex; gap:6px}
+.ui-cp-f{flex:1 1 0; display:flex; align-items:center; gap:6px; min-width:0; height:32px; padding:0 12px; border-radius:8px; background:var(--ui-field); cursor:text; transition:background var(--m-quick), box-shadow var(--m-quick)}
+.soft .ui-cp-f{height:34px; border-radius:var(--r-pill, 999px)}
+.ui-cp-f.wide{flex:1 1 100%}
+.ui-cp-f span{flex:none; color:var(--ui-muted); font-size:11.5px}
+.ui-cp-f input{flex:1; width:100%; min-width:0; padding:0; border:0; background:transparent; color:var(--ui-ink); font:inherit; font-variant-numeric:tabular-nums; text-transform:uppercase; outline:none}
+.ui-cp-f:hover{background:var(--ui-field-hi)}
+.ui-cp-f:focus-within{background:var(--ui-bg); box-shadow:inset 0 0 0 1.5px var(--ui-focus)}
+.ui-cp-presets{display:flex; flex-wrap:wrap; gap:8px; padding-top:2px}
+.ui-cp-presets button{width:20px; height:20px; padding:0; border:0; border-radius:var(--r-pill, 999px); background:var(--c); box-shadow:inset 0 0 0 1px rgba(20,20,20,.12); cursor:pointer; transition:scale var(--m-quick) var(--e-spatial)}
+.ui-cp-presets button:hover{scale:1.12}
+.ui-cp-presets button:focus-visible{outline:2px solid var(--ui-focus); outline-offset:2px}
+.lab-ui.dark .ui-cp-sv, .lab-ui.dark .ui-cp-bar{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.lab-ui.dark .ui-cswatch::after, .lab-ui.dark .ui-cp-presets button{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+@media (pointer:coarse){ .ui-cp-bar{height:16px} .ui-cp-thumb{width:22px; height:22px; margin:-11px 0 0 -11px} .ui-cp-bar .ui-cp-thumb{left:calc(11px + var(--p, 0) * (100% - 22px))} }
+
+/* ---------- optical centring (03.12.2026, Jarek: the text sat high in its field): one-line text is trimmed to its cap height and baseline,
+   so it sits in the middle of its field, pill or row, whatever the font's own spacing (Geist sits about 1.5 px high otherwise) ---------- */
+.lab-ui .ui-label, .lab-ui .ui-text, .lab-ui .ui-seg button, .lab-ui .ui-btn, .lab-ui .ui-select span, .lab-ui .ui-opt span, .lab-ui .ui-gh span,
+.ui-chex, .ui-calpha, .ui-cp-f input, .ui-cp-f span{text-box:trim-both cap alphabetic}
+
+/* a Choice under its label spreads its options across the whole track (Jarek 03.12: the ground is full width, so are the options) */
+.soft .ui-row.stack .ui-seg button{flex:1 1 0; min-width:fit-content}
+
+/* ---------- Choice on a page (03.12.2026: the board's filter, sections and view switch are the kit's Choice): a count after the name, an icon
+   instead of the name, bare (no label row), no ground (the ink pill alone), large (34 px, body text) ---------- */
+.ui-seg button .ui-count{margin-left:6px; color:var(--ui-muted); font-size:.92em; font-weight:500; transition:color var(--m-moderate) var(--e-standard)}
+.soft .ui-seg button[aria-pressed=true] .ui-count{color:color-mix(in srgb, var(--ui-on-text) 62%, transparent)}
+.ui-seg button.ico{display:inline-grid; place-items:center} .ui-seg button.ico svg{width:16px; height:16px}
+.soft .ui-seg button.ico{padding:0 11px}
+.ui-row.bare{display:flex; min-height:0; padding:0; background:transparent}
+.soft .ui-seg.noground{padding:0; background:transparent; gap:6px}
+.soft .ui-seg.lg button{min-height:34px; padding:0 16px; font-size:var(--t-body, 13px)}
+.soft .ui-seg.lg button.ico{padding:0 12px}
+
+/* ---------- page chrome (03.12.2026): Back, Customize, the panel's close and Light / Dark, the same in every piece.
+   The piece places them (position, its own open / close morph); the look lives here. .dark on a dark page ---------- */
+.lab-back, .lab-tune{border:0; border-radius:var(--r-pill, 999px); background:#fff; color:#1b1c20; text-decoration:none; cursor:pointer}
+.lab-back{display:grid; place-items:center; width:46px; height:46px; padding:0}
+.lab-back:hover{translate:-2px 0} .lab-back svg{width:20px; height:20px}
+.lab-tune{display:flex; align-items:center; gap:9px; height:46px; padding:0 20px 0 16px; font:600 14px var(--lab-font)}
+.lab-tune:hover{transform:translateY(-1px)} .lab-tune svg{width:19px; height:19px}
+.lab-close{flex:none; display:grid; place-items:center; width:32px; height:32px; margin:-4px -6px 0 0; padding:0; border:0; border-radius:var(--r-pill, 999px); background:transparent; color:var(--ui-ink, #1b1c20); cursor:pointer}
+.lab-close:hover{background:var(--ui-field, rgba(20,20,20,.06))} .lab-close svg{width:18px; height:18px}
+.lab-mode{display:flex; gap:2px; padding:4px; border-radius:var(--r-pill, 999px); background:#fff; font:600 13px var(--lab-font)}
+.lab-mode button{height:38px; padding:0 16px; border:0; border-radius:var(--r-pill, 999px); background:transparent; color:rgba(20,20,20,.55); font:inherit; cursor:pointer}
+.lab-mode button:hover{color:#1b1c20} .lab-mode button[aria-checked=true]{background:#1b1c20; color:#fff}
+.lab-back.dark, .lab-tune.dark, .lab-mode.dark{background:#1c1c1f; color:#f2f2f0}
+.lab-mode.dark button{color:rgba(255,255,255,.5)} .lab-mode.dark button:hover{color:#fff} .lab-mode.dark button[aria-checked=true]{color:#1b1c20}
+.lab-back:focus-visible, .lab-tune:focus-visible, .lab-close:focus-visible, .lab-mode button:focus-visible{outline:2px solid rgba(20,20,20,.35); outline-offset:2px}
+.lab-back.dark:focus-visible, .lab-tune.dark:focus-visible, .lab-mode.dark button:focus-visible{outline-color:rgba(255,255,255,.5)}
+.lab-back, .lab-tune, .lab-close, .lab-mode button{transition:translate var(--m-quick) var(--e-standard), transform var(--m-quick) var(--e-standard), background var(--m-quick), color var(--m-quick), opacity var(--m-moderate) var(--e-linear)}
