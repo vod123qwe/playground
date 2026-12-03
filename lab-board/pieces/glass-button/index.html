@@ -130,12 +130,7 @@
   .chip:focus-visible{outline:2px solid rgba(20,20,20,.4); outline-offset:2px}
 
   /* ---------- tuning panel ---------- */
-  .tune{
-    position:fixed; top:12px; right:12px; z-index:6; display:flex; align-items:center; gap:7px; height:32px; padding:0 13px 0 11px;
-    border:0; border-radius:999px; font:inherit; font-size:12px; font-weight:500; color:var(--ink); cursor:pointer;
-    background:rgba(255,255,255,.5); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 6px 16px -8px rgba(20,24,30,.4);
-  }
+  .tune { position: fixed; top: 12px; right: 12px; z-index: 6; font-size: 12px; font-weight: 500; color: var(--ink); background: rgba(255,255,255,.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 6px 16px -8px rgba(20,24,30,.4); }
   .tune:hover{background:rgba(255,255,255,.7)}
   .tune:focus-visible{outline:2px solid rgba(20,20,20,.4); outline-offset:2px}
   .tune svg{width:15px; height:15px}
@@ -254,9 +249,8 @@
                box-shadow:none; transition:transform .2s var(--ease)}
   .meta a.back:hover{transform:translateX(-2px)} .meta a.back svg{width:20px; height:20px}
   .meta a.back:focus-visible{outline:2px solid rgba(20,20,20,.4); outline-offset:3px}
-  .tune{top:16px; right:16px; height:46px; gap:9px; padding:0 20px 0 16px; border-radius:999px; font-size:14px; font-weight:600;
-        color:#1b1c20; background:#fff; -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none}
-  .tune:hover{background:#fff; transform:translateY(-1px)} .tune svg{width:19px; height:19px}
+  .tune { top: 16px; right: 16px; font-size: 14px; font-weight: 600; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .tune:hover{background:#fff; transform:translateY(-1px)}
   .chip{padding:13px 22px; border-radius:999px; font-size:13.5px; font-weight:600; color:#1b1c20; background:#fff;
         -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none; bottom:20px}
   .chip.reset{color:#1b1c20} .chip.reset:hover{background:#fff; transform:translateX(-50%) translateY(-1px)}
@@ -364,7 +358,7 @@
     body.tuning .stage{bottom:62vh}
   }
 </style>
-<link rel="stylesheet" href="../../shared/lab-ui.css?v=21">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=39">
 <style>.ui-value .pre{margin-right:6px; color:var(--ui-muted); font-size:12px} .ui-value .pre:empty{display:none} .panel .gh{font-weight:600}
   /* ---------- the panel: the lab's card (lab-ui soft lab-card, shared); the stage closes into a box (.lab-frame) ---------- */
   :root{--morph:.55s cubic-bezier(.3,1.12,.4,1)}
@@ -396,13 +390,13 @@
     body.tuning .bl{left:30px; bottom:34px} body.tuning .tr{top:30px; right:382px}
   }
   @media (max-width:760px){ body.tuning .stage{inset:8px 8px calc(56vh + 16px) 8px} }</style>
-<script src="../../shared/lab-ui.js?v=20"></script>
+<script src="../../shared/lab-ui.js?v=38"></script>
 </head>
 <body class="booting">
 <div class="lab-frame" aria-hidden="true"></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="boot" role="status" aria-live="polite"><div><div class="ring" aria-hidden="true"></div><p>Polishing the glass…</p></div></div>
-<div class="meta top"><a class="back" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a></div>
+<div class="meta top"><a class="back lab-back" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a></div>
 <main class="stage" id="stage">
   <div class="anchor" id="anchor">
     <button class="btn" id="btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menu">
@@ -438,7 +432,7 @@
       <li role="option" data-c="segmented" aria-selected="false" tabindex="-1">Segmented<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></li>
     </ul>
   </div>
-<button class="tune" id="tune" type="button" aria-expanded="false" aria-controls="panel">
+<button class="tune lab-tune" id="tune" type="button" aria-expanded="false" aria-controls="panel">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Customize</span>
 </button>
 </div>

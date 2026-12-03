@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist:wght@500;600&family=Instrument+Sans:wght@500;600&family=Albert+Sans:wght@500;600&family=Public+Sans:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../shared/lab-ui.css?v=21">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=39">
 <style>
   /* A like button, the reward in a heart: pressed, the heart dips a touch under the finger; let go, colour pours into it from below
      with a wave; full, it comes back with a small, soft bounce (always in proportion, never stretched) while a ring and a spray of dots burst round it and a few small hearts
@@ -46,16 +46,15 @@
   canvas.fx { position: absolute; pointer-events: none; z-index: 3; }
 
   /* ---------- the page's chrome (as the other lab pieces: a round back button, a white Customize pill, a variant pill) ---------- */
-  .back { position: fixed; top: 16px; left: 16px; z-index: 6; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px; background: #fff; color: #1b1c20; transition: top var(--morph), left var(--morph), translate .2s var(--ease); }
-  .back:hover { translate: -2px 0; } .back svg { width: 20px; height: 20px; }
-  .tune { position: fixed; top: 16px; right: 16px; z-index: 6; display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 20px 0 16px; border: 0; border-radius: 999px; background: #fff; color: #1b1c20;
-    font: 600 14px var(--font); cursor: pointer; transition: transform .2s var(--ease), opacity .2s; }
-  .tune:hover { transform: translateY(-1px); } .tune svg { width: 19px; height: 19px; }
+  .back { position: fixed; top: 16px; left: 16px; z-index: 6; transition: top var(--morph), left var(--morph), translate .2s var(--ease); }
+
+  .tune { position: fixed; top: 16px; right: 16px; z-index: 6; }
+
   body.tuning .tune { opacity: 0; pointer-events: none; }
   .dock { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 4; transform: translateX(-50%); transition: left var(--morph), bottom var(--morph); }   /* (the pill itself: shared/lab-ui.css .lab-vars) */
-  .mode { position: fixed; top: 16px; left: 50%; z-index: 6; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #fff; font: 600 13px var(--font); transition: left var(--morph), top var(--morph); }
-  .mode button { height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: rgba(20,20,20,.55); font: inherit; cursor: pointer; transition: background .25s, color .25s; }
-  .mode button:hover { color: #1b1c20; } .mode button[aria-checked=true] { background: #1b1c20; color: #fff; }
+  .mode { position: fixed; top: 16px; left: 50%; z-index: 6; transform: translateX(-50%); transition: left var(--morph), top var(--morph); }
+
+
   @media (min-width: 761px) { body.tuning .mode, body.tuning .hint { left: calc(50% - 176px); } }
   body.tuning .back, body.tuning .mode { top: 30px; } body.tuning .back { left: 30px; }
   body.dark { --ink: #f2f2f0; }
@@ -75,7 +74,7 @@
   .panel::-webkit-scrollbar { width: 0; }
   .ph { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 -20px; padding: 22px 20px 12px; background: var(--ui-bg); }
   .ph h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; } .ph p { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ui-muted); }
-  .pc { flex: none; width: 32px; height: 32px; margin: -4px -6px 0 0; display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent; color: var(--ui-ink); cursor: pointer; transition: background .2s; } .pc:hover { background: var(--ui-field); } .pc svg { width: 18px; height: 18px; }
+
   .presets { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 6px; }
   .presets button { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ui-field); font: 500 12.5px var(--font); cursor: pointer; color: var(--ui-ink); transition: background .2s, color .2s, scale .3s var(--ui-spring); }
   .lab-ui { font-family: var(--font); }   /* (the panel in the lab's typeface) */
@@ -91,8 +90,8 @@
 </style>
 </head>
 <body>
-<a class="back" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
-<button class="tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
+<a class="back lab-back" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+<button class="tune lab-tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
 <main class="stage" id="stage">
   <div class="anchor" id="anchor">
     <button class="like" id="like" type="button" aria-pressed="false">
@@ -108,7 +107,7 @@
   </div>
   <p class="hint" id="hint">Tap the heart</p>
 </main>
-<div class="mode lab-seg" id="mode" role="radiogroup" aria-label="Light or dark"><button type="button" role="radio" data-m="light">Light</button><button type="button" role="radio" data-m="dark">Dark</button></div>
+<div class="mode lab-seg lab-mode" id="mode" role="radiogroup" aria-label="Light or dark"><button type="button" role="radio" data-m="light">Light</button><button type="button" role="radio" data-m="dark">Dark</button></div>
 <div class="dock" id="dock"><div class="vars" id="vars" role="group" aria-label="Looks">
   <button id="prev" type="button" aria-label="Previous look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
   <span class="vn" id="nm" aria-live="polite">Classic</span>
@@ -116,7 +115,7 @@
 </div></div>
 <aside class="panel lab-ui soft" id="panel" aria-label="Customize the like button"></aside>
 
-<script src="../../shared/lab-ui.js?v=20"></script>
+<script src="../../shared/lab-ui.js?v=38"></script>
 <script>
 // ---------- settings: every layer of the moment, its timing and its look; kept in the browser ----------
 const KEY = 'lab.like-button.v1';
@@ -235,7 +234,7 @@ addEventListener('resize', () => placeFx());
 // ---------- the panel ----------
 const panel = $('panel'), ctl = {};
 function buildPanel() { panel.innerHTML = '';
-  const head = document.createElement('header'); head.className = 'ph'; head.innerHTML = '<div><h2>Tune</h2><p>Every part of the moment, its timing and its look.</p></div><button class="pc" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  const head = document.createElement('header'); head.className = 'ph'; head.innerHTML = '<div><h2>Tune</h2><p>Every part of the moment, its timing and its look.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   head.querySelector('.pc').onclick = () => openPanel(false); panel.appendChild(head);
   const set = (k, v) => { P[k] = v; P.look = ''; if (k === 'start') count = v + (liked ? 1 : 0); save(); apply(); markPresets(); };
   const pre = LabUI.group(panel, 'Presets', { key: KEY + '.g.pre' }), pb = document.createElement('div'); pb.className = 'presets'; pre.appendChild(pb);
