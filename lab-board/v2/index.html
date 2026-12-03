@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab-ui.css?v=25">   <!-- (the lab's controls, the same as in every piece and in shared/ui-kit.html) -->
 <style>
   /* v2 test of the lab board: masonry, 3 columns (max 1600), Projects on a dark lit stage + Sketches (light grey), covers = the object alone on a transparent ground */
   :root{
@@ -25,16 +26,10 @@
   /* header */
   .head{position:sticky; top:0; z-index:5; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:16px; padding:16px var(--side) 12px; background:color-mix(in srgb, var(--page) 88%, transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px)}
   .mark{font-weight:600; font-size:17px; letter-spacing:-.01em}
-  .tabs{display:flex; gap:2px; padding:3px; border-radius:999px; background:var(--chip)}
-  .tabs button{height:34px; padding:0 16px; border:0; border-radius:999px; background:transparent; color:var(--muted); font:500 13.5px/1 var(--font)}
-  .tabs button[aria-selected=true]{background:#fff; color:var(--ink); box-shadow:0 1px 2px rgba(20,20,20,.08)}
+  .htabs, .filters.lab-ui, .vt.lab-ui{background:transparent}   /* (the switches are the kit's Choice: lab-ui.css; only their place is here) */
   .archive{justify-self:end; color:var(--muted); text-decoration:none; font-weight:500; font-size:13.5px}
   .archive:hover{color:var(--ink)}
   .filters{position:relative; display:flex; gap:6px; padding:0 var(--side) 18px}
-  .filters button{position:relative; z-index:1; height:34px; padding:0 14px; border:0; border-radius:999px; background:transparent; color:var(--ink); font:500 13.5px/1 var(--font); transition:color .3s var(--ease)}
-  .filters button small{margin-left:6px; color:var(--muted); font-size:12px; transition:color .3s var(--ease)}
-  .filters button[aria-pressed=true]{color:#fff} .filters button[aria-pressed=true] small{color:rgba(255,255,255,.6)}
-  .filters .ind{position:absolute; top:0; left:0; height:34px; border-radius:999px; background:var(--ink); transition:transform .45s var(--ease), width .45s var(--ease)}
 
   /* masonry */
   .grid{position:relative; margin:0 var(--side) 96px}
@@ -191,10 +186,16 @@
   .pop.tm .side header b{margin-top:10px; font-size:28px; line-height:1.1; letter-spacing:-.02em}
   .tinfo{padding:12px 32px 0}
   .tinfo > p{margin:0; color:var(--muted); font-size:15px; line-height:1.5}
-  .pop.tm .ctrls{padding:28px 32px 4px; min-height:0}
+  .pop.tm .ctrls{display:block; padding:28px 32px 4px; min-height:0; background:transparent; --ui-pad:32px}
   .pop.tm .ctrls > *{flex-basis:100%}
   .pop.tm .ctrls .note{flex-wrap:wrap}
-  .tacc{padding:24px 32px 32px}
+  .tacc{padding:22px 32px 32px; --ui-pad:32px; background:transparent}
+  .tacc .ui-row.ui-tabs .ui-seg button{padding:0 8px}
+  .pop.tm .tacc .ctrls{padding:18px 0 0}
+  .tpane{padding-top:20px}
+  .tpane ol{margin:0; padding:0; list-style:none; counter-reset:n; display:flex; flex-direction:column; gap:12px}
+  .tpane ol li{position:relative; padding-left:30px; font-size:14px; line-height:1.5; counter-increment:n}
+  .tpane ol li::before{content:counter(n); position:absolute; left:0; top:1px; width:20px; height:20px; border-radius:999px; display:grid; place-items:center; background:var(--chip); font:600 11px/1 var(--font); font-variant-numeric:tabular-nums}
   .acc{border-top:1px solid var(--line)}
   .acc:last-child{border-bottom:1px solid var(--line)}
   .acc summary{display:flex; align-items:center; gap:8px; padding:18px 0; list-style:none; font:600 13.5px/1 var(--font); color:var(--ink)}
@@ -226,7 +227,22 @@
   a.round{text-decoration:none}
   .round svg{width:19px; height:19px}
   /* a sketch's simple options on the left: its looks, a line about it; the full customise is one press away (full screen) */
-  .pop.sk .opts{display:flex; flex-direction:column; gap:22px; padding:6px 24px 24px; overflow:auto}
+  .pop.sk .opts{display:flex; flex-direction:column; gap:22px; padding:6px 28px 28px; overflow:auto; flex:1 1 auto; min-height:0}   /* (the whole height: a hosted panel's bar stays at the foot on a short tab) */
+  .pop.sk .side header{padding:24px 28px 14px}
+  .pop.sk.hosted{grid-template-columns:360px 1fr}
+  .pop.sk{transition:opacity .45s var(--ease), scale .55s var(--ease), grid-template-columns .45s var(--ease)}
+  .pop.sk.noside{grid-template-columns:0 1fr}
+  .pop.sk.noside .side{visibility:hidden; border:0; overflow:hidden}
+  .pop.sk .opts{scrollbar-width:none} .pop.sk .opts::-webkit-scrollbar{display:none}   /* (no scrollbar of its own: it took width and moved the panel; .sscroll shows the place) */
+  .side{position:relative}
+  .sscroll{position:absolute; top:0; right:5px; z-index:6; width:4px; border-radius:4px; background:rgba(20,20,20,.22); opacity:0; pointer-events:none; transition:opacity .35s var(--ease)}
+  .sscroll.can.on, .side:hover > .sscroll.can{opacity:1}
+  .side:hover > .sscroll.can:not(.on){opacity:.55}
+  /* a hosted sketch's footer: its main actions, below the scrolling part, never moving (LabHost.footer) */
+  .hostf{flex:none; padding:14px 28px 24px; --ui-pad:28px; border-top:1px solid var(--line); background:#fff}
+  .hostf .ui-acts{padding:0}
+  .hostp{margin:0 -28px; padding:0 28px; --ui-pad:28px; background:transparent; flex:1 0 auto}
+  .hostp > .ui-grp:first-child{border-top:0}
   .pop.sk .opts h4{margin:0 0 8px; font:600 12px/1 var(--font); color:var(--muted); letter-spacing:.02em}
   .pop.sk .opts p{margin:0; color:var(--muted); font-size:13.5px; line-height:1.5}
   .looklist{display:flex; flex-direction:column; gap:2px}
@@ -307,12 +323,15 @@
   .tile.inl .linl iframe{pointer-events:auto}
   .tile.inl .obj{visibility:hidden}
   /* a tile you can play with opens from its corner (and from its caption): a press on the piece is the piece's own */
-  .topen{position:absolute; right:16px; top:16px; z-index:3; display:grid; place-items:center; width:36px; height:36px; padding:0; border:0; border-radius:999px; background:#fff; color:var(--ink);
-    box-shadow:inset 0 0 0 1px rgba(20,20,20,.1); opacity:0; transition:opacity .25s linear}
-  .topen svg{width:16px; height:16px}
-  .tile:hover .topen, .topen:focus-visible{opacity:1}
+  /* (the look is the kit's icon button, ui-ibtn md solid; Jarek 03.12: black, coming in softly from the right, the way bencho.dev shows its corner buttons:
+     opacity 0.18 s, a 10 px glide and a small grow 0.42 s cubic-bezier(.22,1,.36,1); a touch smaller under the hand) */
+  .topen{position:absolute; right:16px; bottom:16px; z-index:3; opacity:0; translate:10px 0; scale:.9; pointer-events:none;
+    transition:opacity var(--m-quick) var(--e-linear), translate var(--m-gentle) var(--e-enter), scale var(--m-gentle) var(--e-enter), background var(--m-quick)}   /* (the kit's pop, from the right: lab-ui.css motion tokens) */
+  .tile:hover .topen, .topen:focus-visible{opacity:1; translate:0 0; scale:1; pointer-events:auto}
+  .tile .topen:hover{scale:.95} .tile .topen:active{scale:.9}
   .topen:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
-  @media (pointer:coarse){ .topen{opacity:1} }
+  @media (pointer:coarse){ .topen{opacity:1; translate:0 0; scale:1; pointer-events:auto} }
+  @media (prefers-reduced-motion:reduce){ .topen{translate:0 0; scale:1; transition:opacity var(--m-quick) linear} }
   [data-look=render] .cover::after{content:''; position:absolute; left:0; right:0; bottom:0; height:22%; background:linear-gradient(to bottom, transparent, var(--accent)); pointer-events:none}
   [data-look=render] .meta .line{color:rgba(20,20,20,.58)}
 
@@ -364,11 +383,7 @@
   .tbar{display:flex; align-items:center; justify-content:space-between; gap:16px}
   .tbar .filters{padding:0; overflow-x:auto; scrollbar-width:none}
   .tbar .filters::-webkit-scrollbar{display:none}
-  .vt{flex:none; display:flex; gap:2px; padding:3px; border-radius:999px; background:var(--chip)}
-  .vt button{width:36px; height:28px; padding:0; border:0; border-radius:999px; background:transparent; color:var(--muted); display:grid; place-items:center; transition:color .2s}
-  .vt button svg{width:16px; height:16px}
-  .vt button:hover{color:var(--ink)}
-  .vt button[aria-pressed=true]{background:#fff; color:var(--ink); box-shadow:0 1px 2px rgba(20,20,20,.08)}
+  .vt{flex:none}
   #tbody{position:relative; margin-top:44px}
   .tel{position:absolute; left:0; top:0; transition:top .6s var(--ease), left .6s var(--ease), opacity .45s var(--ease), transform .5s var(--ease)}
   .tel.out{opacity:0; transform:scale(.97); pointer-events:none}
@@ -416,17 +431,14 @@
 <body>
 <header class="head">
   <div class="mark">Lab</div>
-  <div class="tabs" role="tablist" aria-label="Sections">
-    <button role="tab" type="button" aria-selected="true" aria-controls="grid" id="tabWork">Projects &amp; Sketches</button>
-    <button role="tab" type="button" aria-selected="false" aria-controls="techs" id="tabTech">Techniques</button>
-  </div>
+  <div class="htabs lab-ui soft" id="secTabs"></div>   <!-- (the kit's Choice, bare, large: Projects & Sketches / Techniques) -->
   <a class="archive" href="../?archive">Archive</a>
 </header>
-<nav class="filters" id="workFilters" aria-label="Filter"><span class="ind" aria-hidden="true"></span></nav>
+<nav class="filters lab-ui soft" id="workFilters" aria-label="Filter"></nav>
 <main class="grid" id="grid"></main>
-<section class="techs" id="techs" aria-labelledby="tabTech" hidden>
+<section class="techs" id="techs" aria-label="Techniques" hidden>
   <div class="tbar">
-    <nav class="filters" id="techFilters" aria-label="Category"><span class="ind" aria-hidden="true"></span></nav>
+    <nav class="filters lab-ui soft" id="techFilters" aria-label="Category"></nav>
     <div class="vt" role="group" aria-label="View">
       <button type="button" data-v="list" aria-label="List" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
       <button type="button" data-v="grid" aria-label="Grid" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.2"/></svg></button>
@@ -449,17 +461,18 @@
     <div class="mhead">
       <div class="tt"><b id="popTitle"></b><span id="popLine"></span></div>
       <div class="tags" id="popTags"></div>
-      <button class="round" type="button" id="prevT" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
-      <button class="round" type="button" id="nextT" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
-      <a class="round" id="openFull" href="#" aria-label="Full screen, with everything to customise" title="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></a>
-      <button class="round" type="button" id="closeP" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="ui-ibtn lg soft" type="button" id="prevT" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+      <button class="ui-ibtn lg soft" type="button" id="nextT" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      <a class="ui-ibtn lg soft" id="openFull" href="#" aria-label="Full screen, with everything to customise" title="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></a>
+      <button class="ui-ibtn lg soft" type="button" id="closeP" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="stage" id="stage"></div>
-    <div class="ctrls" id="ctrls"></div>
+    <div class="ctrls lab-ui soft" id="ctrls"></div>
   </div>
 </section>
 
 <script src="../shared/techniques/snap.js?v=3"></script>
+<script src="../shared/lab-ui.js?v=22"></script>
 <script>
 const P = '../pieces/';
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.6 4.5 10.9 12 12-7.5 1.1-11.1 5.4-12 12-.9-6.6-4.5-10.9-12-12C7.5 10.9 11.1 6.6 12 0z"/></svg>';
@@ -474,11 +487,11 @@ const GLYPH = {
   peek: `<svg viewBox="0 0 40 40"><rect x="7" y="9" width="26" height="22" rx="2" ${ink}/><path d="M20 9v22" ${ink}/><path d="M20 9l9 3v22l-9-3" fill="#fff" ${ink}/></svg>`,
   export: `<svg viewBox="0 0 40 40"><path d="M11 5h13l6 6v24H11z" ${ink}/><path d="M15 22h12M15 22l2-2M15 22l2 2M27 22l-2-2M27 22l-2 2" ${ink} stroke-width="1.5"/><path d="M15 28h8" ${ink} stroke-width="1.5"/></svg>`,
 };
-const COVERS = {"code-input":{"w":1128,"h":312,"fill":0.385,"v":4,"inline":{"url":"code-input/?thumb=1","full":[900,700],"crop":[168,272,564,156]}},"variant-pill":{"w":886,"h":304,"fill":0.418,"v":4,"inline":{"url":"variant-pill/?thumb=1","full":[900,700],"crop":[229,274,443,152]}},"badge":{"w":522,"h":1146,"fill":0.558,"v":5,"live":{"url":"badge/?thumb=1","full":[600,800],"crop":[169.0,0.0,261.0,573.0],"move":"badge","fadeTop":0.12}},"card-flow":{"w":779,"h":317,"fill":0.638,"weight":1.3},"card-roll":{"w":788,"h":855,"fill":0.302},"card-spiral":{"w":762,"h":713,"fill":0.216},"keyboard":{"w":859,"h":426,"fill":0.43,"weight":1.2,"frames":{"n":94,"fps":24.0,"v":2},"v":4},"supercar-light":{"w":1000,"h":590,"fill":0.623,"weight":1.0},"ai-blob":{"w":513,"h":524,"fill":0.5,"frames":{"n":188,"fps":24.0,"v":2},"v":3},"orbit-gallery":{"w":747,"h":672,"fill":0.201},"gravity":{"w":450,"h":647,"fill":0.23,"frames":{"n":188,"fps":24.0,"v":2},"v":4},"line-studio":{"w":768,"h":472,"fill":0.236},"instruments":{"w":778,"h":460,"fill":0.243},"like-button":{"w":738,"h":292,"fill":0.425,"v":2,"inline":{"url":"like-button/?thumb=1","full":[900,700],"crop":[266,277,369,146]}},"multiselect":{"w":908,"h":668,"fill":0.322,"weight":1.6,"v":2,"inline":{"url":"multiselect/?thumb=1","full":[900,700],"crop":[223,36,454,334]}},"control-studio":{"w":900,"h":899,"fill":0.776},"apartment-walk":{"render":"covers/apartment-walk-render.webp","accent":"#e8e5de"},"glass-button":{"render":"covers/glass-button-render.webp","accent":"#a8acb3"},"gazeciarz-express":{"render":"covers/gazeciarz-express-render.webp","accent":"#ececec"},"furniture-configurator":{"render":"covers/furniture-configurator-render.webp","accent":"#dcd4c9"},"instruments-drums":{"w":1000,"h":731,"fill":0.362,"render":"covers/instruments-drums-render.webp","accent":"#eeede9","v":3},"instruments-xylophone":{"w":719,"h":546,"fill":0.299,"frames":{"n":42,"fps":30.0,"v":2},"v":3},"skate-build":{"render":"covers/skate-build-render.webp?v=2","accent":"#804c2a","frames":{"grid":[11,3],"v":1,"blend":1}},"skate-anatomy":{"render":"covers/skate-anatomy-render.webp","accent":"#221d1d","frames":{"grid":[11,3],"v":1}},"skate-tricks":{"render":"covers/skate-tricks-render.webp","accent":"#dbd8d4","frames":{"n":100,"fps":60,"v":2}},"skate-explode":{"frames":{"n":49,"scrub":1,"v":2},"v":3}};
+const COVERS = {"code-input":{"w":1128,"h":312,"fill":0.385,"v":4,"inline":{"url":"code-input/?thumb=1","full":[900,700],"crop":[168,272,564,156]}},"variant-pill":{"w":886,"h":304,"fill":0.418,"v":4,"inline":{"url":"variant-pill/?thumb=1","full":[900,700],"crop":[229,274,443,152]}},"badge":{"w":522,"h":1146,"fill":0.558,"v":5,"live":{"url":"badge/?thumb=1","full":[600,800],"crop":[169.0,0.0,261.0,573.0],"move":"badge","fadeTop":0.12}},"card-flow":{"w":779,"h":317,"fill":0.638,"weight":1.3},"card-roll":{"w":788,"h":855,"fill":0.302},"card-spiral":{"w":762,"h":713,"fill":0.216},"keyboard":{"w":859,"h":426,"fill":0.43,"weight":1.2,"frames":{"n":94,"fps":24.0,"v":2},"v":4},"supercar-light":{"w":1000,"h":590,"fill":0.623,"weight":1.0},"ai-blob":{"w":513,"h":524,"fill":0.5,"frames":{"n":188,"fps":24.0,"v":2},"v":3},"orbit-gallery":{"w":747,"h":672,"fill":0.201},"gravity":{"w":450,"h":647,"fill":0.23,"frames":{"n":188,"fps":24.0,"v":2},"v":4},"line-studio":{"w":768,"h":472,"fill":0.236},"instruments":{"w":778,"h":460,"fill":0.243},"like-button":{"w":738,"h":292,"fill":0.425,"v":2,"inline":{"url":"like-button/?thumb=1","full":[900,700],"crop":[266,277,369,146]}},"multiselect":{"w":908,"h":668,"fill":0.322,"weight":1.6,"v":2,"inline":{"url":"multiselect/?thumb=1","full":[900,700],"crop":[223,36,454,334]}},"control-studio":{"w":900,"h":899,"fill":0.776},"apartment-walk":{"render":"covers/apartment-walk-render.webp","accent":"#e8e5de"},"glass-button":{"render":"covers/glass-button-render.webp","accent":"#a8acb3"},"gazeciarz-express":{"render":"covers/gazeciarz-express-render.webp","accent":"#ececec"},"furniture-configurator":{"render":"covers/furniture-configurator-render.webp","accent":"#dcd4c9"},"instruments-drums":{"w":1000,"h":731,"fill":0.362,"render":"covers/instruments-drums-render.webp","accent":"#eeede9","v":3},"instruments-xylophone":{"w":719,"h":546,"fill":0.299,"frames":{"n":42,"fps":30.0,"v":2},"v":3},"skate-build":{"render":"covers/skate-build-render.webp?v=2","accent":"#804c2a","frames":{"grid":[11,3],"v":1,"blend":1}},"skate-anatomy":{"render":"covers/skate-anatomy-render.webp","accent":"#221d1d","frames":{"grid":[11,3],"v":1}},"skate-tricks":{"render":"covers/skate-tricks-render.webp","accent":"#dbd8d4","frames":{"n":100,"fps":60,"v":2}},"skate-explode":{"frames":{"n":49,"scrub":1,"v":2},"v":3},"physics-sketch":{"v":8,"frames":{"n":78,"fps":30,"v":5}}};
 const sk = (slug, title, line, ar, x = {}) => ({ slug, kind:'sketch', title, line, cover:`covers/${slug}.webp?v=${COVERS[slug]?.v || 1}`, ar, ...x });   // (v: bumped when a cover is shot again)
 const pj = (slug, title, line, x = {}) => ({ slug, kind:'project', title, line, ar:1, render:COVERS[slug]?.render, ...x });
 const ITEMS = [
-  { slug:'like-button', kind:'sketch', title:'Like Button', line:'A like, made to feel like a small reward', cover:`covers/like-button.webp?v=${COVERS['like-button'].v || 1}`, ar:1.6129, looks:['Classic', 'Liquid'] },
+  { slug:'like-button', kind:'sketch', title:'Like Button', line:'A like, made to feel like a small reward', cover:`covers/like-button.webp?v=${COVERS['like-button'].v || 1}`, ar:1.6129 },   // (its looks are in the popup's Looks: Jarek 03.12, one way in per tile)
   { slug:'furniture-configurator', kind:'project', title:'Furniture Configurator', line:'Build a sideboard by hand, then render it in 4K', cover:'covers/furniture-configurator.webp', render:'covers/furniture-configurator-render.webp', ar:1,
     techniques:[
       { id:'trace', name:'Path trace on idle', tag:'Render', tech:'three.js', line:'A quick preview while you move, a clean path traced image once you stop', play:'trace', live:true },
@@ -513,6 +526,7 @@ const ITEMS = [
   pj('skate-build', 'Skate Build', 'Put a board together on a workbench, grip tape first'),
   pj('skate-tricks', 'Skate Tricks', 'Draw tricks with a finger, ride a street for points'),
   sk('skate-explode', 'Explode', 'A board that comes apart and back together', 1.25, { old:true }),   // (a full-bleed close-up, cut at the top)
+  sk('physics-sketch', 'Physics Sketch', 'A physics sandbox: materials, weights, a falling character', 1.25, { old:true }),   // (2026-12-03, the skate thread's Rapier sandbox; full bleed: a character tripping off its board)
 ];
 
 const $ = id => document.getElementById(id);
@@ -699,7 +713,7 @@ function liveTile(a, it) {
   const D = COVERS[it.slug].inline, cover = a.querySelector('.cover'), obj = a.querySelector('.obj');
   const wrap = document.createElement('div'), fr = document.createElement('iframe');
   wrap.className = 'linl'; fr.title = it.title; fr.tabIndex = -1; wrap.appendChild(fr); cover.appendChild(wrap);
-  const open = document.createElement('button'); open.type = 'button'; open.className = 'topen'; open.setAttribute('aria-label', `Open ${it.title}`); open.title = 'Open'; open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg>';   // (here, not a const above: the tiles are built before that line runs)
+  const open = LabUI.iconButton(null, { icon: 'open', variant: 'solid', size: 'md', label: `Open ${it.title}` }).el; open.classList.add('topen');   // (the kit's icon button)
   open.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openSketches(it); }); a.appendChild(open);
   let W = null, on = true, off = null; const held = [];
   const place = () => {   // the frame keeps the size it was shot at (the piece lays out the same) and is scaled onto the picture
@@ -747,20 +761,11 @@ function layout() {
 }
 
 // ---------- filters with a sliding indicator ----------
-const nav = $('workFilters'), ind = nav.querySelector('.ind');
+const nav = $('workFilters');
 const count = k => ITEMS.filter(i => k === 'all' || i.kind === k).length;
-for (const [k, name] of [['all', 'All'], ['project', 'Projects'], ['sketch', 'Sketches']]) {
-  const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', k === filter);
-  b.innerHTML = `${name}<small>${count(k)}</small>`;
-  b.addEventListener('click', () => { filter = k; for (const x of nav.querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); moveInd(); layout(); });
-  nav.appendChild(b);
-}
-function moveInd(snap) {
-  const b = nav.querySelector('[aria-pressed=true]');
-  if (snap) ind.style.transition = 'none';
-  ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`;
-  if (snap) { ind.offsetWidth; ind.style.transition = ''; }
-}
+LabUI.seg(nav, { label: 'Filter', bare: true, ground: false, size: 'lg', value: filter, onChange: k => { filter = k; layout(); },
+  options: [['all', 'All'], ['project', 'Projects'], ['sketch', 'Sketches']].map(([k, n]) => [k, n, { count: count(k) }]) });   // (the kit's Choice: the ink pill glides on its own)
+function moveInd() {}   // (the kit's Choice places its pill itself)
 
 // ---------- the cursor's label: follows the arrow over a tile ----------
 let lx = -100, ly = -100, tx = -100, ty = -100, raf = 0;
@@ -794,18 +799,11 @@ setLook(look);
 
 // ---------- techniques popup: a list with small drawings, a stage, sliders ----------
 let cur = null, ti = 0, stopPlay = null, lastFocus = null, showToken = 0;
-function slider(name, min, max, step, val, fmt, on) {
-  const l = document.createElement('label'); l.className = 'sl';
-  l.innerHTML = `<span class="fill"></span><b>${name}</b><output></output><input type="range" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${name}">`;
-  const inp = l.querySelector('input'), out = l.querySelector('output');
-  let queued = false;   // the fill and the number follow every move; the heavier work runs at most once a frame
-  const upd = () => {
-    const v = +inp.value; l.style.setProperty('--p', ((v - min) / (max - min) * 100) + '%'); out.textContent = fmt(v);
-    if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; on(+inp.value); }); }
-  };
-  inp.addEventListener('input', upd);
-  l.style.setProperty('--p', ((val - min) / (max - min) * 100) + '%'); out.textContent = fmt(val); on(val);
-  return l;
+function slider(name, min, max, step, val, fmt, on) {   // (LabUI: the soft bar, type the number, double-click back to where it started)
+  const box = document.createElement('div');
+  LabUI.slider(box, { label: name, min, max, step, value: val, def: val, reset: true, format: fmt, onInput: on });   // (a Reset chip once it leaves where it started)
+  on(val);
+  return box.firstChild;
 }
 const roller = el => LabTech.snap.roller(el);   // (shared: lab-board/shared/techniques/snap.js)
 const PLAY = {
@@ -1008,17 +1006,15 @@ const PLAY = {
   },
 };
 function toggle(name, val, on) {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'tg'; b.setAttribute('aria-pressed', val);
-  b.innerHTML = `<span>${name}</span><span class="sw" aria-hidden="true"></span>`;
-  b.addEventListener('click', () => { val = !val; b.setAttribute('aria-pressed', val); on(val); });
-  return b;
+  const box = document.createElement('div');
+  LabUI.check(box, { label: name, value: val, onChange: on });
+  return box.firstChild;
 }
-function seg(name, opts, val, on) {
-  const d = document.createElement('div'); d.className = 'seg';
-  d.innerHTML = `<b style="font-weight:500">${name}</b><span>${opts.map(([l, v]) => `<button type="button" data-v="${v}" aria-pressed="${v === val}">${l}</button>`).join('')}</span>`;
-  for (const b of d.querySelectorAll('button')) b.addEventListener('click', () => { for (const x of d.querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); on(+b.dataset.v); });
+function seg(name, opts, val, on) {   // (opts: [label, value], as the playgrounds give them)
+  const box = document.createElement('div');
+  LabUI.seg(box, { label: name, options: opts.map(([l, v]) => [v, l]), value: val, onChange: v => on(+v) });
   on(val);
-  return d;
+  return box.firstChild;
 }
 
 // ---------- the live piece: one frame per project, kept while the popup lives ----------
@@ -1051,8 +1047,10 @@ function showTech(i) {
   $('popKind').textContent = `${TAGCAT[T.tag] || T.tag} · ${cur.title}`; $('popProject').textContent = T.name;
   const nn = T.notice || NOTICE[T.id] || [], notes = typeof nn === 'string' ? nn.split(/(?<=[.!?])\s+/).filter(Boolean) : nn;   // (skate.json gives one text: a point per sentence)
   $('tinfo').innerHTML = `<p>${T.line}.</p>`;
-  const acc = techAcc(); acc.querySelector('ol').innerHTML = notes.map(n => `<li>${n}</li>`).join(''); acc.querySelector('.acc').hidden = !notes.length;
-  acc.querySelector('.more-name').textContent = `More in ${cur.title}`; acc.querySelector('.more-n').textContent = cur.techniques.length;
+  const acc = techAcc(); acc.querySelector('ol').innerHTML = notes.map(n => `<li>${n}</li>`).join('');
+  acc._tabs.disable('notice', !notes.length); if (TTAB === 'notice' && !notes.length) TTAB = 'set';
+  acc._tabs.row.querySelector('[data-v=more]').textContent = `More · ${cur.techniques.length}`; acc._tabs.row.querySelector('[data-v=more]').title = `More in ${cur.title}`;
+  techPane();
   $('popTags').innerHTML = [T.tag, T.tech].filter(Boolean).map(s => `<span>${s}</span>`).join('');
   const stage = $('stage'), ctrls = $('ctrls'), token = ++showToken;
   for (const n of [...stage.children]) if (!n.classList.contains('live')) n.remove();
@@ -1084,16 +1082,27 @@ function showTech(i) {
   $('tlist').querySelectorAll('button')[ti].scrollIntoView({ block:'nearest' });
 }
 // a technique's popup: the piece on the left; its name, settings and two folded sections on the right (the same parts, moved; put back on close)
-let TACC = null;
-function techAcc() {   // (made once and kept: a section you opened stays open from one technique to the next)
-  if (!TACC) { TACC = document.createElement('div'); TACC.className = 'tacc';
-    TACC.innerHTML = `<details class="acc"><summary><span>What to notice</span><i aria-hidden="true"></i></summary><ol></ol></details><details class="acc acc-more"><summary><span class="more-name"></span><small class="more-n"></small><i aria-hidden="true"></i></summary></details>`; }
+// (Jarek 03.12: the column cut into small parts by tabs at the top: its settings, what to notice, the rest of the project)
+let TACC = null, TTAB = 'set';
+function techAcc() {   // (made once and kept: the tab you picked stays picked from one technique to the next)
+  if (!TACC) { TACC = document.createElement('div'); TACC.className = 'tacc lab-ui soft';
+    const bar = document.createElement('div'); bar.className = 'tbarw'; TACC.appendChild(bar);
+    TACC._tabs = LabUI.tabs(bar, { options: [['set', 'Settings'], ['notice', 'What to notice'], ['more', 'More']], value: TTAB, onChange: v => { TTAB = v; techPane(); } });
+    TACC.insertAdjacentHTML('beforeend', '<div class="tpane" data-p="notice"><ol></ol></div><div class="tpane" data-p="more"></div>'); }
   return TACC;
+}
+let TPREV = null;
+function techPane() {   // (a new tab: its pane glides in from its side, LabUI.swap; a new technique on the same tab: no motion)
+  const acc = techAcc(), panes = { set: $('ctrls'), notice: acc.querySelector('[data-p=notice]'), more: acc.querySelector('[data-p=more]') }, order = Object.keys(panes);
+  acc._tabs.set(TTAB);
+  const dir = TPREV == null ? 0 : Math.sign(order.indexOf(TTAB) - order.indexOf(TPREV));
+  if (dir) LabUI.swap(panes[TTAB], Object.values(panes), dir); else for (const [k, el] of Object.entries(panes)) el.hidden = k !== TTAB;
+  TPREV = TTAB;
 }
 function techLayout(on) {
   const pop = $('pop'), side = pop.querySelector('.side'), main = pop.querySelector('.main'), mh = pop.querySelector('.mhead'), acc = techAcc();
-  if (on) { side.prepend(mh); $('tinfo').after($('ctrls')); $('ctrls').after(acc); acc.querySelector('.acc-more').appendChild($('tlist')); }
-  else { main.prepend(mh); main.appendChild($('ctrls')); $('tinfo').after($('tlist')); acc.remove(); }
+  if (on) { side.prepend(mh); $('tinfo').after(acc); acc.querySelector('.tbarw').after($('ctrls')); acc.querySelector('[data-p=more]').appendChild($('tlist')); techPane(); }
+  else { main.prepend(mh); main.appendChild($('ctrls')); $('ctrls').hidden = false; $('tinfo').after($('tlist')); acc.remove(); }
 }
 function openPop(it, i) {
   mode = 'tech'; cur = it; lastFocus = document.activeElement;
@@ -1111,6 +1120,7 @@ function showSketch(i) {
   si = (i + skList.length) % skList.length;
   const it = skList[si], url = P + (it.href || it.slug + '/'), token = ++showToken;
   $('popKind').textContent = `Sketch ${si + 1} of ${skList.length}`; $('popProject').textContent = it.title;
+  $('opts').querySelector('.hostp')?.remove(); $('pop').querySelector('.hostf')?.remove(); $('pop').classList.remove('hosted');
   renderOpts(it, null);
   $('popTitle').textContent = it.title; $('popLine').textContent = it.line;
   $('popTags').innerHTML = it.wip ? '<span>In progress</span>' : '';
@@ -1124,17 +1134,52 @@ function showSketch(i) {
       st.textContent = '.back,.tune,.fpsm{display:none !important}'; d.head.appendChild(st);   // (customise and the FPS meter live in full screen; the popup has its own close)
       const pill = d.querySelector('.vars'); if (pill && pill._lab && pill._lab.items().length > 1) { pill.closest('.dock, .vars').style.display = 'none'; renderOpts(it, pill._lab); }
     } catch (e) {}
+    settleSide();
     fr.classList.add('ready');
   });
   stage.appendChild(fr);
 }
-function renderOpts(it, V) {   // the sketch's looks (from its own variant pill) and one line about it
-  const box = $('opts'), items = V ? V.items() : [];
-  box.innerHTML = (items.length ? `<section><h4>Looks</h4><div class="looklist">${items.map(n => `<button type="button" data-n="${n}" aria-current="${n === V.current()}"><i></i>${n}</button>`).join('')}</div></section>` : '')
-    + `<section><h4>About</h4><p>${it.line}.</p></section>`
-    + `<a class="more" href="${P + (it.href || it.slug + '/')}">${$('openFull').innerHTML}Full screen</a>`;
+function renderOpts(it, V) {   // the sketch's looks (from its own variant pill); its own settings come after (LabHost). Its line and Full screen are on the right
+  const box = $('opts'), items = V ? V.items() : [], host = box.querySelector('.hostp');
+  box.innerHTML = items.length ? `<section><h4>Looks</h4><div class="looklist">${items.map(n => `<button type="button" data-n="${n}" aria-current="${n === V.current()}"><i></i>${n}</button>`).join('')}</div></section>` : '';
   box.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => { V.pick(b.dataset.n); box.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-current', x.dataset.n === V.current())); }));
+  const fr = $('stage').querySelector('iframe');
+  if (host && fr && host._win === fr.contentWindow) { box.appendChild(host); $('pop').classList.add('hosted'); }
 }
+function softScroll(box) {   // a thin thumb over the column's right edge: it shows while scrolling (and on hover), takes no width, moves nothing
+  const host = box.parentElement, t = document.createElement('i'); t.className = 'sscroll'; t.setAttribute('aria-hidden', 'true'); host.appendChild(t);
+  let q = 0, hide = 0;
+  const upd = () => { q = 0; const h = box.clientHeight, H = box.scrollHeight, can = !box.hidden && H > h + 1; t.classList.toggle('can', can); if (!can) return;
+    const th = Math.max(32, h * h / H), y = box.offsetTop + 6 + (h - th - 12) * box.scrollTop / (H - h); t.style.height = th + 'px'; t.style.transform = `translateY(${y}px)`; };
+  const soon = () => { if (!q) q = setTimeout(upd, 16); };
+  box.addEventListener('scroll', () => { soon(); t.classList.add('on'); clearTimeout(hide); hide = setTimeout(() => t.classList.remove('on'), 900); }, { passive: true });
+  new ResizeObserver(soon).observe(box); new MutationObserver(soon).observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+  soon();
+}
+function settleSide() { $('pop').classList.toggle('noside', !$('opts').children.length); }   // (nothing for the column: the stage takes the width)
+// ---------- a sketch's own settings, in the popup's left column: the piece asks for a panel and builds it with LabUI ----------
+//   in the piece:  const host = window.parent !== window && parent.LabHost && parent.LabHost.panel(window);
+//                  const panel = host || document.getElementById('panel');   // embedded: build here, and hide its own panel
+//                  const foot = host && parent.LabHost.footer && parent.LabHost.footer(window);   // its main actions, pinned at the column's foot
+// Only the piece open in the popup gets one (a tile's preview frame gets null). The panel is the board's: class "lab-ui soft".
+window.LabHost = {
+  panel(win) {
+    const fr = $('stage').querySelector('iframe');
+    if (mode !== 'sk' || !fr || fr.contentWindow !== win) return null;
+    const box = $('opts'); let host = box.querySelector('.hostp');
+    if (!host) { host = document.createElement('div'); host.className = 'hostp lab-ui soft';   /* (soft, the roomy one: Jarek tried compact and bars, 03.12, and kept this) */ box.appendChild(host); }
+    host.textContent = ''; host._win = win; $('pop').classList.add('hosted'); settleSide();
+    return host;
+  },
+  footer(win) {   // the main actions of a hosted sketch: at the column's foot, outside the scrolling part (call after panel())
+    const fr = $('stage').querySelector('iframe');
+    if (mode !== 'sk' || !fr || fr.contentWindow !== win) return null;
+    let f = $('pop').querySelector('.hostf');
+    if (!f) { f = document.createElement('div'); f.className = 'hostf lab-ui soft'; $('opts').after(f); }
+    f.textContent = ''; f._win = win;
+    return f;
+  },
+};
 function openSketches(it) {
   mode = 'sk'; lastFocus = document.activeElement;
   skList = ITEMS.filter(x => x.kind === 'sketch');
@@ -1148,7 +1193,7 @@ const stepPop = d => mode === 'sk' ? showSketch(si + d) : showTech(ti + d);
 
 function closePop() {
   if (stopPlay) { stopPlay(); stopPlay = null; }
-  if (mode === 'sk') { $('stage').innerHTML = ''; $('tlist').hidden = false; $('opts').hidden = true; $('pop').classList.remove('sk'); $('openFull').hidden = true; $('popKind').textContent = 'Techniques inside'; mode = 'tech'; }
+  if (mode === 'sk') { $('opts').querySelector('.hostp')?.remove(); $('pop').querySelector('.hostf')?.remove(); $('pop').classList.remove('hosted', 'noside'); $('stage').innerHTML = ''; $('tlist').hidden = false; $('opts').hidden = true; $('pop').classList.remove('sk'); $('openFull').hidden = true; $('popKind').textContent = 'Techniques inside'; mode = 'tech'; }
   if ($('pop').classList.contains('tm')) techLayout(false);
   $('pop').classList.remove('tm'); $('tinfo').hidden = true; $('popKind').textContent = 'Techniques inside';
   showToken++;
@@ -1158,6 +1203,7 @@ function closePop() {
 }
 $('closeP').addEventListener('click', closePop); $('scrim').addEventListener('click', closePop);
 $('prevT').addEventListener('click', () => stepPop(-1)); $('nextT').addEventListener('click', () => stepPop(1));
+for (const [id, tx] of [['prevT', 'Previous'], ['nextT', 'Next'], ['openFull', 'Full screen'], ['closeP', 'Close']]) { const b = $(id); if (!b) continue; b.removeAttribute('title'); LabUI.tip(b, tx); }   // (the kit's tooltip, not the system's)
 document.addEventListener('keydown', e => {
   if (!document.body.classList.contains('modal-open')) return;
   if (e.key === 'Escape') closePop();
@@ -1199,24 +1245,17 @@ async function loadTechs() {
   });
   return TECHS = list;
 }
-const tnav = $('techFilters'), tind = tnav.querySelector('.ind'), tbody = $('tbody'), thumb = $('tthumb');
+const tnav = $('techFilters'), tbody = $('tbody'), thumb = $('tthumb');
 function techFilters() {
   if (tnav.querySelector('button')) return;
-  const n = c => TECHS.filter(t => c === 'all' || t.cat === c).length;
+  const n = c => TECHS.filter(t => c === 'all' || t.cat === c).length, opts = [];
   for (const c of ['all', ...CATS]) {
     if (!n(c)) continue;
-    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', c === tcat);
-    b.innerHTML = `${c === 'all' ? 'All' : c}<small>${n(c)}</small>`;
-    b.addEventListener('click', () => { tcat = c; for (const x of tnav.querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); moveTInd(); thumb.classList.remove('on'); tlayout(); });
-    tnav.appendChild(b);
+    opts.push([c, c === 'all' ? 'All' : c, { count: n(c) }]);
   }
+  LabUI.seg(tnav, { label: 'Category', bare: true, ground: false, size: 'lg', value: tcat, options: opts, onChange: c => { tcat = c; thumb.classList.remove('on'); tlayout(); } });
 }
-function moveTInd(snap) {
-  const b = tnav.querySelector('[aria-pressed=true]'); if (!b) return;
-  if (snap) tind.style.transition = 'none';
-  tind.style.width = b.offsetWidth + 'px'; tind.style.transform = `translateX(${b.offsetLeft}px)`;
-  if (snap) { tind.offsetWidth; tind.style.transition = ''; }
-}
+function moveTInd() {}   // (the kit's Choice places its pill itself)
 function renderTechs() {   // every technique once, in the view's shape; tlayout() places them and the filter only moves them
   thumb.classList.remove('on');
   const at = t => `data-i="${TECHS.indexOf(t)}" data-c="${t.cat}"`;
@@ -1295,26 +1334,24 @@ function thumbOn(b, t) {
   b.addEventListener('pointermove', e => e.pointerType === 'mouse' && aim(e));
   b.addEventListener('pointerleave', () => thumb.classList.remove('on'));
 }
-for (const b of document.querySelectorAll('.vt button')) b.addEventListener('click', () => {
-  tview = b.dataset.v; try { localStorage.setItem('lab.techView', tview); } catch (e) {}
-  for (const x of document.querySelectorAll('.vt button')) x.setAttribute('aria-pressed', x === b);
-  renderTechs();
-});
+const vt = document.querySelector('.vt'); vt.innerHTML = ''; vt.classList.add('lab-ui', 'soft');
+const vtSeg = LabUI.seg(vt, { label: 'View', bare: true, value: tview, options: [['list', 'List', { icon: 'list' }], ['grid', 'Grid', { icon: 'grid' }]],
+  onChange: v => { tview = v; try { localStorage.setItem('lab.techView', tview); } catch (e) {} renderTechs(); } });   // (the kit's Choice with icons)
+const secTabs = LabUI.seg($('secTabs'), { label: 'Sections', bare: true, size: 'lg', value: 'work', options: [['work', 'Projects & Sketches'], ['tech', 'Techniques']], onChange: v => setView(v) });
 function setView(v) {
   const tech = v === 'tech';
-  $('tabWork').setAttribute('aria-selected', !tech); $('tabTech').setAttribute('aria-selected', tech);
+  secTabs.set(tech ? 'tech' : 'work');
   nav.hidden = grid.hidden = tech; $('techs').hidden = !tech; thumb.classList.remove('on'); label.classList.remove('on');
   history.replaceState(null, '', tech ? '#techniques' : location.pathname + location.search);
   if (tech) loadTechs().then(() => {
     techFilters(); renderTechs(); moveTInd(true);
-    for (const x of document.querySelectorAll('.vt button')) x.setAttribute('aria-pressed', x.dataset.v === tview);
+    vtSeg.set(tview);
   });
   else { layout(); moveInd(true); }
 }
-$('tabWork').addEventListener('click', () => setView('work'));
-$('tabTech').addEventListener('click', () => setView('tech'));
 if (location.hash === '#techniques') setView('tech');
 
+softScroll($('opts'));
 addEventListener('resize', () => { if (!grid.hidden) { layout(); moveInd(true); } else { moveTInd(true); tlayout(true); } });
 document.fonts.ready.then(() => { layout(); moveInd(true); moveTInd(true); tlayout(true); });
 layout(); moveInd(true);

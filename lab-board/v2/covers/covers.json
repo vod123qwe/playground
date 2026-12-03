@@ -251,5 +251,14 @@
    "v": 2
   },
   "v": 3
+ },
+ "physics-sketch": {
+  "v": 8,
+  "from": "pieces/physics-sketch ?demo=1 (ball, box pyramid, slow motion, rewind; the tile grey as the ground), shot steady at 30 fps, dpr 2: one whole cycle (78 frames, frame k = frame k+78), turned to begin at the frame most like ?thumb=1 (the burst); the cover is that frame, so the hover starts from it; whole view, no fade",
+  "frames": {
+   "n": 78,
+   "fps": 30,
+   "v": 5
+  }
  }
 }
