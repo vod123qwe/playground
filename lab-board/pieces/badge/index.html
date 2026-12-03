@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif&family=Google+Sans+Flex:wght@400..800&family=JetBrains+Mono:wght@500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../shared/lab-ui.css?v=21">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=39">
 <style>
   /* A badge on a lanyard, hanging in the middle of the page: the two straps come down from above, wide apart, and meet at a metal
      clip; the card hangs from it by a ring through its slot. Grab the card (or a strap) and throw it: it swings, turns about the ring,
@@ -29,13 +29,13 @@
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .back, .tune, .mode { position: fixed; top: 16px; z-index: 6; transition: top var(--morph), left var(--morph); }
   body.tuning .back, body.tuning .mode { top: 30px; } body.tuning .back { left: 30px; }
-  .back { left: 16px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px; background: #fff; color: #1b1c20; }
-  .back:hover { translate: -2px 0; } .back svg { width: 20px; height: 20px; }
-  .tune { right: 16px; display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 20px 0 16px; border: 0; border-radius: 999px; background: #fff; color: #1b1c20; font: 600 14px var(--lab-font); cursor: pointer; transition: transform .2s var(--ease), opacity .2s; }
-  .tune:hover { transform: translateY(-1px); } .tune svg { width: 19px; height: 19px; } body.tuning .tune { opacity: 0; pointer-events: none; }
-  .mode { left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #fff; font: 600 13px var(--lab-font); transition: left .45s var(--ease); }
-  .mode button { height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: rgba(20,20,20,.55); font: inherit; cursor: pointer; }
-  .mode button:hover { color: #1b1c20; } .mode button[aria-checked=true] { background: #1b1c20; color: #fff; }
+  .back { left: 16px; }
+
+  .tune { right: 16px; }
+ body.tuning .tune { opacity: 0; pointer-events: none; }
+  .mode { left: 50%; transform: translateX(-50%); transition: left .45s var(--ease); }
+
+
   body.dark .back, body.dark .tune, body.dark .mode { background: #1c1c1f; color: #f2f2f0; }
   body.dark .mode button { color: rgba(255,255,255,.5); } body.dark .mode button[aria-checked=true] { background: #f2f2f0; color: #1b1c20; }
   /* the shuffle button: at the foot of the page, a pill like the corner buttons */
@@ -53,7 +53,7 @@
   .panel::-webkit-scrollbar { width: 0; }
   .ph { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 -20px; padding: 22px 20px 12px; background: var(--ui-bg); }
   .ph h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; } .ph p { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ui-muted); }
-  .pc { flex: none; width: 32px; height: 32px; margin: -4px -6px 0 0; display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent; color: var(--ui-ink); cursor: pointer; transition: background .2s; } .pc:hover { background: var(--ui-field); } .pc svg { width: 18px; height: 18px; }
+
   .play-intro { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ui-field); font: 500 12.5px var(--lab-font); color: var(--ui-ink); cursor: pointer; transition: background .2s; } .play-intro:hover { background: var(--ui-field-hi); }
   .acts { position: sticky; bottom: 0; display: flex; margin: auto -20px 0; padding: 14px 20px 20px; background: var(--ui-bg); }
   @media (min-width: 761px) { body.tuning .stage { inset: 16px 368px 16px 16px; } body.tuning .mode, body.tuning .hint, body.tuning .shuf { left: calc(50% - 176px); } }
@@ -63,14 +63,14 @@
 </style>
 </head>
 <body>
-<a class="back" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
-<div class="mode lab-seg" id="mode" role="radiogroup" aria-label="Light or dark"><button type="button" role="radio" data-m="light">Light</button><button type="button" role="radio" data-m="dark">Dark</button></div>
-<button class="tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
+<a class="back lab-back" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+<div class="mode lab-seg lab-mode" id="mode" role="radiogroup" aria-label="Light or dark"><button type="button" role="radio" data-m="light">Light</button><button type="button" role="radio" data-m="dark">Dark</button></div>
+<button class="tune lab-tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
 <main class="stage" id="stage" aria-label="A badge on a lanyard: drag it and let go to swing it, tap it for a new pattern"><canvas id="cv"></canvas></main>
 <button class="shuf" id="shuf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5c2.2 0 3.6 1 4.8 2.8l2.4 4.4C14.9 16 16.3 17 18.5 17H21M17.5 13.5L21 17l-3.5 3.5M3 17h3.5c1.5 0 2.6-.5 3.5-1.4M14 8.4c.9-.9 2-1.4 3.5-1.4H21M17.5 3.5L21 7l-3.5 3.5"/></svg>Shuffle</button>
 <p class="hint">Drag the badge and let go · tap it for a new graphic (on Tiles, tap a tile)</p>
 <aside class="panel lab-ui soft" id="panel" aria-label="Customize the badge"></aside>
-<script src="../../shared/lab-ui.js?v=20"></script>
+<script src="../../shared/lab-ui.js?v=38"></script>
 <script>
 // ---------- the settings; kept in the browser ----------
 const KEY = 'lab.badge.v1';
@@ -330,7 +330,7 @@ document.querySelectorAll('#mode button').forEach(b => b.onclick = () => setMode
 // ---------- the panel ----------
 const panel = $('panel'), ctl = {};
 function buildPanel() { panel.innerHTML = '';
-  const head = document.createElement('header'); head.className = 'ph'; head.innerHTML = '<div><h2>Tune</h2><p>The pattern on the badge, its colours, and the lanyard it hangs from. A tap on the badge deals a new one.</p></div><button class="pc" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  const head = document.createElement('header'); head.className = 'ph'; head.innerHTML = '<div><h2>Tune</h2><p>The pattern on the badge, its colours, and the lanyard it hangs from. A tap on the badge deals a new one.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   head.querySelector('.pc').onclick = () => openPanel(false); panel.appendChild(head);
   const set = (key, v, re) => { P[key] = v; save(); if (re) size(true); };
   const sl = (g, key, label, min, max, st, unit, re) => ctl[key] = LabUI.slider(g, { label, min, max, step: st, unit, value: P[key], def: DEF[key], onInput: v => set(key, v, re) });

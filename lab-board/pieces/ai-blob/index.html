@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../shared/lab-ui.css?v=21">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=39">
 <style>
   /* An AI orb as one web component (ai-blob.js): four orbs (liquid glass, a colour cloud, a swarm of points, glowing rings), each in
      seven states (default, listening, speaking, thinking, connecting, error, muted) that morph into one another. This page is its
@@ -35,14 +35,13 @@
   .sizes figcaption { font: 500 12px var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
   .s1 { width: min(30vmin, 260px); height: min(30vmin, 260px); } .s2 { width: 112px; height: 112px; } .s3 { width: 40px; height: 40px; }
   /* chrome, as on the other lab pieces */
-  .back { position: fixed; top: 16px; left: 16px; z-index: 6; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px; background: var(--chip); color: var(--ink); transition: top var(--morph), left var(--morph), translate .2s var(--ease), background .4s; }
-  .back:hover { translate: -2px 0; } .back svg { width: 20px; height: 20px; }
-  .tune { position: fixed; top: 16px; right: 16px; z-index: 6; display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 20px 0 16px; border: 0; border-radius: 999px; background: var(--chip); color: var(--ink);
-    font: 600 14px var(--font); cursor: pointer; transition: transform .2s var(--ease), opacity .2s, background .4s; }
-  .tune:hover { transform: translateY(-1px); } .tune svg { width: 19px; height: 19px; }
+  .back { position: fixed; top: 16px; left: 16px; z-index: 6; background: var(--chip); color: var(--ink); transition: top var(--morph), left var(--morph), translate .2s var(--ease), background .4s; }
+
+  .tune { position: fixed; top: 16px; right: 16px; z-index: 6; background: var(--chip); color: var(--ink); }
+
   body.tuning .tune { opacity: 0; pointer-events: none; }
-  .mode { position: fixed; top: 16px; left: 50%; z-index: 6; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--chip); font: 600 13px var(--font); transition: left var(--morph), top var(--morph), background .4s; }
-  .mode button { height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; cursor: pointer; transition: color .25s; }
+  .mode { position: fixed; top: 16px; left: 50%; z-index: 6; transform: translateX(-50%); background: var(--chip); transition: left var(--morph), top var(--morph), background .4s; }
+  .mode button { color: var(--muted); }
   .mode button:hover { color: var(--ink); } .mode button[aria-checked=true] { color: var(--bg); }
   body.dark .mode { --seg-on: #f2f2f0; }
   .dock { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 4; transform: translateX(-50%); transition: left var(--morph), bottom var(--morph); }
@@ -64,7 +63,7 @@
   .lab-ui { font-family: var(--font); }
   .ph { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 -20px; padding: 22px 20px 12px; background: var(--ui-bg); }
   .ph h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; } .ph p { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ui-muted); }
-  .pc { flex: none; width: 32px; height: 32px; margin: -4px -6px 0 0; display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent; color: var(--ui-ink); cursor: pointer; transition: background .2s; } .pc:hover { background: var(--ui-field); } .pc svg { width: 18px; height: 18px; }
+
   .chips { display: flex; gap: 8px; padding: 4px 0 10px; } .chips span { flex: 1; height: 28px; border-radius: 9px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
   .note { margin: 0 0 12px; font-size: 12px; line-height: 1.5; color: var(--ui-muted); } .note a { color: inherit; }
   .code { position: relative; margin: 0 0 8px; padding: 14px 14px 46px; border-radius: 14px; background: var(--ui-field); font: 12px/1.6 'Geist Mono', ui-monospace, monospace; color: var(--ui-ink); white-space: pre-wrap; word-break: break-all; user-select: text; -webkit-user-select: text; }
@@ -82,11 +81,12 @@
     .one { width: 70vmin; height: 70vmin; } .states { bottom: calc(80px + env(safe-area-inset-bottom)); } .states button { height: 34px; padding: 0 12px 0 10px; } }
   body.bare .back, body.bare .tune, body.bare .mode, body.bare .dock, body.bare .states, body.bare .panel { display: none !important; }
   body.bare .one { width: 92vmin; height: 92vmin; }
+  body.hosted .states, body.hosted .tune, body.hosted .panel { display: none !important; }   /* (in the lab board's popup: the states and the panel are in its left column) */
 </style>
 </head>
 <body>
-<a class="back" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
-<button class="tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
+<a class="back lab-back" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+<button class="tune lab-tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
 <main class="stage" id="stage" aria-label="An AI orb">
   <ai-blob class="one" id="one"></ai-blob>
   <ai-orbit class="one" id="orbit" hidden></ai-orbit>
@@ -97,7 +97,7 @@
   </div>
   <div class="pills" aria-label="The orb in an Ask AI button"><ai-pill size="l"></ai-pill><ai-pill></ai-pill><ai-pill size="s"></ai-pill></div>
 </main>
-<div class="mode lab-seg" id="mode" role="radiogroup" aria-label="Light or dark"><button type="button" role="radio" data-m="light">Light</button><button type="button" role="radio" data-m="dark">Dark</button></div>
+<div class="mode lab-seg lab-mode" id="mode" role="radiogroup" aria-label="Light or dark"><button type="button" role="radio" data-m="light">Light</button><button type="button" role="radio" data-m="dark">Dark</button></div>
 <div class="states" id="states" role="group" aria-label="State"></div>
 <div class="dock" id="dock"><div class="vars" id="vars" role="group" aria-label="Orbs">
   <button id="prev" type="button" aria-label="Previous orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -105,14 +105,14 @@
   <button id="next" type="button" aria-label="Next orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 </div></div>
 <aside class="panel lab-ui soft" id="panel" aria-label="Customize the orb"></aside>
-<script src="../../shared/lab-ui.js?v=20"></script>
+<script src="../../shared/lab-ui.js?v=38"></script>
 <script src="ai-blob.js?v=3"></script>
 <script src="ai-orbit.js?v=2"></script>   <!-- Loop: beads of light on a trefoil knot inside a glass ball -->
 <script src="ai-pill.js?v=2"></script>
 <script type="module">
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), THUMB = q.has('thumb'), DEMO = q.has('demo'), BARE = THUMB || DEMO;
 const KEY = 'lab.ai-blob.v1';
-const ORBS = [['liquid', 'Liquid'], ['silk', 'Silk'], ['loop', 'Loop']];   // (Jarek 02.12: these three, the other orbs are gone)
+const ORBS = [['liquid', 'Liquid'], ['silk', 'Silk']];   // (Jarek 03.12: Liquid and Silk; Loop is out of the list, its code stays)
 const LOOK = { liquid: { variant: 'glass', palette: 'ocean' }, silk: { variant: 'cloud', palette: 'sunset' }, loop: { variant: 'glass', palette: 'ocean' } };
 const STATES = [['default', 'Default'], ['listening', 'Listening'], ['speaking', 'Speaking'], ['thinking', 'Thinking'], ['connecting', 'Connecting'], ['error', 'Error'], ['muted', 'Muted']];
 const PALS = [['aurora', 'Aurora'], ['ocean', 'Ocean'], ['sunset', 'Sunset'], ['mint', 'Mint'], ['mono', 'Mono'], ['custom', 'Custom']];
@@ -128,6 +128,18 @@ const DEF = { look: 'liquid', variant: 'glass', state: 'default', theme: 'light'
 const PRESETS = [['Liquid', { variant: 'glass', palette: 'ocean' }], ['Silk', { variant: 'cloud', palette: 'sunset' }]];
 let P = (() => { const p = { ...DEF }; try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k in DEF) if (typeof o[k] === typeof DEF[k]) p[k] = o[k]; } catch { } return p; })();
 if (BARE) { P = { ...DEF, ground: q.has('ground'), theme: q.get('theme') === 'dark' ? 'dark' : 'light' }; const lk = q.get('look'); if (LOOK[lk]) Object.assign(P, LOOK[lk], { look: lk }); }
+else if (!ORBS.some(o => o[0] === P.look)) Object.assign(P, LOOK.liquid, { look: 'liquid' });   // (a Loop saved before goes back to Liquid)
+let HOST = null; if (!BARE && window.parent !== window) try { HOST = parent.LabHost ? parent.LabHost.panel(window) : null; } catch { }
+if (HOST) { document.body.classList.add('hosted');
+  const hd = HOST.ownerDocument; if (!hd.getElementById('ai-blob-host-css')) { const st = hd.createElement('style'); st.id = 'ai-blob-host-css'; st.textContent = `
+  .hostp .note{margin:0 0 12px; font-size:12px; line-height:1.5; color:var(--ui-muted)} .hostp .note a{color:inherit} .hostp .note code{font:11.5px 'Geist Mono', ui-monospace, monospace}
+  .hostp .chips{display:flex; gap:8px; padding:4px 0 10px} .hostp .chips span{flex:1; height:28px; border-radius:9px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+  .hostp .presets{display:flex; flex-wrap:wrap; gap:6px; padding-bottom:10px}
+  .hostp .presets button{height:32px; padding:0 14px; border:0; border-radius:999px; background:var(--ui-field); font:500 12.5px var(--lab-font); cursor:pointer; color:var(--ui-ink); transition:background .2s, color .2s}
+  .hostp .presets button:hover{background:var(--ui-field-hi)} .hostp .presets button.on{background:var(--ui-on); color:var(--ui-on-text)}
+  .hostp .code{position:relative; margin:0 0 8px; padding:14px 14px 46px; border-radius:14px; background:var(--ui-field); font:12px/1.6 'Geist Mono', ui-monospace, monospace; color:var(--ui-ink); white-space:pre-wrap; word-break:break-all; user-select:text}
+  .hostp .code button{position:absolute; right:8px; bottom:8px; height:30px; padding:0 14px; border:0; border-radius:999px; background:var(--ui-on); color:var(--ui-on-text); font:600 12px var(--lab-font); cursor:pointer}
+  .hostp .acts{display:flex; padding:6px 0 4px}`; hd.head.appendChild(st); } }
 const save = () => { if (BARE) return; try { const d = {}; for (const k in P) if (P[k] !== DEF[k] && !(k === 'state' && (P[k] === 'connecting' || P[k] === 'error'))) d[k] = P[k]; localStorage.setItem(KEY, JSON.stringify(d)); } catch { } };
 const all = () => [...document.querySelectorAll('ai-blob')];
 
@@ -157,7 +169,7 @@ $('one').addEventListener('statechange', e => { if (e.detail.auto) { P.state = e
 // ---------- the states bar and the orb pill ----------
 $('states').innerHTML = STATES.map(([v, l], i) => `<button type="button" data-s="${v}" aria-pressed="false"><i></i>${l}<kbd>${i + 1}</kbd></button>`).join('');
 $('states').querySelectorAll('button').forEach(b => b.onclick = () => setState(b.dataset.s));
-function paintStates() { $('states').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === P.state))); }
+function paintStates() { $('states').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === P.state))); if (ctl.state) ctl.state.set(P.state); }
 function setLook(k) { for (const [t] of TUNE) P[t] = NEUTRAL[t]; Object.assign(P, LOOK[k], { look: k }); save(); if (typeof syncCtl === 'function') syncCtl(); apply(); }
 const stepOrb = d => { const i = Math.max(0, ORBS.findIndex(o => o[0] === P.look)); setLook(ORBS[(i + d + ORBS.length) % ORBS.length][0]); };
 LabUI.variants($('vars'), { prev: $('prev'), next: $('next'), name: $('nm'), onStep: stepOrb, items: () => ORBS.map(o => o[1]), current: () => ORBS.find(o => o[0] === P.look)?.[1],
@@ -175,10 +187,12 @@ async function useMic(on) { if (!on) { mic?.stream.getTracks().forEach(t => t.st
   catch { return false; } }
 
 // ---------- the panel ----------
-const panel = $('panel'), ctl = {};
+const panel = HOST || $('panel'), ctl = {};
 function buildPanel() { panel.innerHTML = '';
-  const head = document.createElement('header'); head.className = 'ph'; head.innerHTML = '<div><h2>Tune</h2><p>Pick a preset or shape your own orb: colours, depth, light and touch. The tag at the end takes it to your page.</p></div><button class="pc" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-  head.querySelector('.pc').onclick = () => openPanel(false); panel.appendChild(head);
+  if (HOST) { const gS = LabUI.group(panel, 'State', { key: KEY + '.g.state', open: true });   // (in the popup the states bar moves here)
+    ctl.state = LabUI.seg(gS, { label: 'State', options: STATES, value: P.state, onChange: v => setState(v) }); }
+  const head = document.createElement('header'); head.className = 'ph'; head.innerHTML = '<div><h2>Tune</h2><p>Pick a preset or shape your own orb: colours, depth, light and touch. The tag at the end takes it to your page.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  head.querySelector('.pc').onclick = () => openPanel(false); if (!HOST) panel.appendChild(head);
   const set = (k, v) => { P[k] = v; save(); apply(); };
   const gP = LabUI.group(panel, 'Presets', { key: KEY + '.g.pre', open: true }), pb = document.createElement('div'); pb.className = 'presets'; gP.appendChild(pb);
   pb.innerHTML = PRESETS.map(([n]) => `<button type="button" data-n="${n}">${n}</button>`).join('');
@@ -212,15 +226,15 @@ function buildPanel() { panel.innerHTML = '';
   const g5 = LabUI.group(panel, 'Use it', { key: KEY + '.g.code', open: true });
   const how = document.createElement('p'); how.className = 'note'; how.innerHTML = 'Add <a href="ai-blob.js" download>ai-blob.js</a> to your page once, then place the tag at any size. Set <code>state</code> from your code as the assistant listens, thinks and talks; <code>level</code> (0–1) or <code>useAnalyser()</code> lets your own audio move it; <code>tap()</code> squeezes it.'; g5.appendChild(how);
   const pre = document.createElement('pre'); pre.className = 'code'; pre.innerHTML = '<span id="code"></span><button type="button" id="copy">Copy</button>'; g5.appendChild(pre);
-  pre.querySelector('#copy').onclick = e => { navigator.clipboard?.writeText($('code').textContent); e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy', 1200); };
+  pre.querySelector('#copy').onclick = e => { navigator.clipboard?.writeText(pre.querySelector('#code').textContent); e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy', 1200); };
   const acts = document.createElement('div'); acts.className = 'acts'; acts.innerHTML = '<button type="button" id="reset">Reset</button>'; panel.appendChild(acts);
   acts.querySelector('#reset').onclick = () => { const keep = { theme: P.theme, view: P.view, state: P.state }; P = { ...DEF, ...keep }; save(); syncCtl(); apply(); }; }
 function syncCtl() { for (const k in ctl) if (k in P) ctl[k].set?.(P[k]); }
-function vis() { if (ctl.lift) ctl.lift.row.style.display = P.ground ? '' : 'none'; const dn = $('dnote'); if (dn) dn.style.display = P.ground ? '' : 'none'; }
+function vis() { if (ctl.lift) ctl.lift.row.style.display = P.ground ? '' : 'none'; const dn = panel.querySelector('#dnote'); if (dn) dn.style.display = P.ground ? '' : 'none'; }
 function markPresets() { panel.querySelectorAll('[data-n]').forEach(b => { const pr = PRESETS.find(p => p[0] === b.dataset.n)[1]; b.classList.toggle('on', Object.entries(pr).every(([k, v]) => P[k] === v) && TUNE.every(([k]) => k in pr || P[k] === NEUTRAL[k])); }); }
-function paintChips() { const el = $('chips'); if (!el) return; const cols = colours() || (customElements.get('ai-blob')?.palettes[P.palette === 'custom' ? 'aurora' : P.palette]) || [];
+function paintChips() { const el = panel.querySelector('#chips'); if (!el) return; const cols = colours() || (customElements.get('ai-blob')?.palettes[P.palette === 'custom' ? 'aurora' : P.palette]) || [];
   el.innerHTML = cols.map(c => `<span style="background:${c}" title="${c}"></span>`).join('') || '<p class="note">The colour library did not load (offline?); the ready palettes still work.</p>'; }
-function paintCode() { const el = $('code'); if (!el) return; const cols = colours(), a = attrs();
+function paintCode() { const el = panel.querySelector('#code'); if (!el) return; const cols = colours(), a = attrs();
   if (P.view === 'pill') { el.textContent = `<script src="ai-blob.js"><\/script>\n<script src="ai-pill.js"><\/script>\n<ai-pill label="Ask AI"${cols ? ` colors="${cols.join(' ')}"` : ` palette="${P.palette === 'custom' ? 'aurora' : P.palette}"`}${P.theme === 'dark' ? ' theme="dark"' : ''}></ai-pill>`; return; }
   const extra = Object.entries(a).map(([k, v]) => v === '' ? ` ${k}` : ` ${k}="${v}"`).join('');
   el.textContent = `<script src="ai-blob.js"><\/script>\n<ai-blob variant="${P.variant}" state="${P.state}"${cols ? ` colors="${cols.join(' ')}"` : ` palette="${P.palette === 'custom' ? 'aurora' : P.palette}"`}${extra} style="width:200px;height:200px"></ai-blob>`; }
