@@ -16,7 +16,7 @@ git push
 ## Co tu jest
 
 - `hello/` to przykładowy mini projekt na rozgrzewkę (otwórz `hello/index.html`)
-- `lab-board/` to nieskończona przesuwana plansza eksperymentów w WebGL z zaginaniem podczas ruchu i panelem bocznym (otwórz `lab-board/index.html`)
+- `lab-board/` to tablica labu: `lab-board/v2/` (kafle projektów i szkiców, Techniques), `pieces/` (projekty), `shared/` (kit Lab UI, storybook `ui-kit.html`, fizyka). Stara przesuwana plansza została usunięta 03.12.2026 (jest w historii gita)
 
 ## Zasada
 
