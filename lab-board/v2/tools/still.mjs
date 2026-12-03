@@ -1,5 +1,5 @@
 // One screenshot of a page at a given size (a piece's ?thumb still, to lay its live frame exactly on the board's cover).
-// usage: node still.mjs <url> <out.png> [W=900] [H=700] [waitMs=2500] [dpr=1]
+// usage: node still.mjs <url> <out.png> [W=900] [H=700] [waitMs=2500] [dpr=1]   (env SETUP: JS run before the shot; AFTER: ms to wait after it)
 import { spawn, execSync } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
 const [, , url, OUT, W = '900', H = '700', WAIT = '2500', DPR = '1'] = process.argv;
@@ -18,6 +18,7 @@ try {
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: +W, height: +H, deviceScaleFactor: +DPR, mobile: false });
   await send('Page.navigate', { url }); await sleep(+WAIT);
+  if (process.env.SETUP) { const r = await send('Runtime.evaluate', { expression: `(async () => { ${process.env.SETUP} })()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || 'SETUP failed'); await sleep(+(process.env.AFTER || 600)); }   // (env SETUP: JS run before the shot, e.g. a piece put in a given state)
   const { data } = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(OUT, Buffer.from(data, 'base64'));
   console.log('ok', OUT);
 } catch (e) { console.error('ERR', e.message); process.exitCode = 1; }
