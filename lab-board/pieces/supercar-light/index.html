@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../shared/lab-ui.css?v=39">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
 <style>
   /* Supercar Light: a light car (10k triangles) that looks real because of its maps and its light, not its geometry. Two switches
      on the stage (Intact / Damaged, PBR Before / After); Customize opens the lab's card beside the stage with everything else. */
@@ -44,13 +44,9 @@
   @media (max-width: 520px) { .dock { flex-direction: column; align-items: center; gap: 8px; } }
 
   /* the card beside the stage (the lab's shared controls, soft look) */
-  .panel { position: fixed; top: 16px; right: 16px; bottom: 16px; width: 340px; z-index: 5; display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; padding: 0 20px; --ui-pad: 20px;
-    font-family: var(--lab-font); border-radius: 26px; border: 1px solid var(--ui-card-line, rgba(20,20,20,.08)); opacity: 0; translate: 24px 0; visibility: hidden;
-    transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
+  .panel { z-index: 5; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
   body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
-  .panel::-webkit-scrollbar { width: 0; }
-  .ph { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 -20px; padding: 22px 20px 12px; background: var(--ui-bg); }
-  .ph h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; } .ph p { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ui-muted); }
+  
 
   .btns { display: flex; gap: 6px; margin: 2px 0 10px; }
   .btns button { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ui-field); font: 500 12.5px var(--lab-font); color: var(--ui-ink); cursor: pointer; transition: background .2s, scale .3s var(--ui-spring); }
@@ -82,7 +78,7 @@
   <div class="pick lab-seg" id="pickVariant" role="radiogroup" aria-label="Intact or damaged"><button type="button" role="radio" data-v="clean">Intact</button><button type="button" role="radio" data-v="damaged">Damaged</button></div>
   <div class="pick lab-seg" id="pickPbr" role="radiogroup" aria-label="PBR before or after"><span class="tag" aria-hidden="true">PBR</span><button type="button" role="radio" data-v="before">Before</button><button type="button" role="radio" data-v="after">After</button></div>
 </div>
-<aside class="panel lab-ui soft" id="panel" aria-label="Customize the car"></aside>
+<aside class="panel lab-ui soft lab-panel" id="panel" aria-label="Customize the car"></aside>
 
 <script type="module">
 import * as THREE from "three";
@@ -102,8 +98,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
-const THUMB = Q.has("thumb"), DEMO = Q.has("demo"), BARE = THUMB || DEMO;
-if (BARE) document.body.classList.add("bare");
+const THUMB = Q.has("thumb"), DEMO = Q.has("demo"), BARE = THUMB || DEMO, TILE = BARE && /^[0-9a-f]{6}$/i.test(Q.get("bg") || "") ? "#" + Q.get("bg") : null;   // (&bg=rrggbb: a plain backdrop of that colour, so the board can lay the live car on its tile)
+if (BARE) { document.body.classList.add("bare"); window.__ready = false; }   // (the board waits for __ready before it shows the live car)
 const A = "assets/";
 
 const S = {
@@ -118,6 +114,8 @@ const S = {
   dentClick: true, dentR: 18, dentDepth: 2.5, dentK: 1,
   fur3d: true, furLen: 2.0, furDensity: 1100, furDroop: 0.35,
 };
+if (TILE) S.bgColor = TILE;
+if (BARE && ["clean", "damaged"].includes(Q.get("variant"))) S.variant = Q.get("variant");   // (the board shows the clean car)
 const QUALITY = {
   low:    { pr: 1,   shadow: 1024, mirror: 0.35, samples: 0, shells: 10, label: "low" },
   medium: { pr: 1.5, shadow: 2048, mirror: 0.6,  samples: 4, shells: 22, label: "medium" },
@@ -164,7 +162,7 @@ controls.maxPolarAngle = Math.PI * 0.495;
 controls.minDistance = 2.2;
 controls.maxDistance = 16;
 // the car turns on its own until the first touch (the board's live preview turns for good)
-controls.autoRotate = !THUMB;
+controls.autoRotate = !BARE;   // (the board's live preview starts turning once the car is in: its first frame is the cover)
 controls.autoRotateSpeed = 0.9;
 if (!DEMO) controls.addEventListener("start", () => { controls.autoRotate = false; });
 
@@ -242,6 +240,7 @@ const gtao = new GTAOPass(scene, camera, 1, 1);
 gtao.blendIntensity = 1;
 const bokeh = new BokehPass(scene, camera, { focus: 7, aperture: 0.002, maxblur: 0.01 });
 const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.45, 0.85);
+if (TILE) bloom.threshold = 3;   // (on the board's tile colour the backdrop itself would glow: only the real highlights do)
 composer.addPass(new RenderPass(scene, camera));
 composer.addPass(gtao);
 composer.addPass(bokeh);
@@ -503,7 +502,7 @@ function applyEnv() {
     grounded.geometry.dispose();
     grounded = null;
   }
-  if (mode === "color") scene.background = new THREE.Color(S.bgColor);
+  if (mode === "color") scene.background = new THREE.Color(S.bgColor).multiplyScalar(TILE ? +(Q.get("bgk") || 1) : 1);   // (&bgk: the tile's backdrop raised past white, so after the tone mapping it comes out as the tile itself)
   else if (mode === "ground") {
     if (!grounded) {
       grounded = new GroundedSkybox(envEquirect, 12, 120, 64);
@@ -903,7 +902,7 @@ const sw = (list) => list.map(([v, name]) => ({ v, name, css: v === "orig" ? "co
 
 function buildPanel() {
   const panel = $("panel");
-  panel.innerHTML = `<div class="ph"><div><h2>Customize</h2><p>A light car (10k triangles) made real by its maps and its light, not by its geometry.</p></div>
+  panel.innerHTML = `<div class="ph lab-ph"><div><h2>Customize</h2><p>A light car (10k triangles) made real by its maps and its light, not by its geometry.</p></div>
     <button type="button" class="pc lab-close" id="pClose" aria-label="Close the panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   $("pClose").addEventListener("click", () => openPanel(false));
 
@@ -1010,7 +1009,7 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   if (S.spin) { S.azimuth = (S.azimuth + dt * 24) % 360; ctl.azimuth?.set(S.azimuth); placeSun(); dirty = true; }
   if (S.wheels && wheels.length && !THUMB && !window.__rec) { for (const w of wheels) w.rotation.x += dt * 6; dirty = true; }
-  controls.update();
+  controls.update(dt);   // (the turn by the clock, not by the frame: the same speed on a 60 or a 120 Hz screen)
   if (dirty) {
     dirty = false;
     renderer.info.reset();
@@ -1062,7 +1061,7 @@ async function init() {
   skel.classList.add("gone");
   setTimeout(() => skel.remove(), 600);
   loadVariant(S.variant === "damaged" ? "clean" : "damaged"); // the other look, quietly, so the switch is instant
-  requestAnimationFrame(() => requestAnimationFrame(() => (window.__ready = true))); // (for the board's thumbnail shot)
+  requestAnimationFrame(() => requestAnimationFrame(() => { window.__ready = true; if (DEMO) controls.autoRotate = true; })); // (for the board's thumbnail shot and its live preview)
   autoFrom = performance.now() + 4000; // (shaders compile in the first seconds: slow frames then say nothing about the device)
 }
 init().catch((e) => console.error(e));

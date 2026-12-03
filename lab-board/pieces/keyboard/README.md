@@ -1,6 +1,6 @@
 # Keyboard
 
-**W budowie:** za hasłem (`shared/lab-lock.js`), na planszy z kłódką (`locked:true`, `fresh:true`). Wydzielona 06.10.2026 z Line Interactions na prośbę Jarka.
+**W budowie:** na tablicy z etykietą „In progress” (hasło ze starego laba zdjęte 03.12.2026). Wydzielona 06.10.2026 z Line Interactions na prośbę Jarka.
 
 **Co to jest:** płaska, niskoprofilowa klawiatura w stylu liniowym: niskie klawisze w aluminiowej płycie, obrys każdej nasadki i nadruk fontem labu (Geist).
 

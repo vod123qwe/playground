@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../shared/lab-ui.css?v=39">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
 <style>
   /* The AirDrop wave on its own: a ring of light runs out across the page and fades, its edge white with a rainbow in it, a little
      light left behind, a touch of shade ahead; whatever lies under it bends like under a lens. One runs out of the middle every few
@@ -31,15 +31,11 @@
 
   body.tuning .tune { opacity: 0; pointer-events: none; } body.tuning .back { top: 30px; left: 30px; }
   /* the panel: a card beside the stage (lab-ui soft) */
-  .panel { position: fixed; top: 16px; right: 16px; bottom: 16px; width: 340px; z-index: 5; display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; padding: 0 20px; --ui-pad: 20px;
-    border-radius: 26px; border: 1px solid var(--ui-card-line, rgba(20,20,20,.08)); opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
+  .panel { z-index: 5; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
   body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
-  .panel::-webkit-scrollbar { width: 0; }
+  
   .lab-ui { font-family: var(--font); }
-  .ph { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 -20px; padding: 22px 20px 12px; background: var(--ui-bg); }
-  .ph h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; } .ph p { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ui-muted); }
 
-  .acts { position: sticky; bottom: 0; display: flex; margin: auto -20px 0; padding: 14px 20px 20px; background: var(--ui-bg); }
   @media (min-width: 761px) { body.tuning .stage { inset: 16px 368px 16px 16px; } body.tuning .hint { left: calc(50% - 176px); } }
   @media (max-width: 760px) { .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); } body.tuning .panel { translate: 0 0; }
     body.tuning .stage { inset: 8px 8px calc(56vh + 16px) 8px; border-radius: 22px; } body.tuning .hint { display: none; } }
@@ -51,7 +47,7 @@
 <button class="tune lab-tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
 <main class="stage" id="stage" aria-label="A wave of light runs across the page. Tap to send one."><canvas id="gl" aria-hidden="true"></canvas></main>
 <p class="hint" id="hint">Tap anywhere to send a wave</p>
-<aside class="panel lab-ui soft" id="panel" aria-label="Customize the wave"></aside>
+<aside class="panel lab-ui soft lab-panel" id="panel" aria-label="Customize the wave"></aside>
 <script src="../../shared/lab-ui.js?v=38"></script>
 <script type="module">
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), THUMB = q.has('thumb'), DEMO = q.has('demo'), BARE = THUMB || DEMO;
@@ -136,7 +132,7 @@ function frame(ms, still) { if (!still) requestAnimationFrame(frame); if (!gl) r
 // ---------- the panel ----------
 const panel = $('panel'), ctl = {};
 function buildPanel() { panel.innerHTML = '';
-  const head = document.createElement('header'); head.className = 'ph'; head.innerHTML = '<div><h2>Tune</h2><p>The AirDrop wave. Tap the page to send one from anywhere.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  const head = document.createElement('header'); head.className = 'ph lab-ph'; head.innerHTML = '<div><h2>Tune</h2><p>The AirDrop wave. Tap the page to send one from anywhere.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   head.querySelector('.pc').onclick = () => openPanel(false); panel.appendChild(head);
   const set = (k, v) => { P[k] = v; save(); }, show = () => fromMiddle(1);
   const g1 = LabUI.group(panel, 'Wave', { key: KEY + '.g.wave', open: true });
@@ -149,7 +145,7 @@ function buildPanel() { panel.innerHTML = '';
   const g2 = LabUI.group(panel, 'On its own', { key: KEY + '.g.auto', open: true });
   ctl.auto = LabUI.check(g2, { label: 'A wave from the middle every few seconds', value: P.auto, onChange: v => set('auto', v) });
   ctl.every = LabUI.slider(g2, { label: 'Every', min: 1.5, max: 8, step: .1, unit: 's', value: P.every, def: DEF.every, onInput: v => set('every', v) });
-  const acts = document.createElement('div'); acts.className = 'acts'; acts.innerHTML = '<button type="button" id="reset">Reset</button>'; panel.appendChild(acts);
+  const acts = document.createElement('div'); acts.className = 'acts lab-pfoot'; acts.innerHTML = '<button type="button" id="reset">Reset</button>'; panel.appendChild(acts);
   acts.querySelector('#reset').onclick = () => { P = { ...DEF }; save(); for (const k in ctl) ctl[k].set?.(P[k]); drawSurface(); }; }
 function openPanel(on) { document.body.classList.toggle('tuning', on); $('tune').setAttribute('aria-expanded', String(on)); }
 $('tune').onclick = () => openPanel(true);

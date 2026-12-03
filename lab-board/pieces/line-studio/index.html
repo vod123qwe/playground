@@ -8,13 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../shared/lab-ui.css?v=39">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
 <style>
   /* Figures in the manner of a technical plate, thin lines over quiet fills on a dotted ground, nothing written round them.
-     Shelf: VHS tapes standing spine out; point at one and it slides out a little; take it (press and drag) and carry it along the
-     shelf while the others part where you hold it; let go and it slides into the gap, the bookend closing up. A click without a drag
-     pulls it half out, as if to read the spine. Carousel: audio cassettes standing one behind the other, a band running left to right across the page like a hero's slider; scroll (or drag them) and the row slides along, settling so that one stands in the middle, pulled up out of the row with its face to you. Everywhere: drag the empty ground to turn
-     the view, the wheel (on the carousel with Ctrl or a pinch) or the − / + to zoom. Motion eases in without springs: nothing
+     Three figures, each its own sketch on the board (?fig=Fan, Pillars, Cranes; Jarek 03.12.2026, Shelf, Carousel and Blocks taken out):
+     Fan, cards that a wave runs through; Pillars, posts the pointer pulls up; Cranes, noughts and crosses played by two gantry cranes.
+     In the board's popup the figure's own settings stand beside it (LabHost). Everywhere: drag the empty ground to turn
+     the view, the wheel or the − / + to zoom. Motion eases in without springs: nothing
      overshoots. three.js: every part a fill plus its hard edges as lines; the details drawn on the faces. */
   :root { --page: #17181b; --plate: #121314; --dot: rgba(255,255,255,.07); --morph: .55s cubic-bezier(.3,1.12,.4,1); --ease: cubic-bezier(.22,.61,.36,1); }
   body.light { --page: #fff; --plate: #f4f3ef; --dot: rgba(20,20,20,.09); }
@@ -48,19 +48,15 @@
   body.light .mode button { color: rgba(20,20,20,.55); } body.light .mode button:hover { color: #1b1c20; } body.light .mode button[aria-checked=true] { color: #fff; }
   body.light .view button { color: rgba(20,20,20,.65); } body.light .view button:hover { background: rgba(20,20,20,.06); color: #1b1c20; }
   body.bare .back, body.bare .tune, body.bare .mode, body.bare .panel, body.bare .dock, body.bare .view { display: none; }
-  body.bare .plate { inset: 0; border-radius: 0; transition: none; }
+  body.bare .plate { inset: 0; border-radius: 0; transition: none; cursor: default; }
+  body.hosted .back, body.hosted .tune, body.hosted .panel, body.hosted .dock { display: none; }
 
   /* ---------- the panel: the lab's card ---------- */
-  .panel { position: fixed; top: 16px; right: 16px; bottom: 16px; width: 340px; z-index: 5; display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; padding: 0 20px; --ui-pad: 20px;
-    font-family: var(--lab-font); border-radius: 26px; border: 1px solid var(--ui-card-line, rgba(20,20,20,.08)); opacity: 0; translate: 24px 0; visibility: hidden;
-    transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
+  .panel { z-index: 5; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
   body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
-  .panel::-webkit-scrollbar { width: 0; }
-  .ph { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 -20px; padding: 22px 20px 12px; background: var(--ui-bg); }
-  .ph h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; } .ph p { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ui-muted); }
+  
 
   .play-intro { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ui-field); font: 500 12.5px var(--lab-font); color: var(--ui-ink); cursor: pointer; } .play-intro:hover { background: var(--ui-field-hi); }
-  .acts { position: sticky; bottom: 0; display: flex; margin: auto -20px 0; padding: 14px 20px 20px; background: var(--ui-bg); }
   @media (min-width: 761px) { body.tuning .mode { left: calc(50% - 176px); } body.tuning .dock { left: calc(50% - 176px); bottom: calc(34px + env(safe-area-inset-bottom)); }
     body.tuning .view { right: 382px; bottom: calc(34px + env(safe-area-inset-bottom)); } }
   @media (max-width: 760px) { .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); }
@@ -75,7 +71,7 @@
 <main class="plate" id="plate" aria-label="A figure: drag the ground to turn it, the wheel to zoom"></main>
 <div class="dock"><div class="vars" id="vars" role="group" aria-label="Figures">
   <button id="prev" type="button" aria-label="Previous figure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-  <span class="vn" id="nm">Shelf</span>
+  <span class="vn" id="nm">Pillars</span>
   <button id="next" type="button" aria-label="Next figure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 </div></div>
 <div class="view" role="group" aria-label="The view">
@@ -83,7 +79,7 @@
   <button type="button" id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
   <button type="button" id="zreset" aria-label="Back to the first view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/></svg></button>
 </div>
-<aside class="panel lab-ui soft" id="panel" aria-label="Customize the figure"></aside>
+<aside class="panel lab-ui soft lab-panel" id="panel" aria-label="Customize the figure"></aside>
 <script src="../../shared/lab-ui.js?v=38"></script>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js" } }
@@ -93,13 +89,17 @@ import * as THREE from 'three';
 
 // ---------- the settings; kept in the browser ----------
 const KEY = 'lab.line-studio.v4';
-const DEF = { fig: 'Shelf', count: 8, peek: .35, follow: .11, cN: 21, ai: false, fLayout: 'line', fN: 15, fSp: .46, fHeights: 'rising', fLift: .9, fFocus: 3.5, bCols: 6, bRows: 4, bHeights: 'random', bReach: 1, sound: true, vol: .5, click: 'soft', pShape: 'rounded', pField: 'square', pN: 9, pReach: .64, pHeight: 1.35, pTrail: .958 };   // (Pillars as Jarek tuned it, the cover)
+const DEF = { fig: 'Pillars', follow: .11, ai: false, fLayout: 'line', fN: 15, fSp: .46, fHeights: 'rising', fLift: .9, fFocus: 3.5, sound: true, vol: .5, click: 'soft', pShape: 'rounded', pField: 'square', pN: 9, pReach: .64, pHeight: 1.35, pTrail: .958 };   // (Pillars as Jarek tuned it, the cover)
 let P = (() => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEF }; } })();
 const save = () => { try { const d = {}; for (const k in P) if (P[k] !== DEF[k]) d[k] = P[k]; localStorage.setItem(KEY, JSON.stringify(d)); } catch { } };
 const $ = id => document.getElementById(id), plate = $('plate'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const q = new URLSearchParams(location.search), BARE = q.has('thumb') || q.has('demo'), DEMO = q.has('demo');
+const q = new URLSearchParams(location.search), BARE = q.has('thumb') || q.has('demo'), DEMO = q.has('demo'), CLEAR = BARE && q.has('clear');   // (&clear: no ground, the board lays the live figure on its picture)
+if (CLEAR) document.documentElement.style.background = 'transparent';
+// (in the board's popup the figure's own settings stand in the popup's column, beside it: LabHost; the corner buttons and the figure pill step back)
+let HOST = null; if (!BARE && window.parent !== window) try { HOST = parent.LabHost ? parent.LabHost.panel(window) : null; } catch { }
+if (HOST) document.body.classList.add('hosted');
 if (!['line', 'circle'].includes(P.fLayout)) P.fLayout = 'line';   // (arc and spiral are gone)
-const FIGS_ORDER = ['Shelf', 'Carousel', 'Cranes', 'Blocks', 'Fan', 'Pillars']; if (!FIGS_ORDER.includes(P.fig)) P.fig = 'Shelf';
+const FIGS_ORDER = ['Fan', 'Pillars', 'Cranes']; if (!FIGS_ORDER.includes(P.fig)) P.fig = 'Pillars';   // (Shelf, Carousel and Blocks were taken out on 03.12.2026: in the git history)
 
 // ---------- the renderer, an orthographic camera ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -130,129 +130,7 @@ const rnd = s => { const v = Math.sin(s * 12.9898) * 43758.5453; return v - Math
 const ease = (s, to, k) => { s.p += (to - s.p) * k; if (Math.abs(to - s.p) < .0005) s.p = to; return s.p !== to; };
 const paints = [];                                          // (each figure's own repaint of its bright and quiet parts)
 
-// =============================================== Fig 5.1 · the shelf ===============================================
-const TW = 7.4, TH = 1, TD = 4.1, PITCH = TH + .07, B = .3, DS = TD + .7, HI = TW + 1.1;
-const shelfG = new THREE.Group(); scene.add(shelfG);
-const vhsLabel = name => tex(1040, 100, x => { x.font = `500 54px ${MONO}`; x.fillText(name, 18, 52); x.textAlign = 'right'; x.font = `400 40px ${MONO}`; x.fillText('E-180 · SP', 1022, 52); });
-function makeTape(i) { const g = new THREE.Group(), body = new THREE.Group(), me = { g, i, name: `TAPE ${String(i + 1).padStart(2, '0')}`, lines: [], labels: [], fills: [],
-    x: { p: 0 }, y: { p: 0 }, z: { p: 0 }, peek: false, bz: -(rnd(i * 3.7 + 1) * .35) };
-  body.rotation.z = -Math.PI / 2; body.position.set(-TH / 2, TW / 2, 0); g.add(body);           // (built lying, stood on its end: window to the right, label up the spine)
-  const geo = new THREE.BoxGeometry(TW, TH, TD), fill = new THREE.Mesh(geo, M.fill); fill.position.y = TH / 2; fill.userData.tape = me; body.add(fill); me.fills.push(fill);
-  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(geo), M.line); edge.position.y = TH / 2; body.add(edge); me.lines.push(edge);
-  const y = TH + .004, top = [...rrect(0, -.15, 3.3, 1.55, .32, y)];
-  for (const x of [-.95, .95]) { top.push(...circle(x, -.15, .6, y, 48), ...circle(x, -.15, .19, y, 24));
-    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + i; top.push(V(x + Math.cos(a) * .19, y, -.15 + Math.sin(a) * .19), V(x + Math.cos(a) * .31, y, -.15 + Math.sin(a) * .31)); } }
-  top.push(...rrect(-2.75, -.15, 1.45, 3.05, .1, y), ...rrect(2.75, -.15, 1.45, 3.05, .1, y), V(-TW / 2 + .22, y, -TD / 2 + .42), V(TW / 2 - .22, y, -TD / 2 + .42));
-  for (const [z, l] of [[-1.05, 1.0], [-.75, .7], [-.45, .85]]) top.push(V(-3.3, y, z), V(-3.3 + l, y, z));
-  me.lines.push(segs(top, body));
-  const zf = TD / 2 + .004; me.lines.push(segs(rrectFront(0, TH / 2, 5.7, .66, .06, zf), body));
-  const lab = new THREE.Mesh(new THREE.PlaneGeometry(5.3, .51), new THREE.MeshBasicMaterial({ map: vhsLabel(me.name), transparent: true, depthWrite: false, color: M.line.color.clone() }));
-  lab.position.set(0, TH / 2, zf + .003); body.add(lab); me.labels.push(lab); return me; }
-let shelf = null, bookend = null, Wi = 1, X0 = 0, tapes = [], order = [], hovered = null, drag = null;
-const slotX = k => X0 + .2 + PITCH * (k + .5), baseZ = t => DS / 2 - TD / 2 - .12 + t.bz;
-function buildShelf() { for (const o of [...shelfG.children]) { shelfG.remove(o); o.traverse(c => { c.geometry?.dispose(); if (c.material?.map) { c.material.map.dispose(); c.material.dispose(); } }); }
-  shelf = new THREE.Group(); shelfG.add(shelf); Wi = P.count * PITCH + 2.6; X0 = -Wi / 2;
-  box(Wi + 2 * B, B, DS, shelf, 0, -B / 2, 0); box(Wi + 2 * B, B, DS, shelf, 0, HI + B / 2, 0);
-  box(B, HI + 2 * B, DS, shelf, -Wi / 2 - B / 2, HI / 2, 0); box(B, HI + 2 * B, DS, shelf, Wi / 2 + B / 2, HI / 2, 0);
-  box(Wi + 2 * B, HI + 2 * B, .08, shelf, 0, HI / 2, -DS / 2 - .04);
-  for (const x of [-Wi / 2 + .25, Wi / 2 - .25]) for (const z of [-DS / 2 + .35, DS / 2 - .35]) box(.4, .22, .4, shelf, x, -B - .11, z);
-  const holes = []; for (const z of [-DS / 2 + .6, DS / 2 - .6]) for (let k = 1; k < 9; k++) { const y = k * HI / 9; for (let a = 0; a < 12; a++) { const t = a / 12 * Math.PI * 2, u = (a + 1) / 12 * Math.PI * 2;
-    holes.push(V(-Wi / 2 + .004, y + Math.sin(t) * .06, z + Math.cos(t) * .06), V(-Wi / 2 + .004, y + Math.sin(u) * .06, z + Math.cos(u) * .06)); } }
-  segs(holes, shelf);
-  bookend = new THREE.Group(); shelf.add(bookend); box(.07, 3.4, 2.6, bookend, 0, 1.7, 0); box(1.5, .05, 2.6, bookend, .75, .025, 0); bookend.userData.x = { p: 0 };
-  tapes = Array.from({ length: P.count }, (_, i) => makeTape(i)); order = tapes.slice(); drag = null; hovered = null;
-  tapes.forEach((t, k) => { shelfG.add(t.g); t.x.p = slotX(k); t.z.p = baseZ(t); t.g.position.set(t.x.p, 0, t.z.p); }); bookend.userData.x.p = slotX(order.length) - PITCH / 2 + .1; }
-paints.push(c => { for (const t of tapes) { const on = t === hovered || (drag && drag.moved && drag.tape === t) || t.peek; for (const l of t.lines) l.material = on ? M.hi : M.line; for (const l of t.labels) l.material.color.set(on ? c.hi : c.line); } });
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), frontPlane = new THREE.Plane(), hitP = new THREE.Vector3();
-const PULL = () => DS / 2 + 1.7;
-const pickTape = () => { ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(tapes.flatMap(t => t.fills), false)[0]; return h ? h.object.userData.tape : null; };
-const alongShelf = () => { ray.setFromCamera(ndc, cam); frontPlane.set(V(0, 0, 1), -(PULL() + TD / 2)); return ray.ray.intersectPlane(frontPlane, hitP) ? hitP.x : null; };
-const insAt = x => Math.max(0, Math.min(order.length, Math.round((x - X0 - .2) / PITCH - .5)));
-function setHover(t) { if (t === hovered) return; hovered = t; plate.classList.toggle('over', !!t); paint(); wake(); }
-function take(t) { drag = { tape: t, moved: false, sx: 0, sy: 0, x: t.x.p, ins: order.indexOf(t) }; }
-function carry(x) { const d = drag; if (!d.moved) { d.moved = true; order.splice(order.indexOf(d.tape), 1); d.tape.peek = false; plate.classList.add('dragging'); paint(); }
-  d.x = Math.max(X0 - .6, Math.min(-X0 + .6, x)); d.ins = insAt(d.x); wake(); }
-function drop() { const d = drag; drag = null; plate.classList.remove('dragging');
-  if (d.moved) order.splice(d.ins, 0, d.tape); else { const was = d.tape.peek; tapes.forEach(t => t.peek = false); d.tape.peek = !was; }   // (a click: half out to read it, again: back in)
-  paint(); wake(); }
-const SHELF = { g: shelfG, az: .5, el: .42, cy: () => HI / 2 - .3,
-  span: a => { const w = Wi + 2 * B + 1.5, h = HI + 2.6; return Math.max(h * 1.35, w * 1.12 / a) * 1.43; },
-  build: buildShelf,
-  down(e) { const t = pickTape(); if (!t) { if (tapes.some(x => x.peek)) { tapes.forEach(x => x.peek = false); paint(); } return false; }
-    take(t); drag.sx = e.clientX; drag.sy = e.clientY; return true; },
-  move(e) { if (drag) { if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return; const x = alongShelf(); if (x != null) carry(x); } else setHover(pickTape()); },
-  up() { if (drag) drop(); }, leave() { if (!drag) setHover(null); },
-  frame() { let busy = false; const k = reduce ? 1 : P.follow, gapAt = drag && drag.moved ? drag.ins : -1;
-    order.forEach((t, i) => { const slot = gapAt >= 0 && i >= gapAt ? i + 1 : i; let tz = baseZ(t); if (t.peek) tz += 2; else if (t === hovered && !drag) tz += P.peek * 1.6;
-      if (ease(t.x, slotX(slot), k)) busy = true; if (ease(t.z, tz, k)) busy = true; if (ease(t.y, 0, k)) busy = true; });
-    if (drag && drag.moved) { const t = drag.tape; if (ease(t.x, drag.x, Math.min(1, k * 2.6))) busy = true; if (ease(t.z, PULL(), k)) busy = true; if (ease(t.y, .25, k)) busy = true; }
-    const n = order.length + (gapAt >= 0 ? 1 : 0); if (ease(bookend.userData.x, slotX(n) - PITCH / 2 + .1, k * .8)) busy = true;
-    for (const t of tapes) t.g.position.set(t.x.p, t.y.p, t.z.p); bookend.position.x = bookend.userData.x.p; return busy || !!drag; },
-  panel(g, sl) { sl(g, 'count', 'Tapes', 4, 12, 1, '', true); sl(g, 'peek', 'Comes out on hover', 0, 1, .05); } };
-
-// =============================================== Fig 5.2 · the carousel ===============================================
-const CW = 6.4, CH = 4.0, CT = .72;
-const carG = new THREE.Group(); scene.add(carG);
-const cassLabel = (name, side) => tex(1024, 216, x => { x.font = `500 66px ${MONO}`; x.fillText(name, 24, 68); x.textAlign = 'right'; x.font = `500 52px ${MONO}`; x.fillText(`SIDE ${side}`, 1000, 68);
-  x.textAlign = 'left'; x.font = `400 42px ${MONO}`; x.fillText('C-60 · TYPE I · NORMAL', 24, 160); x.fillRect(24, 112, 976, 3); });
-function makeCass(i) { const g = new THREE.Group(), me = { g, i, name: `MIXTAPE ${String(i + 1).padStart(2, '0')}`, lines: [], labels: [], fills: [], out: { p: 0 }, lift: { p: 0 } };
-  const geo = new THREE.BoxGeometry(CW, CH, CT), fill = new THREE.Mesh(geo, M.fill); fill.position.y = CH / 2; fill.userData.cass = me; g.add(fill); me.fills.push(fill);
-  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(geo), M.line); edge.position.y = CH / 2; g.add(edge); me.lines.push(edge);
-  const face = z => { const p = [...rrectFront(0, CH - 1.02, CW - .6, 1.5, .14, z), ...rrectFront(0, 1.55, 3.3, 1.0, .24, z)];   // (the label, the window)
-    for (const x of [-1.62, 1.62]) { p.push(...circleFront(x, 1.55, .44, z, 40), ...circleFront(x, 1.55, .17, z, 20));
-      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + i * .7; p.push(V(x + Math.cos(a) * .17, 1.55 + Math.sin(a) * .17, z), V(x + Math.cos(a) * .28, 1.55 + Math.sin(a) * .28, z)); } }
-    p.push(V(-1.18, 1.18, z), V(1.18, 1.18, z));                                                       // (the tape across the window)
-    p.push(V(-2.35, .06, z), V(-1.95, .92, z), V(-1.95, .92, z), V(1.95, .92, z), V(1.95, .92, z), V(2.35, .06, z));   // (the head opening)
-    p.push(...circleFront(-1.15, .45, .12, z, 16), ...circleFront(1.15, .45, .12, z, 16), ...rrectFront(0, .45, .62, .34, .04, z));
-    for (const [x, y] of [[-2.88, .3], [2.88, .3], [-2.88, CH - .3], [2.88, CH - .3]]) p.push(...circleFront(x, y, .07, z, 12));
-    return p; };
-  me.lines.push(segs(face(CT / 2 + .004), g), segs(face(-CT / 2 - .004).map(v => V(-v.x, v.y, v.z)), g));
-  for (const [z, s, ry] of [[CT / 2 + .007, 'A', 0], [-CT / 2 - .007, 'B', Math.PI]]) {
-    const lab = new THREE.Mesh(new THREE.PlaneGeometry(CW - 1.0, (CW - 1.0) * 216 / 1024), new THREE.MeshBasicMaterial({ map: cassLabel(me.name, s), transparent: true, depthWrite: false, color: M.line.color.clone() }));
-    lab.position.set(0, CH - 1.02, z); lab.rotation.y = ry; g.add(lab); me.labels.push(lab); }
-  return me; }
-// (the row: cassettes stand one behind the other in a long tray, running from the lower left to the upper right; the whole tray
-// slides along under a fixed view, and the one that comes to the middle is pulled up out of the row, its face to you)
-const GAP = 1.15, rack = new THREE.Group(); carG.add(rack);
-let cass = [], cs = { p: 0 }, sTo = 0, snapT = 0, cdrag = null, chov = null;
-const clampS = v => v;   // (no ends to keep to)
-function buildCarousel() { for (const o of [...rack.children]) { rack.remove(o); o.traverse(c => { c.geometry?.dispose(); if (c.material?.map) { c.material.map.dispose(); c.material.dispose(); } }); }
-  const N = P.cN;                                                                                            // (no tray: the cassettes alone, a band across the page)
-  cass = Array.from({ length: N }, (_, i) => makeCass(i)); cass.forEach(c => rack.add(c.g));
-  cs.p = sTo = Math.floor((N - 1) / 2); }
-const snapLater = () => { clearTimeout(snapT); snapT = setTimeout(() => { sTo = Math.round(sTo); wake(); }, 140); };
-const frontOf = () => cass[((Math.round(cs.p) % cass.length) + cass.length) % cass.length];
-paints.push(c => { const f = cass.length ? frontOf() : null; for (const m of cass) { const on = (m === f && Math.abs(off(cass.indexOf(m))) < .35) || m === chov; for (const l of m.lines) l.material = on ? M.hi : M.line; for (const l of m.labels) l.material.color.set(on ? c.hi : c.line); } });
-const pickCass = () => { ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(cass.flatMap(c => c.fills), false)[0]; return h ? h.object.userData.cass : null; };
-const pxPerStep = () => H * VIEW.z.p / CAR.span(W / H) * SIDE;          // (how far the pointer goes for one cassette along the row)
-const SIDE = 1.85;                                                   // (how far apart the turned-away ones stand)
-// (endless: an offset from the middle is taken round the ring of cassettes, so the row never runs out; the ones that jump from one
-// end to the other do it out of sight, past the edges)
-const off = i => { const n = cass.length; let o = ((i - cs.p) % n + n) % n; if (o >= n / 2) o -= n; return o; };
-const CAR = { g: carG, az: .401, el: .444, flowAz: Math.PI / 4, cy: () => CH * .55,   // (the camera as Jarek turned it: the row runs across the whole width; the flow itself keeps its own angle)
-  span: () => 24.2,                                                                                         // (as Jarek zoomed it)
-  build: buildCarousel,
-  nudge(d) { sTo = Math.round(sTo) + d; wake(); },
-  down(e) { const c = pickCass(); if (!c) return false; cdrag = { x0: e.clientX, y0: e.clientY, s0: sTo, moved: false, c }; clearTimeout(snapT); return true; },
-  move(e) { if (cdrag) { const dx = e.clientX - cdrag.x0, dy = e.clientY - cdrag.y0; if (!cdrag.moved && Math.hypot(dx, dy) < 5) return; cdrag.moved = true; plate.classList.add('dragging');
-      sTo = cdrag.s0 - (dx - .25 * dy) / pxPerStep(); wake(); return; }      // (along the row: dragging right brings the left ones in)
-    const c = pickCass(); if (c !== chov) { chov = c; plate.classList.toggle('over', !!c); paint(); wake(); } },
-  up() { if (!cdrag) return; const d = cdrag; cdrag = null; plate.classList.remove('dragging');
-    sTo = d.moved ? Math.round(sTo) : cs.p + off(cass.indexOf(d.c)); wake(); },                                    // (a click: bring that one to the middle)
-  leave() { if (chov) { chov = null; plate.classList.remove('over'); paint(); } },
-  wheel(e) { sTo += (e.deltaY + e.deltaX) * .006; snapLater(); wake(); },
-  frame() { let busy = false; const k = reduce ? 1 : P.follow;
-    if (ease(cs, sTo, cdrag ? Math.min(1, k * 2.6) : k)) busy = true;
-    // (each cassette's place from how far it is from the middle: the middle one faces you and comes forward; the others turn away,
-    // edge on, packed close, the row running across the page and rising a little to the right)
-    const ra = CAR.flowAz + .25, R = V(Math.cos(ra), 0, -Math.sin(ra)), Fw = V(Math.sin(CAR.flowAz), 0, Math.cos(CAR.flowAz));
-    for (let i = 0; i < cass.length; i++) { const c = cass[i], o = off(i), a = Math.abs(o), sg = Math.sign(o), t = Math.min(a, 1), w = Math.max(0, 1 - a / .7), sm = w * w * (3 - 2 * w);
-      const along = sg * (t * CW * .8 + Math.max(a - 1, 0) * SIDE), fwd = sm * 1.9 - t * .5;
-      if (ease(c.out, c === chov && sm < .5 ? .35 : 0, Math.min(1, k * 1.6))) busy = true;
-      c.g.position.set(R.x * along + Fw.x * fwd, sm * .3 + c.out.p, R.z * along + Fw.z * fwd); c.g.rotation.y = CAR.flowAz - sg * t * 1.15; }
-    paint(); return busy || !!cdrag; },
-  panel(g, sl) { sl(g, 'cN', 'Cassettes', 9, 31, 1, '', true); } };
-
 // =============================================== Fig 5.3 · gantries, noughts and crosses ===============================================
 // (a built-up platform: nine sockets sunk into it in the middle, each a shallow funnel with sloping walls and a trapdoor of two flaps
 // for a floor; a rail with a scale along each side, a bay with a row of boxes at each end.
@@ -347,7 +225,7 @@ function aiMove() { const b = placed, free = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(
 const deck = new THREE.Plane(V(0, 1, 0), -(TOP + .01)), deckHit = new THREE.Vector3();
 function cellUnder() { ray.setFromCamera(ndc, cam); if (!ray.ray.intersectPlane(deck, deckHit)) return -1; const cx = Math.round(deckHit.x / PG), cz = Math.round(deckHit.z / PG);
   return Math.abs(deckHit.x) < PG * 1.6 && Math.abs(deckHit.z) < PG * 1.6 && Math.abs(cx) <= 1 && Math.abs(cz) <= 1 ? (cz + 1) * 3 + (cx + 1) : -1; }
-const human = () => !(P.ai && turn === 'O');
+const human = () => !DEMO && !(P.ai && turn === 'O');   // (the board's live box: both cranes play)
 const puffTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.45, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 const puffs = [];
@@ -455,37 +333,7 @@ function shapeFig(o) { const g = new THREE.Group(); scene.add(g); g.visible = fa
   return { g, az: o.az ?? Math.PI / 4 + .1, el: o.el ?? .55, cy: () => o.cy, span: a => Math.max(o.span, o.wide / a), down: () => false, up() { }, panel() { }, leave() { this.over = null; plate.classList.remove('over'); wake(); }, ...o.f }; }
 const hoverClass = on => plate.classList.toggle('over', !!on);
 
-// ---- Blocks: a tray of rounded blocks, as many as you like (Customize: columns, rows, heights, reach). The pointer raises a soft hill
-// under it, the block in the middle highest; a click presses that block down like a key and sends a ring out across the tray, lifting
-// each block as it passes
 const seeded = n => () => { n |= 0; n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };   // (a repeatable random, so the heights stay put)
-const BLK_HEIGHTS = [['random', 'Random'], ['flat', 'Flat'], ['steps', 'Steps']];
-let blk = [], blkP = null, blkS = 1, blkExt = 4, blkRings = [];
-const BLOCKS = shapeFig({ cy: .9, span: 6.4, wide: 7.6, f: {
-  build() { clearG(BLOCKS.g); blk = []; blkRings = []; const C = Math.round(P.bCols), Rw = Math.round(P.bRows), S = Math.min(1.36, 6.4 / Math.max(C, Rw, 1) / 1.14), gap = S * .14, step = S + gap, R = seeded(7);
-    blkS = S; const tw = C * step + gap * 2, td = Rw * step + gap * 2, tray = prism(tw + S * .3, td + S * .3, .18, Math.min(.35, S * .3), BLOCKS.g, BLOCKS.g); tray.g.position.y = -.18;
-    for (let i = 0; i < C; i++) for (let j = 0; j < Rw; j++) { const r = R(), h = P.bHeights === 'flat' ? S : P.bHeights === 'steps' ? S * (.55 + 1.1 * (i + j) / Math.max(1, C + Rw - 2)) : S * (.8 + .7 * r);
-      const b = prism(S, S, h, S * .16, BLOCKS.g, BLOCKS.g), x = (i - (C - 1) / 2) * step, z = (j - (Rw - 1) / 2) * step; b.g.position.set(x, 0, z); b.x = x; b.z = z; b.hh = h; b.lift = { p: 0 };
-      const q = S * .09, y = h + .004, mk = [V(-q, y, 0), V(q, y, 0), V(0, y, -q), V(0, y, q)]; b.lines.push(segs(mk, b.g));   // (a small cross on top)
-      blk.push(b); }
-    blkExt = Math.hypot(tw, td) / 2 + .6; },
-  span(a) { return Math.max(5.6, blkExt * 1.35, blkExt * 2.3 / a); },
-  down() { const h = hitOf(blk.map(b => b.m)); if (!h) return false; const b = blk.find(k => k.m === h.object); blkRings.push({ x: b.x, z: b.z, t0: performance.now(), key: b }); SFX.press(); wake(); return true; },
-  move() { ray.setFromCamera(ndc, cam); const p = new THREE.Vector3(), hit = ray.ray.intersectPlane(new THREE.Plane(V(0, 1, 0), -blkS), p);
-    blkP = hit && Math.hypot(p.x, p.z) < blkExt ? p : null; hoverClass(blkP);
-    wake(); },
-  leave() { blkP = null; hoverClass(false); wake(); },
-  frame() { let busy = false; const now = performance.now(), S = blkS, sig = S * 1.15 * P.bReach;
-    blkRings = blkRings.filter(r => now - r.t0 < 2600); if (blkRings.length) busy = true;
-    for (const b of blk) { const d = blkP ? Math.hypot(b.x - blkP.x, b.z - blkP.z) : 99, w = gauss(d, sig); let to = w * S * .55;
-      for (const r of blkRings) { const t = (now - r.t0) / 1000, dr = Math.hypot(b.x - r.x, b.z - r.z), front = t * S * 6.5;
-        to += S * .38 * gauss(dr - front, S * .55) * Math.max(0, 1 - t / 2.4);
-        if (r.key === b && t < .28) to -= S * .2 + to; }   // (the key itself goes down first)
-      if (ease(b.lift, to, Math.min(1, P.follow * 1.7))) busy = true; b.g.position.y = b.lift.p; mat(b.lift.p > S * .2, b.lines); }
-    return busy; },
-  panel(g, sl) { ctl.bHeights = LabUI.seg(g, { label: 'Heights', options: BLK_HEIGHTS, value: P.bHeights, onChange: v => { P.bHeights = v; save(); BLOCKS.build(); paint(); wake(); } });
-    sl(g, 'bCols', 'Columns', 1, 24, 1, '', true); sl(g, 'bRows', 'Rows', 1, 24, 1, '', true); sl(g, 'bReach', 'Reach', .4, 3, .05); } } });
-
 // ---- Fan: upright cards in a line or round a circle; the pointer runs a wave through them, the card nearest it standing out (Focus),
 // the near ones leaning away. Customize: line or circle, how many, the spacing, the heights, the lift and how sharp its peak is
 const FAN_LAYOUTS = [['line', 'Line'], ['circle', 'Circle']], FAN_HEIGHTS = [['rising', 'Rising'], ['even', 'Even'], ['wave', 'Wave']];
@@ -600,19 +448,19 @@ const SFX = {
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (P.sound) snd(); }, { capture: true });   // (made, or woken, inside the first gesture, so the browser lets it sound)
 
 // ---------- which figure is on ----------
-const FIGS = { Shelf: SHELF, Carousel: CAR, Cranes: CRANES, Blocks: BLOCKS, Fan: FAN, Pillars: PILLARS };
+const FIGS = { Fan: FAN, Pillars: PILLARS, Cranes: CRANES };
 let F = FIGS[P.fig];
 function setFig(n, keep) { P.fig = n; if (!keep) save(); F = FIGS[n]; for (const f of Object.values(FIGS)) f.g.visible = f === F;
   $('nm').textContent = n; resetView(true); buildPanel(); paint(); wake(); }
-const VARS = LabUI.variants($('vars'), { prev: $('prev'), next: $('next'), name: $('nm'), onStep: d => setFig(FIGS_ORDER[(FIGS_ORDER.indexOf(P.fig) + d + FIGS_ORDER.length) % FIGS_ORDER.length]),
+const VARS = HOST ? { close() { } } : LabUI.variants($('vars'), {   /* (in the popup each figure is its own tile: no list of the others) */ prev: $('prev'), next: $('next'), name: $('nm'), onStep: d => setFig(FIGS_ORDER[(FIGS_ORDER.indexOf(P.fig) + d + FIGS_ORDER.length) % FIGS_ORDER.length]),
   items: () => FIGS_ORDER, current: () => P.fig, onPick: n => setFig(n) });
 
 // ---------- light and dark ----------
 // (one palette for every figure: the colours of the lab's buttons, dark or light)
 const PAL = { dark: { bg: '#0e0e10', fill: 0x1c1c1f, line: 0x3d3d42, hi: 0xf2f2f0 }, light: { bg: '#f3f2ee', fill: 0xffffff, line: 0xc4c1ba, hi: 0x1b1c20 } };
-let mode = (() => { try { return localStorage.getItem(KEY + '.mode') || localStorage.getItem('lab.line-studio.v3.mode') || localStorage.getItem('lab.line-studio.v2.mode') || 'dark'; } catch { return 'dark'; } })();
+let mode = (() => { try { return localStorage.getItem(KEY + '.mode') || localStorage.getItem('lab.line-studio.v3.mode') || localStorage.getItem('lab.line-studio.v2.mode') || 'light'; } catch { return 'light'; } })();   // (light first, as the board's covers)
 function paint() { const c = PAL[mode]; M.fill.color.set(c.fill); M.line.color.set(c.line); M.hi.color.set(c.hi); for (const p of paints) p(c);
-  plate.style.background = c.bg; }
+  plate.style.background = CLEAR ? 'transparent' : c.bg; }
 function setMode(m) { mode = m; try { localStorage.setItem(KEY + '.mode', m); } catch { }
   document.body.classList.toggle('light', m === 'light'); document.body.classList.toggle('dark', m === 'dark');   // (dark too: the shared Light / Dark pill reads it)
   $('panel').classList.toggle('dark', m === 'dark'); $('vars').classList.toggle('dark', m === 'dark'); paint();
@@ -641,6 +489,7 @@ function setNdc(e) { const r = plate.getBoundingClientRect(), px = (e.clientX - 
 if (!DEMO) {
   plate.addEventListener('pointerdown', e => { if (e.button !== 0 && e.button !== 2) return; setNdc(e); placeCam();
     if (e.button === 0 && F.down(e)) { try { plate.setPointerCapture(e.pointerId); } catch { } return; }
+    if (BARE) return;   // (in the board's tile the view stays put, on its picture: the pointer is only the figure's)
     orbit = { x: e.clientX, y: e.clientY, az: VIEW.tAz, el: VIEW.tEl }; plate.classList.add('dragging'); try { plate.setPointerCapture(e.pointerId); } catch { } });
   plate.addEventListener('pointermove', e => { setNdc(e);
     if (orbit) { VIEW.tAz = orbit.az - (e.clientX - orbit.x) * .006; VIEW.tEl = Math.max(-.36, Math.min(.85, orbit.el + (e.clientY - orbit.y) * .004)); VIEW.dAz.p = VIEW.tAz; VIEW.dEl.p = VIEW.tEl; }
@@ -649,9 +498,9 @@ if (!DEMO) {
   plate.addEventListener('pointerup', up); plate.addEventListener('pointercancel', up);
   plate.addEventListener('pointerleave', () => { if (!orbit) { F.leave(); VIEW.tlAz = VIEW.tlEl = 0; wake(); } });
   plate.addEventListener('contextmenu', e => e.preventDefault());
-  plate.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || e.metaKey || !F.wheel) zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015))); else F.wheel(e); }, { passive: false });
-  addEventListener('keydown', e => { if (e.target.closest?.('input, .panel')) return; if (e.key === '+' || e.key === '=') zoomBy(1.25); if (e.key === '-') zoomBy(1 / 1.25); if (e.key === '0') resetView(false);
-    if (F === CAR && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) CAR.nudge(e.key === 'ArrowLeft' ? -1 : 1); });
+  if (!BARE) plate.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || e.metaKey || !F.wheel) zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015))); else F.wheel(e); }, { passive: false });
+  if (!BARE) addEventListener('keydown', e => { if (e.target.closest?.('input, .panel')) return; if (e.key === '+' || e.key === '=') zoomBy(1.25); if (e.key === '-') zoomBy(1 / 1.25); if (e.key === '0') resetView(false);
+  });
 }
 
 // ---------- the frame ----------
@@ -662,41 +511,38 @@ function frame() { raf = 0; let busy = F.frame();
 
 // ---------- the panel ----------
 const panel = $('panel'); let ctl = {};
-function buildPanel() { panel.innerHTML = ''; ctl = {};
-  const head = document.createElement('header'); head.className = 'ph'; head.innerHTML = '<div><h2></h2><p></p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-  head.querySelector('h2').textContent = P.fig; head.querySelector('p').textContent = { Shelf: 'VHS tapes on a shelf: take one out and put it where you want it.', Carousel: 'Cassettes in a row: scroll or drag along it; the one that comes to the middle faces you, the row never ends.', Cranes: 'Noughts and crosses with two gantry cranes on the rails: move over a square and the one whose turn it is goes there; click and it lowers the box. Three in a row and the trapdoors drop them into the fire.', Blocks: 'A tray of blocks, as many as you like: the pointer raises a soft hill under it; a click presses a block like a key and sends a ring out across the tray.', Fan: 'Cards standing in a line or round a circle: the pointer runs a wave through them, the nearest card standing out.', Pillars: 'A field of posts: the pointer pulls them up like a magnet; a wave dies away behind it.', }[P.fig];
+function buildPanel() { ctl = {};
+  if (HOST) { HOST.innerHTML = ''; const set = (k, v, rebuild) => { P[k] = v; save(); if (rebuild) { F.build(); paint(); } wake(); };   // (the popup: only this figure's settings and its speed)
+    const sl = (g, k, label, min, max, st, unit, rebuild) => ctl[k] = LabUI.slider(g, { label, min, max, step: st, unit, value: P[k], def: DEF[k], onInput: v => set(k, v, rebuild) });
+    const g = LabUI.group(HOST, P.fig, { open: true }); F.panel(g, sl); sl(g, 'follow', 'Speed', .04, .25, .005); return; }
+  panel.innerHTML = '';
+  const head = document.createElement('header'); head.className = 'ph lab-ph'; head.innerHTML = '<div><h2></h2><p></p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  head.querySelector('h2').textContent = P.fig; head.querySelector('p').textContent = { Cranes: 'Noughts and crosses with two gantry cranes on the rails: move over a square and the one whose turn it is goes there; click and it lowers the box. Three in a row and the trapdoors drop them into the fire.', Fan: 'Cards standing in a line or round a circle: the pointer runs a wave through them, the nearest card standing out.', Pillars: 'A field of posts: the pointer pulls them up like a magnet; a wave dies away behind it.' }[P.fig];
   head.querySelector('.pc').onclick = () => openPanel(false); panel.appendChild(head);
   const set = (k, v, rebuild) => { P[k] = v; save(); if (rebuild) { F.build(); paint(); } wake(); };
   const sl = (g, k, label, min, max, st, unit, rebuild) => ctl[k] = LabUI.slider(g, { label, min, max, step: st, unit, value: P[k], def: DEF[k], onInput: v => set(k, v, rebuild) });
   const g = LabUI.group(panel, 'Figure', { key: KEY + '.g.fig' }); F.panel(g, sl); sl(g, 'follow', 'Speed', .04, .25, .005);
   const gs = LabUI.group(panel, 'Sound', { key: KEY + '.g.sound' }); ctl.sound = LabUI.check(gs, { label: 'Sound', value: P.sound, onChange: v => set('sound', v) }); sl(gs, 'vol', 'Volume', 0, 1, .05);
   { const r = document.createElement('div'); r.className = 'ui-row'; r.innerHTML = '<span class="ui-label">Hear it</span><button type="button" class="play-intro">Test</button>'; gs.appendChild(r); r.querySelector('button').onclick = () => { SFX.tick(3, 'ta'); setTimeout(() => SFX.tick(5, 'tb'), 150); setTimeout(() => SFX.tick(8, 'tc'), 300); setTimeout(() => SFX.press(), 520); }; }
-  const acts = document.createElement('div'); acts.className = 'acts'; acts.innerHTML = '<button type="button" data-a="reset">Reset all</button><button type="button" data-a="copy">Copy settings</button>'; panel.appendChild(acts);
-  acts.querySelector('[data-a=reset]').onclick = () => { const fig = P.fig; P = { ...DEF, fig }; save(); SHELF.build(); CAR.build(); CRANES.build(); for (const f of [BLOCKS, FAN, PILLARS]) f.build(); buildPanel(); resetView(false); paint(); };
+  const acts = document.createElement('div'); acts.className = 'acts lab-pfoot'; acts.innerHTML = '<button type="button" data-a="reset">Reset all</button><button type="button" data-a="copy">Copy settings</button>'; panel.appendChild(acts);
+  acts.querySelector('[data-a=reset]').onclick = () => { const fig = P.fig; P = { ...DEF, fig }; save(); CRANES.build(); for (const f of [FAN, PILLARS]) f.build(); buildPanel(); resetView(false); paint(); };
   acts.querySelector('[data-a=copy]').onclick = e => { const d = {}; for (const k in P) if (P[k] !== DEF[k]) d[k] = P[k]; navigator.clipboard?.writeText(JSON.stringify(d, null, 2)); e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy settings', 1200); }; }
 function openPanel(on) { VARS.close(true); document.body.classList.toggle('tuning', on); $('tune').setAttribute('aria-expanded', String(on)); }
 $('tune').onclick = () => openPanel(true);
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('tuning')) openPanel(false); });
 
 // ---------- start; the board's box: ?thumb=1 the still (&mode=light, &fig=Carousel), ?demo=1 the figure moving on its own ----------
-if (BARE) { document.body.classList.add('bare'); const fig = FIGS_ORDER.includes(q.get('fig')) ? q.get('fig') : 'Shelf'; P = { ...DEF, fig }; mode = q.get('mode') === 'light' ? 'light' : 'dark'; }
-SHELF.build(); CAR.build(); CRANES.build(); for (const f of [BLOCKS, FAN, PILLARS]) f.build(); setMode(mode); setFig(P.fig, true);
-document.fonts.ready.then(() => { for (const t of tapes) for (const l of t.labels) { l.material.map.dispose(); l.material.map = vhsLabel(t.name); }
-  for (const c of cass) c.labels.forEach((l, j) => { l.material.map.dispose(); l.material.map = cassLabel(c.name, j ? 'B' : 'A'); }); wake(); });   // (the labels again once the type is in)
+if (BARE) { document.body.classList.add('bare'); const fig = FIGS_ORDER.includes(q.get('fig')) ? q.get('fig') : 'Pillars'; P = { ...DEF, fig, sound: false, ai: !DEMO };   /* (in the tile the noughts crane answers you) */ mode = q.get('mode') === 'light' ? 'light' : 'dark'; if (CLEAR) document.body.style.background = 'transparent'; }
+else if (FIGS_ORDER.includes(q.get('fig'))) P.fig = q.get('fig');   // (the board's tiles open one figure each: ?fig=Fan, Pillars, Cranes)
+CRANES.build(); for (const f of [FAN, PILLARS]) f.build(); setMode(mode); setFig(P.fig, true);
+if (DEMO && F === FAN) { const t0 = performance.now();   // (the board's live box for Fan: a hand that slides along the row and back, the wave riding under it)
+  const run = () => { const t = (performance.now() - t0) / 1000, n = fan.length - 1, u = (1 - Math.cos(t * .9)) / 2 * n, i = Math.min(n - 1, Math.floor(u)), a = fan[i], b = fan[i + 1], f = u - i;
+    fanP = t < .3 || !a || !b ? null : V(a.x + (b.x - a.x) * f, 0, a.z + (b.z - a.z) * f); wake(); requestAnimationFrame(run); }; requestAnimationFrame(run); }
 if (DEMO && F === PILLARS) { const t0 = performance.now();   // (the board's live box for Pillars: the pointer drifts over the field and the wave follows it)
   const run = () => { const t = (performance.now() - t0) / 1000, e = Math.min(1, t / 1.4), R = pilR * .62;
     pilP = t < .25 ? null : V(Math.sin(t * .55) * R * e, .4, Math.sin(t * .37 + 1.1) * R * .8 * e); wake(); requestAnimationFrame(run); }; requestAnimationFrame(run); }
-if (DEMO && F === BLOCKS) { const t0 = performance.now(); let lastKey = 0;
-  const run = () => { const t = (performance.now() - t0) / 1000, e = Math.min(1, t / 1.6), R = blkExt * .55;   // (the hill comes in softly from the still)
-    blkP = V(Math.sin(t * .45) * R * e, 0, Math.sin(t * .31 + 1.2) * R * .7 * e); if (t < .25) blkP = null;
-    if (t - lastKey > 3.2 && t > 1.6) { lastKey = t; let best = null, bd = 1e9; for (const b of blk) { const d = Math.hypot(b.x - blkP.x, b.z - blkP.z); if (d < bd) { bd = d; best = b; } } if (best) blkRings.push({ x: best.x, z: best.z, t0: performance.now(), key: best }); }
-    wake(); requestAnimationFrame(run); }; requestAnimationFrame(run); }
-if (DEMO) setInterval(() => { if (F === CAR) CAR.nudge(1); else if (F === SHELF && !drag && order.length > 2) { const t = order[Math.floor(Math.random() * order.length)], from = t.x.p; let to = order.indexOf(t);
-    while (to === order.indexOf(t)) to = Math.floor(Math.random() * order.length); const toX = slotX(to), t0 = performance.now(); take(t);
-    const stepFn = () => { const u = Math.min(1, (performance.now() - t0) / 1400), e = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2; carry(from + (toX - from) * e); if (u < 1) requestAnimationFrame(stepFn); else setTimeout(drop, 250); };
-    requestAnimationFrame(stepFn); } }, 3200);
 LabUI.segThumb($('mode'));
-window.FIG = { THREE, shelfG, tapes: () => tapes, setFig, take, carry, drop, slotX, order: () => order, CAR, VIEW, s: () => cs.p, zoomBy, scene, cam, F: () => F, gantries: () => gantries, play, placed: () => placed,
+window.FIG = { THREE, setFig, VIEW, zoomBy, scene, cam, F: () => F, gantries: () => gantries, play, placed: () => placed,
   P: () => P, build: () => F.build(), fan: () => fan, sils: () => sils, snd: () => ({ state: SND.ctx && SND.ctx.state, time: SND.ctx && SND.ctx.currentTime, vol: P.vol, on: P.sound, ctx: SND.ctx, out: SND.out }), sfx: SFX,
   tick: () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } frame(); },   // (tests: one frame now, the figure stepped and drawn)
   win: () => { const g = gantries[0]; for (const i of [0, 4, 8]) { const b = g.stack.pop(), c = cellAt(i); b.g.position.set(c.x, SOCK_Y + BOXS / 2, c.z); boxesOn[i] = b; placed[i] = 'X'; } endState = { t0: performance.now(), line: [0, 4, 8] }; paint(); wake(); } };   // (tests: a won game, to watch the ending)

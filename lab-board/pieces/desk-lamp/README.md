@@ -1,6 +1,6 @@
 # Desk Lamp
 
-**W budowie:** za hasłem (`shared/lab-lock.js`), na planszy z kłódką (`locked:true`). Pomysł Jarka do przetestowania (06.10.2026).
+**W budowie:** na tablicy z etykietą „In progress” (hasło ze starego laba zdjęte 03.12.2026). Pomysł Jarka do przetestowania (06.10.2026).
 
 Lampka biurkowa w ciemności (#0e0e10). Tylko dwa kolory: lampka jest jedną szarą sylwetką (#5c5c63), a światło jest białe. Bez poświaty, bez rozmycia, bez cieniowania. Płaski rysunek łączy się z głębią (Jarek: „połączenie flatu z głębią”): bryła jest w 3D, ale widok jest ortograficzny, lekko z góry. Przy obrocie ramiona się skracają, a jasny otwór klosza widać od frontu i chowa się od tyłu.
 

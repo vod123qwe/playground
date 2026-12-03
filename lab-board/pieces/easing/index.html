@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../shared/lab-ui.css?v=39">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
 <style>
   /* Two motions one under the other, to see the difference: each a ball in a soft groove (real 3D, three.js), nothing else on the
      stage. The Curves card at the side holds the rest: each one's preset (Stiff, Snappy, Bounce, Calm, and Custom once you grab its
@@ -60,11 +60,9 @@
   :root { --morph: .55s cubic-bezier(.3,1.12,.4,1); }
   .tune { position: fixed; top: 16px; right: 16px; z-index: 6; }
  body.tuning .tune { opacity: 0; pointer-events: none; } body.dark .tune { background: #1c1c1f; color: #f2f2f0; }
-  .panel { position: fixed; top: 16px; right: 16px; bottom: 16px; width: 340px; z-index: 5; display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; padding: 0 20px 14px; --ui-pad: 20px;
-    font-family: var(--lab-font); border-radius: 26px; border: 1px solid var(--ui-card-line, rgba(20,20,20,.08)); opacity: 0; translate: 24px 0; visibility: hidden;
-    transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
+  .panel { z-index: 5; padding: 0 20px 14px; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
   body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
-  .panel::-webkit-scrollbar { width: 0; }
+  
   .ph { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 -20px; padding: 22px 20px 6px; background: var(--ui-bg); }
   .ph h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; } .ph p { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ui-muted); }
 
@@ -81,7 +79,7 @@
 <div class="mode lab-seg lab-mode" id="mode" role="radiogroup" aria-label="Light or dark"><button type="button" role="radio" data-m="light">Light</button><button type="button" role="radio" data-m="dark">Dark</button></div>
 <button class="tune lab-tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20c4 0 5-16 9-16s5 16 9 16"/></svg>Curves</button>
 <main class="rig" id="rig"></main>
-<aside class="panel lab-ui soft" id="panel" aria-label="Curves"><header class="ph"><div><h2>Curves</h2><p>Value over time, both on one time axis. Grab a handle to make your own.</p></div><button class="pc lab-close" id="pclose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="charts"></div></aside>
+<aside class="panel lab-ui soft lab-panel" id="panel" aria-label="Curves"><header class="ph"><div><h2>Curves</h2><p>Value over time, both on one time axis. Grab a handle to make your own.</p></div><button class="pc lab-close" id="pclose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="charts"></div></aside>
 <div class="ctrl"><button class="play" id="play" type="button" title="Play both (Space)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Play both</button><button class="loop" id="loop" type="button" aria-pressed="false" aria-label="Loop" title="Loop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/></svg></button></div>
 <script src="../../shared/lab-ui.js?v=38"></script>
 <script type="importmap">

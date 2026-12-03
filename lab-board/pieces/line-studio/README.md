@@ -4,7 +4,7 @@
 
 (Dawniej Line Studio; nazwa zmieniona 06.10.2026. Folder i klucz ustawień zostały: `pieces/line-studio`, `lab.line-studio.v4`, żeby nie zgubić linków ani zapisanych ustawień.)
 
-**W budowie:** za hasłem (`shared/lab-lock.js`), na planszy z kłódką (`locked:true`).
+**W budowie:** na tablicy z etykietą „In progress” (hasło ze starego laba zdjęte 03.12.2026).
 
 Ryciny w stylu planszy technicznej: cienkie linie na spokojnych wypełnieniach, **bez kropek w tle i bez napisów wokół ilustracji** (decyzja Jarka). Pigułka wariantów na dole przełącza ryciny.
 

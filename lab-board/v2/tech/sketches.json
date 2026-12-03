@@ -1,0 +1,122 @@
+[
+ {
+  "id": "drum-roll",
+  "name": "Cards on a drum",
+  "cat": "Motion",
+  "project": "card-roll",
+  "line": "Cards lean with the turn; the one you stop on rises out of the roll",
+  "icon": "tech/icons/drum-roll.svg",
+  "thumb": "tech/thumbs/drum-roll.webp",
+  "play": "../pieces/card-roll/?demo=1",
+  "notice": "The cards behind lean back and the ones in front lean toward you, so the drum reads as round with no outline drawn. The card you stop on lifts a little out of the roll; a click draws it to the middle and the rest goes soft behind it.",
+  "loop": "tech/loops/drum-roll.mp4"
+ },
+ {
+  "id": "settle-nearest",
+  "name": "Settle on the nearest",
+  "cat": "Motion",
+  "project": "card-flow",
+  "line": "A row that slides under a scroll or a drag and settles the nearest card in the middle",
+  "icon": "tech/icons/settle-nearest.svg",
+  "thumb": "tech/thumbs/settle-nearest.webp",
+  "play": "../pieces/card-flow/?demo=1",
+  "notice": "Each card turns to face you as it comes to the middle and turns away edge on as it leaves. Let go anywhere: the row glides on and the nearest card settles in the middle. The words under the row change with it, fading and moving a touch.",
+  "loop": "tech/loops/settle-nearest.mp4"
+ },
+ {
+  "id": "spring-pills",
+  "name": "Pills on springs",
+  "cat": "Feel",
+  "project": "multiselect",
+  "line": "What you tick flies into the field as a pill; throw one down to remove it",
+  "icon": "tech/icons/spring-pills.svg",
+  "thumb": "tech/thumbs/spring-pills.webp",
+  "play": "../pieces/multiselect/?demo=1",
+  "notice": "What does not fit on the one line hides behind a +N chip. The pills slide under the finger, glide when let go and give a little at the ends. A pill leaves with its x by hopping and falling off the screen, or you grab it and throw it down. Everything moves on springs.",
+  "loop": "tech/loops/spring-pills.mp4"
+ },
+ {
+  "id": "wordless-verdict",
+  "name": "A verdict without words",
+  "cat": "Feel",
+  "project": "code-input",
+  "line": "A wrong code shakes the row and the digits leave one by one; a right one turns green",
+  "icon": "tech/icons/wordless-verdict.svg",
+  "thumb": "tech/thumbs/wordless-verdict.webp",
+  "play": "../pieces/code-input/?demo=1",
+  "notice": "Empty slots hold a small asterisk that turns away as a digit comes in. With the last digit in, a short beat of checking, then the verdict: a small shake that dies away, red boxes, and the digits leave from the right until the caret is back in the first slot. One real input lies under the boxes, so the numeric keyboard, SMS autofill and paste all work.",
+  "loop": "tech/loops/wordless-verdict.mp4"
+ },
+ {
+  "id": "maps-not-triangles",
+  "name": "Real from maps, not triangles",
+  "cat": "Render",
+  "project": "supercar-light",
+  "line": "Ten thousand triangles that look real because of their maps and their light",
+  "icon": "tech/icons/maps-not-triangles.svg",
+  "thumb": "tech/thumbs/maps-not-triangles.webp",
+  "play": "../pieces/supercar-light/?demo=1",
+  "notice": "The car is light geometry; the paint, the glass and the tyres come from their maps and from the light round them. Switch PBR Before / After to see how much of the look is the material and not the shape.",
+  "loop": "tech/loops/maps-not-triangles.mp4"
+ },
+ {
+  "id": "verlet-lanyard",
+  "name": "A lanyard you can throw",
+  "cat": "Feel",
+  "project": "badge",
+  "line": "A card on two straps: throw it and it swings, turns about its ring, the straps go slack and taut",
+  "icon": "tech/icons/verlet-lanyard.svg",
+  "thumb": "tech/thumbs/verlet-lanyard.webp",
+  "play": "../pieces/badge/?demo=1",
+  "notice": "A small verlet world: the card is a rigid set of points and the straps are chains, so a throw carries on as a swing and the card turns about the ring through its slot. A tap on the card deals it a new graphic.",
+  "loop": "tech/loops/verlet-lanyard.mp4"
+ },
+ {
+  "id": "physics-rain",
+  "name": "Things fall on a shape",
+  "cat": "Feel",
+  "project": "gravity",
+  "line": "Balls, blocks and cloth fall on a shape in the middle, bounce and roll off: real physics",
+  "icon": "tech/icons/physics-rain.svg",
+  "thumb": "tech/thumbs/physics-rain.webp",
+  "play": "../pieces/gravity/?demo=1",
+  "notice": "Rapier moves every thing: it hits the shape, bounces by its material and rolls off on past. The shape can be hard, bouncy, absorbing or a jelly that dents where it is hit. A click drops a handful where you click.",
+  "loop": "tech/loops/physics-rain.mp4"
+ },
+ {
+  "id": "climbing-spiral",
+  "name": "A scroll that climbs",
+  "cat": "Motion",
+  "project": "card-spiral",
+  "line": "A scroll turns the spiral and a little of the turn climbs it, like a screw",
+  "icon": "tech/icons/climbing-spiral.svg",
+  "thumb": "tech/thumbs/climbing-spiral.webp",
+  "play": "../pieces/card-spiral/?demo=1",
+  "notice": "Two-sided cards hang on a spiral: the near ones show their faces, the far ones their backs, and each drifts a little on its own. A scroll or a drag turns the spiral and climbs it a touch; it runs down and settles back to its slow turn. A click draws a card out to the front.",
+  "loop": "tech/loops/climbing-spiral.mp4"
+ },
+ {
+  "id": "line-drawn-keys",
+  "name": "Keys drawn in lines",
+  "cat": "Render",
+  "project": "keyboard",
+  "line": "A keyboard drawn like a technical plate: thin lines over quiet fills, keys that press as you type",
+  "icon": "tech/icons/line-drawn-keys.svg",
+  "thumb": "tech/thumbs/line-drawn-keys.webp",
+  "play": "../pieces/keyboard/?demo=1",
+  "notice": "Every key is a rounded outline over a quiet fill, with no shading, so the whole board reads like a drawing. Type on your own keyboard and the drawn keys go down with yours.",
+  "loop": "tech/loops/line-drawn-keys.mp4"
+ },
+ {
+  "id": "orb-states",
+  "name": "One orb, its states",
+  "cat": "Motion",
+  "project": "ai-blob",
+  "line": "An AI orb that shows listening, thinking, speaking and muted by how it moves",
+  "icon": "tech/icons/orb-states.svg",
+  "thumb": "tech/thumbs/orb-states.webp",
+  "play": "../pieces/ai-blob/?demo=1",
+  "notice": "The same orb tells what the assistant is doing without a word: each state (listening, thinking, speaking, muted) has its own motion, and it eases from one to the next. One web component, transparent, in three sizes.",
+  "loop": "tech/loops/orb-states.mp4"
+ }
+]

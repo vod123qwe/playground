@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/lab-ui.css?v=25">   <!-- (the lab's controls, the same as in every piece and in shared/ui-kit.html) -->
+<link rel="stylesheet" href="../shared/lab-ui.css?v=27">   <!-- (the lab's controls, the same as in every piece and in shared/ui-kit.html) -->
 <style>
   /* v2 test of the lab board: masonry, 3 columns (max 1600), Projects on a dark lit stage + Sketches (light grey), covers = the object alone on a transparent ground */
   :root{
@@ -487,7 +487,7 @@ const GLYPH = {
   peek: `<svg viewBox="0 0 40 40"><rect x="7" y="9" width="26" height="22" rx="2" ${ink}/><path d="M20 9v22" ${ink}/><path d="M20 9l9 3v22l-9-3" fill="#fff" ${ink}/></svg>`,
   export: `<svg viewBox="0 0 40 40"><path d="M11 5h13l6 6v24H11z" ${ink}/><path d="M15 22h12M15 22l2-2M15 22l2 2M27 22l-2-2M27 22l-2 2" ${ink} stroke-width="1.5"/><path d="M15 28h8" ${ink} stroke-width="1.5"/></svg>`,
 };
-const COVERS = {"code-input":{"w":1128,"h":312,"fill":0.385,"v":4,"inline":{"url":"code-input/?thumb=1","full":[900,700],"crop":[168,272,564,156]}},"variant-pill":{"w":886,"h":304,"fill":0.418,"v":4,"inline":{"url":"variant-pill/?thumb=1","full":[900,700],"crop":[229,274,443,152]}},"badge":{"w":522,"h":1146,"fill":0.558,"v":5,"live":{"url":"badge/?thumb=1","full":[600,800],"crop":[169.0,0.0,261.0,573.0],"move":"badge","fadeTop":0.12}},"card-flow":{"w":779,"h":317,"fill":0.638,"weight":1.3},"card-roll":{"w":788,"h":855,"fill":0.302},"card-spiral":{"w":762,"h":713,"fill":0.216},"keyboard":{"w":859,"h":426,"fill":0.43,"weight":1.2,"frames":{"n":94,"fps":24.0,"v":2},"v":4},"supercar-light":{"w":1000,"h":590,"fill":0.623,"weight":1.0},"ai-blob":{"w":513,"h":524,"fill":0.5,"frames":{"n":188,"fps":24.0,"v":2},"v":3},"orbit-gallery":{"w":747,"h":672,"fill":0.201},"gravity":{"w":450,"h":647,"fill":0.23,"frames":{"n":188,"fps":24.0,"v":2},"v":4},"line-studio":{"w":768,"h":472,"fill":0.236},"instruments":{"w":778,"h":460,"fill":0.243},"like-button":{"w":738,"h":292,"fill":0.425,"v":2,"inline":{"url":"like-button/?thumb=1","full":[900,700],"crop":[266,277,369,146]}},"multiselect":{"w":908,"h":668,"fill":0.322,"weight":1.6,"v":2,"inline":{"url":"multiselect/?thumb=1","full":[900,700],"crop":[223,36,454,334]}},"control-studio":{"w":900,"h":899,"fill":0.776},"apartment-walk":{"render":"covers/apartment-walk-render.webp","accent":"#e8e5de"},"glass-button":{"render":"covers/glass-button-render.webp","accent":"#a8acb3"},"gazeciarz-express":{"render":"covers/gazeciarz-express-render.webp","accent":"#ececec"},"furniture-configurator":{"render":"covers/furniture-configurator-render.webp","accent":"#dcd4c9"},"instruments-drums":{"w":1000,"h":731,"fill":0.362,"render":"covers/instruments-drums-render.webp","accent":"#eeede9","v":3},"instruments-xylophone":{"w":719,"h":546,"fill":0.299,"frames":{"n":42,"fps":30.0,"v":2},"v":3},"skate-build":{"render":"covers/skate-build-render.webp?v=2","accent":"#804c2a","frames":{"grid":[11,3],"v":1,"blend":1}},"skate-anatomy":{"render":"covers/skate-anatomy-render.webp","accent":"#221d1d","frames":{"grid":[11,3],"v":1}},"skate-tricks":{"render":"covers/skate-tricks-render.webp","accent":"#dbd8d4","frames":{"n":100,"fps":60,"v":2}},"skate-explode":{"frames":{"n":49,"scrub":1,"v":2},"v":3},"physics-sketch":{"v":8,"frames":{"n":78,"fps":30,"v":5}}};
+const COVERS = {"code-input":{"w":1128,"h":312,"fill":0.385,"v":4,"inline":{"url":"code-input/?thumb=1","full":[900,700],"crop":[168,272,564,156]}},"variant-pill":{"w":886,"h":304,"fill":0.418,"v":4,"inline":{"url":"variant-pill/?thumb=1","full":[900,700],"crop":[229,274,443,152]}},"badge":{"w":522,"h":1146,"fill":0.558,"v":5,"live":{"url":"badge/?thumb=1","full":[600,800],"crop":[169.0,0.0,261.0,573.0],"move":"badge","fadeTop":0.12}},"card-flow":{"w":895,"h":381,"fill":0.593,"weight":1.3,"v":3,"live":{"url":"card-flow/?demo=1&clear=1","full":[900,700],"crop":[3,174,895],"demo":true}},"card-roll":{"w":664,"h":606,"fill":0.396,"v":4,"live":{"url":"card-roll/?demo=1&mode=light","full":[900,700],"crop":[118,71,664],"demo":true}},"card-spiral":{"w":510,"h":700,"fill":0.24,"frames":{"n":132,"fps":15.0,"v":1},"v":2},"keyboard":{"w":859,"h":426,"fill":0.43,"weight":1.2,"frames":{"n":94,"fps":24.0,"v":2},"v":4},"supercar-light":{"w":700,"h":424,"fill":0.587,"weight":1.0,"v":2,"live":{"url":"supercar-light/?demo=1&bg=f3f2ee&bgk=1.66&variant=clean","full":[900,700],"crop":[43,209,700],"demo":true}},"ai-blob":{"w":513,"h":524,"fill":0.5,"frames":{"n":188,"fps":24.0,"v":2},"v":3},"gravity":{"w":450,"h":647,"fill":0.23,"frames":{"n":188,"fps":24.0,"v":2},"v":4},"instruments":{"w":778,"h":460,"fill":0.243},"like-button":{"w":738,"h":292,"fill":0.425,"v":2,"inline":{"url":"like-button/?thumb=1","full":[900,700],"crop":[266,277,369,146]}},"multiselect":{"w":908,"h":668,"fill":0.322,"weight":1.6,"v":2,"inline":{"url":"multiselect/?thumb=1","full":[900,700],"crop":[223,36,454,334]}},"control-studio":{"w":900,"h":899,"fill":0.776},"apartment-walk":{"render":"covers/apartment-walk-render.webp","accent":"#e8e5de"},"glass-button":{"render":"covers/glass-button-render.webp","accent":"#a8acb3"},"gazeciarz-express":{"render":"covers/gazeciarz-express-render.webp","accent":"#ececec"},"furniture-configurator":{"render":"covers/furniture-configurator-render.webp","accent":"#dcd4c9"},"instruments-drums":{"w":709,"h":476,"fill":0.314,"render":"covers/instruments-drums-render.webp","accent":"#eeede9","v":4,"frames":{"n":50,"fps":24.0,"v":1}},"instruments-xylophone":{"w":719,"h":546,"fill":0.299,"frames":{"n":42,"fps":30.0,"v":2},"v":3},"skate-build":{"render":"covers/skate-build-render.webp?v=2","accent":"#804c2a","frames":{"grid":[11,3],"v":1,"blend":1}},"skate-anatomy":{"render":"covers/skate-anatomy-render.webp","accent":"#221d1d","frames":{"grid":[11,3],"v":1}},"skate-tricks":{"render":"covers/skate-tricks-render.webp","accent":"#dbd8d4","frames":{"n":100,"fps":60,"v":2}},"skate-explode":{"frames":{"n":49,"scrub":1,"v":2},"v":3},"physics-sketch":{"v":8,"frames":{"n":78,"fps":30,"v":5}},"line-fan":{"w":538,"h":370,"fill":0.497,"v":2,"inline":{"url":"line-studio/?thumb=1&clear=1&mode=light&fig=Fan","full":[900,700],"crop":[181,253,538,370],"native":true},"weight":1.5},"line-pillars":{"w":856,"h":537,"fill":0.444,"v":2,"inline":{"url":"line-studio/?thumb=1&clear=1&mode=light&fig=Pillars","full":[900,700],"crop":[22,152,856,537],"native":true},"weight":1.5},"line-cranes":{"w":608,"h":482,"fill":0.395,"v":2,"inline":{"url":"line-studio/?thumb=1&clear=1&mode=light&fig=Cranes","full":[900,700],"crop":[146,100,608,482],"native":true},"weight":1.5}};
 const sk = (slug, title, line, ar, x = {}) => ({ slug, kind:'sketch', title, line, cover:`covers/${slug}.webp?v=${COVERS[slug]?.v || 1}`, ar, ...x });   // (v: bumped when a cover is shot again)
 const pj = (slug, title, line, x = {}) => ({ slug, kind:'project', title, line, ar:1, render:COVERS[slug]?.render, ...x });
 const ITEMS = [
@@ -516,10 +516,11 @@ const ITEMS = [
   sk('variant-pill', 'Variant Pill', 'A pill with the name of what is on', 1.6129),
   sk('supercar-light', 'Supercar Light', 'Ten thousand triangles that look real', 1.4205),
   sk('card-roll', 'Card Roll', 'A wallet of cards on a roll', .9328),
-  sk('line-studio', 'Line Interactions', 'Figures drawn like a technical plate', 1.4045),
+  sk('line-pillars', 'Pillars', 'A field of posts the pointer pulls up', 1.4, { href:'line-studio/?fig=Pillars' }),   // (03.12.2026: Line Interactions' figures, one tile each)
+  sk('line-fan', 'Fan', 'Cards a wave runs through', 1.3, { href:'line-studio/?fig=Fan' }),
+  sk('line-cranes', 'Cranes', 'Noughts and crosses played by two cranes', 1.2, { href:'line-studio/?fig=Cranes' }),
   sk('instruments-drums', 'Drums', 'Play along to Hall of the Mountain King', 1.35, { href:'instruments/?look=Drums' }),
   sk('instruments-xylophone', 'Xylophone', 'Play along to The Entertainer', 1.25, { href:'instruments/?look=Xylophone' }),
-  sk('orbit-gallery', 'Orbit Gallery', 'A gallery you fly into', 1.0893, { wip:true }),
   sk('gravity', 'Gravity', 'Things fall on a shape in the middle', .8, { wip:true }),
   // (2026-12-02: Skate Anatomy split in three, the skate thread; covers are screenshots for now)
   pj('skate-anatomy', 'Skate Anatomy', 'A board to turn, take apart and make your own'),
@@ -546,9 +547,12 @@ for (const it of ITEMS) {
   it.el = a; grid.appendChild(a);
   if (it.looks) { a.classList.add('has-looks'); looksBar(a, it); }
   if (COVERS[it.slug]?.frames) framesHover(a, it);
-  else if (COVERS[it.slug]?.live) liveHover(a, it);
+  else if (COVERS[it.slug]?.live) (COVERS[it.slug].live.demo ? demoHover : liveHover)(a, it);
   else if (COVERS[it.slug]?.inline) liveTile(a, it);
   if (it.kind === 'sketch') a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || e.defaultPrevented) return; e.preventDefault(); openSketches(it); });
+  if (it.kind === 'sketch') {   // (every sketch opens from its corner too, the arrow coming in under the hand: Jarek 03.12; on a tile you play in, it is the only way in)
+    const open = LabUI.iconButton(null, { icon: 'open', variant: 'solid', size: 'md', label: `Open ${it.title}` }).el; open.classList.add('topen');   // (the kit's icon button)
+    open.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openSketches(it); }); a.appendChild(open); }
 
   // the mouse over the tile (-1..1 both ways): a project's light follows a little, the frames follow the hand
   a.addEventListener('pointermove', e => {
@@ -671,6 +675,26 @@ function framesHover(a, it) {
   addEventListener('resize', () => raf && fit());
 }
 
+// ---------- a piece's own motion live on hover (Jarek 03.12: a recorded loop of Card Flow had no flow): its ?demo is loaded when the hand
+// comes, so it starts from the very view the picture shows (its ground clear, laid on the picture to the pixel: covers.json live.crop),
+// fades in once it runs and is let go a moment after the hand leaves; nothing runs while no one looks ----------
+function demoHover(a, it) {
+  const D = COVERS[it.slug].live, cover = a.querySelector('.cover'), obj = a.querySelector('.obj');
+  const wrap = document.createElement('div'); wrap.className = 'lhov'; wrap.setAttribute('aria-hidden', 'true'); cover.appendChild(wrap);
+  let fr = null, over = false, offT = 0;
+  const place = () => { if (!fr) return; const [fw, fh] = D.full, [x0, y0, cw] = D.crop, k = obj.offsetWidth / cw;
+    Object.assign(fr.style, { width: fw + 'px', height: fh + 'px', background: 'transparent', transform: `translate(${obj.offsetLeft - x0 * k}px, ${obj.offsetTop - y0 * k}px) scale(${k})` }); };
+  a.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    over = true; clearTimeout(offT); if (fr) { if (fr._ready) a.classList.add('lplay'); return; }
+    fr = document.createElement('iframe'); fr.tabIndex = -1; fr.title = it.title + ' preview'; fr.setAttribute('allowtransparency', 'true'); wrap.appendChild(fr); place();
+    const me = fr; fr.addEventListener('load', () => { try { me.contentWindow.Storage.prototype.setItem = function () {}; } catch (er) {}
+      const go = () => { if (fr !== me) return; let w = null; try { w = me.contentWindow.__ready; } catch (er) {} if (w === false) return setTimeout(go, 80);   // (a heavy piece says when it is in: window.__ready)
+        setTimeout(() => { me._ready = true; if (over && fr === me) a.classList.add('lplay'); }, 120); }; go(); }, { once: true });
+    fr.src = P + D.url; });
+  a.addEventListener('pointerleave', () => { over = false; a.classList.remove('lplay'); clearTimeout(offT); offT = setTimeout(() => { if (!over && fr) { fr.remove(); fr = null; } }, 900); });
+  addEventListener('resize', place);
+}
+
 // ---------- a light piece live on hover: the piece itself (its still mode), the same view the picture was cut from ----------
 function liveHover(a, it) {
   const D = COVERS[it.slug].live, cover = a.querySelector('.cover'), obj = a.querySelector('.obj');
@@ -713,12 +737,11 @@ function liveTile(a, it) {
   const D = COVERS[it.slug].inline, cover = a.querySelector('.cover'), obj = a.querySelector('.obj');
   const wrap = document.createElement('div'), fr = document.createElement('iframe');
   wrap.className = 'linl'; fr.title = it.title; fr.tabIndex = -1; wrap.appendChild(fr); cover.appendChild(wrap);
-  const open = LabUI.iconButton(null, { icon: 'open', variant: 'solid', size: 'md', label: `Open ${it.title}` }).el; open.classList.add('topen');   // (the kit's icon button)
-  open.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openSketches(it); }); a.appendChild(open);
   let W = null, on = true, off = null; const held = [];
   const place = () => {   // the frame keeps the size it was shot at (the piece lays out the same) and is scaled onto the picture
     const [fw, fh] = D.full, [x0, y0, cw] = D.crop, k = obj.offsetWidth / cw;
-    Object.assign(fr.style, { width: fw + 'px', height: fh + 'px', transform: `translate(${obj.offsetLeft - x0 * k}px, ${obj.offsetTop - y0 * k}px) scale(${k})` });
+    if (D.native) Object.assign(fr.style, { width: fw * k + 'px', height: fh * k + 'px', transform: `translate(${obj.offsetLeft - x0 * k}px, ${obj.offsetTop - y0 * k}px)` });   // (a 3D piece drawn at the tile's own size: its fine lines stay crisp, not shrunk)
+    else Object.assign(fr.style, { width: fw + 'px', height: fh + 'px', transform: `translate(${obj.offsetLeft - x0 * k}px, ${obj.offsetTop - y0 * k}px) scale(${k})` });
   };
   a._prefetch = () => { if (fr.src) return; fr.src = P + D.url;
     fr.addEventListener('load', () => {
@@ -1233,7 +1256,7 @@ async function loadTechs() {
   for (const it of ITEMS.filter(x => x.techniques)) it.techniques.forEach((T, k) =>
     list.push({ id: T.id, name: T.name, cat: TAGCAT[T.tag] || T.tag, line: T.line, project: it, icon: GLYPH[T.id], thumb: `tech/thumbs/${it.slug}-${T.id}.webp`, loop: FC_LOOPS.includes(T.id) ? `tech/loops/${it.slug}-${T.id}.mp4` : null, open: () => openPop(it, k) }));
   let more = [];
-  try { more = await (await fetch('tech/skate.json?v=1')).json(); } catch (e) {}   // (the skate thread's techniques: v2/tech/)
+  for (const f of ['tech/skate.json?v=1', 'tech/sketches.json?v=1']) try { more = more.concat(await (await fetch(f)).json()); } catch (e) {}   // (the skate thread's techniques, and one from each sketch: v2/tech/)
   const svgs = await Promise.all(more.map(t => fetch(t.icon).then(r => r.ok ? r.text() : '').catch(() => '')));
   const byProject = {};
   more.forEach((t, i) => {

@@ -538,3 +538,16 @@ body.tuning .lab-frame{inset:16px 368px 16px 16px; border-radius:26px}
 .lab-back:focus-visible, .lab-tune:focus-visible, .lab-close:focus-visible, .lab-mode button:focus-visible{outline:2px solid rgba(20,20,20,.35); outline-offset:2px}
 .lab-back.dark:focus-visible, .lab-tune.dark:focus-visible, .lab-mode.dark button:focus-visible{outline-color:rgba(255,255,255,.5)}
 .lab-back, .lab-tune, .lab-close, .lab-mode button{transition:translate var(--m-quick) var(--e-standard), transform var(--m-quick) var(--e-standard), background var(--m-quick), color var(--m-quick), opacity var(--m-moderate) var(--e-linear)}
+
+/* ---------- the panel's head and foot (03.12.2026): the title with its line and the close at the top, the actions at the bottom,
+   both stuck while the panel scrolls. On a piece's Customize panel (class="ph lab-ph", class="acts lab-pfoot") ---------- */
+.lab-ph{position:sticky; top:0; z-index:3; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin:0 calc(-1 * var(--ui-pad, 20px)); padding:22px var(--ui-pad, 20px) 12px; background:var(--ui-bg)}
+.lab-ph h2{margin:0; font-size:17px; font-weight:600; letter-spacing:-.01em; line-height:1.2}
+.lab-ph p{margin:10px 0 0; font-size:13px; line-height:1.45; color:var(--ui-muted)}
+.lab-pfoot{position:sticky; bottom:0; z-index:3; display:flex; margin:auto calc(-1 * var(--ui-pad, 20px)) 0; padding:14px var(--ui-pad, 20px) 20px; background:var(--ui-bg)}
+
+/* ---------- the Customize panel (03.12.2026): the card beside the stage, the same in every piece (class="panel lab-ui soft lab-panel").
+   The piece keeps its open / close (opacity, translate, visibility, transition), its layer and its phone sheet ---------- */
+.lab-panel{position:fixed; top:16px; right:16px; bottom:16px; width:340px; display:flex; flex-direction:column; overflow:auto; overscroll-behavior:contain;
+  --ui-pad:20px; padding:0 var(--ui-pad); border-radius:var(--r-panel, 26px); border:1px solid var(--ui-card-line, rgba(20,20,20,.08))}
+.lab-panel::-webkit-scrollbar{width:0}

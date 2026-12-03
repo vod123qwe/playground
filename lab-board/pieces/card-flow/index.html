@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script src="../../shared/lab-lock.js?v=3"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Card Flow · lab</title>
@@ -9,13 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../shared/lab-ui.css?v=39">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
 <style>
   /* A row of square cards in depth: the one in the middle faces you, the rest turn away to either side and stand close, edge on,
      like a shelf of records. Scroll or drag and the row slides: each card turns to face you as it comes to the middle; let go and
-     the nearest one settles there. A line of words under the row changes with it, fading and moving a touch. On the way in the
+     the nearest one settles there. On the way in the
      cards come from both sides and the middle one turns to face you last. Pictures: abstract photographs from Unsplash (see
-     img/CREDITS.md). Light or dark on top; Customize tunes the row, the motion and the words. */
+     img/CREDITS.md). Light or dark on top; Customize tunes the row and the motion. Only the cards, no words or counter (Jarek, 03.12.2026). */
   :root { --bg: #1c1c1e; --ink: #f2f1ee; --muted: rgba(255,255,255,.5); --faint: rgba(255,255,255,.36); --ease: cubic-bezier(.22,.61,.36,1); --page: #17181b; --boxbg: #151517; --morph: .55s cubic-bezier(.3,1.12,.4,1); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; overflow: hidden; }
@@ -30,15 +29,6 @@
   .card::before { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: radial-gradient(circle at var(--lx, 50%) var(--ly, 30%), rgba(255,255,255,.32), rgba(255,255,255,0) 55%); opacity: var(--glow, 0); pointer-events: none; mix-blend-mode: soft-light; }
   .card.r::after { background: linear-gradient(270deg, rgba(0,0,0,.55), rgba(0,0,0,0) 70%); }
   body.reflect .card { -webkit-box-reflect: below 2px linear-gradient(transparent 62%, rgba(255,255,255,.16)); }
-  /* the words under the row: a small label, a light heading, a short line; they change with a fade and a touch of movement */
-  .cap { position: fixed; left: 50%; bottom: calc(var(--capb, 9vh) + env(safe-area-inset-bottom)); z-index: 3; width: min(420px, 86vw); height: 92px; transform: translateX(-50%); text-align: center; pointer-events: none; transition: opacity .8s var(--ease); }
-  .cap .it { position: absolute; inset: 0; transition: opacity .42s var(--ease), translate .5s var(--ease); }
-  .cap .it.out { opacity: 0; translate: 0 -5px; transition-duration: .3s, .36s; }
-  .cap .it.pre { opacity: 0; translate: 0 6px; transition: none; }
-  .cap .n { display: block; font: 400 10.5px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
-  .cap h2 { margin: 12px 0 0; font: 400 17px/1.25 var(--lab-font); letter-spacing: -.01em; }
-  .cap p { margin: 6px 0 0; font: 300 13px/1.5 var(--lab-font); color: var(--muted); }
-  body.nowords .cap { display: none; }
   /* the corner controls (as on every piece) */
   .back, .tune, .mode { position: fixed; top: 16px; z-index: 6; transition: opacity .7s var(--ease), translate .2s; }
   .back { left: 16px; background: #2a2a2d; color: #f2f2f0; }
@@ -50,17 +40,15 @@
   .mode button:hover { color: #f2f2f0; } .mode button[aria-checked=true] { color: #1b1c20; }
   body.light .back, body.light .tune, body.light .mode { background: #fff; color: #1b1c20; }
   body.light .mode button { color: rgba(20,20,20,.55); } body.light .mode button:hover { color: #1b1c20; } body.light .mode button[aria-checked=true] { color: #fff; }
-  body.intro .back, body.intro .tune, body.intro .mode, body.intro .cap { opacity: 0; pointer-events: none; }
-  body.bare .back, body.bare .tune, body.bare .mode, body.bare .panel, body.bare .cap { display: none; }
+  body.intro .back, body.intro .tune, body.intro .mode { opacity: 0; pointer-events: none; }
+  body.bare .back, body.bare .tune, body.bare .mode, body.bare .panel { display: none; }
   /* the panel: a card at the side (lab-ui soft) */
-  .panel { position: fixed; top: 16px; right: 16px; bottom: 16px; width: 340px; z-index: 7; display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; padding: 0 20px; --ui-pad: 20px;
-    font-family: var(--lab-font); border-radius: 26px; border: 1px solid var(--ui-card-line, rgba(20,20,20,.08)); opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
+  .panel { z-index: 7; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
   body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
-  .panel::-webkit-scrollbar { width: 0; }
+  
   .ph2 { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 -20px; padding: 22px 20px 12px; background: var(--ui-bg); }
   .ph2 h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; } .ph2 p { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ui-muted); }
 
-  .acts { position: sticky; bottom: 0; z-index: 3; display: flex; margin: auto -20px 0; padding: 14px 20px 20px; background: var(--ui-bg); }
   .introbtn { width: 100%; height: 38px; border: 1px solid var(--ui-line, rgba(20,20,20,.12)); border-radius: 12px; background: transparent; color: var(--ui-ink); font: 600 13px var(--lab-font); cursor: pointer; }
   @media (max-width: 760px) { .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); } body.tuning .panel { translate: 0 0; } }
 </style>
@@ -70,24 +58,23 @@
 <div class="mode lab-seg lab-mode" id="mode" role="radiogroup" aria-label="Light or dark"><button type="button" role="radio" data-m="light">Light</button><button type="button" role="radio" data-m="dark">Dark</button></div>
 <button class="tune lab-tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Customize</button>
 <main class="stage" id="stage" aria-label="A row of cards in depth: scroll, drag or use the arrow keys to move along it; click a card to bring it to the middle"><div class="row" id="row"></div></main>
-<div class="cap" id="cap" aria-live="polite"></div>
-<aside class="panel lab-ui soft" id="panel" aria-label="Customize the row"></aside>
+<aside class="panel lab-ui soft lab-panel" id="panel" aria-label="Customize the row"></aside>
 <script src="../../shared/lab-ui.js?v=38"></script>
 <script>
 // ---------- the settings; kept in the browser ----------
 const KEY = 'lab.card-flow.v1';
 // (Jarek's setup, 09.10)
 const DEF = { size: .29, gap: .89, angle: 80, step: .22, squeeze: .15, depth: .68, persp: 3.5, center: 1.09, radius: .2, shade: .07, shadow: .06, reflect: false,
-  scroll: 1, friction: 3.2, snap: true, auto: 0, words: true, intro: true, rowY: .44,
+  scroll: 1, friction: 3.2, snap: true, auto: 0, intro: true, rowY: .5,
   curve: 0, shrink: 0, reach: 9, edgeBlur: 0, parallax: 0, hover: .6, tilt: .6 };
 let P = (() => { const p = { ...DEF }; try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k in DEF) if (typeof o[k] === typeof DEF[k]) p[k] = o[k]; } catch { } return p; })();
 const q = new URLSearchParams(location.search), REC = q.has('rec'), BARE = q.has('thumb') || q.has('demo') || REC, DEMO = q.has('demo') || REC, STEP = 1.5;   // (the board's box: one card on every STEP s, so 18 of them make a seamless loop)
 const save = () => { if (BARE) return; try { const d = {}; for (const k in P) if (P[k] !== DEF[k]) d[k] = P[k]; localStorage.setItem(KEY, JSON.stringify(d)); } catch { } };
-const $ = id => document.getElementById(id), stage = $('stage'), row = $('row'), cap = $('cap');
+const $ = id => document.getElementById(id), stage = $('stage'), row = $('row');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sm = t => t * t * (3 - 2 * t), eout = t => 1 - Math.pow(1 - t, 3);
 
-// ---------- the cards and their words (placeholders) ----------
+// ---------- the cards (the names are only their labels for screen readers) ----------
 const ITEMS = [
   ['Midnight bloom', 'Violet light pooling out of the dark.'], ['Deep current', 'Blue folds turning over in slow water.'], ['Ultraviolet', 'Ribbons of violet and cobalt, still moving.'],
   ['Silk shift', 'Cyan and lilac drawn out like fabric.'], ['Cloud glass', 'Soft blue light through frosted air.'], ['Lagoon', 'Teal edges catching a cold light.'],
@@ -115,7 +102,7 @@ function pose(d) {
 // ---------- the motion: pos is the card in the middle (a float, wrapping round); it glides after a target T with a critically damped
 // spring (no overshoot). Scroll and drag move T; a moment after the hand stops, T settles on a card, rounded the way it was going,
 // so even a small scroll moves on by one ----------
-let pos = 0, vel = 0, T = 0, dir = 0, lastIn = 0, drag = null, autoT = DEMO ? STEP : 0;
+let pos = 0, vel = 0, T = 0, dir = 0, lastIn = 0, drag = null, autoT = DEMO ? (q.has('clear') ? STEP - .9 : STEP) : 0;   /* (the board's live hover: still for 0.9 s first, so it fades in over its picture before it moves) */
 const wrapD = d => ((d % N) + N * 1.5) % N - N / 2;   // (the shortest way round, -N/2..N/2)
 function goTo(t) { T = t; lastIn = 0; }
 stage.addEventListener('pointerdown', e => { if (e.button !== 0 || introOn) return; drag = { x: e.clientX, x0: e.clientX, y0: e.clientY, t: performance.now(), v: 0, moved: false }; T = pos; try { stage.setPointerCapture(e.pointerId); } catch { } });
@@ -136,14 +123,6 @@ addEventListener('wheel', e => { if (e.target.closest && e.target.closest('.pane
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input')) return;
   if (e.key === 'Escape' && document.body.classList.contains('tuning')) openPanel(false);
   const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (k && !introOn) { goTo(Math.round(T) + k); e.preventDefault(); } });
-
-// ---------- the words: the item in the middle; the old line fades up and out, the new one comes up into place ----------
-let capI = -1;
-function caption(i) { if (i === capI) return; capI = i;
-  for (const o of cap.querySelectorAll('.it')) { o.classList.add('out'); setTimeout(() => o.remove(), 420); }
-  const el = document.createElement('div'); el.className = 'it pre';
-  el.innerHTML = `<span class="n">${String(i + 1).padStart(2, '0')} / ${N}</span><h2></h2><p></p>`; el.querySelector('h2').textContent = ITEMS[i][0]; el.querySelector('p').textContent = ITEMS[i][1];
-  cap.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => el.classList.remove('pre'), 90))); }
 
 // ---------- the intro: the cards come in from both sides, the outer ones first, and the middle one turns to face you last ----------
 let introOn = false, introT = 0;
@@ -182,13 +161,12 @@ function frame(now) { if (!REC) requestAnimationFrame(frame);
     const bp = P.parallax > 0 ? `${(50 + clamp(d, -3, 3) * 9 * P.parallax).toFixed(1)}% 50%` : ''; if (bp !== c.bp) { c.el.style.backgroundPosition = bp; c.el.style.backgroundSize = P.parallax > 0 ? `${100 + 30 * P.parallax}%` : ''; c.bp = bp; }
     const gl = (hv * mid * .9).toFixed(3); if (gl !== c.gl) { c.el.style.setProperty('--glow', gl); c.gl = gl; }
     if (hv * mid > .01) { c.el.style.setProperty('--lx', ((mx + .5) * 100).toFixed(1) + '%'); c.el.style.setProperty('--ly', ((my + .5) * 100).toFixed(1) + '%'); }
-    const side = d > 0; if (side !== c.side) { c.el.classList.toggle('r', side); c.side = side; } }
-  caption(((Math.round(pos) % N) + N) % N); }
+    const side = d > 0; if (side !== c.side) { c.el.classList.toggle('r', side); c.side = side; } } }
 
 // ---------- the view ----------
 function layout() { const w = innerWidth, h = innerHeight; S = Math.round(Math.min(w * (w < 700 ? .62 : P.size), h * (BARE ? .5 : .46))) ;
   stage.style.perspective = (S * P.persp) + 'px'; row.style.setProperty('--s', S + 'px'); row.style.setProperty('--r', (S * P.radius) + 'px'); row.style.setProperty('--cy', (BARE ? 50 : P.rowY * 100) + '%');
-  row.style.setProperty('--sh', P.shadow); document.body.classList.toggle('reflect', P.reflect); document.body.classList.toggle('nowords', !P.words);
+  row.style.setProperty('--sh', P.shadow); document.body.classList.toggle('reflect', P.reflect);
   for (const c of cards) c.tf = null; }
 addEventListener('resize', layout);
 
@@ -201,7 +179,7 @@ document.querySelectorAll('#mode button').forEach(b => b.onclick = () => setMode
 // ---------- the panel ----------
 const panel = $('panel'), ctl = {};
 function buildPanel() { panel.innerHTML = '';
-  const head = document.createElement('header'); head.className = 'ph2'; head.innerHTML = '<div><h2>Tune</h2><p>The row of cards, how it moves, and the words under it.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  const head = document.createElement('header'); head.className = 'ph2'; head.innerHTML = '<div><h2>Tune</h2><p>The row of cards and how it moves.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   head.querySelector('.pc').onclick = () => openPanel(false); panel.appendChild(head);
   const set = (k, v) => { P[k] = v; save(); layout(); };
   const sl = (g, k, label, min, max, step, unit) => ctl[k] = LabUI.slider(g, { label, min, max, step, unit, value: P[k], def: DEF[k], onInput: v => set(k, v) });
@@ -221,8 +199,8 @@ function buildPanel() { panel.innerHTML = '';
   sl(g3, 'edgeBlur', 'Blur towards the ends', 0, 12, .1, 'px'); sl(g3, 'parallax', 'Picture moves inside', 0, 1, .01, '');
   const g4 = LabUI.group(panel, 'Hover', { key: KEY + '.g.hover' });
   sl(g4, 'hover', 'Lift under the pointer', 0, 1.5, .01, ''); sl(g4, 'tilt', 'Middle card follows the pointer', 0, 1.5, .01, '');
-  sl(g2, 'shade', 'Side cards in shade', 0, 1, .01, ''); sl(g2, 'shadow', 'Shadow', 0, .8, .01, ''); ck(g2, 'reflect', 'Reflection under the row'); ck(g2, 'words', 'Words under the row');
-  const acts = document.createElement('div'); acts.className = 'acts'; acts.innerHTML = '<button type="button" data-a="reset">Reset all</button><button type="button" data-a="copy">Copy settings</button>'; panel.appendChild(acts);
+  sl(g2, 'shade', 'Side cards in shade', 0, 1, .01, ''); sl(g2, 'shadow', 'Shadow', 0, .8, .01, ''); ck(g2, 'reflect', 'Reflection under the row');
+  const acts = document.createElement('div'); acts.className = 'acts lab-pfoot'; acts.innerHTML = '<button type="button" data-a="reset">Reset all</button><button type="button" data-a="copy">Copy settings</button>'; panel.appendChild(acts);
   acts.querySelector('[data-a=reset]').onclick = () => { P = { ...DEF }; save(); for (const k in ctl) ctl[k].set(P[k]); layout(); };
   acts.querySelector('[data-a=copy]').onclick = e => { const d = {}; for (const k in P) if (P[k] !== DEF[k]) d[k] = P[k]; navigator.clipboard?.writeText(JSON.stringify(d, null, 2)); e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy settings', 1200); }; }
 function openPanel(on) { document.body.classList.toggle('tuning', on); $('tune').setAttribute('aria-expanded', String(on)); }
@@ -230,6 +208,7 @@ $('tune').onclick = () => openPanel(true);
 
 // ---------- start; the board's box: ?thumb=1 still, ?demo=1 moving on by itself ----------
 if (BARE) { document.body.classList.add('bare'); P = { ...DEF }; }
+if (BARE && q.has('clear')) { document.documentElement.style.background = 'transparent'; document.body.style.background = 'transparent'; }   // (the board's live hover: the row alone over the tile, laid on its picture)
 buildPanel(); setMode(mode); LabUI.segThumb($('mode')); layout();
 if (!BARE && P.intro && !reduce) playIntro(); else document.body.classList.remove('intro');
 if (!REC) requestAnimationFrame(frame); else last = 0;

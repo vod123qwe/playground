@@ -1,6 +1,6 @@
 # Cursors
 
-**W budowie:** za hasłem (`shared/lab-lock.js`), na planszy z kłódką (`locked:true`). Jarek chce to jeszcze dopracować.
+**W budowie:** na tablicy z etykietą „In progress” (hasło ze starego laba zdjęte 03.12.2026). Jarek chce to jeszcze dopracować.
 
 Cztery kursory na jednej stronie. Kursor potrzebuje podłoża, więc kafel to cała strona: nagłówek, cztery kafelki z grafiką, podpisy i przyciski „Add”. Light / Dark u góry, Customize w prawym górnym rogu, pigułka wariantów na dole przełącza kursor.
 
