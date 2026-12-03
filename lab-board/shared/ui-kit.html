@@ -6,7 +6,7 @@
 <title>Lab UI · storybook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lab-ui.css?v=25">
+<link rel="stylesheet" href="lab-ui.css?v=27">
 <style>
   /* the lab's controls in one place: a playground where they act on each other and on one preview, the tokens, and each control alone.
      The look (soft / classic) and the theme (light / dark) at the top switch every panel on the page at once. */
@@ -157,7 +157,7 @@
   .chrome-stage{display:flex; flex-direction:column; gap:20px; align-items:center; padding:28px 20px; border-radius:var(--r-box, 16px); background:var(--page)}
   .chrome-stage.dark{background:#111214}
   .chrome-row{display:flex; align-items:center; gap:16px}
-  .chrome-panel{width:280px; padding:0 20px 18px; border-radius:20px; box-shadow:0 0 0 1px var(--line)}
+  .chrome-panel{display:flex; flex-direction:column; width:300px; padding:0 20px; --ui-pad:20px; border-radius:20px; box-shadow:0 0 0 1px var(--line); overflow:hidden}
   .chrome-ph{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding-top:20px} .chrome-ph b{display:block; font-size:15px} .chrome-ph span{color:var(--ui-muted); font-size:12.5px}
   .anat-card .chrome-stage{pointer-events:none}
   main h3{margin:0 0 6px; font-size:22px; font-weight:600; letter-spacing:-.015em}
@@ -498,18 +498,19 @@ SPECS.push({ id: 'variants', name: 'Variants pill', section: 'Navigation', purpo
     'A press on the name opens the list of all looks, growing out of the pill (cfg.morph); the looks come in one after another', 'stretch: the pill stretches while pulled (cfg.stretch 0 to 1)'],
   api: [['prev, next, name', 'elements', '', 'the pill’s buttons and its name'], ['onStep(d)', 'function', '', '−1 or +1'], ['items(), current()', 'function', '', 'for the list of all'], ['onPick(name)', 'function', '', 'a look picked in the list'],
     ['cfg()', 'function', '', 'the feel: band, threshold, back, bounce, morph, overshoot, radius, stagger, stretch, lift'], ['returns', '', '', '{ flash, open, close, pose }']] });
-SPECS.push({ id: 'chrome', name: 'Page buttons', section: 'Navigation', purpose: 'What every piece has at its corners: Back to the lab, Customize, Light / Dark, and the close of its panel. The piece places them; the look is the kit’s.',
+SPECS.push({ id: 'chrome', name: 'Page buttons', section: 'Navigation', purpose: 'What every piece has round its stage: Back to the lab, Customize, Light / Dark, and its Customize panel’s head (title, line, close) and foot (the actions). The piece places them; the look is the kit’s.',
   props: [{ k: 'tune', label: 'Label', kind: 'text', def: 'Customize', info: 'The word on Customize' }, { k: 'dark', label: 'Dark page', kind: 'bool', def: false, info: 'The buttons on a dark page: .dark' }, { k: 'mode', label: 'Light / Dark', kind: 'bool', def: true, info: 'Only for pieces with both themes' }],
   build: (p, o) => { const w = document.createElement('div'); w.className = 'chrome-stage' + (o.dark ? ' dark' : ''); p.appendChild(w); const d = o.dark ? ' dark' : '';
     w.innerHTML = `<div class="chrome-row"><a class="lab-back${d}" href="#/c/chrome" aria-label="Back to the lab">${LabUI.icon('back')}</a>${o.mode ? `<div class="lab-mode lab-seg${d}" role="radiogroup" aria-label="Light or dark"><button type="button" role="radio" aria-checked="true">Light</button><button type="button" role="radio" aria-checked="false">Dark</button></div>` : ''}<button class="lab-tune${d}" type="button">${LabUI.icon('tune')}<span></span></button></div>
-      <div class="chrome-panel lab-ui soft${o.dark ? ' dark' : ''}"><div class="chrome-ph"><div><b>Tune</b><span>The piece’s settings</span></div><button class="lab-close" type="button" aria-label="Close">${LabUI.icon('close')}</button></div></div>`;
+      <div class="chrome-panel lab-ui soft${o.dark ? ' dark' : ''}"><header class="lab-ph"><div><h2>Tune</h2><p>The piece’s settings, in groups.</p></div><button class="lab-close" type="button" aria-label="Close">${LabUI.icon('close')}</button></header><div class="chrome-body"></div><div class="acts lab-pfoot"><button type="button">Reset all</button><button type="button">Copy settings</button></div></div>`;
+    { const g = LabUI.group(w.querySelector('.chrome-body'), 'Body', { open: true }); LabUI.slider(g, { label: 'Mass', min: 0, max: 10, step: .1, unit: 'kg', value: 2, def: 2 }); }
     w.querySelector('.lab-tune span').textContent = o.tune;
     const m = w.querySelector('.lab-mode'); if (m) { m.querySelectorAll('button').forEach(b => b.addEventListener('click', () => m.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', String(x === b))))); LabUI.segThumb(m); }
     return null; },
   code: o => `<a class="back lab-back${o.dark ? ' dark' : ''}" href="../../" aria-label="Back to the lab">…</a>\n<div class="mode lab-seg lab-mode" role="radiogroup">…</div>   <!-- LabUI.segThumb(it) -->\n<button class="tune lab-tune${o.dark ? ' dark' : ''}" aria-expanded="false">…${o.tune}</button>\n<button class="pc lab-close" aria-label="Close">…</button>   <!-- in the panel's header -->\n/* the piece keeps only where they sit: .back { left: 16px } .tune { right: 16px } and its own open / close morph */`,
-  anatomy: [['.lab-back', 'Back', 'round, 46 px; to the lab'], ['.lab-mode', 'Light / Dark', 'a page Choice: the ink thumb glides'], ['.lab-tune', 'Customize', 'a pill with the tune icon; opens the panel'], ['.lab-close', 'Close', 'in the panel’s header, 32 px']],
-  behaviour: ['The piece places them: Back top left, Light / Dark top middle, Customize top right; while the panel is open they move with the stage (the piece’s morph)', 'Back nudges 2 px left on hover; Customize lifts 1 px', 'On a dark page add .dark; a piece with both themes keeps its own theme colours over the kit’s', 'Used in 24 pieces (03.12.2026); the dock under a piece stays the piece’s own layout'],
-  api: [['.lab-back', 'class', '', 'Back to the lab'], ['.lab-tune', 'class', '', 'Customize'], ['.lab-mode', 'class', '', 'Light / Dark, with .lab-seg and LabUI.segThumb'], ['.lab-close', 'class', '', 'the panel’s close'], ['.dark', 'class', '', 'on a dark page']] });
+  anatomy: [['.lab-back', 'Back', 'round, 46 px; to the lab'], ['.lab-mode', 'Light / Dark', 'a page Choice: the ink thumb glides'], ['.lab-tune', 'Customize', 'a pill with the tune icon; opens the panel'], ['.lab-ph', 'Panel head', 'title, line and close; stays on top while the panel scrolls'], ['.lab-close', 'Close', 'in the panel’s head, 32 px'], ['.lab-pfoot', 'Panel foot', 'the actions; stays at the bottom, the last one filled']],
+  behaviour: ['The piece places them: Back top left, Light / Dark top middle, Customize top right; while the panel is open they move with the stage (the piece’s morph)', 'Back nudges 2 px left on hover; Customize lifts 1 px', 'On a dark page add .dark; a piece with both themes keeps its own theme colours over the kit’s', 'Used in 24 pieces (03.12.2026); the dock under a piece stays the piece’s own layout', 'The Customize panel is .lab-panel in 21 pieces: the kit gives the card, the piece only how it opens (it slides in from the right and fades in) and its sheet on a phone'],
+  api: [['.lab-back', 'class', '', 'Back to the lab'], ['.lab-tune', 'class', '', 'Customize'], ['.lab-mode', 'class', '', 'Light / Dark, with .lab-seg and LabUI.segThumb'], ['.lab-close', 'class', '', 'the panel’s close'], ['.lab-panel', 'class', '', 'the Customize panel: the card beside the stage (fixed, 340 px, a hairline); the piece keeps its open / close'], ['.lab-ph', 'class', '', 'the panel’s head (with h2, p)'], ['.lab-pfoot', 'class', '', 'the panel’s foot (on .acts)'], ['.dark', 'class', '', 'on a dark page']] });
 // ---- still copies of what only shows in use (a tooltip, an open list), so the docs can show and name it (Jarek 03.12: the tooltip could not be seen) ----
 function docTip(p, c, text) {
   const t = document.createElement('div'); t.className = 'ui-tip on doc'; t.setAttribute('aria-hidden', 'true'); t.textContent = text; p.insertBefore(t, c.row);

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../shared/lab-ui.css?v=39">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
 <style>
   /* A flat Mac keyboard drawn like Line Interactions: low keys in an aluminium slab, thin lines over quiet fills, every key a rounded
      cap with its legend printed on top in the lab's type, the keys laid out as on a flat low-profile keyboard with command and option keys. Point at a key and it lights; click it, or type
@@ -42,16 +42,11 @@
   body.light .view button { color: rgba(20,20,20,.65); } body.light .view button:hover { background: rgba(20,20,20,.06); color: #1b1c20; }
   body.bare .back, body.bare .tune, body.bare .mode, body.bare .panel, body.bare .view, body.bare .hint { display: none; }
   body.bare .plate { inset: 0; border-radius: 0; transition: none; }
-  .panel { position: fixed; top: 16px; right: 16px; bottom: 16px; width: 340px; z-index: 5; display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; padding: 0 20px; --ui-pad: 20px;
-    font-family: var(--lab-font); border-radius: 26px; border: 1px solid var(--ui-card-line, rgba(20,20,20,.08)); opacity: 0; translate: 24px 0; visibility: hidden;
-    transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
+  .panel { z-index: 5; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
   body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
-  .panel::-webkit-scrollbar { width: 0; }
-  .ph { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 -20px; padding: 22px 20px 12px; background: var(--ui-bg); }
-  .ph h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; } .ph p { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ui-muted); }
+  
 
   .play-intro { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ui-field); font: 500 12.5px var(--lab-font); color: var(--ui-ink); cursor: pointer; } .play-intro:hover { background: var(--ui-field-hi); }
-  .acts { position: sticky; bottom: 0; display: flex; margin: auto -20px 0; padding: 14px 20px 20px; background: var(--ui-bg); }
   @media (min-width: 761px) { body.tuning .mode, body.tuning .hint { left: calc(50% - 176px); } body.tuning .view { right: 382px; bottom: calc(34px + env(safe-area-inset-bottom)); } }
   @media (max-width: 760px) { .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); }
     body.tuning .panel { translate: 0 0; } body.tuning .plate { inset: 8px 8px calc(56vh + 16px) 8px; border-radius: 22px; } body.tuning .back, body.tuning .mode { top: 18px; } body.tuning .back { left: 18px; }
@@ -69,7 +64,7 @@
   <button type="button" id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
   <button type="button" id="zreset" aria-label="Back to the first view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/></svg></button>
 </div>
-<aside class="panel lab-ui soft" id="panel" aria-label="Customize the keyboard"></aside>
+<aside class="panel lab-ui soft lab-panel" id="panel" aria-label="Customize the keyboard"></aside>
 <script src="../../shared/lab-ui.js?v=38"></script>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js" } }
@@ -336,7 +331,7 @@ function frame() { raf = 0; let busy = false; const now = performance.now(), c =
 // ---------- the panel ----------
 const panel = $('panel'); let ctl = {};
 function buildPanel() { panel.innerHTML = ''; ctl = {};
-  const head = document.createElement('header'); head.className = 'ph'; head.innerHTML = '<div><h2>Keyboard</h2><p>A flat low-profile keyboard with a control strip: the slide mutes it, the knob turns the volume, the small screen shows what you type, the round buttons change the screen and the click; a slide on the right side switches light and dark.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  const head = document.createElement('header'); head.className = 'ph lab-ph'; head.innerHTML = '<div><h2>Keyboard</h2><p>A flat low-profile keyboard with a control strip: the slide mutes it, the knob turns the volume, the small screen shows what you type, the round buttons change the screen and the click; a slide on the right side switches light and dark.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   head.querySelector('.pc').onclick = () => openPanel(false); panel.appendChild(head);
   const set = (k, v) => { P[k] = v; save(); paint(); wake(); };
   const sl = (g, k, label, min, max, st, unit, on) => ctl[k] = LabUI.slider(g, { label, min, max, step: st, unit, value: P[k], def: DEF[k], onInput: on || (v => set(k, v)) });
@@ -344,7 +339,7 @@ function buildPanel() { panel.innerHTML = ''; ctl = {};
   const gs = LabUI.group(panel, 'Sound', { key: KEY + '.g.sound' }); ctl.sound = LabUI.check(gs, { label: 'Sound', value: P.sound, onChange: v => setSound(v) }); sl(gs, 'vol', 'Volume', 0, 1, .05, '', v => setVol(v));
   ctl.click = LabUI.seg(gs, { label: 'Click', options: [['soft', 'Soft'], ['thock', 'Thock'], ['crisp', 'Crisp']], value: P.click, onChange: v => { set('click', v); SFX.key(false); setTimeout(() => SFX.key(false, true), 90); } });
   { const r = document.createElement('div'); r.className = 'ui-row'; r.innerHTML = '<span class="ui-label">Hear it</span><button type="button" class="play-intro">Test</button>'; gs.appendChild(r); r.querySelector('button').onclick = () => { SFX.key(false); setTimeout(() => SFX.key(false, true), 90); }; }
-  const acts = document.createElement('div'); acts.className = 'acts'; acts.innerHTML = '<button type="button" data-a="reset">Reset all</button>'; panel.appendChild(acts);
+  const acts = document.createElement('div'); acts.className = 'acts lab-pfoot'; acts.innerHTML = '<button type="button" data-a="reset">Reset all</button>'; panel.appendChild(acts);
   acts.querySelector('[data-a=reset]').onclick = () => { P = { ...DEF }; save(); buildPanel(); paint(); }; }
 function openPanel(on) { document.body.classList.toggle('tuning', on); $('tune').setAttribute('aria-expanded', String(on)); }
 $('tune').onclick = () => openPanel(true);

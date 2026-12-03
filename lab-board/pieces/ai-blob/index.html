@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../shared/lab-ui.css?v=39">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
 <style>
   /* An AI orb as one web component (ai-blob.js): four orbs (liquid glass, a colour cloud, a swarm of points, glowing rings), each in
      seven states (default, listening, speaking, thinking, connecting, error, muted) that morph into one another. This page is its
@@ -56,13 +56,10 @@
   @media (min-width: 761px) { body.tuning .mode, body.tuning .states, body.tuning .dock { left: calc(50% - 176px); } }
   body.tuning .back, body.tuning .mode { top: 30px; } body.tuning .back { left: 30px; }
   /* the panel: a card beside the stage (lab-ui soft) */
-  .panel { position: fixed; top: 16px; right: 16px; bottom: 16px; width: 340px; z-index: 5; display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; padding: 0 20px; --ui-pad: 20px;
-    border-radius: 26px; border: 1px solid var(--ui-card-line, rgba(20,20,20,.08)); opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
+  .panel { z-index: 5; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
   body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
-  .panel::-webkit-scrollbar { width: 0; }
+  
   .lab-ui { font-family: var(--font); }
-  .ph { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 -20px; padding: 22px 20px 12px; background: var(--ui-bg); }
-  .ph h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; } .ph p { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ui-muted); }
 
   .chips { display: flex; gap: 8px; padding: 4px 0 10px; } .chips span { flex: 1; height: 28px; border-radius: 9px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
   .note { margin: 0 0 12px; font-size: 12px; line-height: 1.5; color: var(--ui-muted); } .note a { color: inherit; }
@@ -70,7 +67,6 @@
   .presets { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; }
   .presets button { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ui-field); font: 500 12.5px var(--font); cursor: pointer; color: var(--ui-ink); transition: background .2s, color .2s, scale .3s var(--ui-spring); }
   .presets button:hover { background: var(--ui-field-hi); } .presets button:active { scale: .95; } .presets button.on { background: var(--ui-on); color: var(--ui-on-text); }
-  .acts { position: sticky; bottom: 0; display: flex; margin: auto -20px 0; padding: 14px 20px 20px; background: var(--ui-bg); }
   .note code { font: 11.5px 'Geist Mono', ui-monospace, monospace; }
   .code button { position: absolute; right: 8px; bottom: 8px; height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ui-on); color: var(--ui-on-text); font: 600 12px var(--font); cursor: pointer; }
   @media (min-width: 761px) { body.tuning .stage { inset: 16px 368px 16px 16px; } body.tuning .dock { bottom: calc(34px + env(safe-area-inset-bottom)); } body.tuning .states { bottom: calc(98px + env(safe-area-inset-bottom)); } }
@@ -104,7 +100,7 @@
   <span class="vn" id="nm" aria-live="polite">Glass</span>
   <button id="next" type="button" aria-label="Next orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 </div></div>
-<aside class="panel lab-ui soft" id="panel" aria-label="Customize the orb"></aside>
+<aside class="panel lab-ui soft lab-panel" id="panel" aria-label="Customize the orb"></aside>
 <script src="../../shared/lab-ui.js?v=38"></script>
 <script src="ai-blob.js?v=3"></script>
 <script src="ai-orbit.js?v=2"></script>   <!-- Loop: beads of light on a trefoil knot inside a glass ball -->
@@ -191,7 +187,7 @@ const panel = HOST || $('panel'), ctl = {};
 function buildPanel() { panel.innerHTML = '';
   if (HOST) { const gS = LabUI.group(panel, 'State', { key: KEY + '.g.state', open: true });   // (in the popup the states bar moves here)
     ctl.state = LabUI.seg(gS, { label: 'State', options: STATES, value: P.state, onChange: v => setState(v) }); }
-  const head = document.createElement('header'); head.className = 'ph'; head.innerHTML = '<div><h2>Tune</h2><p>Pick a preset or shape your own orb: colours, depth, light and touch. The tag at the end takes it to your page.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  const head = document.createElement('header'); head.className = 'ph lab-ph'; head.innerHTML = '<div><h2>Tune</h2><p>Pick a preset or shape your own orb: colours, depth, light and touch. The tag at the end takes it to your page.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   head.querySelector('.pc').onclick = () => openPanel(false); if (!HOST) panel.appendChild(head);
   const set = (k, v) => { P[k] = v; save(); apply(); };
   const gP = LabUI.group(panel, 'Presets', { key: KEY + '.g.pre', open: true }), pb = document.createElement('div'); pb.className = 'presets'; gP.appendChild(pb);
@@ -227,7 +223,7 @@ function buildPanel() { panel.innerHTML = '';
   const how = document.createElement('p'); how.className = 'note'; how.innerHTML = 'Add <a href="ai-blob.js" download>ai-blob.js</a> to your page once, then place the tag at any size. Set <code>state</code> from your code as the assistant listens, thinks and talks; <code>level</code> (0–1) or <code>useAnalyser()</code> lets your own audio move it; <code>tap()</code> squeezes it.'; g5.appendChild(how);
   const pre = document.createElement('pre'); pre.className = 'code'; pre.innerHTML = '<span id="code"></span><button type="button" id="copy">Copy</button>'; g5.appendChild(pre);
   pre.querySelector('#copy').onclick = e => { navigator.clipboard?.writeText(pre.querySelector('#code').textContent); e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy', 1200); };
-  const acts = document.createElement('div'); acts.className = 'acts'; acts.innerHTML = '<button type="button" id="reset">Reset</button>'; panel.appendChild(acts);
+  const acts = document.createElement('div'); acts.className = 'acts lab-pfoot'; acts.innerHTML = '<button type="button" id="reset">Reset</button>'; panel.appendChild(acts);
   acts.querySelector('#reset').onclick = () => { const keep = { theme: P.theme, view: P.view, state: P.state }; P = { ...DEF, ...keep }; save(); syncCtl(); apply(); }; }
 function syncCtl() { for (const k in ctl) if (k in P) ctl[k].set?.(P[k]); }
 function vis() { if (ctl.lift) ctl.lift.row.style.display = P.ground ? '' : 'none'; const dn = panel.querySelector('#dnote'); if (dn) dn.style.display = P.ground ? '' : 'none'; }

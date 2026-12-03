@@ -1,5 +1,5 @@
 // A sketch's ?demo loop, shot frame by frame (with the time of each frame), for its hover preview on the lab board.
-// usage: node loops.mjs <url> <outDir> [W=640] [H=480] [seconds=6]   (env SETUP: JS run once the piece is ready)
+// usage: node loops.mjs <url> <outDir> [W=640] [H=480] [seconds=6]   (env SETUP: JS run once the piece is ready; env PRE: JS run before the page loads)
 import { spawn, execSync } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
 const [, , url, OUT, W = '640', H = '480', SEC = '6'] = process.argv;
@@ -18,6 +18,7 @@ try {
   ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); } });
   await send('Page.enable'); await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: +W, height: +H, deviceScaleFactor: 1, mobile: false });
+  if (process.env.PRE) await send('Page.addScriptToEvaluateOnNewDocument', { source: process.env.PRE });   // (env PRE: JS run before the page's own, e.g. a locked piece opened: localStorage lab.unlock)
   await send('Page.navigate', { url });
   await sleep(2500); await ev('document.fonts ? document.fonts.ready.then(() => 1) : 1');
   await ev('(async () => { for (let i = 0; i < 100 && window.__ready === false; i++) await new Promise(r => setTimeout(r, 100)); return 1; })()');

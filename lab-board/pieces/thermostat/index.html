@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../shared/lab-ui.css?v=39">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
 <style>
   /* A thermostat dial, after a skeuomorphic design in Figma (UI Practice, Playground #1), made as a real object: a knob turned in
      3D (a chamfered top edge that catches the light, a fine knurl round its side, a dished display with a raised lip), set in a
@@ -73,12 +73,9 @@
   body.tuning .modes { left: calc(50% - 176px); } body.bare .modes { display: none !important; }
   @media (max-width: 760px) { body.tuning .modes { display: none; } }
   .loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--hint); font-size: 13px; pointer-events: none; transition: opacity .4s; } body.ready .loading { opacity: 0; }
-  .panel { position: fixed; top: 16px; right: 16px; bottom: 16px; width: 340px; z-index: 5; display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; padding: 0 20px; --ui-pad: 20px;
-    font-family: var(--lab-font); border-radius: 26px; border: 1px solid var(--ui-card-line, rgba(20,20,20,.08)); opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
+  .panel { z-index: 5; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
   body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
-  .panel::-webkit-scrollbar { width: 0; }
-  .ph { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 -20px; padding: 22px 20px 12px; background: var(--ui-bg); }
-  .ph h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; } .ph p { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ui-muted); }
+  
 
   @media (min-width: 761px) { body.tuning .stage { inset: 16px 368px 16px 16px; } body.tuning .hint { left: calc(50% - 176px); } }
   @media (max-width: 760px) { .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); } body.tuning .panel { translate: 0 0; }
@@ -100,7 +97,7 @@
 <p class="hint" id="hint">Turn the dial · tap the middle for °F</p>
 <div class="modes"><button type="button" id="bEdit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5" stroke-dasharray="2.4 2.2"/></svg>Edit shape</button></div>
 <aside class="shaper lab-ui soft" id="shaper" aria-label="Shape the rings"></aside>
-<aside class="panel lab-ui soft" id="panel" aria-label="Customize the thermostat"></aside>
+<aside class="panel lab-ui soft lab-panel" id="panel" aria-label="Customize the thermostat"></aside>
 <script src="../../shared/lab-ui.js?v=38"></script>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/" } }
@@ -373,7 +370,7 @@ function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.033, la
 // ---------- the panel ----------
 const uiPanel = $('panel');
 function buildPanel() { uiPanel.innerHTML = '';
-  const head = document.createElement('header'); head.className = 'ph'; head.innerHTML = '<div><h2>Tune</h2><p>Light or dark, the unit, the glow and the click of each step.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  const head = document.createElement('header'); head.className = 'ph lab-ph'; head.innerHTML = '<div><h2>Tune</h2><p>Light or dark, the unit, the glow and the click of each step.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   head.querySelector('.pc').onclick = () => openPanel(false); uiPanel.appendChild(head);
   const g = LabUI.group(uiPanel, 'Dial', { key: KEY + '.g', open: true });
   LabUI.seg(g, { label: 'Theme', options: [['light', 'Light'], ['dark', 'Dark']], value: P.theme, onChange: v => { P.theme = v; save(); applyTheme(); } });

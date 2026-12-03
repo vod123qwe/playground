@@ -61,20 +61,57 @@
   }
  },
  "card-flow": {
-  "w": 779,
-  "h": 317,
-  "fill": 0.638,
-  "weight": 1.3
+  "w": 895,
+  "h": 381,
+  "fill": 0.593,
+  "weight": 1.3,
+  "v": 3,
+  "from": "pieces/card-flow ?thumb=1&clear=1 over the tile colour, 900 x 700, keyed; on hover the live ?demo (03.12.2026: the recorded loop had no flow)",
+  "live": {
+   "url": "card-flow/?demo=1&clear=1",
+   "full": [
+    900,
+    700
+   ],
+   "crop": [
+    3,
+    174,
+    895
+   ],
+   "demo": true
+  }
  },
  "card-roll": {
-  "w": 788,
-  "h": 855,
-  "fill": 0.302
+  "w": 664,
+  "h": 606,
+  "fill": 0.396,
+  "v": 4,
+  "from": "pieces/card-roll ?thumb on the tile colour #f3f2ee, 900 x 700, the ground keyed off (03.12.2026); on hover the live ?demo laid on it",
+  "live": {
+   "url": "card-roll/?demo=1&mode=light",
+   "full": [
+    900,
+    700
+   ],
+   "crop": [
+    118,
+    71,
+    664
+   ],
+   "demo": true
+  }
  },
  "card-spiral": {
-  "w": 762,
-  "h": 713,
-  "fill": 0.216
+  "w": 510,
+  "h": 700,
+  "fill": 0.24,
+  "frames": {
+   "n": 132,
+   "fps": 15.0,
+   "v": 1
+  },
+  "v": 2,
+  "from": "?demo loop, 132 frames (boomerang: no return in the shot) (pack.py loop); the cover is its first frame"
  },
  "keyboard": {
   "w": 859,
@@ -89,10 +126,25 @@
   "v": 4
  },
  "supercar-light": {
-  "w": 1000,
-  "h": 590,
-  "fill": 0.623,
-  "weight": 1.0
+  "w": 700,
+  "h": 424,
+  "fill": 0.587,
+  "weight": 1.0,
+  "v": 2,
+  "live": {
+   "url": "supercar-light/?demo=1&bg=f3f2ee&bgk=1.66&variant=clean",
+   "full": [
+    900,
+    700
+   ],
+   "crop": [
+    43,
+    209,
+    700
+   ],
+   "demo": true
+  },
+  "from": "pieces/supercar-light ?thumb on the tile colour #f3f2ee, 900 x 700, the ground keyed off (03.12.2026); on hover the live ?demo laid on it"
  },
  "ai-blob": {
   "w": 513,
@@ -105,11 +157,6 @@
   },
   "v": 3
  },
- "orbit-gallery": {
-  "w": 747,
-  "h": 672,
-  "fill": 0.201
- },
  "gravity": {
   "w": 450,
   "h": 647,
@@ -120,11 +167,6 @@
    "v": 2
   },
   "v": 4
- },
- "line-studio": {
-  "w": 768,
-  "h": 472,
-  "fill": 0.236
  },
  "instruments": {
   "w": 778,
@@ -194,12 +236,18 @@
   "accent": "#dcd4c9"
  },
  "instruments-drums": {
-  "w": 1000,
-  "h": 731,
-  "fill": 0.362,
+  "w": 709,
+  "h": 476,
+  "fill": 0.314,
   "render": "covers/instruments-drums-render.webp",
   "accent": "#eeede9",
-  "v": 3
+  "v": 4,
+  "frames": {
+   "n": 50,
+   "fps": 24.0,
+   "v": 1
+  },
+  "from": "?demo loop, 50 frames over 2083 ms (pack.py loop); the cover is its first frame"
  },
  "instruments-xylophone": {
   "w": 719,
@@ -260,5 +308,71 @@
    "fps": 30,
    "v": 5
   }
+ },
+ "line-fan": {
+  "w": 538,
+  "h": 370,
+  "fill": 0.497,
+  "v": 2,
+  "from": "pieces/line-studio ?thumb=1&clear=1&mode=light&fig=Fan, 900 x 700, shot see-through (still.mjs CLEAR=1); on hover the live ?demo laid on it (03.12.2026)",
+  "inline": {
+   "url": "line-studio/?thumb=1&clear=1&mode=light&fig=Fan",
+   "full": [
+    900,
+    700
+   ],
+   "crop": [
+    181,
+    253,
+    538,
+    370
+   ],
+   "native": true
+  },
+  "weight": 1.5
+ },
+ "line-pillars": {
+  "w": 856,
+  "h": 537,
+  "fill": 0.444,
+  "v": 2,
+  "from": "pieces/line-studio ?thumb=1&clear=1&mode=light&fig=Pillars, 900 x 700, shot see-through (still.mjs CLEAR=1); on hover the live ?demo laid on it (03.12.2026)",
+  "inline": {
+   "url": "line-studio/?thumb=1&clear=1&mode=light&fig=Pillars",
+   "full": [
+    900,
+    700
+   ],
+   "crop": [
+    22,
+    152,
+    856,
+    537
+   ],
+   "native": true
+  },
+  "weight": 1.5
+ },
+ "line-cranes": {
+  "w": 608,
+  "h": 482,
+  "fill": 0.395,
+  "v": 2,
+  "from": "pieces/line-studio ?thumb=1&clear=1&mode=light&fig=Cranes, 900 x 700, shot see-through (still.mjs CLEAR=1); on hover the live ?demo laid on it (03.12.2026)",
+  "inline": {
+   "url": "line-studio/?thumb=1&clear=1&mode=light&fig=Cranes",
+   "full": [
+    900,
+    700
+   ],
+   "crop": [
+    146,
+    100,
+    608,
+    482
+   ],
+   "native": true
+  },
+  "weight": 1.5
  }
 }

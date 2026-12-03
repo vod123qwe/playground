@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../shared/lab-ui.css?v=39">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
 <style>
   /* Two instruments in a light studio, one at a time (the pill at the bottom): a drum kit you build up piece by piece, from three
      pieces to Danny Carey's Tool kit (two kicks, six toms, octobans, a china, a splash, two crashes, a ride and a gong), and a wooden
@@ -100,12 +100,9 @@
   @media (max-width: 760px) { .tb button { padding: 0 9px; } .tb .tl { padding: 0 5px; } .hcaps button span { font-size: 10px; } .hero { top: auto; left: 8px; right: 8px; width: auto; height: 46vh; border-radius: 22px; } }
   body.bare .back, body.bare .tune, body.bare .dock, body.bare .tools, body.bare .panel, body.bare .hint, body.bare .loading, body.bare .labels, body.bare .msg, body.bare .hero { display: none !important; }
   /* the panel: a card beside the stage (lab-ui soft) */
-  .panel { position: fixed; top: 16px; right: 16px; bottom: 16px; width: 340px; z-index: 5; display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; padding: 0 20px; --ui-pad: 20px;
-    font-family: var(--lab-font); border-radius: 26px; border: 1px solid var(--ui-card-line, rgba(20,20,20,.08)); opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
+  .panel { z-index: 5; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
   body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
-  .panel::-webkit-scrollbar { width: 0; }
-  .ph { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 -20px; padding: 22px 20px 12px; background: var(--ui-bg); }
-  .ph h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; } .ph p { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ui-muted); }
+  
 
   .credit { margin: 6px 0 22px; font-size: 12px; line-height: 1.5; color: var(--ui-muted); } .credit a { color: inherit; }
   @media (min-width: 761px) { body.tuning .stage { inset: 16px 368px 16px 16px; } body.tuning .hint, body.tuning .dock, body.tuning .tools { left: calc(50% - 176px); } }
@@ -137,7 +134,7 @@
   <span class="vn" id="nm" aria-live="polite">Drums</span>
   <button id="next" type="button" aria-label="Next instrument"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 </div></div>
-<aside class="panel lab-ui soft" id="panel" aria-label="Customize the instruments"></aside>
+<aside class="panel lab-ui soft lab-panel" id="panel" aria-label="Customize the instruments"></aside>
 <script src="../../shared/lab-ui.js?v=38"></script>
 <script src="songs.js?v=2"></script>   <!-- the song shelf, the band synth, your files from songs-private/ -->
 <script type="importmap">
@@ -732,7 +729,7 @@ let msgT = 0; function say(t) { const m = $('msg'); m.textContent = t; m.classLi
 // ---------- the panel ----------
 const panel = $('panel'), ctl = {};
 function buildPanel() { panel.innerHTML = '';
-  const head = document.createElement('header'); head.className = 'ph'; head.innerHTML = '<div><h2>Tune</h2><p>The sound, the letters, and how the instruments look.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  const head = document.createElement('header'); head.className = 'ph lab-ph'; head.innerHTML = '<div><h2>Tune</h2><p>The sound, the letters, and how the instruments look.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   head.querySelector('.pc').onclick = () => openPanel(false); panel.appendChild(head);
   const set = (k, v, then) => { P[k] = v; save(); then && then(); };
   const g0 = LabUI.group(panel, 'Sound', { key: KEY + '.g.sound', open: true });
