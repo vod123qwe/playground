@@ -3,70 +3,805 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab UI · controls</title>
+<title>Lab UI · storybook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lab-ui.css">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lab-ui.css?v=25">
 <style>
-  body{margin:0; min-height:100vh; background:#e8e5df; font:500 13px/1.5 var(--lab-font); color:#1b1c20}
-  header{padding:32px 40px 8px} h1{margin:0; font-size:22px; font-weight:600} header p{margin:6px 0 0; color:rgba(20,20,20,.55); max-width:720px}
-  .stage{display:flex; flex-wrap:wrap; gap:28px; padding:24px 40px 48px; align-items:flex-start}
-  .panel{width:384px; padding:0 28px 16px}
-  .panel h2{margin:0; padding:26px 0 4px; font-size:18px; font-weight:600} .panel .sub{margin:0 0 8px; color:var(--ui-muted); font-size:12.5px}
-  .spec{flex:1; min-width:300px; max-width:520px; padding:26px 28px; background:#fff}
-  .spec h2{margin:0 0 12px; font-size:15px} .spec dl{display:grid; grid-template-columns:150px 1fr; gap:8px 16px; margin:0} .spec dt{color:rgba(20,20,20,.55)} .spec dd{margin:0}
-  .spec h3{margin:22px 0 8px; font-size:13px}
-  .spec ul{margin:0; padding-left:18px} .spec li{margin:4px 0}
-  .out{margin-top:14px; font-size:12px; color:rgba(20,20,20,.55)}
+  /* the lab's controls in one place: a playground where they act on each other and on one preview, the tokens, and each control alone.
+     The look (soft / classic) and the theme (light / dark) at the top switch every panel on the page at once. */
+  :root{--page:#f3f2ee; --card:#fff; --ink:#141414; --muted:#7d7b76; --line:rgba(20,20,20,.07); --mono:"Geist Mono", ui-monospace, monospace}
+  body.dark{--page:#111214; --card:#17181b; --ink:#f2f2f0; --muted:rgba(242,242,240,.55); --line:rgba(255,255,255,.08)}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:84px}
+  body{margin:0; background:var(--page); color:var(--ink); font:400 14px/1.5 var(--lab-font); -webkit-font-smoothing:antialiased; transition:background .3s}
+  .top{position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:24px; padding:16px 32px; background:color-mix(in srgb, var(--page) 88%, transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px)}
+  .top h1{margin:0; font-size:17px; font-weight:600; letter-spacing:-.01em}
+  .top h1 small{margin-left:8px; color:var(--muted); font-weight:500; font-size:13px}
+  .top .sw{margin-left:auto; display:flex; gap:20px; align-items:center}
+  .top .sw > div{display:flex; align-items:center; gap:10px; color:var(--muted); font-size:13px}
+  .pill{display:flex; gap:2px; padding:3px; border-radius:999px; background:color-mix(in srgb, var(--ink) 6%, transparent)}
+  .pill button{height:30px; padding:0 14px; border:0; border-radius:999px; background:transparent; color:var(--muted); font:500 13px/1 var(--lab-font); cursor:pointer}
+  .pill button[aria-pressed=true]{background:var(--card); color:var(--ink); box-shadow:0 1px 2px rgba(20,20,20,.08)}
+  /* the frame (Jarek 03.12): the menu at the left edge, the content centred in the room that is left (up to 1080 px),
+     a small "On this page" at the right edge, as in the Comarch DS docs; the menu and the index are as wide, so the content sits in the middle */
+  .wrap{display:grid; grid-template-columns:200px minmax(0, 1fr) 176px; gap:48px; padding:24px 32px 120px}
+  main{width:100%; max-width:1080px; margin:0 auto; min-width:0}
+  main section{scroll-margin-top:12px}   /* (on top of the page's scroll-padding of 84 px) */
+  .otp{position:sticky; top:84px; align-self:start; display:flex; flex-direction:column}
+  .otp:empty{display:none}
+  .otp p{margin:0 0 10px; font:600 12px/1 var(--lab-font); color:var(--muted); letter-spacing:.02em}
+  .otp a{padding:5px 0 5px 14px; border-left:1.5px solid var(--line); color:var(--muted); text-decoration:none; font-size:13px; line-height:18px; transition:color .2s, border-color .2s}
+  .otp a:hover{color:var(--ink)}
+  .otp a.on{border-left-color:var(--ink); color:var(--ink); font-weight:500}
+  .otp a:focus-visible{outline:2px solid color-mix(in srgb, var(--ink) 38%, transparent); outline-offset:2px; border-radius:4px}
+  @media (max-width:1359px){ .wrap{grid-template-columns:200px minmax(0, 1fr)} .otp{display:none} }
+  nav.toc{position:sticky; top:84px; align-self:start; display:flex; flex-direction:column; gap:2px}
+  nav.toc h4{margin:20px 0 6px; font:600 12px/1 var(--lab-font); color:var(--muted); letter-spacing:.02em}
+  nav.toc h4:first-child{margin-top:0}
+  nav.toc a{padding:6px 10px; margin:0 -10px; border-radius:8px; color:var(--ink); text-decoration:none; font-size:13.5px}
+  nav.toc a:hover{background:color-mix(in srgb, var(--ink) 5%, transparent)}
+  nav.toc a.on{background:color-mix(in srgb, var(--ink) 7%, transparent); font-weight:600}
+  main section{margin-bottom:72px}
+  main h2{margin:0 0 6px; font-size:24px; font-weight:600; letter-spacing:-.02em}
+  main h2 + p{margin:0 0 24px; color:var(--muted); max-width:640px}
+  /* the playground: the preview on the left, the panel on the right */
+  .play{display:grid; grid-template-columns:minmax(0, 1fr) 360px; gap:16px; align-items:start}
+  .stagebox{position:sticky; top:84px; border-radius:24px; background:var(--card); overflow:hidden; box-shadow:inset 0 0 0 1px var(--line)}
+  .stagebox canvas{display:block; width:100%; height:auto; aspect-ratio:16 / 10}
+  .st3{cursor:pointer} .st3:empty{display:none} .stagebox.three #cv{display:none}
+  #pg{padding-top:18px} #pg > .ui-row.ui-tabs{margin-bottom:6px}   /* (more room above Setup A / Setup B, Jarek 03.12) */
+  .stagebox .cap{display:flex; justify-content:space-between; padding:12px 18px 14px; color:var(--muted); font:500 11.5px/1.4 var(--mono); letter-spacing:.02em}
+  .card{border-radius:24px; padding:4px 22px 18px; --ui-pad:22px; box-shadow:inset 0 0 0 1px var(--line)}
+  /* tokens */
+  .tokens{display:grid; grid-template-columns:minmax(0, 1fr) 360px; gap:16px; align-items:start}
+  table.tk{width:100%; border-collapse:collapse; background:var(--card); border-radius:20px; overflow:hidden; box-shadow:inset 0 0 0 1px var(--line); font-size:13px}
+  table.tk td{padding:11px 16px; border-top:1px solid var(--line); vertical-align:middle}
+  table.tk tr:first-child td{border-top:0}
+  table.tk td:first-child{font:500 12.5px/1 var(--mono)}
+  table.tk td:nth-child(2){width:44px}
+  table.tk i{display:block; width:28px; height:28px; border-radius:8px; box-shadow:inset 0 0 0 1px var(--line)}
+  table.tk td:last-child{color:var(--muted)}
+  /* one control alone */
+  .ctl{display:grid; grid-template-columns:360px minmax(0, 1fr); gap:28px; padding:24px 0; border-top:1px solid var(--line)}
+  .ctl:first-of-type{border-top:0; padding-top:0}
+  .ctl > aside{align-self:start}
+  .ctl h3{margin:0 0 4px; font-size:16px; font-weight:600}
+  .ctl p{margin:0 0 14px; color:var(--muted); max-width:560px}
+  .ctl pre{margin:0 0 14px; padding:14px 16px; border-radius:14px; background:color-mix(in srgb, var(--ink) 4%, transparent); overflow:auto; font:12px/1.6 var(--mono); white-space:pre}
+  .ctl ul{margin:0; padding-left:18px; color:var(--ink)} .ctl li{margin:3px 0}
+  .out{margin-top:10px; color:var(--muted); font:500 11.5px/1 var(--mono)}
+  /* a component page: the Playground first (the control on a stage, its properties beside, its code under), then anatomy, behaviour, API */
+  /* a component page: the Playground wide, in one white frame (the control with its code on the left, its properties in a box on the right);
+     the rest (title, anatomy, behaviour, API) in one column of 720 px down the middle */
+  .col{max-width:720px; margin-left:auto; margin-right:auto}
+  .hdrseg{background:transparent; min-width:200px} .hdrseg .ui-row{margin:0; column-gap:12px} .hdrseg .ui-label{color:var(--muted)}
+  .ib-row{display:flex; justify-content:center; padding:22px 0}
+  .vp-stage{padding:36px 24px; border-radius:var(--r-box, 16px); background:var(--page)}
+  .ch{margin-bottom:44px} .ch .kick{display:block; color:var(--muted); font:600 12px/1 var(--lab-font); letter-spacing:.02em; margin-bottom:12px}
+  .ch h2{margin:0 0 10px; font-size:36px; line-height:1.1; letter-spacing:-.025em} .ch p{margin:0; color:var(--muted); font-size:16px; line-height:1.55}
+  .pgx{display:grid; grid-template-columns:minmax(0, 1fr) 320px; gap:16px; align-items:start; margin:0 auto 112px}   /* (two boxes side by side, Jarek 03.12: one frame for both blended them) */
+  /* full screen: the Playground fills the window, the stage and the properties side by side (fullScreen()) */
+  .pgx-full{position:absolute; top:14px; right:14px; z-index:2; color:var(--muted)} .pgx-full:hover{color:var(--ink)}
+  .pgx.full{position:fixed; inset:0; z-index:50; max-width:none; margin:0; padding:16px; align-items:stretch; grid-template-columns:minmax(0, 1fr) 340px; background:var(--page)}
+  .pgx.full .pgx-l{height:calc(100vh - 32px)} .pgx.full .pgx-stage, .pgx.full .mx-stage{flex:1; min-height:0; overflow:auto}
+  .pgx.full .pgx-props{position:relative; top:0; align-self:start; max-height:calc(100vh - 32px); overflow:auto}
+  html.pgx-open, html.pgx-open body{overflow:hidden}
+  .pgx-l{position:relative; display:flex; flex-direction:column; min-width:0; padding:12px; border-radius:24px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line)}
+  .pgx-stage{flex:1; display:grid; place-items:center; min-height:360px; padding:40px 24px}
+  .pgx-card{width:min(360px, 100%); padding:0; --ui-pad:0px; background:transparent}
+  .pgx-props{position:sticky; top:84px; padding:2px 22px 16px; --ui-pad:22px; border-radius:24px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line)}
+  /* sections in the Material 3 rhythm (Jarek 03.12: minimal and clean, sections given room): a large title, one lead line, then the content; 112 px between */
+  .pgx-props .ui-row.ui-textrow{grid-template-columns:104px minmax(0, 1fr)}   /* (the fields start on one line, whatever the label) */
+  /* the Motion page */
+  .mx-stage{display:flex; flex-direction:column; gap:28px; padding:28px 24px 20px}
+  .mx-lanes{display:flex; flex-direction:column; gap:14px}
+  .mx-lane{display:grid; grid-template-columns:76px minmax(0, 1fr) 64px; align-items:center; gap:14px; font-size:13px}
+  .mx-lane span{color:var(--muted)} .mx-lane em{font:500 12px/1 var(--mono); font-style:normal; color:var(--muted); text-align:right}
+  .mx-track{position:relative; height:14px; border-radius:999px; background:color-mix(in srgb, var(--ink) 5%, transparent)}
+  .mx-track i{position:absolute; left:0; top:0; width:14px; height:14px; border-radius:999px; background:var(--ink)}
+  .mx-lane[data-c=spatial] .mx-track i{background:#e8562a}
+  .mx-live{width:min(360px, 100%); align-self:center; padding:0; --ui-pad:0px; background:transparent}
+  .mx-bar{display:block; height:6px; min-width:4px; border-radius:999px; background:var(--ink); transition:width var(--m-gentle) var(--e-standard)}
+  table.mx-dur td:nth-child(3){width:30%}
+  .mx-curves{display:grid; grid-template-columns:repeat(auto-fill, minmax(132px, 1fr)); gap:12px}
+  .mx-cv{display:flex; flex-direction:column; gap:4px; padding:12px 14px 16px; border-radius:20px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line)}
+  .mx-cv svg{width:100%; height:auto; margin-bottom:6px}
+  .mx-cv .mx-grid{stroke:var(--line); stroke-width:1; fill:none} .mx-cv .mx-curve{stroke:var(--ink); stroke-width:2; fill:none; stroke-linecap:round}
+  .mx-cv b{font-weight:600; font-size:13.5px} .mx-cv code{font:11.5px/1.3 var(--mono); color:var(--muted)} .mx-cv span{color:var(--muted); font-size:12.5px; line-height:1.45}
+  .mx-fx{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:32px 20px}
+  .mx-card{cursor:pointer; outline:none}
+  .mx-card:focus-visible .mx-demo{box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--ink) 40%, transparent)}
+  .mx-demo{display:grid; grid-template-columns:1fr 1fr; gap:1px; overflow:hidden; border-radius:24px; background:var(--line); box-shadow:inset 0 0 0 1px var(--line)}
+  .mx-demo > div{position:relative; display:grid; place-items:center; height:132px; padding:0 20px; background:var(--card)}
+  .mx-demo small{position:absolute; left:14px; top:12px; color:var(--muted); font:500 11px/1 var(--mono)}
+  .mx-card:hover .mx-demo > div{background:color-mix(in srgb, var(--ink) 2%, var(--card))}
+  .mx-obj{display:block; background:var(--ink)}
+  .mx-fade{width:36px; height:36px; border-radius:10px}
+  .mx-rise{padding:0; width:96px; height:28px; border-radius:10px; background:var(--card); box-shadow:0 0 0 1px var(--line), 0 10px 24px -12px rgba(20,20,20,.35)}
+  .mx-pop{width:100px; height:72px; border-radius:14px; background:var(--card); box-shadow:0 0 0 1px var(--line), 0 14px 30px -14px rgba(20,20,20,.4); transform-origin:80% 0}
+  .mx-slide{width:96px; height:56px; border-radius:12px; background:color-mix(in srgb, var(--ink) 12%, var(--card))}
+  .mx-unfold{width:110px; height:52px; border-radius:12px; background:color-mix(in srgb, var(--ink) 12%, var(--card))}
+  .mx-glide{justify-self:end; width:44px; height:26px; border-radius:999px}
+  .mx-press{width:84px; height:34px; border-radius:999px}
+  .mx-card h4{margin:16px 0 4px; font-size:14px; font-weight:600} .mx-card p{margin:0; color:var(--muted); font-size:13.5px; line-height:1.5}
+  .mx-card .mx-tk{margin-top:6px; font:11.5px/1.4 var(--mono); white-space:pre} .mx-card .mx-used{margin-top:2px; font-size:12.5px}
+  .mx-calc{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:20px; align-items:stretch}
+  .mx-calc-l{padding:2px 20px 14px; --ui-pad:20px; border-radius:24px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line)}
+  .mx-calc-r{display:flex; flex-direction:column; justify-content:center; gap:4px; padding:22px 24px; border-radius:24px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line)}
+  .mx-ms{font-size:34px; font-weight:600; letter-spacing:-.02em; font-variant-numeric:tabular-nums} .mx-near{color:var(--muted); font-size:13.5px}
+  .mx-run{position:relative; height:52px; margin-top:16px; border-radius:14px; background:color-mix(in srgb, var(--ink) 4%, transparent); cursor:pointer; display:flex; align-items:center; padding:0 0}
+  .mx-run i{display:block; border-radius:8px; background:var(--ink)}
+  .mlinks{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:20px}
+  .mlinks span{color:var(--muted); font-size:13px; margin-right:4px}
+  .mlinks a{display:inline-flex; gap:6px; align-items:center; height:30px; padding:0 12px; border-radius:999px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line); color:var(--ink); text-decoration:none; font-size:12.5px; transition:box-shadow var(--m-quick)}
+  .mlinks a:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent)} .mlinks b{font-weight:600} .mlinks i{font-style:normal; color:var(--muted)}
+  @media (max-width:760px){ .mx-fx, .mx-calc{grid-template-columns:1fr} }
+  /* the Tokens page */
+  .tk-wide{margin:0 auto 112px} .tk-wide .tokens{margin-top:0}
+  table.tk-type td:first-child, table.tk-sp td:first-child{white-space:nowrap} table.tk-type td:nth-child(2), table.tk-sp td:nth-child(2){width:40%} table.tk-type td:nth-child(3), table.tk-sp td:nth-child(3){font:12px/1 var(--mono); color:var(--muted); white-space:nowrap}
+  .tk-rad{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px}
+  .tk-r{display:flex; flex-direction:column; gap:3px; padding:16px 16px 18px; border-radius:20px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line)}
+  .tk-r i{display:block; width:112px; height:64px; margin-bottom:12px; background:color-mix(in srgb, var(--ink) 8%, var(--card)); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 35%, transparent)}
+  .tk-r b{font-weight:600; font-size:13.5px} .tk-r code{font:11.5px/1.3 var(--mono); color:var(--muted)} .tk-r span{color:var(--muted); font-size:12.5px; line-height:1.45}
+  .tk-bar{display:block; height:10px; border-radius:3px; background:color-mix(in srgb, #e8562a 70%, transparent)}
+  .tk-link{display:flex; flex-direction:column; gap:4px; padding:18px 20px; border-radius:20px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line); color:var(--ink); text-decoration:none; transition:box-shadow var(--m-quick)}
+  .tk-link:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent)} .tk-link b{font-weight:600} .tk-link span{color:var(--muted); font-size:13.5px}
+  @media (max-width:760px){ .tk-rad{grid-template-columns:repeat(2, minmax(0, 1fr))} }
+  /* still copies for the docs: a tooltip pinned open, an open list */
+  .ui-tip.doc{position:relative; left:auto; top:auto; z-index:auto; display:block; width:max-content; max-width:248px; margin:0 0 10px; translate:none; opacity:1; transition:none}
+  .lab-ui.dark .ui-tip.doc{background:#232428; color:rgba(255,255,255,.82); box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 10px 28px -12px rgba(0,0,0,.6)}
+  .ui-menu.doc{animation:none}
+  .pgx-card .ui-row.bare, .ex-card .ui-row.bare, .anat-card .ui-row.bare{justify-content:center}   /* (a Choice without a label sits in the middle of its stage) */
+  .pgx-card:has(.chrome-stage), .anat-card:has(.chrome-stage){width:min(520px, 100%)}
+  .chrome-stage{display:flex; flex-direction:column; gap:20px; align-items:center; padding:28px 20px; border-radius:var(--r-box, 16px); background:var(--page)}
+  .chrome-stage.dark{background:#111214}
+  .chrome-row{display:flex; align-items:center; gap:16px}
+  .chrome-panel{width:280px; padding:0 20px 18px; border-radius:20px; box-shadow:0 0 0 1px var(--line)}
+  .chrome-ph{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding-top:20px} .chrome-ph b{display:block; font-size:15px} .chrome-ph span{color:var(--ui-muted); font-size:12.5px}
+  .anat-card .chrome-stage{pointer-events:none}
+  main h3{margin:0 0 6px; font-size:22px; font-weight:600; letter-spacing:-.015em}
+  main h3 + .lead{margin:0 0 24px; color:var(--muted); font-size:15px}
+  main section.col{margin-bottom:112px}
+  /* the code: folded under a quiet bar (Jarek 03.12: "it can be looked at, but folded"); Code unfolds it, the copy icon copies it */
+  .codebar{display:flex; align-items:center; justify-content:space-between; gap:8px; background:transparent}
+  .codebar .ui-btn.quiet{display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:0 10px 0 12px; font-size:12.5px}
+  .codebar .ui-btn svg{width:14px; height:14px; transition:rotate .3s cubic-bezier(.2,.8,.2,1)}
+  .codebar .ui-btn[aria-expanded=true]{color:var(--ui-ink)} .codebar .ui-btn[aria-expanded=true] svg{rotate:180deg}
+  .codepre{padding-top:6px}
+  .codepre pre{margin:0; padding:14px 16px; border-radius:16px; background:color-mix(in srgb, var(--ink) 4%, var(--card)); font:12px/1.65 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere}
+  /* examples: common setups, two to a row; the caption under the box */
+  .exs{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:36px 20px}
+  .ex-box{display:flex; flex-direction:column; padding:12px; border-radius:24px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line)}
+  .ex-stage{display:grid; place-items:center; min-height:176px; padding:28px 16px}
+  .ex-card{width:100%; max-width:300px; padding:0; --ui-pad:0px; background:transparent}
+  .ex h4{margin:16px 0 4px; font-size:14px; font-weight:600} .ex p{margin:0; color:var(--muted); font-size:13.5px; line-height:1.5}
+  @media (max-width:760px){ .exs{grid-template-columns:1fr} }
+  .anat-box{position:relative; display:grid; place-items:center; min-height:200px; padding:36px 24px; margin-bottom:20px; border-radius:24px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line)}
+  .anat-card{width:min(360px, 100%); padding:0; --ui-pad:0px; background:transparent; pointer-events:none}
+  .pin{position:absolute; z-index:30; display:grid; place-items:center; width:20px; height:20px; margin:-10px 0 0 -10px; border-radius:999px; background:#e8562a; color:#fff; font:600 11px/1 var(--lab-font); font-style:normal; box-shadow:0 0 0 2px var(--card)}
+  .anat-list{margin:0; padding:0; list-style:none; counter-reset:a; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 28px}
+  .anat-list li{position:relative; padding-left:32px; counter-increment:a; line-height:1.45}
+  .anat-list li::before{content:counter(a); position:absolute; left:0; top:0; width:20px; height:20px; border-radius:999px; display:grid; place-items:center; background:#e8562a; color:#fff; font:600 11px/1 var(--lab-font)}
+  .anat-list b{display:block; font-weight:600} .anat-list span{color:var(--muted); font-size:13.5px}
+  .beh{margin:0; padding-left:18px} .beh li{margin:6px 0}
+  table.api{width:100%; border-collapse:collapse; font-size:13px}
+  table.api th{text-align:left; color:var(--muted); font-weight:500; padding:0 10px 8px 0; border-bottom:1px solid var(--line)}
+  table.api td{padding:9px 10px 9px 0; border-bottom:1px solid var(--line); vertical-align:top}
+  table.api td:first-child{font:500 12.5px/1.4 var(--mono); white-space:nowrap} table.api td:nth-child(2), table.api td:nth-child(3){font:12px/1.4 var(--mono); color:var(--muted)}
+  @media (max-width:980px){ .pgx{grid-template-columns:1fr} .anat-list{grid-template-columns:1fr} }
+
+  @media (max-width:980px){ .wrap{grid-template-columns:1fr; gap:24px; padding:16px 16px 96px} nav.toc{display:none} .play, .tokens, .ctl{grid-template-columns:1fr} .stagebox{position:relative; top:0}
+    .top{flex-wrap:wrap; gap:10px; padding:12px 16px} .top .sw{margin-left:0; width:100%; justify-content:space-between} }
 </style>
 </head>
 <body>
-<header><h1>Lab UI · customise controls</h1><p>One style for sliders, value fields and settings in every lab piece. Try it: drag a slider, click a number and type, drag a label to scrub, double-click a slider to go back to its default (the small notch).</p></header>
-<div class="stage">
-  <aside class="panel lab-ui" id="light"><h2>Customize</h2><p class="sub">Light panel</p></aside>
-  <aside class="panel lab-ui dark" id="dark"><h2>Customize</h2><p class="sub">Dark panel</p></aside>
-  <section class="spec">
-    <h2>Anatomy and sizes</h2>
-    <dl>
-      <dt>Row</dt><dd>label left (13 px, 78% ink), value right (tabular figures, 50% ink), control under both; 34 px minimum, 6 px between rows</dd>
-      <dt>Track</dt><dd>4 px, round ends, filled part in ink, the rest 12%</dd>
-      <dt>Thumb</dt><dd>18 px white circle, 1 px ring; hover adds a 5 px halo, press grows it 12%</dd>
-      <dt>Hit area</dt><dd>the whole 24 px tall track (WCAG 2.2 · 2.5.8 target size)</dd>
-      <dt>Default</dt><dd>a 2 × 10 px notch on the track, hidden when the value sits on it</dd>
-      <dt>Value field</dt><dd>looks like text; hover shows a field, focus a 1.5 px ring; the unit stays outside</dd>
-      <dt>Choices</dt><dd>sharp chips, 32 px, the chosen one filled in ink</dd>
-      <dt>Check</dt><dd>18 px square, fills in ink with a white tick</dd>
-      <dt>Groups</dt><dd>semibold title that folds (0.4 s ease-out, no spring), full-width dividers</dd>
-    </dl>
-    <h3>Behaviour</h3>
-    <ul>
-      <li>Keyboard on the slider: ← → step, Page Up/Down × 10, Home / End (native range)</li>
-      <li>Number: click and type; Enter applies, Esc cancels, ↑ ↓ step, Shift × 10</li>
-      <li>Drag the label to scrub the whole range in about 240 px; hold Alt for fine steps</li>
-      <li>Double-click the slider or its label: back to the default</li>
-      <li>Screen readers hear the value with its unit (aria-valuetext)</li>
-      <li>Light and dark from the same tokens; reduced motion turns the animations off</li>
-    </ul>
-    <p class="out" id="out">Last change: none</p>
-  </section>
+<header class="top">
+  <h1>Lab UI<small>storybook</small></h1>
+  <div class="sw">
+    <div class="lab-ui soft hdrseg" id="hdrTheme"></div>
+  </div>
+</header>
+<div class="wrap">
+  <nav class="toc" id="toc">
+    <h4>Start</h4><a href="#/together">Everything together</a><a href="#/tokens">Tokens</a><a href="#/motion">Motion</a>
+  </nav>
+  <main>
+    <section id="playground">
+      <h2>Everything together</h2>
+      <p>Every control at work on one preview: throw the ball at the crates. The object decides which rows you see, the materials give friction and bounce, and a value moved by hand stays yours until you press Auto.</p>
+      <div class="play">
+        <div class="stagebox"><div class="st3" id="st3"></div><canvas id="cv" width="1280" height="800"></canvas><div class="cap"><span id="capL">Ready</span><span id="capR">Demo values, not measured</span></div></div>
+        <aside class="card lab-ui soft" id="pg"></aside>
+      </div>
+    </section>
+    <section id="tokens" hidden>
+      <header class="ch col"><span class="kick">Foundations</span><h2>Tokens</h2><p>The values behind every panel: colour, type, corners, spacing and motion. Change one in lab-ui.css and every piece follows.</p></header>
+      <section class="tk-wide" data-otp="Colour"><div class="col"><h3>Colour</h3><p class="lead">From the light or dark panel on screen. Try the ink: every panel on this page follows.</p></div><div class="tokens"><table class="tk lab-ui soft" id="tk"></table><aside class="card lab-ui soft" id="tkp"></aside></div></section>
+      <section class="col" data-otp="Type"><h3>Type</h3><p class="lead">One typeface: SF Pro on Apple devices, Geist everywhere else. Three sizes, two weights: 500 for the text, 600 for what is chosen or titled.</p><table class="tk tk-type" id="tkType"></table></section>
+      <section class="col" data-otp="Radius"><h3>Radius</h3><p class="lead">By what the corner closes: the smaller the thing, the smaller the corner; anything pressable alone is a pill.</p><div class="tk-rad" id="tkRad"></div></section>
+      <section class="col" data-otp="Spacing"><h3>Spacing</h3><p class="lead">The air inside a panel. Groups keep their own top and bottom; these are what repeats.</p><table class="tk tk-sp" id="tkSp"></table></section>
+      <section class="col" data-otp="Motion"><h3>Motion</h3><p class="lead">Durations, curves and named effects have a page of their own.</p><a class="tk-link" href="#/motion"><b>Motion</b><span>quick 140 · moderate 240 · gentle 400 ms, five curves, seven effects</span></a></section>
+    </section>
+    <section id="comp" hidden></section>
+    <section id="motion" hidden></section>
+  </main>
+  <aside class="otp" id="otp" aria-label="On this page"></aside>
 </div>
-<script src="lab-ui.js"></script>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js" } }</script>
+<script src="lab-ui.js?v=22"></script>
 <script>
-  const out = document.getElementById('out'), log = (k, v) => { out.textContent = `Last change: ${k} = ${v}`; };
-  for (const id of ['light', 'dark']) {
-    const p = document.getElementById(id);
-    const size = LabUI.group(p, 'Size');
-    LabUI.slider(size, { label: 'Width', min: 100, max: 300, step: 5, unit: 'cm', value: 200, def: 200, onInput: v => log('Width', v) });
-    LabUI.slider(size, { label: 'Depth', min: 30, max: 60, step: 5, unit: 'cm', value: 40, def: 40, onInput: v => log('Depth', v) });
-    const look = LabUI.group(p, 'Look');
-    LabUI.seg(look, { label: 'Base', options: [['frame', 'Steel frame'], ['plinth', 'Plinth'], ['none', 'Wall hung']], value: 'frame', onChange: v => log('Base', v) });
-    LabUI.check(look, { label: 'Rail on the top', value: true, onChange: v => log('Rail', v) });
-    LabUI.slider(look, { label: 'Refraction (IOR)', min: 1, max: 2.4, step: .01, value: 1.52, def: 1.5, onInput: v => log('IOR', v) });
-    LabUI.slider(look, { label: 'Rotation', min: 0, max: 360, step: 1, unit: '°', value: 311, def: 320, onInput: v => log('Rotation', v) });
-    LabUI.color(look, { label: 'Tint', value: '#e63d97', onInput: v => log('Tint', v) });
-    const scene = LabUI.group(p, 'Scene', { open: false });
-    LabUI.slider(scene, { label: 'Exposure', min: .5, max: 1.8, step: .01, value: 1, def: 1, onInput: v => log('Exposure', v) });
+const $ = id => document.getElementById(id);
+const panels = () => [...document.querySelectorAll('.lab-ui')];
+
+// ---------- look and theme: every panel on the page at once ----------
+function pill(id, on) { const p = $(id); p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of p.children) x.setAttribute('aria-pressed', x === b); on(b.dataset.v); }); }
+const look = 'soft'; let theme = 'light';   // (every lab piece is soft; the classic look is unused, Jarek 03.12: no switch)
+const apply = () => { for (const p of panels()) { p.classList.toggle('soft', look === 'soft'); p.classList.toggle('dark', theme === 'dark'); } document.querySelectorAll('.lab-vars').forEach(v => v.classList.toggle('dark', theme === 'dark')); document.body.classList.toggle('dark', theme === 'dark'); paintTokens(); draw(); };
+LabUI.seg($('hdrTheme'), { label: 'Theme', options: [['light', 'Light'], ['dark', 'Dark']], value: 'light', onChange: v => { theme = v; apply(); } });   // (the kit's own Choice)
+
+// ---------- the playground: a drop on a floor, two setups side by side ----------
+// (demo values: a friction and a bounce for each pair of materials, enough to see the controls act on each other)
+const MATS = { rubber: 'Rubber', wood: 'Wood', steel: 'Steel' }, SURF = { concrete: 'Concrete', wood: 'Wood', ice: 'Ice' };
+const PAIR = { rubber: { concrete: [.8, .78], wood: [.7, .7], ice: [.15, .72] }, wood: { concrete: [.6, .45], wood: [.45, .4], ice: [.1, .42] }, steel: { concrete: [.5, .55], wood: [.4, .5], ice: [.05, .6] } };
+const OBJ = { ball: 'Ball', box: 'Box', wheel: 'Wheel' };
+const COLORS = [{ v: '#e8562a', name: 'Orange', css: '#e8562a' }, { v: '#2f6fe4', name: 'Blue', css: '#2f6fe4' }, { v: '#1f9d6b', name: 'Green', css: '#1f9d6b' }, { v: '#1b1c20', name: 'Ink', css: '#1b1c20' }];
+const fresh = () => ({ object: 'ball', material: 'rubber', surface: 'concrete', mass: 1, friction: null, bounce: null, height: 1.2, speed: 4, size: .3, color: '#e8562a', shadow: true });
+const S = { A: { cfg: fresh() }, B: { cfg: { ...fresh(), surface: 'ice', color: '#2f6fe4' } } };
+let cur = 'A', compare = false, running = false;
+const pairOf = c => { const m = c.object === 'wheel' ? 'rubber' : c.material; if (window.PAIRPROPS) { const p = PAIRPROPS(m, c.surface); return [p.friction, p.restitution]; } return PAIR[m][c.surface]; };
+const fr = c => c.friction ?? pairOf(c)[0], bo = c => c.bounce ?? pairOf(c)[1];
+
+const P = $('pg'), C = {};
+C.tabs = LabUI.tabs(P, { options: [['A', 'Setup A'], ['B', 'Setup B']], value: 'A', onChange: v => { cur = v; sync(); } });
+C.cmp = LabUI.check(P, { label: 'Compare two setups', value: false, onChange: v => { compare = v; C.tabs.disable('B', !v); if (!v) { cur = 'A'; } reset(); sync(); } });
+C.tabs.disable('B');
+let g = LabUI.group(P, 'Object', { open: true });
+C.object = LabUI.select(g, { label: 'Object', options: Object.entries(OBJ), value: 'ball', onChange: v => { cfg().object = v; reset(); sync(); } });   // (a value set by hand stays through every change until Auto)
+C.material = LabUI.select(g, { label: 'Material', options: Object.entries(MATS), value: 'rubber', onChange: v => { cfg().material = v; reset(); sync(); } });
+C.size = LabUI.slider(g, { label: 'Size', min: .1, max: .5, step: .01, unit: 'm', value: .3, def: .3, reset: true, onInput: v => { cfg().size = v; reset(); } });
+C.color = LabUI.swatches(g, { label: 'Colour', options: COLORS, value: '#e8562a', onChange: v => { cfg().color = v; draw(); } });
+g = LabUI.group(P, 'Surface', { open: true });
+C.surface = LabUI.seg(g, { label: 'Floor', options: Object.entries(SURF), value: 'concrete', onChange: v => { cfg().surface = v; reset(); sync(); } });
+g = LabUI.group(P, 'Body', { open: true });
+C.mass = LabUI.slider(g, { label: 'Mass', min: .1, max: 10, step: .1, unit: 'kg', value: 1, def: 1, reset: true, onInput: v => { cfg().mass = v; } });
+C.friction = LabUI.slider(g, { label: 'Friction', min: 0, max: 1.2, step: .01, auto: .8, onInput: v => { cfg().friction = v; }, onAuto: () => { cfg().friction = null; } });
+C.bounce = LabUI.slider(g, { label: 'Bounce', min: 0, max: 1, step: .01, auto: .78, onInput: v => { cfg().bounce = v; }, onAuto: () => { cfg().bounce = null; } });
+C.pair = LabUI.note(g, '');
+g = LabUI.group(P, 'Throw', { open: true });
+C.height = LabUI.slider(g, { label: 'Height', min: .2, max: 3, step: .05, unit: 'm', value: 1.2, def: 1.2, reset: true, onInput: v => { cfg().height = v; reset(); } });
+C.speed = LabUI.slider(g, { label: 'Throw', min: 0, max: 8, step: .1, unit: 'm/s', value: 4, def: 4, reset: true, onInput: v => { cfg().speed = v; } });
+C.shadow = LabUI.check(g, { label: 'Shadow', value: true, onChange: v => { cfg().shadow = v; draw(); } });
+C.reads = LabUI.readouts(P, [{ key: 'speed', label: 'Speed', unit: 'm/s' }, { key: 'bounces', label: 'Bounces', decimals: 0 }, { key: 'slid', label: 'Slid', unit: 'm' }]);
+C.acts = LabUI.actions(P, [{ label: 'Copy config', quiet: true, onClick: b => { const t = JSON.stringify(compare ? { A: S.A.cfg, B: S.B.cfg } : S.A.cfg, null, 2); navigator.clipboard?.writeText(t).catch(() => {}); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy config', 1200); } },
+  { label: 'Reset', onClick: () => reset() }, { label: 'Throw', primary: true, onClick: () => drop() }]);
+function cfg() { return S[cur].cfg; }
+function sync() {   // the panel shows the setup in front, and only the rows its object uses
+  const c = cfg(), [f0, b0] = pairOf(c);
+  C.tabs.set(cur); C.object.set(c.object); C.material.set(c.material); C.surface.set(c.surface); C.color.set(c.color); C.shadow.set(c.shadow);
+  LabUI.show(C.material, c.object !== 'wheel'); LabUI.show(C.color, c.object !== 'wheel');
+  C.size.set(c.size); C.mass.set(c.mass); C.height.set(c.height); C.speed.set(c.speed);
+  C.friction.setAuto(f0); C.bounce.setAuto(b0);
+  if (c.friction == null) C.friction.toAuto(); else C.friction.override(c.friction);
+  if (c.bounce == null) C.bounce.toAuto(); else C.bounce.override(c.bounce);
+  const m = c.object === 'wheel' ? 'Rubber (tyre)' : MATS[c.material];
+  C.pair.set(`<b>${m}</b> on <b>${SURF[c.surface]}</b>: friction <b>${f0.toFixed(2)}</b>, bounce <b>${b0.toFixed(2)}</b>. A value you move by hand gets a dot and an Auto chip.`);
+  draw();
+}
+// the sketch: a fall, bounces losing height by the bounce, a slide slowed by the friction (a wheel rolls: far less)
+const cv = $('cv'), ctx = cv.getContext('2d'), G = 9.81, W = 2.8, H = 1.9;
+function body(k) { const c = S[k].cfg; return S[k].b || (S[k].b = { x: .5, y: c.height, vx: 0, vy: 0, n: 0, slid: 0, rest: false, rot: 0 }); }
+function reset() { if (window.STAGE) { STAGE.reset(); return; } running = false; for (const k of ['A', 'B']) S[k].b = null; $('capL').textContent = 'Ready'; C.reads.set('speed', null); C.reads.set('bounces', null); C.reads.set('slid', null); draw(); }
+function drop() { if (window.STAGE) { STAGE.throw(); return; } reset(); for (const k of ['A', 'B']) body(k).vx = S[k].cfg.speed; running = true; $('capL').textContent = 'Falling'; last = performance.now(); requestAnimationFrame(step); }
+let last = 0;
+function step(now) {
+  if (!running) return; const dt = Math.min(.033, (now - last) / 1000); last = now; let moving = false;
+  for (const k of compare ? ['A', 'B'] : ['A']) {
+    const c = S[k].cfg, b = body(k), r = c.size / 2; if (b.rest) continue; moving = true;
+    b.vy -= G * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.y <= r) { b.y = r; if (Math.abs(b.vy) > .35) { b.vy = -b.vy * bo(c); b.n++; } else b.vy = 0;
+      const mu = c.object === 'wheel' ? .02 : c.object === 'ball' ? fr(c) * .12 : fr(c);   // (round things roll: a fraction of the slide's friction)
+      const dv = mu * G * dt; b.vx = Math.abs(b.vx) <= dv ? 0 : b.vx - Math.sign(b.vx) * dv; }
+    if (b.x > W - r) { b.x = W - r; b.vx = -b.vx * bo(c); }
+    if (c.object !== 'box') b.rot += b.vx * dt / Math.max(r, .01);
+    b.slid = b.x - .5;
+    if (b.y <= r + 1e-3 && b.vy === 0 && b.vx === 0) b.rest = true;
+    if (k === cur) { C.reads.set('speed', Math.hypot(b.vx, b.vy)); C.reads.set('bounces', b.n); C.reads.set('slid', b.slid); }
   }
+  draw(); if (moving) requestAnimationFrame(step); else { running = false; $('capL').textContent = 'At rest'; }
+}
+function draw() { if (window.STAGE) { STAGE.paint(); return; } draw2d(); }
+function draw2d() {   // one band per setup (two when comparing), the floor near its foot, metres at one scale
+  const dark = theme === 'dark', w = cv.width, h = cv.height, lanes = compare ? ['A', 'B'] : ['A'], bandH = h / lanes.length;
+  ctx.fillStyle = dark ? '#1d1e22' : '#f6f5f1'; ctx.fillRect(0, 0, w, h);
+  lanes.forEach((k, i) => {
+    const c = S[k].cfg, b = S[k].b || { x: .5, y: c.height, rot: 0 }, r = c.size / 2, top = i * bandH, fy = top + bandH * .86, sc = Math.min(w / W, (bandH * .8) / H);
+    ctx.fillStyle = { concrete: dark ? '#34353a' : '#e2dfd8', wood: dark ? '#4a3a2a' : '#dcc7a4', ice: dark ? '#2f4552' : '#d9eaf1' }[c.surface];
+    ctx.fillRect(0, fy, w, top + bandH - fy);
+    if (i) { ctx.fillStyle = dark ? 'rgba(255,255,255,.08)' : 'rgba(20,20,20,.07)'; ctx.fillRect(0, top, w, 2); }
+    ctx.fillStyle = dark ? 'rgba(255,255,255,.45)' : 'rgba(20,20,20,.42)'; ctx.font = '500 22px Geist Mono, monospace';
+    ctx.fillText(`${compare ? k + '   ' : ''}${c.object === 'wheel' ? 'tyre' : c.material} on ${c.surface}`, 28, top + 44);
+    const px = 40 + b.x * sc, py = fy - b.y * sc, R = r * sc;
+    if (c.shadow) { const t = Math.max(.15, 1 - b.y / H); ctx.fillStyle = `rgba(0,0,0,${.2 * t})`; ctx.beginPath(); ctx.ellipse(px, fy + 2, R * (.8 + .4 * t), R * .2, 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.save(); ctx.translate(px, py); ctx.rotate(b.rot || 0); ctx.fillStyle = c.object === 'wheel' ? '#26272b' : c.color;
+    if (c.object === 'box') ctx.fillRect(-R, -R, 2 * R, 2 * R);
+    else { ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+      if (c.object === 'wheel') { ctx.fillStyle = '#d9d6cf'; ctx.beginPath(); ctx.arc(0, 0, R * .45, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#26272b'; ctx.fillRect(-R * .08, -R * .45, R * .16, R * .9); }
+      else { ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = Math.max(2, R * .08); ctx.beginPath(); ctx.moveTo(-R * .6, 0); ctx.lineTo(R * .6, 0); ctx.stroke(); } }
+    ctx.restore();
+  });
+}
+
+// ---------- tokens: the colours behind every panel, from the light or dark panel on screen ----------
+const TOK = [['--ui-ink', 'Text and filled parts'], ['--ui-on', 'The chosen option, the primary button'], ['--ui-bg', 'Panel'], ['--ui-field', 'Fields and chips'], ['--ui-bar', 'The filled part of a soft slider'], ['--ui-track', 'Tracks and outlines'], ['--ui-line', 'Dividers'], ['--ui-muted', 'Units, hints, quiet text']];
+const TYPE = [['--t-body', 'Body', 'The panel: labels, values, fields'], ['--t-small', 'Small', 'Options, chips, small buttons'], ['--t-micro', 'Micro', 'Captions, units, code']];
+const RAD = [['--r-item', 'Item', 'A row in a list, the hover mark'], ['--r-control', 'Control', 'A slider bar, a readout'], ['--r-box', 'Box', 'A menu, the colour plane'], ['--r-card', 'Card', 'A popover'], ['--r-panel', 'Panel', 'A card beside the stage'], ['--r-pill', 'Pill', 'Fields, buttons, choices, switches']];
+const SPC = [['--s-row', 'Row', 'Between rows, between buttons'], ['--s-gap', 'Gap', 'Between a label and its control'], ['--ui-pad', 'Panel side', 'Inside a panel, left and right; dividers run past it to the edge']];
+function paintFoundations() {   // type, radius and spacing, read from the panel on screen (so a change in lab-ui.css shows here at once)
+  const cs = getComputedStyle(P), v = k => cs.getPropertyValue(k).trim();
+  $('tkType').innerHTML = TYPE.map(([k, n, d]) => `<tr><td>${k}</td><td><span style="font:500 ${v(k)}/1.3 var(--lab-font)">Friction <b style="font-weight:600">0.80</b></span></td><td>${v(k)}</td><td>${d}</td></tr>`).join('');
+  $('tkRad').innerHTML = RAD.map(([k, n, d]) => `<div class="tk-r"><i style="border-radius:${v(k)}"></i><b>${n}</b><code>${k} · ${v(k) === '999px' ? 'full' : v(k)}</code><span>${d}</span></div>`).join('');
+  $('tkSp').innerHTML = SPC.map(([k, n, d]) => `<tr><td>${k}</td><td><span class="tk-bar" style="width:${parseFloat(v(k)) * 3}px"></span></td><td>${v(k)}</td><td>${d}</td></tr>`).join('');
+}
+function paintTokens() { const cs = getComputedStyle(P); $('tk').innerHTML = TOK.map(([k, d]) => `<tr><td>${k}</td><td><i style="background:var(${k})"></i></td><td>${d}<br><span style="font:12px var(--mono)">${cs.getPropertyValue(k).trim() || '—'}</span></td></tr>`).join('');
+}
+const tp = $('tkp'), tg = LabUI.group(tp, 'Try a token', { open: true });
+LabUI.note(tg, 'The ink colour drives text, fills, the chosen option and the primary button in every panel.');
+LabUI.color(tg, { label: 'Ink', value: '#1b1c20', onInput: v => { for (const p of panels()) { p.style.setProperty('--ui-ink', v); p.style.setProperty('--ui-on', v); p.style.setProperty('--ui-fill', v); } paintTokens(); } });
+LabUI.actions(tg, [{ label: 'Back to the lab ink', onClick: () => { for (const p of panels()) for (const k of ['--ui-ink', '--ui-on', '--ui-fill']) p.style.removeProperty(k); paintTokens(); } }]);
+
+// ---------- component pages: a Playground at the top (the control, its properties, its code), then its anatomy, behaviour and API ----------
+// (Jarek 03.12: every control with a clear Playground first and its parts named; the storybook and the designs are one system)
+const csv = s => String(s).split(',').map(x => x.trim()).filter(Boolean);
+const key = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
+const opts = s => csv(s).map(n => [key(n), n]);
+const q = v => JSON.stringify(v).replace(/"/g, "'");
+const num = (v, d) => Number.isFinite(+v) && String(v).trim() !== '' ? +v : d;
+const SPECS = [
+  { id: 'slider', name: 'Slider', section: 'Inputs', purpose: 'A number in a range. The whole row is the bar: its name inside, the value at the end. Drag anywhere, or click the number and type.',
+    props: [{ k: 'label', kind: 'text', def: 'Width' }, { k: 'min', kind: 'num', def: 100 }, { k: 'max', kind: 'num', def: 300 }, { k: 'step', kind: 'num', def: 5 }, { k: 'unit', kind: 'text', def: 'cm' },
+      { k: 'value', kind: 'num', def: 240 }, { k: 'def', label: 'Default', kind: 'num', def: 200 }, { k: 'source', label: 'Default is', kind: 'seg', def: 'fixed', opts: [['fixed', 'Fixed'], ['auto', 'Given (Auto)']] },
+      { k: 'reset', label: 'Reset chip', kind: 'bool', def: true }, { k: 'disabled', kind: 'bool', def: false }],
+    build: (p, o) => LabUI.slider(p, { label: o.label, min: num(o.min, 0), max: num(o.max, 100), step: num(o.step, 1), unit: o.unit, value: num(o.value, 0),
+      ...(o.source === 'auto' ? { auto: num(o.def, 0) } : { def: num(o.def, 0), reset: o.reset }) }),
+    code: o => `LabUI.slider(group, { label: ${q(o.label)}, min: ${num(o.min, 0)}, max: ${num(o.max, 100)}, step: ${num(o.step, 1)}${o.unit ? `, unit: ${q(o.unit)}` : ''},\n  value: ${num(o.value, 0)}, ${o.source === 'auto' ? `auto: ${num(o.def, 0)}, onAuto: v => …` : `def: ${num(o.def, 0)}${o.reset ? ', reset: true' : ''}`}, onInput: v => … });`,
+    anatomy: [['.ui-label', 'Label', 'the name; drag it to scrub the value'], ['.ui-slider', 'Bar', 'filled up to the value; drag anywhere on it'], ['.ui-num', 'Value', 'click and type; Enter applies, Esc cancels, ↑ ↓ step'], ['.ui-unit', 'Unit', 'stays beside the number'],
+      ['.ui-reset, .ui-auto', 'Reset or Auto', 'shows once the value leaves its default (or the given value); a press goes back']],
+    behaviour: ['Double-click the bar or the label: back to the default', 'Shift with ↑ ↓ on the number: ten steps', 'Given values (auto) follow setAuto() until moved by hand; then a dot by the name', 'Screen readers hear the value with its unit'],
+    api: [['label', 'text', '', 'the name inside the bar'], ['min, max, step', 'number', '', 'the range and its step'], ['unit', 'text', "''", 'shown after the number'], ['value', 'number', 'min', 'where it starts'],
+      ['def', 'number', '', 'the default: a small mark, double-click returns'], ['reset', 'boolean', 'false', 'a Reset chip once it leaves def'], ['auto', 'number', '', 'a given value; with onAuto, setAuto(v), toAuto(), override(v)'],
+      ['onInput / onChange', 'function', '', 'while moving / when let go'], ['returns', '', '', '{ row, set(v), get(), setDef(v), setAuto(v), isAuto() }']] },
+  { id: 'seg', name: 'Choice', section: 'Inputs', purpose: 'Two to four short options, all in sight. An ink pill glides to the chosen one. More or longer options go under the label, or into a select.',
+    props: [{ k: 'label', kind: 'text', def: 'Floor' }, { k: 'options', kind: 'text', def: 'Concrete, Wood, Ice' }, { k: 'value', label: 'Chosen', kind: 'text', def: 'Concrete' }, { k: 'off', label: 'Switch off', kind: 'text', def: '' },
+      { k: 'counts', kind: 'text', def: '', info: 'A number after each name, in order (a filter: how many in each)' }, { k: 'icons', kind: 'text', def: '', info: 'Icons instead of the names, in order: the name is then read out and shown in a tooltip' },
+      { k: 'bare', label: 'No label', kind: 'bool', def: false, info: 'The options alone, on a page: a filter, a section switch' }, { k: 'ground', label: 'Track', kind: 'bool', def: true, info: 'Off: the ink pill alone, no track behind the options' },
+      { k: 'size', kind: 'seg', def: 'md', opts: [['md', 'Panel'], ['lg', 'Page']], info: 'Page: 34 px and body text, for a page header or filter' }, { k: 'disabled', kind: 'bool', def: false }],
+    build: (p, o) => { const cs = csv(o.counts), ic = csv(o.icons), list = opts(o.options).map(([v, n], i) => (cs[i] || ic[i]) ? [v, n, { ...(cs[i] ? { count: cs[i] } : {}), ...(ic[i] ? { icon: ic[i] } : {}) }] : [v, n]);
+      const c = LabUI.seg(p, { label: o.label, options: list, value: key(o.value), bare: o.bare, ground: o.ground, size: o.size }); for (const n of csv(o.off)) c.disable(key(n)); return c; },
+    code: o => { const cs = csv(o.counts), ic = csv(o.icons), list = opts(o.options).map(([v, n], i) => (cs[i] || ic[i]) ? `[${q(v)}, ${q(n)}, { ${[cs[i] ? `count: ${cs[i]}` : '', ic[i] ? `icon: ${q(ic[i])}` : ''].filter(Boolean).join(', ')} }]` : `[${q(v)}, ${q(n)}]`).join(', ');
+      return `const c = LabUI.seg(group, { label: ${q(o.label)}, options: [${list}],\n  value: ${q(key(o.value))},${o.bare ? ' bare: true,' : ''}${o.ground ? '' : ' ground: false,'}${o.size === 'lg' ? " size: 'lg'," : ''} onChange: v => … });${csv(o.off).map(n => `\nc.disable(${q(key(n))});`).join('')}`; },
+    anatomy: [['.ui-label', 'Label', 'what is chosen'], ['.ui-seg', 'Track', 'holds every option'], ['.ui-seg button[aria-pressed=true]', 'Chosen', 'the ink pill glides here (glide: gentle)'], ['.ui-seg button[aria-pressed=false]', 'Option', 'a press picks it']],
+    behaviour: ['More than three options, or long ones: the track goes under the label (not when bare)', 'On the board: the filter, the section switch and List / Grid are this Choice', 'disable(value) switches an option off (it stays in place, faded)', 'The pill follows the font and the width: it is placed again once the font is in'],
+    api: [['label', 'text', '', 'the name (read out even when bare)'], ['options', '[[value, name, { count, icon }]]', '', 'the choices; a count after the name, an icon instead of it'], ['value', 'any', '', 'the chosen one'],
+      ['bare', 'boolean', 'false', 'no label row: the options alone, on a page'], ['ground', 'boolean', 'true', 'false: no track, the ink pill alone'], ['size', 'text', "'md'", "'lg': 34 px and body text, for a page"],
+      ['onChange', 'function', '', 'with the new value'], ['returns', '', '', '{ row, box, set(v), get(), disable(v, on), count(v, n) }']] },
+  { id: 'tabs', name: 'Tabs', section: 'Inputs', purpose: 'Parts of a panel, or whole setups, across its full width. The panes under them change with a soft glide.',
+    props: [{ k: 'options', label: 'Tabs', kind: 'text', def: 'Object, Body, Drop' }, { k: 'off', label: 'Switch off', kind: 'text', def: '' }],
+    build: (p, o) => { const list = opts(o.options), panes = {}; let last = list[0] && list[0][0];
+      const t = LabUI.tabs(p, { options: list, value: last, onChange: v => { const i = list.findIndex(x => x[0] === v), j = list.findIndex(x => x[0] === last); LabUI.swap(panes[v], Object.values(panes), Math.sign(i - j) || 1); last = v; } });
+      for (const n of csv(o.off)) t.disable(key(n));
+      list.forEach(([v, n], i) => { const d = document.createElement('div'); d.style.paddingTop = '10px'; d.hidden = i > 0; LabUI.note(d, `The <b>${n}</b> pane: its rows go here.`); p.appendChild(d); panes[v] = d; });
+      return t; },
+    code: o => `const panes = { ${opts(o.options).map(([v]) => `${v}: el`).join(', ')} };\nLabUI.tabs(panel, { options: ${q(opts(o.options))}, value: ${q(opts(o.options)[0]?.[0])},\n  onChange: v => LabUI.swap(panes[v], Object.values(panes), dir) });`,
+    anatomy: [['.ui-seg', 'Track', 'the panel\'s full width'], ['.ui-seg button[aria-pressed=true]', 'Chosen tab', 'the ink pill'], ['.ui-seg button[aria-pressed=false]', 'Tab', 'a press shows its pane'], ['.ui-note', 'Pane', 'glides in from the side of its tab (LabUI.swap)']],
+    behaviour: ['The new pane fades in and slides 12 px from its side (slide: gentle, enter)', 'No label: the tabs name themselves', 'Reduced motion: the pane just changes'],
+    api: [['options', '[[value, name]]', '', 'the tabs'], ['value', 'any', '', 'the open tab'], ['onChange', 'function', '', 'show its pane with LabUI.swap(pane, allPanes, dir)'], ['returns', '', '', '{ row, set(v), get(), disable(v, on) }']] },
+  { id: 'select', name: 'Select', section: 'Inputs', purpose: 'One option from a longer list. The field shows the chosen name; the list opens under it, or above it when there is no room.',
+    props: [{ k: 'label', kind: 'text', def: 'Material' }, { k: 'options', kind: 'text', def: 'Rubber, Wood, Steel, Urethane 87A, Maple (hard rock)' }, { k: 'value', label: 'Chosen', kind: 'text', def: 'Rubber' }, { k: 'disabled', kind: 'bool', def: false }],
+    build: (p, o) => { const c = LabUI.select(p, { label: o.label, options: opts(o.options), value: key(o.value) }); if (o.list) docList(c, opts(o.options), key(o.value)); return c; },
+    code: o => `LabUI.select(group, { label: ${q(o.label)}, options: ${q(opts(o.options))},\n  value: ${q(key(o.value))}, onChange: v => … });`,
+    anatomy: [['.ui-label', 'Label', 'what is chosen'], ['.ui-select span', 'Chosen name', 'the field shows it'], ['.ui-select svg', 'Chevron', 'turns when the list is open'], ['.ui-menu.doc', 'List', 'opens under the field (above it with no room), growing out of it'],
+      ['.ui-opt[aria-selected=true] svg', 'Tick', 'by the chosen option'], ['.ui-hl', 'Hover mark', 'glides to the option under the pointer']], anat: { list: true },
+    behaviour: ['↑ ↓ on the field opens it; ↑ ↓ moves, Enter picks, Esc closes', 'One soft ground follows the pointer from option to option (glide); it fades out when the pointer leaves', 'A click outside closes it', 'options(list) changes the list when another choice decides it'],
+    api: [['label', 'text', '', 'the name'], ['options', '[[value, name]]', '', 'the list'], ['value', 'any', 'first', 'the chosen one'], ['onChange', 'function', '', 'with the new value'], ['returns', '', '', '{ row, set(v), get(), options(list) }']] },
+  { id: 'text', name: 'Text field', section: 'Inputs', purpose: 'A short text or number typed in: a name, a label, a list on one line.',
+    props: [{ k: 'label', kind: 'text', def: 'Label' }, { k: 'value', kind: 'text', def: 'Width' }, { k: 'placeholder', kind: 'text', def: 'Type a name' }, { k: 'disabled', kind: 'bool', def: false }],
+    build: (p, o) => LabUI.text(p, { label: o.label, value: o.value, placeholder: o.placeholder }),
+    code: o => `LabUI.text(group, { label: ${q(o.label)}, value: ${q(o.value)}${o.placeholder ? `, placeholder: ${q(o.placeholder)}` : ''},\n  onInput: v => …, onChange: v => … });`,
+    anatomy: [['.ui-label', 'Label', 'press it to type'], ['.ui-text', 'Field', 'a ring while typing; Enter applies']],
+    behaviour: ['onInput while typing, onChange on Enter or leaving the field', 'numeric: true gives the number keyboard on phones'],
+    api: [['label', 'text', '', 'the name'], ['value', 'text', "''", 'the text'], ['placeholder', 'text', '', 'shown while empty'], ['numeric', 'boolean', 'false', 'a number keyboard'], ['returns', '', '', '{ row, input, set(v), get() }']] },
+  { id: 'check', name: 'Switch', section: 'Inputs', purpose: 'On or off. The knob stretches while pressed and glides across.',
+    props: [{ k: 'label', kind: 'text', def: 'Shadow' }, { k: 'value', label: 'On', kind: 'bool', def: true }, { k: 'disabled', kind: 'bool', def: false }],
+    build: (p, o) => LabUI.check(p, { label: o.label, value: o.value }),
+    code: o => `LabUI.check(group, { label: ${q(o.label)}, value: ${o.value}, onChange: v => … });`,
+    anatomy: [['.ui-label', 'Label', 'a press toggles it too'], ['.ui-check', 'Switch', 'ink when on']],
+    behaviour: ['Space toggles it from the keyboard', 'A switch that opens more rows shows them with LabUI.show: they unfold'],
+    api: [['label', 'text', '', 'the name'], ['value', 'boolean', 'false', 'on or off'], ['onChange', 'function', '', 'with true or false'], ['returns', '', '', '{ row, set(v), get() }']] },
+  { id: 'swatches', name: 'Swatches', section: 'Inputs', purpose: 'Round samples of a colour or a material. Each can paint its own canvas, so a wood shows its grain.',
+    props: [{ k: 'label', kind: 'text', def: 'Colour' }, { k: 'colors', label: 'Colours', kind: 'text', def: '#e8562a, #2f6fe4, #1f9d6b, #1b1c20' }, { k: 'value', label: 'Chosen', kind: 'text', def: '#2f6fe4' }],
+    build: (p, o) => LabUI.swatches(p, { label: o.label, options: csv(o.colors).map(c => ({ v: c, name: c, css: c })), value: o.value }),
+    code: o => `LabUI.swatches(group, { label: ${q(o.label)}, value: ${q(o.value)},\n  options: [${csv(o.colors).map(c => `{ v: ${q(c)}, name: ${q(c)}, css: ${q(c)} }`).join(', ')}], onChange: v => … });`,
+    anatomy: [['.ui-label', 'Label', 'what is chosen'], ['.ui-value', 'Name', 'of the chosen sample'], ['.ui-sw[aria-checked=true]', 'Chosen', 'a ring around it'], ['.ui-sw[aria-checked=false]', 'Sample', 'a colour, or a canvas painted by the piece']],
+    behaviour: ['Arrow keys move the choice', '48 px samples on touch', 'repaint() when a texture loads'],
+    api: [['label', 'text', '', 'the name'], ['options', '[{ v, name, css | paint(canvas) }]', '', 'the samples'], ['value', 'any', '', 'the chosen one'], ['returns', '', '', '{ row, set(v), get(), repaint() }']] },
+  { id: 'color', name: 'Colour well', section: 'Inputs', purpose: 'Any colour. The row shows its sample and hex, typed in straight away; the sample opens a picker in a small menu: a plane, a hue bar, an eyedropper, and the value as Hex, RGB or HSL.',
+    props: [{ k: 'label', kind: 'text', def: 'Tint' }, { k: 'value', kind: 'text', def: '#e63d97' }, { k: 'open', label: 'Picker open', kind: 'bool', def: false, info: 'The menu under the field; a press outside or Esc closes it' },
+      { k: 'alpha', label: 'Opacity', kind: 'bool', def: false }, { k: 'presets', kind: 'text', def: '#1b1c20, #e8562a, #f4b400, #1f9d6b, #2f6fe4, #e63d97' }],
+    build: (p, o) => { const c = LabUI.color(p, { label: o.label, value: /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(String(o.value).trim()) ? o.value : '#e63d97', alpha: o.alpha, presets: csv(o.presets), inline: o.inline }); if (o.open && !o.inline) setTimeout(() => c.open(true), 60); return c; },
+    code: o => `LabUI.color(group, { label: ${q(o.label)}, value: ${q(o.value)},${o.alpha ? ' alpha: true,' : ''}${csv(o.presets).length ? `\n  presets: ${q(csv(o.presets))},` : ''} onInput: v => …, onChange: v => … });`,
+    anatomy: [['.ui-label', 'Label', 'what it colours'], ['.ui-cswatch', 'Sample', 'a press unfolds the picker'], ['.ui-chex', 'Hex', 'type a colour; Enter applies, Esc goes back'], ['.ui-cp-sv', 'Plane', 'saturation across, brightness up'],
+      ['.ui-cp-hue', 'Hue', 'the bar under the plane'], ['.ui-cp-fmt .ui-seg', 'Format', 'Hex, RGB or HSL; remembered for every well'], ['.ui-cp-vals', 'Values', 'in the chosen format; ↑ ↓ step, Shift ten']],
+    behaviour: ['The picker opens in a small menu under the field (above it when there is no room), growing out of it; a press outside or Esc closes it. One open at a time', 'inline: true keeps the picker under the row instead (as in the anatomy here)', 'Drag on the plane or a bar; the arrow keys move a focused thumb, Shift ten steps', 'onInput while moving or typing, onChange when let go or applied',
+      'The format chosen stays for every colour well on the page (and the next visit)', 'The eyedropper shows where the browser has one (Chrome, Edge)', 'alpha: true adds an opacity bar and a percent in the row; the value becomes #rrggbbaa below 100%'],
+    api: [['label', 'text', '', 'the name'], ['value', '#rrggbb', '', 'the colour (#rrggbbaa with alpha)'], ['alpha', 'boolean', 'false', 'an opacity bar and a percent field'], ['presets', '[#rrggbb]', '', 'samples to pick with one press'], ['inline', 'boolean', 'false', 'the picker under the row, not in a menu'],
+      ['onInput / onChange', 'function', '', 'while moving / when let go'], ['returns', '', '', '{ row, set(v), get(), open(on) }']],
+    anat: { inline: true, alpha: true } },
+  { id: 'actions', name: 'Buttons', section: 'Actions', anat: { quiet: 'Copy' }, purpose: 'What the panel does. Plain buttons with an outline, one primary filled; in a row they share the width equally.',
+    props: [{ k: 'labels', label: 'Buttons', kind: 'text', def: 'Reset all, Copy config' }, { k: 'primary', label: 'Primary', kind: 'text', def: 'Drop' }, { k: 'quiet', label: 'Quiet', kind: 'text', def: '' }],
+    build: (p, o) => LabUI.actions(p, [...csv(o.quiet).map(l => ({ label: l, quiet: true })), ...csv(o.labels).map(l => ({ label: l })), ...csv(o.primary).map(l => ({ label: l, primary: true }))]),
+    code: o => `LabUI.actions(panel, [${[...csv(o.quiet).map(l => `{ label: ${q(l)}, quiet: true, onClick }`), ...csv(o.labels).map(l => `{ label: ${q(l)}, onClick }`), ...csv(o.primary).map(l => `{ label: ${q(l)}, primary: true, onClick }`)].join(',\n  ')}]);`,
+    anatomy: [['.ui-btn:not(.primary):not(.quiet)', 'Button', 'an outlined pill'], ['.ui-btn.primary', 'Primary', 'filled in ink: one per panel'], ['.ui-btn.quiet', 'Quiet', 'text only, for side actions']],
+    behaviour: ['Buttons in a row share the width equally (a quiet one keeps its own)', 'A press shrinks it a touch', 'A panel\'s main actions stay at the foot (LabHost.footer in the board\'s popup)'],
+    api: [['label', 'text', '', 'what it does'], ['primary', 'boolean', 'false', 'filled'], ['quiet', 'boolean', 'false', 'text only'], ['onClick', 'function', '', 'with the button'], ['returns', '', '', '{ row, buttons }']] },
+  { id: 'iconbtn', name: 'Icon button', section: 'Actions', purpose: 'A round button with one icon: close, back, the arrows, full screen, open. Four looks, three sizes, one set of icons.',
+    props: [{ k: 'icon', kind: 'select', def: 'close', opts: LabUI.ICONS.map(n => [n, n]) }, { k: 'variant', label: 'Look', kind: 'seg', def: 'soft', opts: [['soft', 'Soft'], ['surface', 'Surface'], ['solid', 'Solid'], ['plain', 'Plain']] },
+      { k: 'size', kind: 'seg', def: 'md', opts: [['sm', '28'], ['md', '36'], ['lg', '40']] }, { k: 'label', label: 'Label', kind: 'text', def: 'Close' }, { k: 'disabled', kind: 'bool', def: false }],
+    build: (p, o) => { const w = document.createElement('div'); w.className = 'ib-row'; p.appendChild(w); const b = LabUI.iconButton(w, { icon: o.icon, variant: o.variant, size: o.size, label: o.label }); if (o.disabled) b.el.disabled = true; return null; },
+    code: o => `LabUI.iconButton(parent, { icon: ${q(o.icon)}, ${o.variant !== 'soft' ? `variant: ${q(o.variant)}, ` : ''}${o.size !== 'md' ? `size: ${q(o.size)}, ` : ''}label: ${q(o.label)}, onClick });${o.disabled ? '\nb.el.disabled = true;' : ''}\n// or in HTML: <button class="ui-ibtn ${o.size} ${o.variant}" aria-label="${o.label}">\${LabUI.icon(${q(o.icon)})}</button>`,
+    anatomy: [['.ui-ibtn', 'Button', 'round: 28, 36 or 40 px; 44 on touch'], ['.ui-ibtn svg', 'Icon', 'from the lab\'s set: a 24 px grid, 1.75 stroke']],
+    behaviour: ['Always a label: it is read out and shows on hover', 'Soft in panels and the popup header; Surface on tiles and pictures; Solid for the main action; Plain in tight rows', 'On the board: the popup\'s close, previous, next and full screen (lg, soft); a tile\'s open (md, solid): shown on hover, it fades in, glides 10 px from the right and grows from 0.9 (gentle, enter)', 'A press shrinks it a touch'],
+    api: [['icon', 'name or svg', '', LabUI.ICONS.join(', ')], ['variant', 'text', "'soft'", 'soft, surface, solid, plain'], ['size', 'text', "'md'", 'sm 28, md 36, lg 40'], ['label', 'text', '', 'read out, and the tooltip'], ['href', 'text', '', 'a link instead of a button'], ['returns', '', '', '{ el, set(icon) }']] },
+  { id: 'group', name: 'Group', section: 'Layout', purpose: 'A title that folds a set of rows. Groups keep a long panel calm: open the ones you work in.',
+    props: [{ k: 'title', kind: 'text', def: 'Body' }, { k: 'open', kind: 'bool', def: true }],
+    build: (p, o) => { const g = LabUI.group(p, o.title, { open: o.open }); LabUI.slider(g, { label: 'Mass', min: 0, max: 10, step: .1, unit: 'kg', value: 2, def: 2 }); LabUI.check(g, { label: 'Shadow', value: true }); return null; },
+    code: o => `const group = LabUI.group(panel, ${q(o.title)}, { open: ${o.open} });\n// then the rows: LabUI.slider(group, …), LabUI.check(group, …)`,
+    anatomy: [['.ui-gh span', 'Title', 'a press folds and unfolds'], ['.ui-gh svg', 'Chevron', 'turns when folded'], ['.ui-gi', 'Rows', 'the controls inside']],
+    behaviour: ['Unfolds gentle, folds moderate (unfold)', 'key: remembers open or closed for the visit', 'Dividers run edge to edge (--ui-pad on the panel)'],
+    api: [['title', 'text', '', 'the name'], ['open', 'boolean', 'false', 'open at first'], ['key', 'text', '', 'remember for the visit'], ['returns', '', '', 'the element to put rows in']] },
+  { id: 'note', name: 'Note', section: 'Feedback', purpose: 'A quiet line under the controls: where a value comes from, what a pair of materials gives.',
+    props: [{ k: 'html', label: 'Text', kind: 'text', def: '<b>Rubber</b> on <b>Concrete</b>: friction <b>0.80</b>' }],
+    build: (p, o) => LabUI.note(p, o.html), code: o => `LabUI.note(group, ${q(o.html)});`,
+    anatomy: [['.ui-note', 'Text', 'muted, 12 px'], ['.ui-note b', 'Numbers', 'in bold: what matters']],
+    behaviour: ['set(html) changes it when the values do'], api: [['html', 'text', '', 'the line; <b> for numbers'], ['returns', '', '', '{ row, set(html) }']] },
+  { id: 'readouts', name: 'Readouts', section: 'Feedback', purpose: 'Measured numbers the piece reports back, in tabular figures.',
+    props: [{ k: 'items', label: 'Readouts', kind: 'text', def: 'Speed m/s, Bounces, Slid m' }, { k: 'values', kind: 'text', def: '3.21, 4, 1.8' }],
+    build: (p, o) => { const its = csv(o.items).map((t, i) => { const [label, unit] = t.split(/\s+(?=\S+$)/); const u = unit && /[a-z\/°%]/i.test(unit) && t.includes(' ') ? unit : ''; return { key: 'k' + i, label: u ? label : t, unit: u }; });
+      const r = LabUI.readouts(p, its); csv(o.values).forEach((v, i) => its[i] && r.set('k' + i, isNaN(+v) ? v : +v)); return r; },
+    code: o => `const r = LabUI.readouts(panel, [${csv(o.items).map((t, i) => `{ key: 'k${i}', label: ${q(t)} }`).join(', ')}]);\nr.set('k0', ${csv(o.values)[0] || 0});`,
+    anatomy: [['.ui-read span', 'Label', 'what is measured'], ['.ui-read b', 'Number', 'tabular figures'], ['.ui-read small', 'Unit', 'muted']],
+    behaviour: ['A dash until there is a number'], api: [['items', '[{ key, label, unit, decimals }]', '', 'the readouts'], ['returns', '', '', '{ row, set(key, value) }']] },
+];
+SPECS.push({ id: 'tip', name: 'Tooltip', section: 'Feedback', purpose: 'A short line about a control: what a property does, where a value comes from. Quiet on purpose: it waits for the hover and goes when you leave.',
+  props: [{ k: 'label', kind: 'text', def: 'Shadow', info: 'The control it explains' }, { k: 'text', label: 'Tooltip', kind: 'text', def: 'Under the object, on the floor. Turn it off on dark floors.', info: 'One or two short sentences' },
+    { k: 'show', label: 'Pinned open', kind: 'bool', def: true, info: 'Shown here to be seen; in use it waits for the hover' }],
+  build: (p, o) => { const c = LabUI.check(p, { label: o.label, value: true }); LabUI.info(c, o.text);
+    if (o.show) docTip(p, c, o.text); return c; },
+  code: o => `const c = LabUI.check(group, { label: ${q(o.label)}, value: true });\nLabUI.info(c, ${q(o.text)});\n// on any element: LabUI.tip(el, ${q(o.text)})`,
+  anatomy: [['.ui-tip.doc', 'Tooltip', 'a quiet card in the panel\'s colours: a hairline, a soft shadow, no arrow'], ['.ui-info', 'Info', 'a faint (i), 14 px; darker on hover'], ['.ui-label', 'Label', 'the control it explains']],
+  anat: { show: true },
+  behaviour: ['Shows after 0.35 s of hover, at once on keyboard focus, on a tap on touch', 'Above its trigger; below it when there is no room at the top', 'Leaving, scrolling or Esc hide it', 'A quiet card in the panel\'s colours: a hairline, a soft shadow, no arrow; it fades in and rises 4 px', 'Read out with its trigger (aria-describedby)', 'Icon buttons show their label with it'],
+  api: [['LabUI.info(control, text)', '', '', 'an (i) after the control\'s label'], ['LabUI.tip(el, text)', '', '', 'the tooltip on any element'], ['returns', '', '', '{ set(text) }']] });
+SPECS.push({ id: 'variants', name: 'Variants pill', section: 'Navigation', purpose: 'The white pill at the foot of a piece: ‹ the look’s name ›. Step through the looks, swipe the pill, or press the name for the list of all.',
+  props: [{ k: 'items', label: 'Looks', kind: 'text', def: 'Deck, Fan, Spiral, Stack', info: 'The looks, in order' }, { k: 'value', label: 'Current', kind: 'text', def: 'Deck', info: 'The look shown first' },
+    { k: 'stretch', kind: 'bool', def: false, info: 'The pill stretches while pulled (cfg.stretch)' }],
+  build: (p, o) => { const w = document.createElement('div'); w.className = 'ib-row vp-stage'; p.appendChild(w);   // (on the page's colour: a white pill on a white stage would not show)
+    const pill = document.createElement('div'); pill.className = 'lab-vars' + (o.stretch ? ' lv-stretch' : '') + (theme === 'dark' ? ' dark' : ''); pill.setAttribute('role', 'group'); pill.setAttribute('aria-label', 'Looks');
+    pill.innerHTML = `<button type="button" aria-label="Previous look">${LabUI.icon('prev')}</button><span class="vn"></span><button type="button" aria-label="Next look">${LabUI.icon('next')}</button>`; w.appendChild(pill);
+    const items = csv(o.items); let i = Math.max(0, items.indexOf(String(o.value).trim())); const nm = pill.querySelector('.vn'), [prev, next] = pill.querySelectorAll('button'); nm.textContent = items[i] || '';
+    LabUI.variants(pill, { prev, next, name: nm, onStep: d => { i = (i + d + items.length) % items.length; nm.textContent = items[i]; }, items: () => items, current: () => items[i],
+      onPick: n => { i = items.indexOf(n); nm.textContent = n; }, cfg: o.stretch ? () => ({ stretch: .6 }) : undefined }); return null; },
+  code: o => `LabUI.variants(pill, { prev, next, name,   // <div class="lab-vars"><button>‹</button><span class="vn">${csv(o.items)[0] || ''}</span><button>›</button></div>\n  onStep: d => setLook(d), items: () => ${q(csv(o.items))}, current: () => look, onPick: n => setLook(n)${o.stretch ? ',\n  cfg: () => ({ stretch: .6 })' : ''} });`,
+  anatomy: [['.lab-vars', 'Pill', 'white, 46 px high; drag it sideways to step'], ['.lab-vars button:first-of-type', 'Previous', 'one look back'], ['.lab-vars .vn', 'Name', 'a press opens the list of all'], ['.lab-vars button:last-of-type', 'Next', 'one look forward']],
+  behaviour: ['‹ › step through the looks; the new name slides in from the side it was stepped to', 'Swipe or drag the pill: it resists like a band, steps past 44 px and springs back. The spring is the piece’s own feel (cfg: band, threshold, back, bounce)',
+    'A press on the name opens the list of all looks, growing out of the pill (cfg.morph); the looks come in one after another', 'stretch: the pill stretches while pulled (cfg.stretch 0 to 1)'],
+  api: [['prev, next, name', 'elements', '', 'the pill’s buttons and its name'], ['onStep(d)', 'function', '', '−1 or +1'], ['items(), current()', 'function', '', 'for the list of all'], ['onPick(name)', 'function', '', 'a look picked in the list'],
+    ['cfg()', 'function', '', 'the feel: band, threshold, back, bounce, morph, overshoot, radius, stagger, stretch, lift'], ['returns', '', '', '{ flash, open, close, pose }']] });
+SPECS.push({ id: 'chrome', name: 'Page buttons', section: 'Navigation', purpose: 'What every piece has at its corners: Back to the lab, Customize, Light / Dark, and the close of its panel. The piece places them; the look is the kit’s.',
+  props: [{ k: 'tune', label: 'Label', kind: 'text', def: 'Customize', info: 'The word on Customize' }, { k: 'dark', label: 'Dark page', kind: 'bool', def: false, info: 'The buttons on a dark page: .dark' }, { k: 'mode', label: 'Light / Dark', kind: 'bool', def: true, info: 'Only for pieces with both themes' }],
+  build: (p, o) => { const w = document.createElement('div'); w.className = 'chrome-stage' + (o.dark ? ' dark' : ''); p.appendChild(w); const d = o.dark ? ' dark' : '';
+    w.innerHTML = `<div class="chrome-row"><a class="lab-back${d}" href="#/c/chrome" aria-label="Back to the lab">${LabUI.icon('back')}</a>${o.mode ? `<div class="lab-mode lab-seg${d}" role="radiogroup" aria-label="Light or dark"><button type="button" role="radio" aria-checked="true">Light</button><button type="button" role="radio" aria-checked="false">Dark</button></div>` : ''}<button class="lab-tune${d}" type="button">${LabUI.icon('tune')}<span></span></button></div>
+      <div class="chrome-panel lab-ui soft${o.dark ? ' dark' : ''}"><div class="chrome-ph"><div><b>Tune</b><span>The piece’s settings</span></div><button class="lab-close" type="button" aria-label="Close">${LabUI.icon('close')}</button></div></div>`;
+    w.querySelector('.lab-tune span').textContent = o.tune;
+    const m = w.querySelector('.lab-mode'); if (m) { m.querySelectorAll('button').forEach(b => b.addEventListener('click', () => m.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', String(x === b))))); LabUI.segThumb(m); }
+    return null; },
+  code: o => `<a class="back lab-back${o.dark ? ' dark' : ''}" href="../../" aria-label="Back to the lab">…</a>\n<div class="mode lab-seg lab-mode" role="radiogroup">…</div>   <!-- LabUI.segThumb(it) -->\n<button class="tune lab-tune${o.dark ? ' dark' : ''}" aria-expanded="false">…${o.tune}</button>\n<button class="pc lab-close" aria-label="Close">…</button>   <!-- in the panel's header -->\n/* the piece keeps only where they sit: .back { left: 16px } .tune { right: 16px } and its own open / close morph */`,
+  anatomy: [['.lab-back', 'Back', 'round, 46 px; to the lab'], ['.lab-mode', 'Light / Dark', 'a page Choice: the ink thumb glides'], ['.lab-tune', 'Customize', 'a pill with the tune icon; opens the panel'], ['.lab-close', 'Close', 'in the panel’s header, 32 px']],
+  behaviour: ['The piece places them: Back top left, Light / Dark top middle, Customize top right; while the panel is open they move with the stage (the piece’s morph)', 'Back nudges 2 px left on hover; Customize lifts 1 px', 'On a dark page add .dark; a piece with both themes keeps its own theme colours over the kit’s', 'Used in 24 pieces (03.12.2026); the dock under a piece stays the piece’s own layout'],
+  api: [['.lab-back', 'class', '', 'Back to the lab'], ['.lab-tune', 'class', '', 'Customize'], ['.lab-mode', 'class', '', 'Light / Dark, with .lab-seg and LabUI.segThumb'], ['.lab-close', 'class', '', 'the panel’s close'], ['.dark', 'class', '', 'on a dark page']] });
+// ---- still copies of what only shows in use (a tooltip, an open list), so the docs can show and name it (Jarek 03.12: the tooltip could not be seen) ----
+function docTip(p, c, text) {
+  const t = document.createElement('div'); t.className = 'ui-tip on doc'; t.setAttribute('aria-hidden', 'true'); t.textContent = text; p.insertBefore(t, c.row);
+  const at = () => { const i = c.row.querySelector('.ui-info'); if (!i || !p.isConnected) return; const pr = p.getBoundingClientRect(), ir = i.getBoundingClientRect();
+    t.style.marginLeft = Math.max(0, Math.min(pr.width - t.offsetWidth, ir.left + ir.width / 2 - pr.left - t.offsetWidth / 2)) + 'px'; };
+  requestAnimationFrame(at); setTimeout(at, 300);
+}
+function docList(c, list, cur) {
+  const m = document.createElement('div'); m.className = 'ui-menu doc'; m.setAttribute('aria-hidden', 'true');
+  const hl = document.createElement('span'); hl.className = 'ui-hl on'; m.appendChild(hl);
+  for (const [v, n] of list) { const o = document.createElement('div'); o.className = 'ui-opt'; o.setAttribute('aria-selected', String(v === cur)); o.innerHTML = `<span></span>${LabUI.icon('check')}`; o.firstChild.textContent = n; m.appendChild(o); }
+  c.row.appendChild(m); c.row.classList.add('open');
+  const at = () => { const o = m.querySelectorAll('.ui-opt')[1] || m.querySelector('.ui-opt'); if (!o) return; hl.style.transition = 'none'; hl.style.transform = `translateY(${o.offsetTop}px)`; hl.style.height = o.offsetHeight + 'px'; hl.style.left = o.offsetLeft + 'px'; hl.style.width = o.offsetWidth + 'px'; };
+  requestAnimationFrame(at);
+}
+// the (i) lines the API table does not give, and the examples (Jarek 03.12: an (i) by every property, very subtle; examples under the Playground)
+const INFO = { slider: { source: 'Fixed: a default to go back to. Given: a value the piece works out (auto)' }, seg: { off: 'Options switched off: they stay in place, faded' }, tabs: { off: 'Tabs switched off: they stay in place, faded' },
+  swatches: { colors: 'The samples, as colours' }, actions: { labels: 'Outlined buttons', primary: 'The main action, filled in ink: one per panel', quiet: 'Side actions, text only' },
+  iconbtn: { icon: 'One of the lab\'s icons', variant: 'Soft in panels, Surface on pictures, Solid for the main action, Plain in tight rows' }, readouts: { values: 'The numbers to show: set(key, value)' } };
+const EXAMPLES = {
+  slider: [{ name: 'Moved off its default', text: 'The Reset chip shows; a press, or a double-click on the bar, goes back.', o: { value: 260 } },
+    { name: 'A given value', text: 'The piece works the value out (Auto). Moved by hand, a dot shows by the name.', o: { label: 'Friction', min: 0, max: 1, step: .05, unit: '', value: .8, def: .8, source: 'auto' } }],
+  seg: [{ name: 'Two options', text: 'Short ones sit beside the label.', o: { label: 'Shadow', options: 'Off, On', value: 'On' } },
+    { name: 'Four options', text: 'More than three: the track goes under the label.', o: { label: 'Size', options: 'XS, S, M, L', value: 'M' } },
+    { name: 'One switched off', text: 'It stays in place, faded, so the row does not jump.', o: { off: 'Ice' } },
+    { name: 'A filter on a page', text: 'No label, no track, page size, a count after each name: the board’s All / Projects / Sketches.', o: { label: 'Filter', options: 'All, Projects, Sketches', value: 'All', counts: '25, 7, 18', bare: true, ground: false, size: 'lg' } },
+    { name: 'Icons', text: 'Icons instead of names; each name is read out and shows in a tooltip: the board’s List / Grid.', o: { label: 'View', options: 'List, Grid', value: 'List', icons: 'list, grid', bare: true } },
+    { name: 'A section switch', text: 'No label, page size, on its track: the board’s Projects & Sketches / Techniques.', o: { label: 'Sections', options: 'Projects & Sketches, Techniques', value: 'Projects & Sketches', bare: true, size: 'lg' } }],
+  actions: [{ name: 'One main action', text: 'A panel with one thing to do: the primary alone.', o: { labels: '', primary: 'Drop' } },
+    { name: 'With a side action', text: 'Quiet text for the minor one; it keeps its own width.', o: { quiet: 'Reset', labels: '', primary: 'Drop' } }],
+  iconbtn: [{ name: 'On a picture', text: 'Surface: white with an outline, it holds on any image.', o: { icon: 'next', variant: 'surface', label: 'Next' } },
+    { name: 'The main action', text: 'Solid, in ink: a tile\'s open button on the board.', o: { icon: 'open', variant: 'solid', label: 'Open' } },
+    { name: 'In a tight row', text: 'Plain and small: no ground until hovered.', o: { icon: 'copy', variant: 'plain', size: 'sm', label: 'Copy' } }],
+  group: [{ name: 'Folded', text: 'Only the title shows; a press opens it.', o: { title: 'Surface', open: false } }] };
+// the effects each control plays (the Motion page)
+const MOTION = { slider: [['press', 'the bar, while dragged']], seg: [['glide', 'the ink pill'], ['press', 'an option pressed']], tabs: [['glide', 'the ink pill'], ['slide', 'the panes']],
+  select: [['pop', 'the list'], ['glide', 'the hover mark']], check: [['glide', 'the knob'], ['fade', 'the colour']], color: [['pop', 'the picker']], actions: [['press', 'a button pressed']], iconbtn: [['press', 'pressed'], ['pop', 'a tile\'s open button']],
+  group: [['unfold', 'the rows']], tip: [['rise', 'the tooltip']], variants: [['slide', 'the name'], ['pop', 'the list of all']], chrome: [['press', 'Back and Customize on hover'], ['glide', 'the Light / Dark thumb']], text: [['fade', 'the focus ring']] };
+for (const s of SPECS) { for (const p of s.props) if (INFO[s.id]?.[p.k]) p.info = INFO[s.id][p.k]; if (EXAMPLES[s.id]) s.examples = EXAMPLES[s.id]; if (MOTION[s.id]) s.motion = MOTION[s.id]; }
+const SPEC = Object.fromEntries(SPECS.map(s => [s.id, s]));
+
+// the menu: Start, then the controls by section
+{ let sec = ''; for (const s of SPECS) { if (s.section !== sec) { sec = s.section; const h = document.createElement('h4'); h.textContent = sec; $('toc').appendChild(h); }
+  const a = document.createElement('a'); a.href = '#/c/' + s.id; a.textContent = s.name; $('toc').appendChild(a); } }
+
+// the code under a control: folded by default; a quiet "Code" unfolds it (LabUI.show), the copy icon copies it even when folded
+function codeBlock(parent, getCode) {
+  const bar = document.createElement('div'); bar.className = 'codebar lab-ui soft';
+  const tog = document.createElement('button'); tog.type = 'button'; tog.className = 'ui-btn quiet'; tog.setAttribute('aria-expanded', 'false'); tog.innerHTML = 'Code' + LabUI.icon('chevron'); bar.appendChild(tog);
+  const cp = LabUI.iconButton(bar, { icon: 'copy', variant: 'plain', size: 'sm', label: 'Copy the code' });
+  const wrap = document.createElement('div'); wrap.className = 'codepre'; wrap.hidden = true; const pre = document.createElement('pre'); wrap.appendChild(pre);
+  parent.append(bar, wrap);
+  tog.onclick = () => { const on = tog.getAttribute('aria-expanded') !== 'true'; tog.setAttribute('aria-expanded', on); LabUI.show(wrap, on); };
+  cp.el.onclick = () => { navigator.clipboard?.writeText(getCode()).catch(() => {}); cp.set('check'); setTimeout(() => cp.set('copy'), 1200); };
+  return { update: () => { pre.textContent = getCode(); } };
+}
+const codeFor = (spec, o) => spec.code(o) + (o.disabled && spec.id !== 'iconbtn' ? `\n// switched off: its row gets the class 'disabled'` : '');
+// what a property does, for its (i): its own line (p.info), or its line in the API table
+const ABOUT = { disabled: 'Switched off: faded, and it takes no input' };
+const about = (spec, p) => { const t = p.info || ABOUT[p.k] || (spec.api.find(a => a[0].split(/[,\/]/).map(x => x.trim()).includes(p.k)) || [])[3]; return t ? t[0].toUpperCase() + t.slice(1) : ''; };
+
+function renderComp(spec) {
+  const host = $('comp');
+  host.innerHTML = `<header class="ch col"><span class="kick"></span><h2></h2><p></p></header>
+    <section class="pgx" data-otp="Playground"><div class="pgx-l"><div class="pgx-stage"><div class="pgx-card lab-ui soft"></div></div></div><aside class="pgx-props lab-ui soft"></aside></section>
+    <section class="col exsec" data-otp="Examples" hidden><h3>Examples</h3><p class="lead">Common setups, each with its code.</p><div class="exs"></div></section>
+    <section class="anat col" data-otp="Anatomy"><h3>Anatomy</h3><p class="lead">Its parts, numbered on the control.</p><div class="anat-box"><div class="anat-card lab-ui soft"></div></div><ol class="anat-list"></ol></section>
+    <section class="col" data-otp="Behaviour"><h3>Behaviour</h3><p class="lead">How it answers the hand, the keyboard and the screen reader.</p><ul class="beh"></ul><div class="mlinks" hidden></div></section>
+    <section class="col" data-otp="API"><h3>API</h3><p class="lead">What you pass in, and what you get back.</p><table class="api"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th></th></tr></thead><tbody></tbody></table></section>`;
+  host.querySelector('.kick').textContent = spec.section; host.querySelector('h2').textContent = spec.name; host.querySelector('.ch p').textContent = spec.purpose;
+  const o = {}; for (const p of spec.props) o[p.k] = p.def;
+  const card = host.querySelector('.pgx-card'), code = codeBlock(host.querySelector('.pgx-l'), () => codeFor(spec, o));
+  const changed = () => spec.props.some(p => String(o[p.k]) !== String(p.def));
+  // the properties: built with the kit itself, each with a faint (i) saying what it does; "Back to the defaults" unfolds once something is changed
+  const pp = host.querySelector('.pgx-props'), g = LabUI.group(pp, 'Properties', { open: true });
+  const reset = LabUI.actions(pp, [{ label: 'Back to the defaults', onClick: () => renderComp(spec) }]).row; reset.hidden = true;
+  const rebuild = () => { card.innerHTML = ''; let c = null; try { c = spec.build(card, o); } catch (e) { card.textContent = 'These properties do not make a control: ' + e.message; }
+    if (o.disabled && c && c.row) c.row.classList.add('disabled'); code.update(); LabUI.show(reset, changed()); };
+  for (const p of spec.props) {
+    const label = p.label || p.k[0].toUpperCase() + p.k.slice(1), set = v => { o[p.k] = v; rebuild(); };
+    let c;
+    if (p.kind === 'bool') c = LabUI.check(g, { label, value: p.def, onChange: set });
+    else if (p.kind === 'seg') c = LabUI.seg(g, { label, options: p.opts, value: p.def, onChange: set });
+    else if (p.kind === 'select') c = LabUI.select(g, { label, options: p.opts, value: p.def, onChange: set });
+    else c = LabUI.text(g, { label, value: p.def, numeric: p.kind === 'num', onInput: set });
+    const t = about(spec, p); if (t) LabUI.info(c, t);
+  }
+  rebuild();
+  // examples: the control again with a few properties set, a caption under each
+  if (spec.examples) { const sec = host.querySelector('.exsec'), grid = sec.querySelector('.exs'); sec.hidden = false;
+    for (const ex of spec.examples) { const eo = { ...o, ...ex.o }, d = document.createElement('div'); d.className = 'ex';
+      d.innerHTML = `<div class="ex-box"><div class="ex-stage"><div class="ex-card lab-ui soft"></div></div></div><h4></h4><p></p>`;
+      d.querySelector('h4').textContent = ex.name; d.querySelector('p').textContent = ex.text; grid.appendChild(d);
+      const c = spec.build(d.querySelector('.ex-card'), eo); if (eo.disabled && c && c.row) c.row.classList.add('disabled');
+      codeBlock(d.querySelector('.ex-box'), () => codeFor(spec, eo)).update(); } }
+  // anatomy: the control once more, its parts numbered on it and named beside
+  const box = host.querySelector('.anat-box'), ac = host.querySelector('.anat-card'), list = host.querySelector('.anat-list');
+  const ao = { ...o, ...(spec.anat || {}) }; if (spec.id === 'slider') ao.value = num(o.def, 0) + num(o.step, 1) * 4;   // (moved off its default: the Reset chip shows; spec.anat: every part in sight)
+  spec.build(ac, ao);
+  const fit = () => { const br = box.getBoundingClientRect(); let mb = 0; ac.querySelectorAll('*').forEach(e => { const r = e.getBoundingClientRect(); if (r.height) mb = Math.max(mb, r.bottom); });
+    const over = mb - (br.bottom - 32); if (over > 1) box.style.paddingBottom = (parseFloat(getComputedStyle(box).paddingBottom) + over * 2) + 'px'; };   /* (centred: half of the room goes above) */
+  list.innerHTML = spec.anatomy.map(([, n, t]) => `<li><b>${n}</b><span>${t}</span></li>`).join('');
+  // the pins sit beside their part, never on its text (Jarek 03.12: they covered the first letters): the first spot that covers no text and no other pin,
+  // left of the part, then above it, then right of it
+  const place = () => { box.querySelectorAll('.pin').forEach(x => x.remove()); const br = box.getBoundingClientRect(), R = 10;
+    const texts = [], taken = [], hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top, sq = ([x, y]) => ({ left: x - R, right: x + R, top: y - R, bottom: y + R });
+    { const w = document.createTreeWalker(ac, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.textContent.trim()) { const rg = document.createRange(); rg.selectNodeContents(n); texts.push(...rg.getClientRects()); } }
+    ac.querySelectorAll('input.ui-text, input.ui-chex, .ui-cp-f input, .ui-num').forEach(x => texts.push(x.getBoundingClientRect()));
+    spec.anatomy.forEach(([sel], i) => { const t = ac.querySelector(sel); if (!t) return; const r = t.getBoundingClientRect(); if (!r.width && !r.height) return;
+      const spots = [[r.left - R - 5, r.top + r.height / 2], [r.left + Math.min(r.width, 24) / 2, r.top - R - 3], [r.right + R + 5, r.top + r.height / 2], [r.left + Math.min(r.width, 24) / 2, r.bottom + R + 3]];
+      const at = spots.find(pt => { const b = sq(pt); return b.left > br.left && b.right < br.right && b.top > br.top && !texts.some(x => hit(b, x)) && !taken.some(x => hit(b, x)); }) || spots[0];
+      taken.push(sq(at));
+      const pin = document.createElement('i'); pin.className = 'pin'; pin.textContent = i + 1; pin.style.left = (at[0] - br.left) + 'px'; pin.style.top = (at[1] - br.top) + 'px'; box.appendChild(pin); }); };
+  requestAnimationFrame(() => requestAnimationFrame(() => { fit(); place(); })); setTimeout(place, 500); if (document.fonts) document.fonts.ready.then(place);
+  if (spec.motion) { const ml = host.querySelector('.mlinks'); ml.hidden = false; ml.innerHTML = '<span>Motion</span>' + spec.motion.map(() => '<a href="#/motion"><b></b><i></i></a>').join('');
+    ml.querySelectorAll('a').forEach((a, i) => { const [fx, what] = spec.motion[i], f = LabUI.motion.EFFECTS[fx]; a.querySelector('b').textContent = fx[0].toUpperCase() + fx.slice(1); a.querySelector('i').textContent = what; a.title = `${f.t} · ${f.e}`; }); }
+  host.querySelector('.beh').innerHTML = spec.behaviour.map(b => `<li></li>`).join(''); host.querySelectorAll('.beh li').forEach((li, i) => li.textContent = spec.behaviour[i]);
+  const tb = host.querySelector('.api tbody'); for (const row of spec.api) { const tr = document.createElement('tr'); for (const c of row) { const td = document.createElement('td'); td.textContent = c; tr.appendChild(td); } tb.appendChild(tr); }
+  apply(); onThisPage(host); fullScreen(host.querySelector('.pgx'));
+}
+
+// "On this page": the page's sections as a short list at the right; a press scrolls there, the one in view is marked
+let otpScroll = null;
+function onThisPage(root) {
+  const box = $('otp'); box.innerHTML = ''; if (otpScroll) removeEventListener('scroll', otpScroll); otpScroll = null;
+  const secs = root ? [...root.querySelectorAll('section[data-otp]')].filter(x => !x.hidden) : []; if (secs.length < 2) return;
+  const t = document.createElement('p'); t.textContent = 'On this page'; box.appendChild(t);
+  const links = secs.map(sec => { const a = document.createElement('a'); a.href = location.hash; a.textContent = sec.dataset.otp;
+    a.onclick = e => { e.preventDefault(); sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
+    box.appendChild(a); return a; });
+  otpScroll = () => { let i = 0; secs.forEach((sec, k) => { if (sec.getBoundingClientRect().top < 140) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;   /* (at the bottom: the last one, short as it may be) */
+    links.forEach((a, k) => a.classList.toggle('on', k === i)); };
+  addEventListener('scroll', otpScroll, { passive: true }); otpScroll();
+}
+
+// ---------- the Motion page (03.12.2026): the tokens, the tones, the named effects, the calculator; a playground to compare them ----------
+// (Jarek: motion as part of the design system; controls ask for an effect, the effect takes its time and curve from the tokens)
+const M = LabUI.motion;
+const MLABEL = { quick: 'Quick', moderate: 'Moderate', gentle: 'Gentle' }, CLABEL = { standard: 'Standard', enter: 'Enter', exit: 'Exit', spatial: 'Spatial', linear: 'Linear' };
+const DFOR = { quick: 'A state, a hover, a press, a colour', moderate: 'A tooltip, a menu, a chevron turning', gentle: 'Unfolding, a pill gliding, panes taking turns' };
+const CFOR = { standard: 'Moves within sight: a chevron, a pill', enter: 'Arrives and slows into place: menus, tooltips, unfolding', exit: 'Leaves, a touch shorter than it came', spatial: 'Position and size; may bounce in the soft and lively tones', linear: 'Opacity and colour: never bounces' };
+const TONE = { raw: ['Raw'], subtle: ['Subtle'], soft: ['Soft'], lively: ['Lively'] };   // (when to pick which tone for a project: the brain's motion note)
+const USED = { fade: ['Switch (colour)', 'Field focus'], rise: ['Tooltip'], pop: ['Select', 'Colour well', 'Tile open (board)'], slide: ['Tabs (panes)', 'Variants pill (name)'], unfold: ['Group', 'LabUI.show'], glide: ['Choice', 'Tabs', 'Switch (knob)', 'Select (hover mark)'], press: ['Buttons', 'Icon button', 'Choice'] };
+const bez = name => { const v = M.e(name), m = v.match(/cubic-bezier\(([^)]+)\)/); return m ? m[1].split(',').map(Number) : [0, 0, 1, 1]; };
+function curveSvg(name) {   // the curve drawn: time across, progress up; room above and below for a bounce
+  const [a, b, c, d] = bez(name), W = 120, H = 76, y = v => (H - 14) - v * (H - 28), x = v => 6 + v * (W - 12);
+  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="mx-grid" d="M${x(0)} ${y(0)}H${x(1)}M${x(0)} ${y(1)}H${x(1)}"/><path class="mx-curve" d="M${x(0)} ${y(0)}C${x(a)} ${y(b)} ${x(c)} ${y(d)} ${x(1)} ${y(1)}"/></svg>`;
+}
+let mxState = { dur: 'gentle' };
+function renderMotion() {
+  const host = $('motion');
+  host.innerHTML = `<header class="ch col"><span class="kick">Foundations</span><h2>Motion</h2><p>How the lab moves: the subtle tone. Durations and curves are tokens; a control asks for a named effect, never for numbers of its own.</p></header>
+    <section class="pgx" data-otp="Playground"><div class="pgx-l"><div class="mx-stage">
+      <div class="mx-lanes"></div>
+      <div class="mx-live lab-ui soft"></div>
+    </div></div><aside class="pgx-props lab-ui soft"></aside></section>
+    <section class="col" data-otp="Durations"><h3>Durations</h3><p class="lead">By the size of the move: a small change is quick, a large one gentle. The values follow the tone.</p><table class="api mx-dur"><thead><tr><th>Token</th><th>Now</th><th></th><th>For</th></tr></thead><tbody></tbody></table></section>
+    <section class="col" data-otp="Curves"><h3>Curves</h3><p class="lead">By the job: arriving, leaving, moving within sight, or only fading.</p><div class="mx-curves"></div></section>
+    <section class="col" data-otp="Effects"><h3>Effects</h3><p class="lead">What the controls ask for. Each at its speed and at a quarter of it, so the eye can follow. A press on a card plays it again.</p><div class="mx-fx"></div></section>
+    <section class="col" data-otp="Calculator"><h3>Duration calculator</h3><p class="lead">For a move of your own: the longer the way and the bigger the thing, the longer it takes, in the project's tone.</p><div class="mx-calc"><div class="mx-calc-l lab-ui soft"></div><div class="mx-calc-r"><b class="mx-ms">0</b><span class="mx-near"></span><div class="mx-run"><i></i></div></div></div></section>
+    <section class="col" data-otp="Rules"><h3>Rules</h3><p class="lead">What every control here keeps to.</p><ul class="beh mx-rules"></ul></section>
+    <section class="col" data-otp="Reduced motion"><h3>Reduced motion</h3><p class="lead">When the system asks for less motion, travelling effects become a fade; what stays is safe.</p><table class="api mx-red"><thead><tr><th>Kind</th><th>What</th><th>In the kit</th></tr></thead><tbody></tbody></table></section>
+    <section class="col" data-otp="API"><h3>API</h3><p class="lead">In CSS the tokens, in JS the effects.</p><table class="api mx-api"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th></th></tr></thead><tbody></tbody></table></section>`;
+
+  // ---- the playground: four lanes, one dot per curve, at the chosen duration; under them, live controls in the chosen tone ----
+  const lanes = host.querySelector('.mx-lanes');
+  lanes.innerHTML = ['standard', 'enter', 'exit', 'spatial', 'linear'].map(c => `<div class="mx-lane" data-c="${c}"><span>${CLABEL[c]}</span><div class="mx-track"><i></i></div><em></em></div>`).join('');
+  const playLanes = () => lanes.querySelectorAll('.mx-lane').forEach(l => { const dot = l.querySelector('i'), tr = l.querySelector('.mx-track'), dist = tr.clientWidth - 14;
+    l.querySelector('em').textContent = Math.round(M.t(mxState.dur)) + ' ms';
+    dot.getAnimations().forEach(a => a.cancel()); dot.animate([{ translate: '0 0' }, { translate: `${dist}px 0` }], { duration: M.t(mxState.dur), easing: M.e(l.dataset.c), fill: 'forwards' }); });
+  const live = host.querySelector('.mx-live');
+  { const g = LabUI.group(live, 'Try them', { open: true });
+    LabUI.seg(g, { label: 'Floor', options: [['concrete', 'Concrete'], ['wood', 'Wood'], ['ice', 'Ice']], value: 'concrete' });
+    const sh = LabUI.check(g, { label: 'Shadow', value: true }); LabUI.info(sh, 'Hover the (i): the tooltip rises');
+    LabUI.select(g, { label: 'Material', options: [['rubber', 'Rubber'], ['wood', 'Wood'], ['steel', 'Steel']], value: 'rubber' });
+    LabUI.color(g, { label: 'Tint', value: '#e63d97', presets: ['#1b1c20', '#e8562a', '#f4b400', '#1f9d6b', '#2f6fe4'] });
+    const more = LabUI.check(g, { label: 'More rows', value: false, onChange: v => LabUI.show(extra, v) });
+    const extra = LabUI.slider(g, { label: 'Mass', min: 0, max: 10, step: .1, unit: 'kg', value: 2, def: 2 }); extra.row.hidden = true;
+    LabUI.actions(live, [{ label: 'Reset' }, { label: 'Drop', primary: true }]); }
+  // ---- its properties: the tone, the speed, the duration for the lanes ----
+  const pp = host.querySelector('.pgx-props'), g = LabUI.group(pp, 'Motion', { open: true });
+  const tone = LabUI.seg(g, { label: 'Tone', options: M.TONES.map(t => [t, TONE[t][0]]), value: M.tone(), onChange: v => { M.tone(v); paintMotion(); syncReset(); playLanes(); } });
+  tone.row.classList.add('stack'); LabUI.info(tone, 'A preview of the kit in another tone. The lab moves in Subtle');
+  const sp = LabUI.seg(g, { label: 'Speed', options: [['1', '1×'], ['2', '½×'], ['4', '¼×']], value: String(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m-slow')) || 1), onChange: v => { M.slow(+v); paintMotion(); syncReset(); playLanes(); } });
+  LabUI.info(sp, 'Slow motion for the whole storybook, to see what happens');
+  const du = LabUI.seg(g, { label: 'Lanes', options: [['quick', 'Quick'], ['moderate', 'Moderate'], ['gentle', 'Gentle']], value: mxState.dur, onChange: v => { mxState.dur = v; syncReset(); playLanes(); } });
+  du.row.classList.add('stack'); LabUI.info(du, 'The duration the dots above run at');
+  // "Back to the defaults" unfolds once something differs (subtle, 1×, gentle), as on the component pages
+  const slowNow = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m-slow')) || 1;
+  const rs = LabUI.actions(pp, [{ label: 'Back to the defaults', onClick: () => { M.tone('subtle'); M.slow(1); mxState.dur = 'gentle'; tone.set('subtle'); sp.set('1'); du.set('gentle'); paintMotion(); syncReset(); playLanes(); } }]).row;
+  rs.hidden = true; rs.classList.add('mx-reset');
+  LabUI.actions(pp, [{ label: 'Play the lanes', primary: true, onClick: playLanes }]);
+  const syncReset = () => LabUI.show(rs, M.tone() !== 'subtle' || slowNow() !== 1 || mxState.dur !== 'gentle');
+  syncReset();
+
+  // ---- effects: each at speed and at a quarter ----
+  const fx = host.querySelector('.mx-fx');
+  for (const [name, f] of Object.entries(M.EFFECTS)) {
+    const c = document.createElement('div'); c.className = 'mx-card'; c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', `Play ${name}`);
+    c.innerHTML = `<div class="mx-demo"><div><span class="mx-obj mx-${name}"></span><small>1×</small></div><div><span class="mx-obj mx-${name}"></span><small>¼×</small></div></div><h4></h4><p class="mx-for"></p><p class="mx-tk"></p><p class="mx-used"></p>`;
+    c.querySelector('h4').textContent = name[0].toUpperCase() + name.slice(1); c.querySelector('.mx-for').textContent = f.for;
+    c.querySelector('.mx-used').textContent = 'Used by: ' + (USED[name] || []).join(', ');
+    c.dataset.fx = name; fx.appendChild(c);
+    const run = () => { const [a, b] = c.querySelectorAll('.mx-obj'), w = a.parentElement.clientWidth - 40;
+      M.play(a, name, { dist: w }); const s = M.play(b, name, { dist: w }); if (s) { s.updatePlaybackRate(.25); } };
+    c.onclick = run; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(); } };
+  }
+  // ---- calculator ----
+  const cl = host.querySelector('.mx-calc-l'), cg = LabUI.group(cl, 'The move', { open: true });
+  const calc = { d: 240, s: 48 };
+  const runCalc = () => { const ms = M.duration(calc.d, calc.s), near = ['quick', 'moderate', 'gentle'].reduce((a, b) => Math.abs(M.t(b) / (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m-slow')) || 1) - ms) < Math.abs(M.t(a) / (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m-slow')) || 1) - ms) ? b : a);
+    host.querySelector('.mx-ms').textContent = ms + ' ms'; host.querySelector('.mx-near').textContent = 'closest token: ' + MLABEL[near];
+    const run = host.querySelector('.mx-run'), box = run.querySelector('i'), W = run.clientWidth, sz = Math.max(10, Math.min(48, 10 + calc.s / 12)), dist = Math.min(W - sz, calc.d / 1200 * (W - sz));
+    box.style.width = box.style.height = sz + 'px'; box.getAnimations().forEach(a => a.cancel());
+    box.animate([{ translate: '0 0' }, { translate: `${dist}px 0` }], { duration: ms * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m-slow')) || 1), easing: M.e('standard'), fill: 'forwards' }); };
+  LabUI.slider(cg, { label: 'Distance', min: 0, max: 1200, step: 10, unit: 'px', value: calc.d, def: 240, onInput: v => { calc.d = v; runCalc(); } });
+  LabUI.slider(cg, { label: 'Size', min: 0, max: 600, step: 4, unit: 'px', value: calc.s, def: 48, onInput: v => { calc.s = v; runCalc(); } });
+  LabUI.note(cg, 'ms = 120 + 16 √distance + 6 √size, kept between 100 and 600, then scaled to the tone');
+  host.querySelector('.mx-run').onclick = runCalc;
+  // ---- rules, reduced motion, API ----
+  const rules = ['Ask for an effect, not for numbers: a control says "pop", the tokens say how long and on which curve',
+    'In clearer, out shorter: an exit takes the next shorter duration', 'Position and size may bounce in the soft and lively tones; opacity and colour never do',
+    'A menu grows out of what opened it, from that side', 'Motion only where it tells something: where a thing came from, where it went, what changed', 'Every motion can be stopped halfway and turned back: a new state starts from where it is',
+    'Lists come in one after another, 24 ms apart, six steps at most; the rest together'];
+  host.querySelector('.mx-rules').innerHTML = rules.map(() => '<li></li>').join(''); host.querySelectorAll('.mx-rules li').forEach((li, i) => li.textContent = rules[i]);
+  const tbl = (sel, rows) => { const tb = host.querySelector(sel + ' tbody'); for (const r of rows) { const tr = document.createElement('tr'); for (const c of r) { const td = document.createElement('td'); td.textContent = c; tr.appendChild(td); } tb.appendChild(tr); } };
+  tbl('.mx-red', [['Safe', 'Fading, colour, a short glide or scale, unfolding, a carousel moved by hand, a simple spinner', 'stays (unfold switches at once)'], ['Risky', 'Parallax, strong bounces, very fast effects, zoom, scale or rotation while scrolling', 'rise, pop and slide become a fade; press is off'], ['Out', 'Glitches, sideways motion while scrolling down, waves, 3D cubes; more than three flashes a second', 'never used']]);
+  tbl('.mx-api', [['--m-quick / --m-moderate / --m-gentle', 'CSS time', '140 / 240 / 400 ms', 'durations (in the subtle tone)'], ['--e-standard / enter / exit / spatial / linear', 'CSS curve', '', 'the curves'], ['html[data-motion]', 'raw | soft | lively', 'subtle', 'the tone'], ['--m-slow', 'number', '1', 'slows everything (2, 4)'],
+    ['LabUI.motion.play(el, effect, { out, dir })', 'function', '', 'plays an effect; returns the Animation'], ['LabUI.motion.t(name) / .e(name)', 'function', '', 'a duration in ms / a curve, for your own animate()'], ['LabUI.motion.duration(distance, size)', 'function', '', 'the calculator'],
+    ['LabUI.motion.tone(name)', 'function', '', 'sets the tone (no name: reads it)'], ['LabUI.motion.EFFECTS', 'object', '', 'the effects, with what each is for']]);
+  paintMotion(); apply(); onThisPage(host); fullScreen(host.querySelector('.pgx'));
+  requestAnimationFrame(() => { playLanes(); runCalc(); });
+}
+function paintMotion() {   // the values that follow the tone and the speed
+  const host = $('motion'); if (host.hidden) return;
+  const tb = host.querySelector('.mx-dur tbody'); tb.innerHTML = '';
+  for (const d of ['quick', 'moderate', 'gentle']) { const tr = document.createElement('tr'), ms = Math.round(M.t(d));
+    tr.innerHTML = `<td>--m-${d}</td><td>${ms} ms</td><td><span class="mx-bar" style="width:${Math.min(100, ms / 6)}%"></span></td><td></td>`; tr.lastChild.textContent = DFOR[d]; tb.appendChild(tr); }
+  host.querySelector('.mx-curves').innerHTML = ['standard', 'enter', 'exit', 'spatial', 'linear'].map(c => `<div class="mx-cv">${curveSvg(c)}<b>${CLABEL[c]}</b><code>--e-${c}</code><span></span></div>`).join('');
+  host.querySelectorAll('.mx-cv').forEach((d, i) => { const c = ['standard', 'enter', 'exit', 'spatial', 'linear'][i]; d.querySelector('span').textContent = CFOR[c]; d.title = M.e(c); });
+  host.querySelectorAll('.mx-card').forEach(c => { const f = M.EFFECTS[c.dataset.fx]; c.querySelector('.mx-tk').textContent = `in: ${f.t} · ${f.e}   out: ${f.out[0]} · ${f.out[1]}`; });
+}
+
+// the Playground in full screen (Jarek 03.12): it fills the window, the control and its properties side by side, and grows out of its own box;
+// the icon or Esc bring it back. Kept inside the page (not the browser's full screen), so menus and tooltips still show over it
+function fullScreen(pgx) {
+  if (!pgx) return; const box = pgx.querySelector('.pgx-l');
+  const b = LabUI.iconButton(box, { icon: 'expand', variant: 'plain', size: 'sm', label: 'Full screen' }); b.el.classList.add('pgx-full');
+  let on = false;
+  const set = v => {
+    if (v === on) return; on = v;
+    const r = pgx.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+    pgx.classList.toggle('full', on); document.documentElement.classList.toggle('pgx-open', on);
+    b.set(on ? 'collapse' : 'expand'); b.el.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); LabUI.tip(b.el, on ? 'Exit full screen (Esc)' : 'Full screen');
+    const from = `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - r.bottom)}px ${Math.max(0, r.left)}px round 24px)`, to = 'inset(0px 0px 0px 0px round 0px)';
+    if (on && pgx.animate && !LabUI.motion.reduced()) pgx.animate([{ clipPath: from }, { clipPath: to }], { duration: LabUI.motion.t('gentle'), easing: LabUI.motion.e('enter') });
+    if (on) addEventListener('keydown', esc); else removeEventListener('keydown', esc);
+    window.dispatchEvent(new Event('resize'));
+  };
+  const esc = e => { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('.ui-cpop.on, .ui-selrow.open')) set(false); };
+  b.el.addEventListener('click', () => set(!on));
+  addEventListener('hashchange', () => set(false), { once: true });
+}
+
+// ---------- one page at a time: #/together, #/tokens, #/c/<control> ----------
+const links = [...$('toc').querySelectorAll('a')];
+function route() {
+  const h = location.hash.replace(/^#\/?/, '') || 'together', [kind, id] = h.split('/');
+  $('playground').hidden = $('tokens').hidden = $('comp').hidden = $('motion').hidden = true; onThisPage(null);
+  if (kind === 'c' && SPEC[id]) { $('comp').hidden = false; renderComp(SPEC[id]); }
+  else if (kind === 'tokens') { $('tokens').hidden = false; paintTokens(); paintFoundations(); onThisPage($('tokens')); }
+  else if (kind === 'motion') { $('motion').hidden = false; renderMotion(); }
+  else { $('playground').hidden = false; draw(); }
+  for (const l of links) l.classList.toggle('on', l.getAttribute('href') === '#/' + h || (h === 'together' && l.getAttribute('href') === '#/together'));
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+
+sync(); apply(); route();
+</script>
+<script type="module">
+// the 3D stage (shared/ui-kit-stage.js): three.js and the lab's physics; the old 2D sketch stays if it cannot load
+try {
+  const m = await import('./ui-kit-stage.js?v=4'); window.PAIRPROPS = m.pairProps;
+  const box = document.querySelector('.stagebox');
+  window.STAGE = await m.createStage($('st3'), {
+    setups: () => (compare ? ['A', 'B'] : ['A']).map(k => ({ key: k, cfg: S[k].cfg, friction: S[k].cfg.friction, bounce: S[k].cfg.bounce })),
+    current: () => cur, theme: () => theme, reads: (k, v) => C.reads.set(k, v), status: t => { $('capL').textContent = t; } });
+  box.classList.add('three'); $('capR').textContent = 'Friction and bounce from shared/physics (handbook or estimate)';
+  sync();
+} catch (e) { console.warn('3D stage off, the 2D sketch stays:', e); }
 </script>
 </body>
 </html>
