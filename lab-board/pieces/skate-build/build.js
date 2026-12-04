@@ -8,6 +8,7 @@
 // the next part goes is drawn on the work in orange, like a technical drawing.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { createDust } from "./dust.js?v=3";
 
 const TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -148,8 +149,7 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
   // steam over the mug, dust drifting in the light: a little life
   const steam = (() => { const tex = canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,.55)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
     const arr = []; for (let i = 0; i < 7; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 })); sp.userData.t = i / 7; world.add(sp); arr.push(sp); } return arr; })();
-  const dust = (() => { const n = 160, g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { pos[i * 3] = -0.9 + rnd() * 1.6; pos[i * 3 + 1] = TOP + 0.05 + rnd() * 0.8; pos[i * 3 + 2] = -0.45 + rnd() * 0.9; }
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: "#fff1d6", size: 0.0035, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); world.add(pts); return pts; })();
+  const dustFx = createDust(THREE, { rnd, box: { y0: TOP + 0.05, y1: TOP + 0.85 } }), dust = dustFx.points; world.add(dust);      /* dust.js: the same specks as before */
   // soft contact shadows under what lies on the desk: they are what makes a thing sit on a surface
   const blobTex = canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(0,0,0,.75)"); gr.addColorStop(0.5, "rgba(0,0,0,.3)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
   const blobFor = (w, d) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: 0.55, toneMapped: false })); m.scale.set(w, 1, d); m.renderOrder = 2; world.add(m); return m; };
@@ -296,19 +296,28 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
       g.filter = "blur(9px)"; g.save(); g.translate(560, 512); g.rotate(0.12); g.fillRect(-11, -560, 22, 1120); g.restore(); g.filter = "none"; }
     const out = document.createElement("canvas"); out.width = out.height = 768; const o = out.getContext("2d");
     const SW = [[0.011, 0.35, 0.6], [0.018, 0.55, 1.1], [0.026, 0.8, 1.6]];        /* per layer: sway angle, its pace, a gust pace */
+    // OPT: what the dust playground (?tech=dust-motes) can change in the mask. At its defaults the mask is drawn exactly as it always was.
+    const OPT = { custom: false, amp: 1, density: 1, frame: true, blur: 0, strength: 1, speed: 1, ph: 0, dirty: false, onDraw: null };
+    const tmp = document.createElement("canvas"); tmp.width = tmp.height = 768; const tg = tmp.getContext("2d");
     const draw = (t) => {
       o.setTransform(1, 0, 0, 1, 0, 0); o.fillStyle = "#fff"; o.fillRect(0, 0, 768, 768);
-      L.forEach((c, k) => { const [amp, f1, f2] = SW[k], a = Math.sin(t * f1 + k) * amp + Math.sin(t * f2 + k * 2.3) * amp * 0.35, dx = Math.sin(t * f1 * 0.8 + k * 1.7) * amp * 260;
-        o.setTransform(0.75, 0, 0, 0.75, 384, 384); o.rotate(a); o.translate(dx, dx * 0.4); o.drawImage(c, -512, -512); });
-      o.setTransform(0.75, 0, 0, 0.75, 0, 0); o.drawImage(frame, 0, 0);
+      L.forEach((c, k) => { const [amp0, f1, f2] = SW[k], amp = amp0 * OPT.amp, a = Math.sin(t * f1 + k) * amp + Math.sin(t * f2 + k * 2.3) * amp * 0.35, dx = Math.sin(t * f1 * 0.8 + k * 1.7) * amp * 260;
+        for (let pass = 0; pass < (OPT.density > 1 ? 2 : 1); pass++) { o.globalAlpha = pass ? OPT.density - 1 : Math.min(1, OPT.density);
+          o.setTransform(0.75, 0, 0, 0.75, 384, 384); o.rotate(a); o.translate(dx, dx * 0.4); o.drawImage(c, -512, -512); } o.globalAlpha = 1; });
+      if (OPT.frame) { o.setTransform(0.75, 0, 0, 0.75, 0, 0); o.drawImage(frame, 0, 0); }
+      o.setTransform(1, 0, 0, 1, 0, 0);
+      if (OPT.strength < 1) { o.globalAlpha = 1 - OPT.strength; o.fillStyle = "#fff"; o.fillRect(0, 0, 768, 768); o.globalAlpha = 1; }
+      if (OPT.blur > 0) { tg.clearRect(0, 0, 768, 768); tg.drawImage(out, 0, 0); o.fillStyle = "#fff"; o.fillRect(0, 0, 768, 768); o.filter = `blur(${OPT.blur}px)`; o.drawImage(tmp, 0, 0); o.filter = "none"; }
+      if (OPT.onDraw) OPT.onDraw(out);
     };
-    draw(0); const t = new THREE.CanvasTexture(out); t.colorSpace = THREE.SRGBColorSpace; t.userData.draw = draw; return t;
+    draw(0); const t = new THREE.CanvasTexture(out); t.colorSpace = THREE.SRGBColorSpace; t.userData.draw = draw; t.userData.opt = OPT; return t;
   })();
   const sunL = new THREE.SpotLight("#ffd09a", 0, 0, 0.36, 0.5, 0);
   sunL.map = sunCookie; sunL.castShadow = true; sunL.shadow.mapSize.set(2048, 2048); sunL.shadow.bias = -0.0002; sunL.shadow.normalBias = 0.002; sunL.shadow.radius = 4;
   sunL.shadow.camera.near = 1.5; sunL.shadow.camera.far = 9; sunL.userData.keep = true; sunL.name = "sunLight";
   sunL.position.set(2.6, TOP + 3.0, 2.2); sunL.target.position.set(-0.2, TOP + 0.25, WALL_Z + 0.25); world.add(sunL, sunL.target);
   const sunAim = sunL.target.position.clone();
+  const MOOD = { key: "#ffd9b0", ki: 1.15, fill: "#9db0ff", fi: 0.3, bg: "#1f1915", floor: "#1f1915", env: 0.3, keyAt: [1.6, 1.6, 1.4], keyFix: [MAT.x, MAT.z], shadow: 1.75, shadowSoft: 9, shadowI: 0.45 };
   // the orange technical outlines: where the next part goes
   const guides = new THREE.Group(); world.add(guides);
   const guideM = new THREE.LineDashedMaterial({ color: "#f07d2c", dashSize: 0.006, gapSize: 0.004, transparent: true, opacity: 0.95, depthTest: false });
@@ -392,7 +401,7 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
   const truckRest = (T) => P.tBox[T].max.y - P.C[T].y;
   const inTray = (side) => new THREE.Vector3(TRAY.x + (side < 0 ? -1 : 1) * TRAY.w / 4 + (rnd() - 0.5) * 0.06, 0, TRAY.z + (rnd() - 0.5) * 0.08);
   function layout() {
-    items.length = 0; deckState = "up"; flip = null; S.tool = false; seed = 11; S.deckYaw = 0; S.deckOff = new THREE.Vector2(); S.deckLift = 0; S.deckLiftK = 0;
+    items.length = 0; deckState = "up"; flip = null; S.tool = false; S.sw = null; S.toolNut = null; S.swOff = 0; seed = 11; S.deckYaw = 0; S.deckOff = new THREE.Vector2(); S.deckLift = 0; S.deckLiftK = 0;
     deckItem = makeItem("deck", P.deck, new THREE.Vector3()); const dp = deckPose("up"); setPose(deckItem.cur, dp.p, dp.q); setPose(deckItem.goal, dp.p, dp.q);
     // the trucks in front on the mat, baseplates down; one of them turned
     const tp = { F: new THREE.Vector3(0.22, 0, MAT.z + 0.2), B: new THREE.Vector3(-0.22, 0, MAT.z + 0.2) }, yaw0 = { F: 0, B: Math.PI / 2 };
@@ -564,7 +573,9 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
   }
   const gripBad = () => !!(G.off && G.off.some((v) => v > 0.001));
   // trimming: the tool or the knife in the hand at the edge work: the view comes in over the deck and holds still
-  const trimOn = () => (G.stage === "score" && S.tool) || (G.stage === "cut" && S.knife) || (G.stage === "sand" && (S.knife || (S.tool && gripBad())));
+  // the grip is worked on only up to the bolts, with the deck face up: from the trucks on, the tool is for the nuts (a press on the deck must not be taken for sanding)
+  const gripLive = () => deckState === "up" && !flip && (S.step === "grip" || S.step === "cut" || S.step === "bolts");
+  const trimOn = () => (G.stage === "score" && S.tool) || (G.stage === "cut" && S.knife) || (G.stage === "sand" && gripLive() && (S.knife || (S.tool && gripBad())));
   function gripInit() {
     const o = gripOutline(), R = getReal && getReal(), li = gripLI(); if (!li || !R || !R.mats) { G.stage = "done"; return; }
     G.stage = "sheet"; G.peel = 0; G.cover = new Set(); G.scored = new Array(o.n).fill(false); G.cut = new Array(o.n).fill(false);
@@ -598,7 +609,7 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
     G.saved = li.realMat; li.realMat = G.mat; li.obj.visible = false;
     G.fringeMat = R.mats.grip.clone(); G.fringeMat.side = THREE.DoubleSide; G.fringe.material = G.fringeMat; G.fringe.visible = false;      /* (no mask on the strip: it has no texture coordinates) */ G.score.visible = false;
     // three colours: the grip the board has now, and two others; thrown one over another at the back of the desk
-    { const C = getConf && getConf(), opts = (C && C.options && C.options("deck")) ? C.options("deck").list : [{ v: "black", c: "#141415" }], now = C && C.cfg ? C.cfg().grip.color : "black";
+    { const C = getConf && getConf(), opts = (C && C.options && C.options("grip")) ? C.options("grip").list : [{ v: "black", c: "#141415" }], now = C && C.cfg ? C.cfg().grip.color : "black";
       const pick = [opts.find((x) => x.v === now) || opts[0], ...["red", "blue", "green", "white"].map((k) => opts.find((x) => x.v === k)).filter((x) => x && x.v !== now)].slice(0, 3);
       const POSE = [[0.2, -0.33, 0.13], [0.1, -0.27, -0.05], [0.02, -0.31, 0.07]];
       G.sheets.forEach((g, i) => { const u = g.userData, pk = pick[2 - i] || pick[0];      /* the board's own colour on top of the pile */ u.key = pk.v; u.top.material = R.mats.grip.clone(); u.top.material.color.set(pk.c); u.top.material.side = THREE.DoubleSide;
@@ -736,7 +747,7 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
       drag = { kind: "sheet", x0: e.clientX, y0: e.clientY, moved: false, p0: onPlane(TOP), grab: new THREE.Vector2(lp.x, lp.z) }; setCur("hold"); return true;
     }
     if (["smooth", "score", "cut", "sand"].includes(G.stage)) { const q = deckPointAt(e); if (!q || Math.abs(q.x) > 0.46 || Math.abs(q.z) > 0.15) return false;
-      if (G.stage === "score" && !S.tool) return false; if (G.stage === "sand" && !S.tool && !S.knife) return false; if (G.stage === "cut" && !S.knife) return false;
+      if (G.stage === "score" && !S.tool) return false; if (G.stage === "sand" && (!gripLive() || (!S.tool && !S.knife))) return false; if (G.stage === "cut" && !S.knife) return false;
       drag = { kind: "grip", last: null, lastI: null }; setCur("hold"); gripWork(e, drag); return true; }
     return false;
   }
@@ -846,6 +857,37 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
   const onPlane = (y) => { const pl = new THREE.Plane(Y, -y), out = new THREE.Vector3(); return ray.ray.intersectPlane(pl, out) ? out : null; };
   const screenOf = (p) => { const c = getCam(), v = p.clone().project(c), r = pad.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; };
   const SMALL = ["bolt", "nut", "axlenut"];
+  // the tool finds a nut from afar: the mounted nut nearest the pointer on screen (within a generous reach) is the one it fits; the one it is on stays a little longer
+  const isNutIt = (it) => !!it.mount && (it.kind === "nut" || it.kind === "axlenut" || (it.kind === "tpart" && it.sub === "nut"));
+  // ---- the camera while screwing: it leans in a little toward the nut and stays there for the next ones; eases back when the work stops
+  // (soft exponential easing, no overshoot; the wheel zoom is the person's own: it takes over at once and keeps the auto camera off for a while)
+  const SW_IN = 0.17, SW_PAN = 0.5;
+  const swOf = () => S.sw || (S.sw = { on: false, k: 0, pan: new THREE.Vector2(), tp: new THREE.Vector2(), last: 0, tool: false, putT: null });
+  function swStart(it) {
+    if (S.t < (S.swOff || 0) || !(S.step === "nuts" || S.step === "axle") || trimOn()) return; const sw = swOf(); const was = sw.on;
+    sw.on = true; sw.last = S.t; sw.tool = S.tool; sw.putT = null;
+    const c = screenOf(it.cur.p), r = pad.getBoundingClientRect();
+    if (!was || Math.abs(c.x - (r.left + r.width / 2)) > r.width * 0.26 || Math.abs(c.y - (r.top + r.height / 2)) > r.height * 0.28) {      /* a nut well off the middle: the view moves on to it; near the middle it stays */
+      const { side } = camView(); sw.tp.set(clamp(it.cur.p.x - (MAT.x + side + S.pan.x), -0.5, 0.5) * SW_PAN, clamp(it.cur.p.z - (MAT.z - 0.02 + S.pan.y), -0.3, 0.3) * SW_PAN); }
+  }
+  function swBake(own) {       // the person zooms by hand: what the auto camera added is made theirs, and the auto camera rests
+    const sw = S.sw; if (own) S.swOff = S.t + 25; if (!sw || (sw.k < 0.001 && sw.pan.lengthSq() < 1e-8)) return;
+    S.zoom *= 1 - SW_IN * sw.k; S.pan.add(sw.pan); sw.k = 0; sw.pan.set(0, 0); sw.on = false;
+  }
+  function swUpdate(dt) {
+    const sw = S.sw; if (!sw) return; const working = !!(drag && drag.kind === "screw");
+    if (working) { sw.last = S.t; sw.tool = S.tool; sw.putT = null; }
+    else if (sw.tool && !S.tool && sw.putT == null) sw.putT = S.t;
+    else if (S.tool) sw.putT = null;
+    const idle = S.t - sw.last, keep = sw.on && (S.step === "nuts" || S.step === "axle") && !trimOn() && !S.insp && !flip && S.t >= (S.swOff || 0)
+      && (working || (sw.putT != null ? S.t - sw.putT < 0.9 : idle < (sw.tool ? 6 : 4.5)));
+    if (!keep) sw.on = false;
+    sw.k += ((keep ? 1 : 0) - sw.k) * (1 - Math.exp(-dt * (keep ? 2.8 : 1.9)));
+    const kp = 1 - Math.exp(-dt * (keep ? 2.4 : 1.9)); sw.pan.x += ((keep ? sw.tp.x : 0) - sw.pan.x) * kp; sw.pan.y += ((keep ? sw.tp.y : 0) - sw.pan.y) * kp;
+    if (!keep && sw.k < 0.002) { sw.k = 0; sw.pan.set(0, 0); }
+  }
+  const nutReach = () => clamp(innerHeight * 0.1, 48, 84);
+  function nutNear(e, r) { let best = null, bd = r; for (const it of items) { if (!isNutIt(it)) continue; const c = screenOf(it.cur.p), d = Math.hypot(c.x - e.clientX, c.y - e.clientY) - (it === S.toolNut ? 10 : 0); if (d < bd) { bd = d; best = it; } } return best; }
   const svgCur = (w, body, fb) => `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${w}' viewBox='0 0 ${w} ${w}'>${body}</svg>`)}") ${w / 2} ${w / 2}, ${fb}`;
   const CUR = {
     base: svgCur(24, "<circle cx='12' cy='12' r='5' fill='none' stroke='rgba(20,12,6,.45)' stroke-width='3.5'/><circle cx='12' cy='12' r='5' fill='none' stroke='white' stroke-width='1.5'/>", "default"),
@@ -1002,8 +1044,9 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
       drag = { kind: "gswipe", x0: e.clientX, y0: e.clientY, acc: 0, moved: false, ev: { clientX: e.clientX, clientY: e.clientY } }; setCur("hold"); return; }      /* swipe = next graphic, a click = the ring */
     if (e.button === 2) { if (S.insp) { if (S.insp.it) versOpen(e, S.insp.it); return; } if (drag) { if (drag.kind === "move") versOpen(e, drag.it); return; } const hv = pickAt(e); if (hv && hv.item) versOpen(e, hv.item.kind === "truck" && ["baseplate", "kingpin", "pivot_cup", "riser"].includes(hv.key) ? "baseplate" : hv.item); return; }      /* on a truck: the baseplate end changes the baseplate, the hanger end the hanger */
     if (S.insp) { S.insp.rot = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false }; setCur("hold"); return; }
-    if (e.button === 0 && gripPointerDown(e)) return;
-    const h = pickAt(e), prop = h ? null : propAt(e);
+    const hn = S.tool && !trimOn() ? nutNear(e, nutReach()) : null;        /* with the tool in hand, the nearest nut is the one meant */
+    if (e.button === 0 && !hn && !(isNutIt((pickAt(e) || {}).item || {})) && gripPointerDown(e)) return;
+    const h = hn ? { item: hn } : pickAt(e), prop = h ? null : propAt(e);
     if (S.knife && G.stage === "sand" && !(prop && prop.userData.id === "made/knife")) { S.knife = false; steps(); }
     if (S.tool && !(h && h.item && ((h.item.mount && (h.item.kind === "nut" || h.item.kind === "axlenut" || (h.item.kind === "tpart" && h.item.sub === "nut"))) || (h.item.kind === "truck" && !h.item.mount && !h.item.open)))) {
       S.tool = false; steps(); if (!(h && h.item && canMove(h.item))) return; }
@@ -1018,7 +1061,7 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
       drag = { kind: "deck", x0: e.clientX, y0: e.clientY, moved: false, p0, off0: (S.deckOff || new THREE.Vector2()).clone() }; S.deckLift = 1; setCur("hold"); return; }
     const it = h.item; if (S.step === "done") return;
     if (S.tool && it.kind === "truck" && !it.mount && !it.open) { const sc = screenOf(atTruck(it, kpNut(it))); drag = { kind: "loosen", it, cx: sc.x, cy: sc.y, last: null, turns: 0 }; setMsg("Undo the kingpin nut"); return; }
-    if ((it.kind === "nut" || it.kind === "axlenut" || (it.kind === "tpart" && it.sub === "nut")) && it.mount) { const sc = screenOf(it.cur.p); drag = { kind: "screw", it, cx: sc.x, cy: sc.y, last: null }; return; }
+    if ((it.kind === "nut" || it.kind === "axlenut" || (it.kind === "tpart" && it.sub === "nut")) && it.mount) { const sc = screenOf(it.cur.p); const far = Math.hypot(e.clientX - sc.x, e.clientY - sc.y) > 14; drag = { kind: "screw", it, cx: far ? e.clientX : sc.x, cy: far ? e.clientY : sc.y, last: null }; S.toolNut = null; swStart(it); return; }
     if (it.mount && (it.kind === "truck" || it.kind === "wheel" || it.kind === "tpart")) {
       if (!freeToTake(it)) { setMsg(it.kind === "truck" ? "Its nuts hold it: take them off first" : it.kind === "tpart" ? "The part above it comes off first" : "Its axle nut holds it: take it off first"); return; }
       if (it.kind === "tpart") trucksI[it.mount.T].slots[it.mount.j].it = null;
@@ -1040,7 +1083,7 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
       q: qAxis(right, 0.45).multiply(prop ? new THREE.Quaternion() : held.cur.q.clone()), rot: null };
     setMsg(held === deckItem ? "Turn it: drag · set it down at that angle: a click (upside down turns it over)" : "Turn it: drag · nearer: the wheel · put it back: a click"); setCur("base");
   });
-  pad.addEventListener("wheel", (e) => { if (!S.active) return; e.preventDefault(); if (V) return;
+  pad.addEventListener("wheel", (e) => { if (!S.active) return; e.preventDefault(); if (V) return; swBake(true);
     if (S.place) { const st = S.place.P.get(); if (e.shiftKey) S.place.P.draw({ r: st.r + Math.sign(e.deltaY || e.deltaX) * (Math.PI / 72) }); else S.place.P.draw({ s: clamp(st.s * Math.exp(-e.deltaY * 0.0012), 0.15, 6) }); return; }
     if (drag && drag.kind === "deck") { S.deckYaw = (S.deckYaw || 0) + Math.sign(e.deltaY) * THREE.MathUtils.degToRad(Math.min(8, 2 + Math.abs(e.deltaY) * 0.03)); drag.moved = true; return; }      /* a few degrees a notch */
     if (drag && (drag.kind === "move" || drag.kind === "prop")) { S.wAcc = (S.wAcc || 0) + e.deltaY; while (Math.abs(S.wAcc) >= 50) { const sg = Math.sign(S.wAcc); turnHeld(sg); S.wAcc -= sg * 50; } return; }
@@ -1073,7 +1116,7 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
     if (S.insp) { if (S.insp.rot) { { const cq = getCam().quaternion, up = new THREE.Vector3(0, 1, 0).applyQuaternion(cq), rt = new THREE.Vector3(1, 0, 0).applyQuaternion(cq);
         S.insp.q.premultiply(qAxis(up, (e.clientX - S.insp.rot.x) * 0.009)).premultiply(qAxis(rt, (e.clientY - S.insp.rot.y) * 0.009)).normalize(); } S.insp.rot = { x: e.clientX, y: e.clientY, moved: S.insp.rot.moved || Math.hypot(e.clientX - S.insp.rot.x0, e.clientY - S.insp.rot.y0) > 5, x0: S.insp.rot.x0, y0: S.insp.rot.y0 }; } return; }
     if (S.hold && Math.hypot(e.clientX - S.hold.x, e.clientY - S.hold.y) > 6) { clearTimeout(S.hold.t); S.hold = null; }
-    if (S.tool && !drag) { toNdc(e); ray.setFromCamera(ndc, getCam()); const p = onPlane(TOP + 0.06); if (p) tool.userData.at = p; }
+    if (S.tool && !drag) { toNdc(e); ray.setFromCamera(ndc, getCam()); const p = onPlane(TOP + 0.06); if (p) tool.userData.at = p; S.toolNut = trimOn() ? null : nutNear(e, nutReach()); } else if (!S.tool) S.toolNut = null;
     if (S.card) { const q = deckPointAt(e); if (q) S.cardAt = q.clone().applyQuaternion(deckItem.cur.q).add(deckItem.cur.p); else { toNdc(e); ray.setFromCamera(ndc, getCam()); S.cardAt = onPlane(TOP); }
       if (S.cardAt) { S.cardAt.x = clamp(S.cardAt.x, -1.5, 1.5); S.cardAt.z = clamp(S.cardAt.z, -0.45, 0.72); } }      /* it never leaves the desk */
     if (S.knife) { const q = deckPointAt(e); if (q) S.knifeAt = q.clone().applyQuaternion(deckItem.cur.q).add(deckItem.cur.p); else { toNdc(e); ray.setFromCamera(ndc, getCam()); S.knifeAt = onPlane(TOP); } }
@@ -1244,22 +1287,27 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
         const tan = new THREE.Vector3(a2.x - a1.x, 0, a2.z - a1.z).normalize().applyQuaternion(deckItem.cur.q), nrm = o.nr[i].clone().applyQuaternion(deckItem.cur.q), up = new THREE.Vector3(0, 1, 0).applyQuaternion(deckItem.cur.q);
         const xA = nrm.clone().multiplyScalar(0.8).addScaledVector(up, 0.6).normalize(), zA = new THREE.Vector3().crossVectors(xA, tan).normalize(), x2 = new THREE.Vector3().crossVectors(tan, zA).normalize();
         tq = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x2, tan, zA)); tp = G.focusW.clone().addScaledVector(up, 0.012).addScaledVector(nrm, 0.003).addScaledVector(tan, -0.05); }
+      else if (S.tool && !drag && S.toolNut && S.toolNut.axis) { const nt = S.toolNut, ax = nt.axis; tp = nt.cur.p.clone().addScaledVector(ax, 0.016); tq = qAxis(ax, -nt.spin * 0.5 + 0.6).multiply(new THREE.Quaternion().setFromUnitVectors(Y, ax)); }      /* over the nut it fits: the socket above it, ready */
       else if (S.tool) { tp = (tool.userData.at || tool.userData.home).clone().add(new THREE.Vector3(0, 0.03, 0)); tq = qAxis(X, 0.25).multiply(qAxis(Y, 0.5)); }
       if (tool.position.distanceToSquared(tp) > 1e-9 || Math.abs(tool.quaternion.dot(tq)) < 0.9999995) S.moving = true;
       tool.position.lerp(tp, k); tool.quaternion.slerp(tq, k);
       if (S.stuck > 0) { S.stuck -= dt; const j = Math.sin(S.t * 58) * 0.0006 * Math.min(1, S.stuck / 0.15); tool.position.x += j; tool.position.z -= j * 0.6; } else ringEl.classList.remove("stop"); }
     if (drag && drag.kind === "screw") { const it = drag.it, sc = screenOf(it.cur.p), r = sheet.getBoundingClientRect(); ringEl.style.left = sc.x - r.left + "px"; ringEl.style.top = sc.y - r.top + "px"; ringEl.classList.add("on"); ringEl.style.setProperty("--h", (1 - it.s).toFixed(3)); ringEl.style.setProperty("--q", it.torque.toFixed(3)); }
+    else if (S.tool && !drag && S.toolNut) { const it = S.toolNut, sc = screenOf(it.cur.p), r = sheet.getBoundingClientRect(); ringEl.style.left = sc.x - r.left + "px"; ringEl.style.top = sc.y - r.top + "px"; ringEl.classList.add("on", "near"); ringEl.style.setProperty("--h", (1 - it.s).toFixed(3)); ringEl.style.setProperty("--q", it.torque.toFixed(3)); }
     else if (drag && drag.kind === "loosen") { const sc = screenOf(atTruck(drag.it, kpNut(drag.it))), r = sheet.getBoundingClientRect(); ringEl.style.left = sc.x - r.left + "px"; ringEl.style.top = sc.y - r.top + "px"; ringEl.classList.add("on"); ringEl.style.setProperty("--h", "1"); ringEl.style.setProperty("--q", (1 - drag.turns / 1.1).toFixed(3)); }
-    else ringEl.classList.remove("on");
+    else { ringEl.classList.remove("on", "near"); }
+    if (drag && drag.kind === "screw") ringEl.classList.remove("near");
     leaves.material.map.offset.set(Math.sin(S.t * 0.13) * 0.03, Math.cos(S.t * 0.09) * 0.025);
 
-    if (S.tierCfg && S.tierCfg.leaves > 0 && S.t - (S.cookieT || 0) > 1 / S.tierCfg.leaves) { S.cookieT = S.t; sunCookie.userData.draw(S.t); sunCookie.needsUpdate = true; }      /* the leaves stir, each layer at its own pace */
+    if (S.hook) S.hook(dt);      /* the dust playground's own frame (it is the only one that sets it) */
+    { const op = sunCookie.userData.opt; if (op.custom) op.ph += dt * op.speed; const rate = S.tierCfg ? S.tierCfg.leaves || (op.custom ? 6 : 0) : 0;
+      if (op.dirty || (rate > 0 && !(op.custom && op.amp === 0) && S.t - (S.cookieT || 0) > 1 / rate)) { S.cookieT = S.t; op.dirty = false; sunCookie.userData.draw(op.custom ? op.ph : S.t); sunCookie.needsUpdate = true; } }      /* the leaves stir, each layer at its own pace */
     { const sun = world.getObjectByName("sun"); if (sun) { sun.material.map.offset.set(Math.sin(S.t * 0.07) * 0.01, Math.cos(S.t * 0.05) * 0.008); sun.material.opacity = 0.32 + Math.sin(S.t * 0.4) * 0.02; } }
-    plantStems.forEach((st, i) => { st.rotation.x = Math.sin(S.t * 0.8 + i * 1.7) * 0.025; });
+    plantStems.forEach((st, i) => { st.rotation.x = Math.sin(S.t * 0.8 + i * 1.7) * 0.025 * sunCookie.userData.opt.amp; });
     if (fernObj) { const r0 = fernObj.userData.r0; fernObj.rotation.set(r0.x + Math.cos(S.t * 0.45) * 0.012, r0.y + Math.sin(S.t * 0.3) * 0.01, r0.z + Math.sin(S.t * 0.6) * 0.014); }
     if (mugProp) mugAt.copy(mugProp.position).add(mugProp.userData.steamOff);
     for (const sp of steam) { sp.userData.t = (sp.userData.t + dt / 3.2) % 1; const t = sp.userData.t; sp.position.set(mugAt.x + Math.sin(t * 6 + sp.id) * 0.012 * t, mugAt.y + t * 0.16, mugAt.z + Math.cos(t * 5 + sp.id) * 0.01 * t); sp.scale.setScalar(0.02 + t * 0.06); sp.material.opacity = Math.sin(t * Math.PI) * 0.22; }
-    { const a = dust.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) + dt * 0.006 * (1 + (i % 3)); if (y > TOP + 0.85) y = TOP + 0.05; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(S.t * 0.3 + i) * dt * 0.004); } a.needsUpdate = true; }
+    dustFx.update(dt, S.t);
     S.lk.lerp(S.look, 1 - Math.exp(-dt * 2.5));
     { const R = getReal && getReal(); if (R && R.shadowFrame) { S.fN = (S.fN || 0) + 1;
         const busy = S.moving || S.shadowNow || drag || flip || S.insp || G.scrap || (G.act && ["held", "settle"].includes(G.act.userData.state)) || (G.card && S.card) || S.knife;
@@ -1286,7 +1334,8 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
     // (wide enough to see the room: the wall, the pegboard; only screwing comes in close)
     const { v, side } = camView();
     // like a head, not an orbit: the eye stays about where it is (a small sway with the pointer) and turns a little to look
-    { const half = v.half * S.zoom, dist = half / Math.tan(THREE.MathUtils.degToRad(15)), T0 = new THREE.Vector3(MAT.x + side + S.pan.x, v.ty, MAT.z - 0.02 + S.pan.y);
+    swUpdate(dt); const sw = S.sw || { k: 0, pan: new THREE.Vector2() };
+    { const half = v.half * S.zoom * (1 - SW_IN * sw.k), dist = half / Math.tan(THREE.MathUtils.degToRad(15)), T0 = new THREE.Vector3(MAT.x + side + S.pan.x + sw.pan.x, v.ty, MAT.z - 0.02 + S.pan.y + sw.pan.y);
       const off = new THREE.Vector3(0, Math.sin(v.el), Math.cos(v.el)), eye = T0.clone().addScaledVector(off, dist);
       const right = new THREE.Vector3(1, 0, 0); eye.addScaledVector(right, S.lk.x * 0.08).y += -S.lk.y * 0.035;            // the head sways a little
       const dir = off.clone().negate().applyAxisAngle(Y, -S.lk.x * 0.36); dir.applyAxisAngle(new THREE.Vector3().crossVectors(dir, Y).normalize(), -S.lk.y * 0.2);   // and turns to look
@@ -1307,7 +1356,7 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
   function enter() {
     if (S.active) return; const CONF = getConf(); if (CONF && CONF.isOpen && CONF.isOpen()) CONF.close();
     view.goalExplode = 0; view.explode = 0; view.goalFlip = view.flip = 0; setView("board"); if (setLookReal) setLookReal();
-    const R = getReal && getReal(); if (R && R.setPerspective) { R.setPerspective(true); R.setMood({ key: "#ffd9b0", ki: 1.15, fill: "#9db0ff", fi: 0.3, bg: "#1f1915", floor: "#1f1915", env: 0.3, keyAt: [1.6, 1.6, 1.4], keyFix: [MAT.x, MAT.z], shadow: 1.75, shadowSoft: 9, shadowI: 0.45 }); }
+    const R = getReal && getReal(); if (R && R.setPerspective) { R.setPerspective(true); R.setMood({ ...MOOD }); }
     sunL.intensity = 4.6; applyTier(getQS ? getQS().ws || "balanced" : "balanced");
     savedCam = { ...camG }; S.active = true; world.visible = true; document.body.classList.add("build");
     P = prep(); layout(); dressWall(); loadWorkshop();
@@ -1319,6 +1368,8 @@ export function createBuild({ scene, root, LIST, camG, view, setView, sheet, get
     msg.className = "gmsg bmsg"; if (savedCam) Object.assign(camG, savedCam); if (onExit) onExit();
   }
   return { get active() { return S.active; }, enter, exit, update, floorY: TOP - 0.75, preload: () => loadWorkshop(),
+    // for the dust playground (dustlab.js): the pieces of the room it plays with
+    lab: { THREE, world, S, sunL, sunCookie, dustFx, steam, MOOD, TOP, WALL_Z, MAT, camG, getCam, getReal, applyTier, TIERS },
     setTier: (t) => applyTier(t), dofAmount: () => (S.tierCfg && !S.tierCfg.dof ? 0 : S.insp ? 0.6 : 0.5 * (1 - clamp((S.zoom - 0.3) / 0.3))),      /* only when really close (or a thing is held up to the eye) */
     dofRange: () => (S.insp ? Math.max(0.09, S.insp.size * 0.6) : 0.14 + 0.12 * S.zoom),        /* a wide sharp zone round the focus, a gentle fall-off */ focusDist: () => { if (S.insp) return S.insp.d; if (S.focusT == null) return null; S.focusS = S.focusS == null ? S.focusT : S.focusS + (S.focusT - S.focusS) * 0.18; return S.focusS; },
     loadK: () => (S.wsTotal ? Math.min(1, S.wsDone / S.wsTotal) : 0),      /* the workshop's own loading, 0..1 */

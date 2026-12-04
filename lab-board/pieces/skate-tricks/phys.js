@@ -32,7 +32,12 @@ export const PHYS = {
   solver: {
     step: 1 / 120,             // s, the fixed physics step (the frame is cut into these)
     iterations: 8,             // contact solver iterations per step (more = stiffer, dearer)
+    // gainClamp (round 8): the speed one step may gain beyond gravity (g h) and the in-step assists (eps, plus the air pull while it pulls):
+    // more than that is the contact solver pushing the board out of something, and is cut back (the frame-level push, pump, pop and grind
+    // turns happen outside the steps and are not touched). PHYSICS-NOTES 12.
+    gainClamp: { on: true, eps: 0.04 },
     maxSubsteps: 14,           // steps allowed per frame (a slow frame is caught up, never more than this)
+    ccd: { all: false, soft: 0.25 },      // continuous collision when it is asked for (air, grind, bail): all: against everything (the old way; with the vert ramp's curved mesh one step took 10 to 18 ms); else only near something thin (rails, posts, lamps, benches); soft m: everywhere else a cheap predictive contact this far ahead (the board does not dig into a curve or a box on a fast landing)
     maxFrame: 0.1,             // s, the longest frame the physics will try to catch up with
   },
   masses: {                    // kg. They add up to 3.40, like the old board
@@ -66,10 +71,11 @@ export const PHYS = {
     crouchLoad: 14,            // m/s² more when crouching
     loadSpeed: 0.6,            // m/s, the weight on the bolts fades in from a standstill to this speed (a board that has stopped on a steep wall must not be held there by being pressed into it)
     loadMin: 0.25,             // 0..1, the weight on the bolts is scaled by the surface normal's up component (the rider's weight is down, not along a steep wall), but not below this share: a 65 degree slope would otherwise hold a standing board up by pressing it
-    rollBase: 0.1,             // m/s², rolling resistance
+    rollBase: 0.12,            // m/s², rolling resistance (03.12: 0.1; with the smaller speed term below a cruising board coasts about 45 m, as urethane on smooth concrete does)
     rollSlope: { cut: 1, from: 0.02, to: 0.25 },      // rolling resistance is cut by up to cut (0..1) on a surface that slopes (rise per run from..to): a rider rolls a transition on the wheels, the weight is not scrubbed off
     rollMaxSpeed: 5,           // m/s, the speed-squared part of the rolling resistance stops growing here (above it the air drag, materials.quadDrag, takes over)
-    rollSpeedSq: 0.02,         // 1/m, rolling resistance grows with speed squared
+    rollSpeedSq: 0.006,        // 1/m, rolling resistance grows with speed squared (03.12: 0.02 lost 0.6 m/s² at 5 m/s, so every ramp ate the speed)
+    fast: { from: 7, k: 0.08 },  // m/s, 1/m: above from, on flat ground, a gentle extra drag k (v - from)² (a fast board slows back toward cruising; no wall: downhill and off a drop it still goes faster)
     brake: 2.4,                // m/s², braking (down / S)
     tyreMu: 1.1,               // grip of a wheel across its heading (urethane on concrete)
     tyreRelax: 0.8,            // 0..1, how much of the sideways slip one step removes
@@ -87,8 +93,9 @@ export const PHYS = {
     },
     kick: { speed: 0.4, grip: 0.01, tau: 0.04, cap: 12 },    // standing still: below speed m/s the tyres hardly hold (grip, 0..1 of normal); torque time constant s; cap N·m
     pump: { accel: 2.1, vMax: 12, power: 1.5, refSpeed: 3, speedPow: 2, floor: 1, minSlope: 0.15, minLoad: 0.5, minSpeed: 0.2 },    // crouch on the way down a steep slope: accel m/s² gained at refSpeed m/s, times max(floor, (speed/refSpeed)^speedPow) (a pump is worth more the faster you go) and (1 - speed/vMax)^power (and then less and less: at vMax m/s it gives nothing, the ceiling of the ramp)
-    push: { top: 4.8, add: 1.05, ref: 5.8, every: 0.45, maxSlope: 0.35, minWheels: 2 },        // m/s: each push adds add*(1-v/ref) up to top; every s
-    boost: { top: 6.8, add: 1.5, ref: 7.8, every: 0.3 },
+    // round 10: one push, no boost. A kick is a smooth surge, not a jump: up to accel m/s² over dur s (eased in and out), times (1 - (v / ref)^taperPow) by the
+    // whole ground speed, times (1 + uphill x the rise per run) up a slope, never more than maxStep m/s in a frame; one kick every `every` s while held
+    push: { accel: 2.85, dur: 0.45, ease: 0.1, ref: 6.8, taperPow: 2.5, every: 0.62, maxStep: 0.048, maxSlope: 0.35, minWheels: 2, uphill: 1.0, taperAll: true },
     lean: { gain: 0.11, speedRef: 1.5, rate: 8 },        // drawn lean of the board into a turn: rad per unit of stick, m/s, 1/s
     wobble: { gain: 0.14, decay: 2.6, freq: 55 },        // drawn wobble after a rough landing: rad, 1/s, ms per cycle
     walls: {                   // the board runs into the side of something
@@ -119,9 +126,10 @@ export const PHYS = {
       maxRate: 40,             // rad/s, the fastest turning the target may ask for
     },
     base: { early: 1.5, late: 6, switchAt: 0.15 },     // 1/s: how fast the board's frame turns to the surface under it; before and after switchAt s
-    airPull: { accel: 12, target: 0.4, minSlope: 0.5, memory: 0.2 },      // an air that starts on a steep transition (surface normal leaning more than minSlope, within memory s): pulled back down that slope at accel m/s² until it moves target m/s that way
+    airPull: { accel: 12, target: 0.4, minSlope: 0.5, memory: 0.2, skip: /^pkHip/ },      /* skip: surfaces where an air goes on over (the hip: it pulled every transfer back onto the face it left) */      // an air that starts on a steep transition (surface normal leaning more than minSlope, within memory s): pulled back down that slope at accel m/s² until it moves target m/s that way
     dropIn: { look: 0.5, drop: 1.0 },      // m: an air that starts with the ground look m ahead more than drop m lower (rolling off a deck over a wall) is pulled back to the wall like an air out of a pipe
     leftAfter: 0.03,           // s, no contact for this long and the board has left the ground (a landing is judged from the next contact)
+    manual: { kp: 250, kd: 9, cap: 40, drag: 0.15, climb: 1.2, yaw: 3 },      // drag m/s²: a manual rolls a little worse; climb m/s² per unit of slope: up a bank it costs more      // a manual (game.js asks for a pitch): N·m per rad and per rad/s about the board's side axis, capped; the rider's weight and gravity still push the other wheels down
   },
   landing: {
     tolerance: { easy: 55, hard: 30 },        // deg, beyond this off level (roll or pitch) it is a bail
@@ -147,6 +155,7 @@ export const PHYS = {
     holdFreq: 30,              // rad/s, spring that keeps the board on the line sideways
     poseFreq: 34,              // rad/s, servo that turns the board to the grind's pose
     heightFreq: 25,            // rad/s, spring that holds it down onto the rail
+    youngCap: 20,              // m/s², round 8: the lift that brings a just-caught board up onto the line, at most (25² x 6 cm was 37 m/s², a hop up off a coping)
     press: 6,                  // g, extra weight pressing it onto the rail
     pressBand: 0.02,           // m
     ramp: { from: 0.35, time: 0.15 },     // the assist fades in from this fraction over time s after landing
@@ -194,6 +203,7 @@ export function createPhys(R, H) {
     for (let i = 0; i < n; i++) { const j = (i + 1) % n; I.push(i, j, n + j); I.push(i, n + j, n + i); }
     addStatic(base(R.ColliderDesc.trimesh(new Float32Array(V), new Uint32Array(I), R.TriMeshFlags.FIX_INTERNAL_EDGES), CONC.f, CONC.r), { kind: "solid", curved: true, layout: cv.layout });
   }
+  for (const m of SOL.meshes || []) addStatic(base(R.ColliderDesc.trimesh(m.V, m.I, R.TriMeshFlags.FIX_INTERNAL_EDGES), CONC.f, CONC.r), { kind: "solid", curved: true, mesh: true, layout: m.layout });      // a two-way surface (the hip, the bowl): its own closed mesh, already in world space
   for (const cp of SOL.convex) {
     if (cp.curved) continue;
     const pts = []; for (const z of [cp.z0, cp.z1]) for (const [x, y] of cp.poly) pts.push(x, gY + y, z);
@@ -203,8 +213,8 @@ export function createPhys(R, H) {
   const qY2 = new Q4();
   for (const r of SOL.rails) {
     if (r.ledge) continue;                         // a ledge is the edge of a solid: the solid is already there
-    qY2.setFromUnitVectors(Y_, r.d3); const cc = r.A.clone().add(r.B).multiplyScalar(0.5);
-    addStatic(base(R.ColliderDesc.cylinder(r.A.distanceTo(r.B) / 2, PHYS.world.railRadius).setTranslation(cc.x, cc.y - PHYS.world.railRadius, cc.z).setRotation({ x: qY2.x, y: qY2.y, z: qY2.z, w: qY2.w }), STEEL.f, STEEL.r), { kind: "rail", rail: r, layout: r.layout });
+    qY2.setFromUnitVectors(Y_, r.d3); const cc = r.A.clone().add(r.B).multiplyScalar(0.5);      // a piece of a chain (a kinked or arched rail) is a capsule: rounded ends overlap at the kink, so no rim stops a truck there (a cylinder's rim stopped one dead, 4.6 to 0.6 m/s)
+    addStatic(base((r.next || r.prev ? R.ColliderDesc.capsule : R.ColliderDesc.cylinder)(r.A.distanceTo(r.B) / 2, PHYS.world.railRadius).setTranslation(cc.x, cc.y - PHYS.world.railRadius, cc.z).setRotation({ x: qY2.x, y: qY2.y, z: qY2.z, w: qY2.w }), STEEL.f, STEEL.r), { kind: "rail", rail: r, layout: r.layout });
     for (const p of r.posts) { const h = (p.top - PHYS.world.postTopInset - p.base) / 2; addStatic(base(R.ColliderDesc.cuboid(0.015, h, 0.015).setTranslation(p.x, p.base + h, p.z), STEEL.f, STEEL.r), { kind: "post", layout: r.layout }); }      // (the post's top is the bar's underside: the trucks that grind the bar never meet it)
   }
   for (const o of SOL.obstacles) {
@@ -346,7 +356,7 @@ export function createPhys(R, H) {
   let DT = PHYS.solver.step;
   const ctl = { thr: 0, spin: 0, brake: false, turnW: 0, delta: 0 };
   const lastP = { pos: new V3(), q: new Q4(), vel: new V3(), w: new V3() }, curP = { pos: new V3(), q: new Q4() }, prevP = { pos: new V3(), q: new Q4() };
-  let acc = 0, airTimer = 0, pushCD = 0, restT = 0, holding = false, bailT = 0, stat = { sub: 0, ms: 0, n: 0 };
+  let kickT = 9, acc = 0, airTimer = 0, pushCD = 0, restT = 0, holding = false, bailT = 0, stat = { sub: 0, ms: 0, n: 0 };
   const WB = Math.max(...WH.map((w) => w.x)) - Math.min(...WH.map((w) => w.x));      // m, the wheelbase, from the model
   const touchGround = () => touching(["ground", "solid"]);
   function placeBody(x, y, z, q, v, w) {
@@ -355,17 +365,33 @@ export function createPhys(R, H) {
   }
   const modeWheels = (riding) => { setWheelFriction(riding ? M.wheel.friction : M.wheelTumble); setBodyFriction(riding ? M.deckRiding : M.deck.friction); };      // riding: only the tyre model grips; the deck and trucks barely rub (the rider's weight must not glue them to a slope)
   // continuous collision costs the ride its speed on a curved surface (it halves the height reached up a quarter pipe), so it is on only where something is fast and thin to hit: the air, a grind, a bail
-  let ccdOn = null; const setCcd = (b) => { if (ccdOn !== b) { ccdOn = b; rb.enableCcd(b); } };
+  // continuous collision: asked for in the air, a grind and a bail (setCcd), but switched on only when something thin is near (a rail, a post, a lamp or a bench: thinNear).
+  // Boxes, steps and the curved mesh are thick enough for the 8 cm a step moves at most, and unsink takes care of the rest.
+  // 03.12: with CCD on beside the big curved mesh of the vert ramp one engine step took 10 to 18 ms instead of 0.05, the frame fell behind,
+  // the next frame caught up with more steps and the game stuttered for whole airs (frames of 100 to 250 ms). The curved mesh is a closed solid
+  // and the board moves at most 8 cm a step: it does not need CCD there.
+  let ccdOn = null, ccdWant = false; const setCcd = (b) => { ccdWant = b; };
+  const thinNear = () => { const p = rb.translation(), v = rb.linvel(), r = 1.2 + Math.hypot(v.x, v.y, v.z) * 0.12; let near = false;
+    world.collidersWithAabbIntersectingAabb(p, { x: r, y: r, z: r }, (c) => { const m = meta.get(c.handle); if (m && (m.kind === "rail" || m.kind === "post" || m.kind === "obst") && c.isEnabled()) { near = true; return false; } return true; }); return near; };
+  let softOn = -1;
+  const ccdNow = () => { const C = PHYS.solver.ccd, on = ccdWant && (C.all || thinNear()), soft = ccdWant && !on ? C.soft : 0;
+    if (ccdOn !== on) { ccdOn = on; rb.enableCcd(on); } if (softOn !== soft) { softOn = soft; rb.setSoftCcdPrediction(soft); } };
 
   // ---------- Stage 2: riding ----------
   function rideFrame(dt, spin) {
-    const thr = H.throttleIn(), boost = H.boostIn(); ctl.thr = thr; ctl.spin = spin; pushCD -= dt;
+    const thr = H.throttleIn(); ctl.thr = thr; ctl.spin = spin; pushCD -= dt;
     readBody(); const n = gs.count ? gs.n : new V3(0, 1, 0);
     const f0 = fwd.clone().addScaledVector(n, -fwd.dot(n)).normalize(), vt = vel.clone().addScaledVector(n, -vel.dot(n)), vf = vt.dot(f0), sp = vt.length();
     const m0 = f0.y / Math.max(1e-6, Math.hypot(f0.x, f0.z));
-    if ((thr > 0.5 || boost) && pushCD <= 0 && Math.abs(m0) < PHYS.ride.push.maxSlope && gs.count >= PHYS.ride.push.minWheels && !wallAhead(f0)) {      // a push needs a foot on the ground: fine up a kicker or a bank, not up a wall (and not into one)
-      const v = Math.max(0, vf); let dv;
-      const pb = PHYS.ride.boost, pp = PHYS.ride.push; if (boost) { dv = Math.min(pb.top, v + pb.add * (1 - v / pb.ref)) - v; pushCD = pb.every; } else { dv = Math.min(pp.top, v + pp.add * (1 - v / pp.ref)) - v; pushCD = pp.every; }
+    // the push (A, RB / RT, Shift, W: all the same; round 10): a kick starts every `every` s while held, when a foot can reach the ground (wheels down,
+    // not up a wall, not in a manual); each kick is a short eased surge along the board's way (no jump in speed), weaker the faster it already goes
+    // (by the whole ground speed), a little stronger up a slope. A kick under way goes on to its end only while the wheels stay down.
+    const pp = PHYS.ride.push, canPush = !H.manual && Math.abs(m0) < pp.maxSlope && gs.count >= pp.minWheels && !wallAhead(f0);
+    if (thr > 0.5 && pushCD <= 0 && canPush) { kickT = 0; pushCD = pp.every; }
+    if (kickT < pp.dur) {
+      const u = kickT / pp.dur, e = pp.ease / pp.dur, shape = u < e ? 0.5 - 0.5 * Math.cos(Math.PI * u / e) : u > 1 - e ? 0.5 - 0.5 * Math.cos(Math.PI * (1 - u) / e) : 1;      /* eased in and out */
+      const v = pp.taperAll === false ? Math.max(0, vf) : Math.max(0, vf, sp), up = 1 + pp.uphill * Math.max(0, vf >= -0.05 ? m0 : -m0);
+      const dv = canPush ? Math.min(pp.maxStep, pp.accel * shape * Math.max(0, 1 - Math.pow(v / pp.ref, pp.taperPow || 1)) * up * dt) : 0; kickT += dt;
       if (dv > 0) { const d = vf >= -0.05 ? f0 : f0.clone().negate(); rb.applyImpulse({ x: d.x * mTot * dv, y: d.y * mTot * dv, z: d.z * mTot * dv }, true); }
     }
     ctl.brake = thr < -0.5;
@@ -397,6 +423,7 @@ export function createPhys(R, H) {
     for (const o of near) for (const c of ALLC) {
       const r = c.contactCollider(o, 0); if (!r || r.distance >= -WL.sinkTol) continue;
       const ex = r.point2.x - r.point1.x, ey = r.point2.y - r.point1.y, ez = r.point2.z - r.point1.z, L = Math.hypot(ex, ey, ez); if (L < 1e-6) continue;
+      if (meta.get(o.handle).mesh) continue;      // the hip and the bowl: the engine's own contact (pushing out of a two-way curve by hand would fight it, as on the pipe)
       if (meta.get(o.handle).curved && Math.abs(ez / L) < 0.9) continue;      // the curved ground is the engine's own (pushing the board out of an arc by hand held it on a slope); only its side faces are walls
       if (Math.abs(ey / L) > WL.steepNormal && -r.distance < WL.sinkTolFloor) continue;      // a floor-like push-out (a wheel in a bump, a landing) is left to the engine unless it is deep
       if (-r.distance > best) { best = -r.distance; dx = ex / L; dy = ey / L; dz = ez / L; }
@@ -413,10 +440,16 @@ export function createPhys(R, H) {
     const RD = PHYS.ride; if (gs.count === 0) { airTimer += h; return; } airTimer = 0;
     const n = gs.n, f0 = fwd.clone().addScaledVector(n, -fwd.dot(n)).normalize(), vt = vel.clone().addScaledVector(n, -vel.dot(n)), sp = vt.length(), vf = vt.dot(f0);
     // the rider's weight on the bolts (more when crouching)
-    if (!DBG.noLoad && gs.count >= 2) { const L = mTot * (RD.riderLoad + RD.crouchLoad * H.loadIn()) * Math.max(RD.loadMin, n.y) * smoothstep(0.05, RD.loadSpeed, sp) * h; rb.applyImpulse({ x: -n.x * L, y: -n.y * L, z: -n.z * L }, true); }
+    if (!DBG.noLoad && gs.count >= 2) { const L = mTot * (RD.riderLoad + RD.crouchLoad * H.loadIn()) * Math.max(RD.loadMin, n.y) * smoothstep(0.05, RD.loadSpeed, sp) * h;
+      if (H.manual) { const ax = Math.sign(H.manual.pitch) * H.geo.truckX, pt = { x: cm.x - fwd.x * ax, y: cm.y - fwd.y * ax, z: cm.z - fwd.z * ax }; rb.applyImpulseAtPoint({ x: -n.x * L, y: -n.y * L, z: -n.z * L }, pt, true); }      // in a manual the rider stands over the truck that rolls
+      else rb.applyImpulse({ x: -n.x * L, y: -n.y * L, z: -n.z * L }, true); }
+    // a manual: the rider holds the board on two wheels; an assist toward the pitch the game asks for (nose up on the back wheels, down on the front ones)
+    if (H.manual) { const MP = PHYS.assist.manual, pNow = Math.asin(clamp(fwd.dot(n), -1, 1)), wl = wv.dot(latv); const tq = clamp(MP.kp * (H.manual.pitch - pNow) - MP.kd * wl, -MP.cap, MP.cap) * h; rb.applyTorqueImpulse({ x: latv.x * tq, y: latv.y * tq, z: latv.z * tq }, true);
+      const wy = wv.dot(n), ty = -MP.yaw * (wy - ctl.turnW) * h; rb.applyTorqueImpulse({ x: n.x * ty, y: n.y * ty, z: n.z * ty }, true); }      // on two wheels the tyres hold the line less: the rider keeps the heading (it drifted 0.4 m in 2 m)
     // rolling resistance and the brake, along the travel direction
     if (sp > 1e-3 && !DBG.noRoll) {
-      const slopeK = 1 - RD.rollSlope.cut * smoothstep(RD.rollSlope.from, RD.rollSlope.to, Math.hypot(n.x, n.z) / Math.max(0.2, n.y)), dec = ((RD.rollBase + RD.rollSpeedSq * Math.min(sp, RD.rollMaxSpeed) ** 2) * slopeK + (ctl.brake ? RD.brake : 0)) * h, k = Math.min(dec, sp) * mTot / sp;
+      const upM = H.manual ? Math.max(0, (vf >= 0 ? 1 : -1) * f0.y / Math.max(0.2, Math.hypot(f0.x, f0.z))) : 0, manDec = H.manual ? PHYS.assist.manual.drag + PHYS.assist.manual.climb * upM : 0;
+      const slopeK = 1 - RD.rollSlope.cut * smoothstep(RD.rollSlope.from, RD.rollSlope.to, Math.hypot(n.x, n.z) / Math.max(0.2, n.y)), dec = (manDec + (RD.rollBase + RD.rollSpeedSq * Math.min(sp, RD.rollMaxSpeed) ** 2 + (sp > RD.fast.from ? RD.fast.k * (sp - RD.fast.from) ** 2 : 0)) * slopeK + (ctl.brake ? RD.brake : 0)) * h, k = Math.min(dec, sp) * mTot / sp;
       rb.applyImpulse({ x: -vt.x * k, y: -vt.y * k, z: -vt.z * k }, true);
     }
     // steering: the lean turns the trucks; the angle comes from the yaw rate the hand asks for (and a little feedback on what the board really does)
@@ -434,8 +467,7 @@ export function createPhys(R, H) {
   function airFrame(dt) {
     const a = H.air; if (!a) return;
     a.t += dt; const p = a.t / a.T;
-    if (a.held && (!a.two || a.board)) a.roll += a.wr * dt;
-    if (a.caught && a.snap) { const k = 1 - Math.exp(-dt * 16); a.roll += (a.snap.roll - a.roll) * k; a.yaw += (a.snap.yaw - a.yaw) * k; a.pitch += (a.snap.pitch - a.pitch) * k; }
+    H.flipStep(a, dt);      // the flip (game.js): the free or held turn, the feet's braking after the catch, the settle; the servo below makes the body follow it
     readBody();
     const gB = H.ter(pos.x, pos.z); let baseGoal = H.tilt(H.nrm(gB));
     if (!a.dropped) for (const Rl of H.rails()) { const l = H.railAt(Rl, pos.x, pos.z); if (l.u > -0.3 && l.u < Rl.L + 0.1 && Math.abs(l.lat) < 0.5 && pos.y - l.top < 0.7 && pos.y - l.top > -0.05) { baseGoal = Rl.qInc.clone(); break; } }
@@ -475,7 +507,8 @@ export function createPhys(R, H) {
     return out;
   }
   function groundLanding(P) {
-    const a = H.air; if (a.held) { a.w = 0; H.catchIt(); }
+    const a = H.air; if (H.flipFree(a)) { H.air = null; H.bail("still flipping when it landed"); return; }      // momentum, auto: never caught
+    if (a.held) { a.w = 0; H.catchIt(); }
     H.air = null;
     const e = evalPose(P);
     if (e.bail) { H.bail(e.bail === true ? null : e.bail); return; }
@@ -490,9 +523,10 @@ export function createPhys(R, H) {
     const vy = P.vel.dot(e.n); H.susp.v += Math.max(-LD.dip.max, vy * LD.dip.gain);
     S.streak++; S.best = Math.max(S.best, S.streak);
     const sketchy = e.rough > LD.sketchyRough || Math.abs(e.mis) * 57.3 > LD.sketchyYaw;
-    H.emit({ type: "land", on: gL.id || "ground", from: a.fromId || "ground", apex: a.apex });
+    H.emit({ type: "land", on: gL.id || "ground", from: a.fromId || "ground", apex: a.apex, x: pos.x, z: pos.z });
     S.state = "roll"; airTimer = 0; modeWheels(true); setCcd(false);
     if (a.quiet && !H.chain.length) return;
+    if (H.landManual && H.landManual()) return;      // landing with the manual held: into the manual, the combo goes on
     H.bankCombo(sketchy, a.fromGrind || a.quiet ? 0 : Math.round(a.peak * 100)); H.msgClear(); H.segUI();
   }
   // a ledge close under the board, that it comes along (a normal landing otherwise)
@@ -523,7 +557,8 @@ export function createPhys(R, H) {
     H.bail(why);
   }
   function railLanding(Rl, P, ev) {
-    const a = H.air; if (a.held) { a.w = 0; H.catchIt(); }
+    const a = H.air; if (H.flipFree(a)) { H.air = null; railBail("still flipping when it landed", P, ev); return; }
+    if (a.held) { a.w = 0; H.catchIt(); }
     H.air = null;
     const up = new V3(0, 1, 0).applyQuaternion(P.q), fw2 = new V3(1, 0, 0).applyQuaternion(P.q), dirT = Math.atan2(-P.vel.z, P.vel.x), hB = Math.atan2(-fw2.z, fw2.x);
     if (!Rl.ledge && Math.abs(Math.cos(dirT - Rl.psi)) <= PHYS.grinds.rail.across) { railBail("came down on the rail going across it", P, ev); return; }
@@ -536,7 +571,7 @@ export function createPhys(R, H) {
     gr.rail = Rl; gr.sgn = sgn; gr.u = l.u; gr.goal = gr.yaw; gr.age = 0; H.addChain(gr.type, "grind", Rl.id); S.state = "grind"; H.grind = gr;
     modeWheels(true); setBodyFriction(M.onRail); setCcd(true);
     // what went across the rail is lost
-    const keep = new V3(Rl.dh.x, 0, Rl.dh.z).multiplyScalar(vAlong); rb.setLinvel({ x: keep.x, y: Math.min(0, vel.y), z: keep.z }, true);
+    const keep = new V3(Rl.dh.x, 0, Rl.dh.z).multiplyScalar(vAlong); rb.setLinvel({ x: keep.x, y: Math.max(-0.3, Math.min(0, vel.y)), z: keep.z }, true);      // the fall stops on the bar (a caught board off to one side used to drop past it before the spring could centre it)
   }
 
   // ---------- Stage 4: grinds ----------
@@ -548,8 +583,9 @@ export function createPhys(R, H) {
     gq.copy(H.grindPose(g)); servo(gq, new V3(), GR.poseFreq * kb, PHYS.assist.spin.torqueCap, h);
     // sideways: the board's offset from the line (z); up: pressed down onto it (the contact holds it up); along: free, the drag below
     const eLat = l.lat - g.z, vLat = vel.x * Rl.nh.x + vel.z * Rl.nh.z, aLat = -(GR.holdFreq * GR.holdFreq) * eLat * kb - 2 * GR.holdFreq * vLat * kb;
-    const yT = l.top + g.y, eY = pos.y - yT, aY = (eY > 0 ? -(GR.heightFreq * GR.heightFreq) * eY : 0) - (eY > -GR.pressBand ? GR.press * G : 0) - (eY > 0 ? 2 * GR.heightFreq * vel.y : 0);
-    rb.applyImpulse({ x: Rl.nh.x * aLat * mTot * h, y: aY * mTot * h, z: Rl.nh.z * aLat * mTot * h }, true);
+    const yT = l.top + g.y, eY = pos.y - yT, young = g.age < 0.2 && eY < 0, vyR = vel.y - Rl.d3.y * vel.dot(Rl.d3), aY = young ? Math.min(GR.youngCap || 1e9, -(GR.heightFreq * GR.heightFreq) * eY - 2 * GR.heightFreq * vyR) : (eY > 0 ? -(GR.heightFreq * GR.heightFreq) * eY : 0) - (eY > -GR.pressBand ? GR.press * G : 0) - (eY > 0 ? 2 * GR.heightFreq * vyR : 0);      /* vyR: the vertical speed off the rail's own slope (damping the plain vertical speed braked every board going up a rising rail) */      /* the first 0.2 s of a caught grind a board a little below the line is held up while the sideways spring centres it (off to one side it used to drop past the bar) */
+    const dy = Rl.d3.y, nU = { x: -dy * Rl.d3.x, y: 1 - dy * dy, z: -dy * Rl.d3.z }, nL = Math.hypot(nU.x, nU.y, nU.z) || 1;      // up off the rail (square to it): the press and the hold do not push the board along a sloping rail
+    rb.applyImpulse({ x: (Rl.nh.x * aLat + nU.x / nL * aY) * mTot * h, y: nU.y / nL * aY * mTot * h, z: (Rl.nh.z * aLat + nU.z / nL * aY) * mTot * h }, true);
     // the drag: wheels on steel least, wood on steel most (m/s²), more the further it is turned off the line (gravity along a sloping rail is real)
     const vA = vel.dot(Rl.d3) * g.sgn, off = Math.min(Math.abs(Math.sin(g.yaw)), Math.abs(Math.cos(g.yaw))), dec = (GR.drag[g.type] || GR.dragDefault) * (1 + GR.dragOff * off) * h;
     if (vA > 0) { const k = Math.min(dec, vA) * mTot * g.sgn; rb.applyImpulse({ x: -Rl.d3.x * k, y: -Rl.d3.y * k, z: -Rl.d3.z * k }, true); }
@@ -566,6 +602,12 @@ export function createPhys(R, H) {
     }
     const cmb = H.combo; if (cmb.cur && cmb.cur.kind === "grind") { const add = GR.points * dt; cmb.cur.p += add; cmb.pts += add; cmb.tickT -= dt; if (cmb.tickT <= 0) { cmb.tickT = 0.1; H.ui.grindTick(cmb.cur.p, cmb.pts, cmb.list.length); } }
     if (g.age > GR.stall.after && S.v < GR.stall.speed) { H.bail("stalled on the rail", GR.stall.nudge); return; }
+    if (g.age > 0.08 && pos.y - (l.top + g.y) < -0.08 && vel.y - Rl.d3.y * S.v * g.sgn < -0.3) { H.bail("slipped off the rail", 1); return; }      /* (falling past it: not just below the line of a rising rail while the spring lifts it) */      // fallen past the bar: no grind goes on under it
+    const nx = g.sgn > 0 ? Rl.next : Rl.prev;      // a kinked rail: past the kink the grind goes on along the next piece, the speed turned along it
+    if (nx && (g.sgn > 0 ? g.u > Rl.L : g.u < 0)) {
+      const vA = Math.max(0, vel.dot(Rl.d3) * g.sgn); g.rail = nx; g.u = g.sgn > 0 ? 0 : nx.L; if (H.combo.cur && H.combo.cur.kind === "grind") H.combo.cur.on = nx.id;      /* the grind counts as on the piece it ended on */
+      rb.setLinvel({ x: nx.d3.x * vA * g.sgn, y: nx.d3.y * vA * g.sgn, z: nx.d3.z * vA * g.sgn }, true); S.dir = g.sgn > 0 ? nx.psi : nx.psi + Math.PI; return;
+    }
     if (g.sgn > 0 ? g.u > Rl.L + GR.endMargin : g.u < -GR.endMargin) {       // off the end: it drops, and turns back straight
       const straight = Math.round(g.yaw / Math.PI) * Math.PI; H.grind = null;
       if (g.dark) { H.bail("rode off the end upside down", 2); return; }
@@ -577,7 +619,7 @@ export function createPhys(R, H) {
   const hq = new Q4(), hv = new V3();
   function headingIn(a) { if (!a || !a.base) return; readBody(); hq.copy(a.base).invert(); hv.copy(fwd).applyQuaternion(hq); if (Math.hypot(hv.x, hv.z) > 0.2) a.h0 = Math.atan2(-hv.z, hv.x); }
   const startPull = () => {
-    pulling = downhillAge < PHYS.assist.airPull.memory; if (pulling) { pullDir.copy(downhill); return; }
+    pulling = downhillAge < PHYS.assist.airPull.memory && !PHYS.assist.airPull.skip.test(H.ter(pos.x, pos.z).id || ""); if (pulling) { pullDir.copy(downhill); return; }
     // rolling off a deck over a wall (a drop-in): pulled back to the wall, so it rides down it instead of flying out into the ramp
     const DI = PHYS.assist.dropIn; readBody(); const hx = fwd.x, hz = fwd.z, hl = Math.hypot(hx, hz) || 1, here = pos.y - H.geo.rest, ahead = H.ter(pos.x + hx / hl * DI.look, pos.z + hz / hl * DI.look).h;
     if (here - ahead > DI.drop) { pulling = true; pullDir.set(-hx / hl, 0, -hz / hl); }
@@ -656,6 +698,7 @@ export function createPhys(R, H) {
     }
   }
 
+  const clampLog = [], p0 = () => rb.translation();      // the cut gains, for the telemetry (under ?debug: __skateGame.phys / PH.debug().clamps)
   function substep(h, f = 1) {
     // pose before the step: what the impact is judged from
     lastP.q.copy(qb); lastP.vel.copy(vel);
@@ -664,8 +707,11 @@ export function createPhys(R, H) {
     if (st !== "air") pulling = false;
     if (st === "idle" || st === "roll") rideStep(h); else if (st === "air") airStep(h, f); else if (st === "grind") grindStep(h, f);
     if (st !== "grind" && M.quadDrag > 0) { const sp2 = vel.length(); if (sp2 > 1) { const k = Math.min(M.quadDrag * sp2 * h, 0.5) * mTot; rb.applyImpulse({ x: -vel.x * k, y: -vel.y * k, z: -vel.z * k }, true); } }
-    world.step(events);
+    ccdNow(); world.step(events);
     const started = drain(); unsink(false);
+    { const GC = PHYS.solver.gainClamp, v1 = rb.linvel(), s1 = Math.hypot(v1.x, v1.y, v1.z), s0 = lastP.vel.length(), allow = 9.81 * h + GC.eps + (pulling ? PHYS.assist.airPull.accel * h : 0);
+      if (s1 - s0 > allow && s1 > 0.5) { stat.clamp = (stat.clamp || 0) + 1; clampLog.push({ st, x: +p0().x.toFixed(2), z: +p0().z.toFixed(2), from: +s0.toFixed(2), to: +s1.toFixed(2), touch: [...touch.values()].map((t) => t.bm.kind + ">" + t.om.kind).join(","), cut: !!GC.on }); if (clampLog.length > 400) clampLog.shift();
+        if (GC.on) { const k = (s0 + allow) / s1; rb.setLinvel({ x: v1.x * k, y: v1.y * k, z: v1.z * k }, true); } } }
     prevP.pos.copy(curP.pos); prevP.q.copy(curP.q);
     const p = rb.translation(), q = rb.rotation(); curP.pos.set(p.x, p.y, p.z); curP.q.set(q.x, q.y, q.z, q.w);
     if (started.length) handleStarted(started, lastP);
@@ -720,6 +766,7 @@ export function createPhys(R, H) {
     rb.applyImpulse({ x: 0, y: jy, z: 0 }, true);
     // the tail leaves the ground first: a nose-up spin about the board's side axis
     const lat = latv.clone(); const tk = PHYS.assist.pop.tailKick; rb.applyTorqueImpulse({ x: lat.x * tk, y: lat.y * tk, z: lat.z * tk }, true);
+    if (fromGrind) { const nx = Math.sin(S.dir), nz = Math.cos(S.dir), vl = vel.x * nx + vel.z * nz; rb.applyImpulse({ x: -vl * nx * mTot, y: 0, z: -vl * nz * mTot }, true); }      // out of a grind it leaves along the rail: the line-holding spring's sideways sway is not carried into the air (it made a board miss the next tube in a row)
     if (fromGrind && side) rb.applyImpulse({ x: side.x * PHYS.assist.pop.sideKick * mTot, y: 0, z: side.z * PHYS.assist.pop.sideKick * mTot }, true);
     if (a) { a.left = false; a.vx = vel.x; a.vz = vel.z; if (pulling) headingIn(a); }
     setBodyFriction(M.deck.friction);
@@ -738,7 +785,7 @@ export function createPhys(R, H) {
   }
   function debug() {
     readBody(); const eAng = 2 * Math.acos(clamp(Math.abs(tq.dot(qb)), 0, 1)) * 57.2958; return { servoErrDeg: eAng, mass: mTot, inertia: INERT.toArray(), com: com.toArray(), pos: pos.toArray(), vel: vel.toArray(), w: wv.toArray(), up: upv.toArray(), fwd: fwd.toArray(), state: S.state, grounded: gs.count, delta: ctl.delta, turnW: ctl.turnW,
-      pulling, downhillAge, msPerFrame: stat.n ? stat.ms / stat.n : 0, subPerFrame: stat.n ? stat.sub / stat.n : 0, touch: [...touch.values()].map((t) => t.bm.kind + ">" + t.om.kind), colliders: { deck: COLS.deck.length, truck: COLS.truck.length, wheel: COLS.wheel.length, statics: statics.length } };
+      clamps: clampLog, clampN: stat.clamp || 0, pulling, downhillAge, msPerFrame: stat.n ? stat.ms / stat.n : 0, subPerFrame: stat.n ? stat.sub / stat.n : 0, touch: [...touch.values()].map((t) => t.bm.kind + ">" + t.om.kind), colliders: { deck: COLS.deck.length, truck: COLS.truck.length, wheel: COLS.wheel.length, statics: statics.length } };
   }
   // re-apply what was built from the rules (masses, materials, the solver) after a live edit
   const apply = () => {

@@ -1265,6 +1265,57 @@
   .gov.intro .gov-p, .gov.sum .gov-p { margin-inline: auto; }
   .gov-sub { margin: 18px 0 8px; font: 600 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ui-ink); }
   .gov-sub span { margin-left: 8px; font-weight: 500; color: var(--ui-3); }
+  /* round 6: the map picker. The layer is see-through on the right (the live scene from high up shows there); the list is the white card */
+  .gov.maps { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; place-items: stretch; }
+  .gov.maps .gov-card { width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0; background: none; padding: 0; overflow: hidden; }
+  .gov.maps .gov-x { top: 22px; right: 22px; background: var(--ui); border: 1px solid var(--ui-line); border-radius: 50%; }
+  .gov.maps .gov-in { height: 100%; }
+  .mp { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 16px; height: 100%; padding: 16px 16px 46px; box-sizing: border-box; }
+  body.gmaps .gmb, body.gmaps .gzones, body.gmaps .gmsg, body.gmaps .gtopr, body.gmaps .gman, body.gmaps .gscrim { visibility: hidden !important; }
+  body.game.gphone .gov.maps { place-items: stretch; } body.game.gphone .gov.maps .gov-card { max-height: none; height: 100%; padding: 0; border-radius: 0; }
+  body.game.gphone.gmaps .gm-prompt { display: none; } body.game.gphone .mp { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .mp-list { display: flex; flex-direction: column; min-height: 0; overflow: hidden; border: 1px solid var(--ui-ink); border-radius: 16px; background: var(--ui); padding: 22px 18px 0; }
+  .mp-head { flex: none; } .mp-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 14px; }      /* the title stays, the list scrolls under it */
+  .mp-list .gov-h { margin-top: 0; margin-bottom: 14px; }
+  .mp-map { border-top: 1px solid var(--ui-line); }
+  .mp-m { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto 14px; align-items: baseline; gap: 10px; width: 100%; padding: 12px 6px; cursor: pointer; border-radius: 8px; }
+  .mp-m b { font: 600 16px/1.2 var(--uf); color: var(--ui-ink); letter-spacing: -.01em; }
+  .mp-m small, .mp-i small { font: 500 9.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ui-3); }
+  .mp-chev { width: 7px; height: 7px; border-right: 1.5px solid var(--ui-3); border-bottom: 1.5px solid var(--ui-3); transform: rotate(-45deg); transition: transform .2s; justify-self: center; }
+  .mp-map.open .mp-chev { transform: rotate(45deg); }
+  .mp-sub { display: none; list-style: none; margin: 0 0 10px; padding: 0; }
+  .mp-map.open .mp-sub { display: block; }
+  .mp-i { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 30px 1fr auto; grid-template-rows: auto auto; column-gap: 8px; width: 100%; padding: 7px 6px; cursor: pointer; border-radius: 8px; }
+  .mp-i em { grid-row: 1 / 3; font: 500 10px/1.6 var(--mono); color: var(--ui-3); font-style: normal; }
+  .mp-i b { font: 500 14px/1.3 var(--font); color: var(--ui-ink); }
+  .mp-i small { grid-column: 2; text-transform: none; letter-spacing: .02em; }
+  .mp-i .gl-st { grid-row: 1 / 3; grid-column: 3; align-self: center; }
+  .mp-m.sel, .mp-i.sel { background: var(--ui-fill); }
+  .mp-m:focus-visible, .mp-i:focus-visible, .mp-m.f, .mp-i.f { outline: 2px solid var(--ui-ink); outline-offset: -2px; }
+  .mp-right { display: grid; grid-template-rows: 1fr auto; gap: 12px; min-height: 0; pointer-events: none; }
+  .mp-win { border: 1px solid rgba(29,29,27,.16); border-radius: 16px; min-height: 0; }
+  .mp-facts { pointer-events: auto; border: 1px solid var(--ui-ink); border-radius: 16px; background: var(--ui); padding: 16px 18px; display: grid; grid-template-columns: 1fr auto; column-gap: 18px; align-items: center; }
+  .mp-facts .gov-k { margin: 0 0 6px; grid-column: 1; }
+  .mp-t { margin: 0 0 6px; font: 600 18px/1.2 var(--uf); color: var(--ui-ink); grid-column: 1; }
+  .mp-f { margin: 0; font: 500 10px/1.5 var(--mono); letter-spacing: .06em; color: var(--ui-2); grid-column: 1; }
+  .mp-act { grid-column: 2; grid-row: 1 / 4; display: flex; gap: 8px; }
+  /* phone upright: the preview on top (about 40 %), the list under it; the facts squeeze under the preview */
+  @media (max-aspect-ratio: 4/5) {
+    .mp { grid-template-columns: 1fr; grid-template-rows: 50% 1fr; gap: 10px; padding: 10px; }
+    .mp-right { grid-row: 1; gap: 8px; }
+    .mp-list { grid-row: 2; padding: 16px 14px 0; }
+    .mp-list .gov-h { font-size: 20px; }
+    .mp-facts { padding: 10px 12px; grid-template-columns: 1fr; }
+    .mp-t { font-size: 14px; margin-bottom: 2px; } .mp-facts .gov-k { margin-bottom: 4px; }
+    .mp-act { grid-column: 1; grid-row: auto; margin-top: 8px; }
+    .gov.maps .gov-x { top: 16px; right: 16px; }
+  }
+  /* phone on its side: a narrower list */
+  @media (max-height: 520px) and (min-aspect-ratio: 4/5) {
+    .mp { grid-template-columns: minmax(240px, 42%) 1fr; padding: 8px; gap: 8px; }
+    .mp-list { padding: 12px 12px 0; } .mp-list .gov-h { font-size: 18px; margin-bottom: 8px; }
+    .mp-facts { padding: 8px 12px; } .mp-t { font-size: 14px; }
+  }
   .gov-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px solid var(--ui-line); border-radius: 999px; width: fit-content; max-width: 100%; }
   .gov-tabs button { border: 0; border-radius: 999px; background: none; padding: 7px 12px; font: 500 12px/1 var(--uf); color: var(--ui-2); cursor: pointer; }
   .gov-tabs button[aria-selected=true] { background: var(--ui-ink); color: #fff; }
@@ -1325,6 +1376,25 @@
   .gov-list { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
   .gov-list li { padding: 10px 12px 12px; }
   @media (max-width: 760px) { .gov-stage { grid-template-columns: 1fr; padding: 14px; } .gov-cv { height: 30vh; } }
+  /* Show how: a quiet row under the round's goals; its overlay is the trick list's cards with the how-to's words */
+  .gr-how { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 36px; padding: 8px 14px; border: 0; border-top: 1px solid var(--ui-line); background: none; font: 500 9.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ui-2); cursor: pointer; text-align: left; }
+  .gr-how[hidden] { display: none; } .gr-how:hover, .gr-how:focus-visible { color: var(--ui-ink); background: rgba(29,29,27,.04); } .gr-how:focus-visible { outline: 2px solid var(--ui-ink); outline-offset: -2px; }
+  .gr-hk .gk { height: 16px; width: auto; }
+  .gov.how .gov-card { width: min(760px, 100%); }
+  .gh-list { margin-top: 14px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .gh-list .gov-pair canvas { height: 96px; }
+  .gh-say { grid-column: 1 / -1; margin: 2px 0 0; font: 400 12.5px/1.4 var(--font); color: var(--ui-2); }
+  .gh-say .gk { height: 16px; width: auto; vertical-align: -3px; }
+  .gh-nav { justify-content: flex-end; margin-top: 14px; }
+  .gh-list .gov-pair canvas { grid-column: auto; }      /* the gesture and the board side by side */
+  @media (max-width: 760px) { .gh-list { grid-template-columns: 1fr; gap: 8px; } .gh-list .gov-pair canvas { height: 76px; } .gh-say { font-size: 11.5px; } .gov.how .gov-h { font-size: 20px; margin-top: 6px; } .gov.how .gov-p { font-size: 12.5px; margin-bottom: 10px; } }
+  @media (max-height: 500px) {
+    body.game.gphone .gov.how .gov-card, .gov.how .gov-card { max-height: 100vh; padding: 10px 16px 10px; border-radius: 14px 14px 0 0; }
+    .gov.how .gov-k { margin-bottom: 4px; } .gov.how .gov-h { font-size: 17px; margin: 2px 0 2px; } .gov.how .gov-p { font-size: 11.5px; margin-bottom: 6px; max-width: none; }
+    .gov.how .gov-tabs button { padding: 5px 9px; font-size: 11px; }
+    .gh-list { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); margin-top: 8px; gap: 6px; } .gh-list li { padding: 6px 8px 8px; } .gh-list .gov-pair { padding: 4px; } .gh-list .gov-pair canvas { height: 58px; }
+    .gh-list b { font-size: 12px; } .gh-say { font-size: 10.5px; line-height: 1.3; } .gh-nav { margin-top: 6px; } .gh-nav .gbtn2 { padding-block: 6px; }
+  }
   /* ?thumb=1: a clean still for the lab's cover */
   body.gthumb .gtopr, body.gthumb .gm-cam, body.gthumb .gm-prompt, body.gthumb .gm-toast, body.gthumb .ghud, body.gthumb .gcam, body.gthumb .gmsg, body.gthumb .gcall, body.gthumb .grun, body.gthumb .gov, body.gthumb .labback, body.gthumb .fpsm, body.gthumb .qbtn, body.gthumb .mbtn, body.gthumb .corner, body.gthumb .gdraw { display: none !important; }
 
@@ -1388,6 +1458,7 @@
   body.game .gr-time { font: 300 26px/1 var(--gkf); color: var(--gk); font-variant-numeric: tabular-nums; }
   body.game .gr-score { font: 500 13px/1 var(--gkf); color: var(--gk); font-variant-numeric: tabular-nums; }
   body.game .gr-goals { border: 0; }
+  body.game .gr-how { margin-top: 10px; min-height: 30px; padding: 0 12px; border: 1px solid var(--ui-line); border-radius: 999px; background: rgba(255,255,255,.88); color: var(--ui-2); }      /* round 9: a pill of its own, clear of the goals and readable over any scene (it sat on the line under the goals, over the coping) */
   body.game .gr-goals li { padding: 4px 0 4px 20px; border: 0; font: 300 12px/1.35 var(--gkf); letter-spacing: 0; text-transform: none; color: var(--gk2); }
   body.game .gr-goals li::before { left: 0; width: 9px; height: 9px; margin-top: -5px; border: 1px solid var(--gk3); border-radius: 50%; }
   body.game .gr-goals li.ok { color: var(--gk); font-weight: 400; } body.game .gr-goals li.ok::before { border-color: #2b7a4b; background: #2b7a4b; }
@@ -1482,6 +1553,7 @@
   .gm.under .gm-col, .gm.under .gm-col * { pointer-events: none !important; }      /* under an overlay the (faded) menu takes no taps: on a phone a tap on a round went through to "Back to lab" */
   .gm[data-mode=pause] .gm-bg { opacity: 1; background: rgba(238,236,231,.34); }
   .gm[data-mode=play] .gm-veil, .gm[data-mode=play] .gm-col, .gm[data-mode=play] .gm-bg { opacity: 0; }
+  .gm[data-mode=play] .gm-col * { pointer-events: none !important; }      /* the faded menu's buttons were still under the finger in play (a tap top left opened Levels) */
   .gm-col { position: absolute; left: clamp(28px, 7vw, 110px); top: clamp(60px, 19vh, 190px); width: min(520px, 88vw); transition: opacity .5s var(--e); }
   .gm-title { margin: 0; font: 200 clamp(26px, 3.2vw, 42px)/1 var(--gkf); letter-spacing: .42em; text-transform: uppercase; color: var(--gk); white-space: nowrap; }
   .gm-sub { margin: 16px 0 0; font: 400 10px/1.4 var(--gkm); letter-spacing: .18em; text-transform: uppercase; color: var(--gk3); }
@@ -1537,6 +1609,7 @@
   .gm-cam-t { display: inline-flex; align-items: center; gap: 12px; } .gm-cam-t b { font-weight: 500; letter-spacing: -.005em; } .gm-cam .gk { height: 32px; }
   .gm-toast { position: fixed; left: 30px; bottom: 28px; z-index: 41; display: flex; align-items: center; gap: 4px; opacity: 0; transform: translateY(6px); transition: opacity .45s var(--e), transform .45s var(--e); pointer-events: none; font: 400 13px/1.3 "Geist", system-ui, sans-serif; color: #1d1d1b; }
   .gm-toast.on { opacity: 1; transform: none; } .gm-toast .gk { height: 26px; }
+  body[data-gscreen=settings] .gm-toast { left: auto; right: 30px; bottom: auto; top: 26px; }      /* in Settings the list runs down the left to the bottom: the toast goes top right */
   /* in the game the editor's furniture is gone; the pause stops the scene and softly blurs it */
   body.game .labback, body.game .corner, body.game .block, body.game .qbtn, body.game .qpanel { display: none !important; }
   #cv { transition: filter .5s var(--e); }
@@ -1586,7 +1659,136 @@
   body.game.gphone .gov.intro { place-items: center; padding: 16px; }
   body.game.gphone .gov.intro .gov-card { width: 100%; }
   body.game.gphone .gov.intro .gov-count { height: 84px; font-size: 72px; line-height: 84px; }
-  @media (prefers-reduced-motion: reduce) { body.game .gov.intro .gov-card, body.game .gov.intro .gov-count { animation: none !important; opacity: 1; } }</style>
+  @media (prefers-reduced-motion: reduce) { body.game .gov.intro .gov-card, body.game .gov.intro .gov-count { animation: none !important; opacity: 1; } }
+  /* ---- Levels in the quiet style (no boxes: headings, rows of words, small dots), the spot offer, the teleport list ---- */
+  body.game .gov.lv .gov-card { width: min(780px, 100%); }
+  body.game .gl { display: grid; gap: 34px; margin: 22px 0 10px; }
+  body.game .gl-spot { border: 0; border-radius: 0; padding: 0; }
+  body.game .gl-spot.soon { opacity: .5; }
+  body.game .gl-spot header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 6px; }
+  body.game .gl-spot header h3 { margin: 0; font: 300 24px/1.1 var(--gkf); letter-spacing: -.015em; color: var(--gk); }
+  body.game .gl-spot header span { font: 400 9.5px/1.45 "JetBrains Mono", ui-monospace, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--gk3); }
+  body.game .gl-rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; column-gap: 44px; }
+  body.game .gl-lv, body.game.gphone .gl-lv { position: relative; display: grid; grid-template-columns: 26px 1fr auto 58px; align-items: center; justify-items: stretch; gap: 0 12px; width: 100%; min-height: 44px; padding: 6px 0 6px 18px; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; text-align: left; cursor: pointer; transition: color .25s ease-out; }
+  body.game .gl-lv::before { content: ""; position: absolute; left: 2px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--gk); opacity: 0; transform: scale(.4); transition: opacity .25s ease-out, transform .25s cubic-bezier(.22,.8,.24,1); }
+  body.game .gl-lv.f::before, body.game .gl-lv:hover::before { opacity: 1; transform: none; }
+  body.game .gl-lv:hover, body.game .gl-lv:focus-visible { transform: none; box-shadow: none; outline: none; }
+  body.game .gl-lv em { font: 400 9.5px/1 "JetBrains Mono", ui-monospace, Menlo, monospace; font-style: normal; letter-spacing: .08em; color: var(--gk3); }
+  body.game .gl-lv b, body.game.gphone .gl-lv b { font: 400 17px/1.25 var(--gkf); letter-spacing: -.005em; color: var(--gk2); transition: color .25s ease-out; }
+  body.game .gl-lv.f b, body.game .gl-lv:hover b { color: var(--gk); }
+  body.game .gl-lv small { text-align: right; font: 500 10.5px/1 "JetBrains Mono", ui-monospace, Menlo, monospace; letter-spacing: .06em; color: var(--gk2); text-transform: none; }
+  body.game .gl-lv[disabled] { cursor: default; } body.game .gl-lv[disabled]::before { display: none; } body.game .gl-lv[disabled] b { color: var(--gk3); }
+  body.game .gl-st, body.game .gs-stars.q { display: flex; gap: 4px; }
+  body.game .gl-st i { width: 5px; height: 5px; border-radius: 50%; clip-path: none; background: rgba(29,29,27,.16); }
+  body.game .gl-st i.on { background: var(--gk); }
+  @media (min-width: 640px) { body.game .gl-rows { grid-template-columns: 1fr 1fr; } }
+  body.game.gphone .gov.lv .gov-card { padding-left: 20px; padding-right: 16px; }
+  @media (max-width: 380px) { body.game .gl-lv, body.game.gphone .gl-lv { grid-template-columns: 22px 1fr auto 44px; gap: 0 8px; } body.game .gl-lv b, body.game.gphone .gl-lv b { font-size: 16px; } }
+  /* the spot offer: words only, top left, soft */
+  .gofr { position: absolute; z-index: 9; left: 22px; top: 70px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; max-width: min(360px, 70vw); padding: 8px 10px 8px 0; border: 0; background: none; font: inherit; text-align: left; color: #1d1d1b; cursor: pointer; visibility: hidden; opacity: 0; translate: -8px 0; pointer-events: none; transition: opacity .35s ease-out, translate .35s cubic-bezier(.22,.8,.24,1), visibility 0s .35s; text-shadow: 0 0 12px rgba(236,234,229,.95), 0 0 3px rgba(236,234,229,.9); }
+  body.game .gofr.on { visibility: visible; opacity: 1; translate: 0 0; pointer-events: auto; transition-delay: 0s; }
+  .gofr-k { font: 400 9.5px/1.2 "JetBrains Mono", ui-monospace, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: rgba(29,29,27,.5); }
+  .gofr-n { font: 300 28px/1.08 "Geist", system-ui, sans-serif; letter-spacing: -.015em; }
+  .gofr-m { font: 400 10px/1.4 "JetBrains Mono", ui-monospace, Menlo, monospace; letter-spacing: .06em; color: rgba(29,29,27,.58); }
+  .gofr-a { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; font: 500 10px/1 "JetBrains Mono", ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: rgba(29,29,27,.66); }
+  .gofr-a em { font-style: normal; }
+  .gofr:focus-visible { outline: none; }
+  body.game.gphone .gofr { top: 58px; left: 16px; } body.game.gphone .gofr-n { font-size: 24px; }
+  @media (prefers-reduced-motion: reduce) { .gofr { transition: none; translate: 0 0; } }
+  /* the teleport list: two columns, smaller words, a number and the medal dots */
+  .gm[data-screen=teleport] .gm-col { width: min(760px, 90vw); }
+  .gm-tp { display: grid; grid-template-columns: 1fr 1fr; column-gap: 38px; align-items: start; }
+  .gm-tp .gm-it { font-size: clamp(17px, 1.9vw, 24px); padding: 4px 0 4px 22px; display: flex; align-items: baseline; gap: 10px; width: 100%; }
+  .gm-tp .gm-it .tpn { font: 400 10px/1 var(--gkm); font-style: normal; letter-spacing: .08em; color: var(--gk3); margin-right: 10px; }
+  .gm-tp .tpm { display: inline-flex; gap: 4px; margin-left: auto; padding-right: 6px; } .gm-tp .tpm i { width: 5px; height: 5px; border-radius: 50%; background: rgba(29,29,27,.16); } .gm-tp .tpm i.on { background: var(--gk); }
+  @media (max-width: 700px) { .gm-tp { grid-template-columns: 1fr; } .gm-tp .gm-it { font-size: 18px; padding: 3px 0 3px 20px; } }
+
+  /* ---- ?tech: one technique alone (the lab's Techniques page): no loader, no menu, no buttons, only the board and a quiet hint ---- */
+  body.tech #gm, body.tech .gm, body.tech .gtopr, body.tech .gmb, body.tech .gzones, body.tech .gmsg, body.tech .mbtn, body.tech .mmenu, body.tech .gofr, body.tech .labback { display: none !important; }
+  .techhint { position: absolute; z-index: 9; left: 50%; bottom: 26px; translate: -50% 0; margin: 0; max-width: 86vw; text-align: center; font: 500 10px/1.3 "JetBrains Mono", ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: rgba(29,29,27,.6); pointer-events: none; transition: opacity .8s ease-out; text-shadow: 0 0 10px rgba(236,234,229,.95); }
+  .techhint.gone { opacity: 0; }
+  body.tech-line-gates .grun { left: 50%; right: auto; top: 22px; translate: -50% 0; width: auto; border: 0; background: none; box-shadow: none; overflow: visible; }
+  body.tech-line-gates .grun .gr-top, body.tech-line-gates .grun .gr-goals { display: none; }
+  body.tech-line-gates .grun .gr-line { margin: 0; font: 300 22px/1 "Geist", system-ui, sans-serif; letter-spacing: -.01em; color: #1d1d1b; }
+  body.tech-line-gates .grun .gr-line b { font-weight: 500; }
+  body.tech-line-gates .gcall { display: none !important; }
+  /* Show how, last so it wins over the trick list's phone rules (body.game.gphone .gov-list / .gov-pair canvas) */
+  body.game .gov.how .gh-list { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  body.game .gov.how .gh-list .gov-pair canvas { height: 96px; grid-column: auto; }
+  @media (max-width: 760px) { body.game .gov.how .gh-list { grid-template-columns: 1fr; gap: 8px; } body.game .gov.how .gh-list .gov-pair canvas { height: 76px; } }
+  @media (max-height: 500px) { body.game .gov.how .gh-list { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; } body.game .gov.how .gh-list .gov-pair canvas { height: 54px; } body.game .gov.how .gh-list li { gap: 2px 8px; } }
+  /* ---- the round sheets (03.12, r2): intro and end of a round or a spot, one quiet card like Show how. Last in the sheet: it replaces the
+     older centred look (big title, gold stars, boxed numbers, green squares) and the intro's floating text. */
+  body.game .gov.rs { place-items: center; padding: 18px; background: rgba(236,234,229,.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); overflow: hidden; }
+  body.game .gov.rs .gov-card { width: min(520px, 100%); max-height: calc(100vh - 36px); overflow-y: auto; padding: 26px 28px 22px; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 18px 50px rgba(29,29,27,.10), 0 1px 0 rgba(29,29,27,.05); text-align: left; animation: rsIn .5s cubic-bezier(.22,.8,.24,1) both; }
+  body.game .gov.rs.intro .gov-x { display: none; }
+  body.game .gov.rs .gov-k { margin: 0 0 10px; font: 500 9.5px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-3); }
+  body.game .gov.rs .rs-h { margin: 0 0 16px; font: 400 30px/1.05 var(--gkf, Geist, system-ui, sans-serif); letter-spacing: -.02em; color: var(--ui-ink); }
+  /* medals: three chips, the earned ones filled in ink */
+  .rs-medals { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
+  .rs-medals li { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 11px; border: 1px solid rgba(29,29,27,.28); border-radius: 999px; font: 500 10px/1 var(--mono); letter-spacing: .06em; color: var(--ui-2); }
+  .rs-medals li span { font: 500 12px/1 var(--gkf, Geist, system-ui, sans-serif); letter-spacing: 0; color: var(--ui-ink); }
+  .rs-medals li.on { background: var(--ui-ink); border-color: var(--ui-ink); color: rgba(255,255,255,.72); } .rs-medals li.on span { color: #fff; }
+  /* the numbers: plain, small mono labels, in a row */
+  .rs-stats { display: flex; flex-wrap: wrap; gap: 8px 30px; margin: 0 0 14px; }
+  .rs-stats div { display: grid; gap: 6px; } .rs-stats dt { font: 500 9px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ui-3); }
+  .rs-stats dd { margin: 0; font: 400 24px/1 var(--gkf, Geist, system-ui, sans-serif); letter-spacing: -.01em; color: var(--ui-ink); font-variant-numeric: tabular-nums; }
+  .rs-combo { margin: 0 0 14px; font: 400 13px/1.4 var(--gkf, Geist, system-ui, sans-serif); color: var(--ui-ink); } .rs-combo i { font-style: normal; color: var(--ui-3); }
+  .rs-l { display: block; margin-bottom: 4px; font: 500 9px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ui-3); }
+  /* the goals: the HUD's checklist (an open circle; a thin ink tick when done) */
+  .rs-goals { display: grid; gap: 7px; margin: 0 0 4px; padding: 12px 0 0; border-top: 1px solid var(--ui-line); list-style: none; }
+  .rs-goals li, body.game .gr-goals li { position: relative; padding-left: 22px; font: 400 13px/1.35 var(--gkf, Geist, system-ui, sans-serif); letter-spacing: 0; text-transform: none; color: var(--ui-2); }
+  .rs-goals li::before, body.game .gr-goals li::before { content: ""; position: absolute; left: 1px; top: .2em; width: 11px; height: 11px; margin: 0; border: 1px solid rgba(29,29,27,.38); border-radius: 50%; background: none; }
+  .rs-goals li.ok, body.game .gr-goals li.ok { color: var(--ui-ink); }
+  .rs-goals li.ok::before, body.game .gr-goals li.ok::before { border: 0; border-radius: 0; width: 13px; height: 13px; top: .12em; left: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.4 7.4l3 3 6.2-6.6' fill='none' stroke='%231d1d1b' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; }
+  body.game .gr-goals li { padding: 3px 0 3px 20px; font-size: 12px; } body.game .gr-goals li::before { top: .45em; } body.game .gr-goals li.ok::before { top: .38em; }
+  body.game.gphone .gr-goals li { padding: 2px 0 2px 17px; font-size: 11px; } body.game.gphone .gr-goals li::before { width: 9px; height: 9px; } body.game.gphone .gr-goals li.ok::before { width: 11px; height: 11px; background-size: 11px; }
+  /* the buttons, as in Show how: Levels quiet, Again outlined (with its key), Next round the dark pill */
+  .rs-nav { display: flex; align-items: center; gap: 8px; margin-top: 20px; } .rs-sp { flex: 1; order: -1; } .rs-quiet { order: -2; } .rs-out { order: 1; } .rs-nav .gbtn2.pri { order: 2; }      /* in the DOM the main action comes first (the default focus); on screen: Levels, then Again, Next round */
+  .rs-quiet { padding: 10px 4px; border: 0; background: none; font: 400 13px/1 var(--gkf, Geist, system-ui, sans-serif); color: var(--ui-2); cursor: pointer; }
+  .rs-quiet:hover, .rs-quiet:focus-visible { color: var(--ui-ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .rs-out { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 1px solid var(--ui-ink); border-radius: 999px; background: none; font: 500 13px/1 var(--gkf, Geist, system-ui, sans-serif); color: var(--ui-ink); cursor: pointer; }
+  .rs-out:hover { background: rgba(29,29,27,.05); } .rs-out .gk { height: 16px; width: auto; }
+  body.game .gov.rs .rs-nav .gbtn2.pri { padding: 10px 18px; border-radius: 999px; font: 500 13px/1 var(--gkf, Geist, system-ui, sans-serif); }
+  .rs-quiet:focus-visible, .rs-out:focus-visible { outline: 2px solid var(--ui-ink); outline-offset: 2px; }
+  /* the intro: the same card; the clock, a thin bar, then 3 2 1 Go in the title's face, left-aligned */
+  .rs-go { display: flex; align-items: center; gap: 14px; margin-top: 16px; min-height: 64px; }
+  .rs-meta { margin: 0; font: 500 9.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-3); white-space: nowrap; }
+  body.game .gov.rs .gov-bar { flex: 1; width: auto; height: 1px; margin: 0; border-radius: 0; background: rgba(29,29,27,.14); } body.game .gov.rs .gov-bar i { background: var(--ui-ink); }
+  body.game .gov.rs .gov-count { width: 74px; height: 64px; margin: 0; font: 200 56px/64px var(--gkf, Geist, system-ui, sans-serif); text-align: right; color: var(--ui-ink); opacity: 0; }
+  body.game .gov.rs .gov-count.on { animation: rsCount .45s cubic-bezier(.22,.8,.24,1) both; } body.game .gov.rs .gov-count.go { opacity: 1; font-weight: 300; animation: rsCount .35s cubic-bezier(.22,.8,.24,1) both; }
+  /* in with the board's ease (it rises and settles), out the same way down */
+  @keyframes rsIn { from { opacity: 0; transform: translateY(22px); } }
+  @keyframes rsOut { to { opacity: 0; transform: translateY(16px); } }
+  @keyframes rsFade { to { opacity: 0; } }
+  @keyframes rsCount { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  body.game .gov.out { animation: rsFade .24s ease-in both; pointer-events: none; } body.game .gov.out .gov-card { animation: rsOut .24s cubic-bezier(.4,0,.8,.4) both; }
+  body.game .gov.how .gov-card { animation: rsIn .5s cubic-bezier(.22,.8,.24,1) both; }
+  /* phones: a sheet from the bottom, compact in landscape */
+  body.game.gphone .gov.rs { padding: 0; place-items: end stretch; }
+  body.game.gphone .gov.rs .gov-card { width: 100%; max-height: 92vh; padding: 20px 18px calc(16px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; }
+  body.game.gphone .gov.rs .rs-h { font-size: 24px; margin-bottom: 12px; } body.game.gphone .rs-stats dd { font-size: 20px; } body.game.gphone .rs-stats { gap: 8px 22px; }
+  @media (max-height: 500px) {
+    body.game .gov.rs .gov-card { max-height: 100vh; padding: 12px 18px 12px; } body.game .gov.rs .rs-h { font-size: 20px; margin-bottom: 8px; } body.game .gov.rs .gov-k { margin-bottom: 6px; }
+    .rs-medals { margin-bottom: 10px; } .rs-stats { margin-bottom: 8px; } .rs-stats dd { font-size: 18px; } .rs-combo { margin-bottom: 8px; font-size: 12px; }
+    .rs-goals { gap: 4px; padding-top: 8px; } .rs-goals li { font-size: 12px; } .rs-nav { margin-top: 10px; } .rs-go { margin-top: 8px; min-height: 48px; } body.game .gov.rs .gov-count { height: 48px; font-size: 42px; line-height: 48px; }
+    body.game.gphone .gov.rs .gov-card { width: min(640px, 100%); justify-self: center; border-radius: 16px 16px 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { body.game .gov.rs .gov-card, body.game .gov.out, body.game .gov.out .gov-card, body.game .gov.rs .gov-count { animation: none !important; opacity: 1; } }
+  .gfade { position: absolute; inset: 0; z-index: 7; background: #e7e4de; opacity: 0; pointer-events: none; transition: opacity .42s ease-in; } .gfade.on { opacity: 1; transition: opacity .4s ease-out; }      /* the vert ramp's open end: a soft fade to the fog's colour, then back to the start */
+  /* the manual's balance meter: quiet, at the bottom, over the message line: a thin rule, the band (the sweet spot, drifting), the input's tick */
+  .gman { position: absolute; z-index: 8; left: 50%; bottom: 92px; translate: -50% 0; width: min(240px, 60vw); display: none; gap: 6px; justify-items: center; pointer-events: none; }
+  body.game .gman.on { display: grid; animation: sideIn .25s cubic-bezier(.22,.8,.24,1) both; }
+  .gman-k { font: 500 9px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-3); }
+  .gman-line { position: relative; width: 100%; height: 14px; }
+  .gman-line::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(29,29,27,.25); }
+  .gman-band { position: absolute; top: 3px; bottom: 3px; border: 1px solid rgba(29,29,27,.55); border-radius: 4px; background: rgba(29,29,27,.04); transition: left .08s linear; }
+  .gman-tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #1d1d1b; }
+  .gman.off .gman-band { border-style: dashed; } .gman.off .gman-tick { background: #b03a25; }
+  body.game.gphone .gman { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 84px); }
+  .gh-steps { margin: 0 0 12px; padding-left: 20px; font: 400 12.5px/1.45 var(--font); color: var(--ui-2); } .gh-steps li { margin: 2px 0; } .gh-steps li::marker { font: 500 10px var(--mono); color: var(--ui-3); }
+  @media (max-height: 500px) { .gh-steps { font-size: 11px; line-height: 1.3; margin-bottom: 6px; } }
+</style>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -1628,6 +1830,6 @@
   <div class="gm-col"><div class="gm-head"><h1 class="gm-title">Tricks</h1><p class="gm-sub">Skateboard trick game</p></div>
     <div class="gm-body"><i class="gm-bar"><b></b></i><p class="gm-tip"></p><nav class="gm-screens" aria-label="Menu"></nav></div></div>
 </div>
-<script type="module" src="app.js?v=297"></script>
+<script type="module" src="app.js?v=320"></script>
 </body>
 </html>

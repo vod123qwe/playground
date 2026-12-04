@@ -2,11 +2,19 @@
 // the steps before the technique are done in one go, without being drawn: the same pointer moves a person would make (peel the
 // sheet, lay it, push the bubbles out, and for the knife also mark the line), with the workshop's time stepped by hand in between
 // (no frames, no waiting). Then it hands over: the tool (work-zoom) or the knife (edge-tracing) in your hand.
-export const TECHS = ["work-zoom", "edge-tracing"];
+export const TECHS = ["work-zoom", "edge-tracing", "dust-motes"];
 
 export async function techSetup(BUILD, id, sheet, scene) {
-  const veil = document.createElement("div"); veil.className = "techveil"; veil.innerHTML = `<p>${id === "edge-tracing" ? "Edge tracing" : "Work zoom"}</p>`;
+  const veil = document.createElement("div"); veil.className = "techveil"; veil.innerHTML = `<p>${id === "edge-tracing" ? "Edge tracing" : id === "dust-motes" ? "Dust motes" : "Work zoom"}</p>`;
   sheet.appendChild(veil);
+  if (id === "dust-motes") {      // not a step of the build at all: the desk in the sun, with its own little panel (dustlab.js)
+    const real0 = (ms) => new Promise((r) => setTimeout(r, ms)), t00 = performance.now();
+    for (let i = 0; i < 1200 && !(BUILD.active && BUILD.loadK && (BUILD.loadK() >= 0.99 || (BUILD.loadK() >= 0.5 && performance.now() - t00 > 6000))); i++) await real0(25);
+    for (let i = 0; i < 400; i++) { const l = document.getElementById("loading"); if (!l || l.style.display === "none" || l.classList.contains("gone")) break; await real0(25); }
+    const { startDustLab } = await import("./dustlab.js?v=1");
+    await startDustLab({ BUILD, sheet, veil });
+    return;
+  }
   const T = BUILD.test, pad = document.querySelector(".bpad"), real = (ms) => new Promise((r) => setTimeout(r, ms));
   // wait for the workshop: the grip sheets on the desk and the deck's outline
   for (let i = 0; i < 1200 && !(T.G() && T.G().sheets && T.G().sheets.length && T.G().ol && pad && BUILD.active); i++) await real(25);

@@ -2,16 +2,18 @@
 // the hardware, the deck) exploded into its parts with callouts → one part with its card. A wheel unscrews and slides off to be changed.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { createReal } from "./real.js?v=45";
-import { createGame } from "./game.js?v=79";
+import { createReal } from "./real.js?v=48";
+import { createGame } from "./game.js?v=108";
 import { createConfigurator } from "./config.js?v=53";
-import { UIS } from "./kit.js?v=1";          // UI: the game's hub (its own settings, the device)
-import { createShell } from "./shell.js?v=2";   // UI: the loader, the menus, the pause
+import { UIS } from "./kit.js?v=4";          // UI: the game's hub (its own settings, the device)
+import { createShell } from "./shell.js?v=19";   // UI: the loader, the menus, the pause
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const THUMB = Q.has("thumb"), DEMO = Q.has("demo");
-if (THUMB || DEMO) { document.body.classList.add("bare"); UIS.mode = "play"; }      // UI: the still and the loop have no loader and no menu
+const TECH = ["gesture-tricks", "soft-rail-entry", "forgiving-landing", "line-gates"].includes(Q.get("tech")) ? Q.get("tech") : null;      // ?tech=<id>: one technique alone (the lab's Techniques page)
+if (THUMB || DEMO) { document.body.classList.add("bare"); UIS.mode = "play"; }
+if (TECH) { document.body.classList.add("bare", "tech", "tech-" + TECH); UIS.mode = "play"; }      // UI: the still and the loop have no loader and no menu
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
@@ -164,7 +166,7 @@ loader.load("../../shared/skate-assets/skateboard.glb?v=10", (g) => {
   if (Q.get("debug") != null) window.__skateGame = GAME;
   requestAnimationFrame(() => requestAnimationFrame(() => GAME.enter()));          /* this piece is the game: straight in */
   // UI: the loader stays up until the scene and the spot are drawn; then the title stays, the line fills and the menu slides in
-  if (!THUMB && !DEMO) {
+  if (!THUMB && !DEMO && !TECH) {
     SHELL = createShell({ sheet, game: GAME, host: { getQuality: () => QS.mode, setQuality: (m) => { QS.mode = m; Object.assign(QS, QMODES[m]); applyQ(); saveQ(); qUI(); }, setFps: (v) => { FPS_ON = !!v; } } });
     const t0 = performance.now(), waitReady = () => { if (GAME.ready() && REAL && !REAL.busy && performance.now() - t0 > 700) SHELL.ready(); else requestAnimationFrame(waitReady); };
     waitReady(); if (Q.get("debug") != null) window.__skateShell = SHELL;
@@ -235,7 +237,7 @@ function offset(i, table, e, out) {
 // ---------------------------------------------------------------- views
 // board: everything · unit: one truck / the hardware / the deck, exploded · part: one part's card inside a unit or the board
 const view = { level: "board", unit: null, truck: null, part: null, explode: 0, goalExplode: 0, flip: 0, goalFlip: 0 };
-const camS = { tx: 0, ty: -0.03, tz: 0, half: 0.52, az: 0.78, el: 0.52 }, camG = { ...camS };
+const camS = { tx: 0, ty: -0.03, tz: 0, half: 0.52, az: 0.78, el: 0.52 }, camG = { ...camS }; let mapStillN = 0;
 function visibleIn(i) {
   if (i.key === "wheel" && (i.shape || "classic") !== "classic") return false;
   if (i.key === "wheel_conical" && (i.shape || "classic") !== "conical") return false;
@@ -1005,7 +1007,8 @@ renderer.setAnimationLoop(() => {
   if (DEMO && false) { demoT += dt; if (demoT > 4) { demoT = 0; view.goalExplode = view.goalExplode ? 0 : 1; } }
   if (REAL) {
     const box = new THREE.Box3(); for (const i of LIST) if (i.obj.visible && !i.hidden) box.expandByObject(i.obj, false);
-    REAL.render(dt, { W, H, hh, target: new THREE.Vector3(camS.tx, camS.ty, camS.tz), floorY: BUILD && BUILD.active ? BUILD.floorY : GAME && GAME.active ? GAME.floorY : (box.isEmpty() ? -0.0956 : box.min.y) - 0.0004 });
+    if (GAME && GAME.active && GAME.mapStill && GAME.mapStill()) mapStillN++; else mapStillN = 0;      /* the game's map picker: once its camera has settled the last frame stays on the canvas (nothing is drawn) */
+    if (mapStillN < 4) REAL.render(dt, { W, H, hh, target: new THREE.Vector3(camS.tx, camS.ty, camS.tz), floorY: BUILD && BUILD.active ? BUILD.floorY : GAME && GAME.active ? GAME.floorY : (box.isEmpty() ? -0.0956 : box.min.y) - 0.0004 });
     REAL.onFrame && REAL.onFrame();
     if (snapReq) {                                   // the picture as it is drawn right now, saved as a PNG
       snapReq = false;

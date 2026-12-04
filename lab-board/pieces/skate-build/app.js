@@ -3,9 +3,9 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createReal } from "./real.js?v=45";
-import { createBuild } from "./build.js?v=83";
-import { createConfigurator } from "./config.js?v=55";
-import { TECHS, techSetup } from "./tech.js?v=9";
+import { createBuild } from "./build.js?v=88";
+import { createConfigurator } from "./config.js?v=56";
+import { TECHS, techSetup } from "./tech.js?v=10";
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
