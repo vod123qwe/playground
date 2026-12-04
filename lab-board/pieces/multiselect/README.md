@@ -13,15 +13,10 @@ Pole wielokrotnego wyboru z pillami (demo: kraje z flagami). To, co zaznaczysz n
 - Wyszukiwarka na górze (na telefonie bez automatycznego fokusu, żeby nie wyskakiwała klawiatura), strzałki góra/dół, Enter zaznacza, Escape zamyka. Lista zostaje otwarta przy zaznaczaniu kilku pozycji.
 - Zaznaczenie: pill wylatuje z flagi wiersza i ląduje na swoim miejscu w polu, a pole przewija się do końca. Odznaczenie: pill znika w wybranym stylu.
 
-## Sposoby znikania (pasek na dole, strzałki na klawiaturze)
-Zmiana stylu pokazuje go od razu na ostatnim pillu, który potem wraca.
-- **Classic**: zanika i zsuwa się o kilka pikseli (260 ms).
-- **Fall**: mały podskok i spadek poza ekran z obrotem; rzucony zachowuje prędkość rzutu.
-- **Split**: pęka wzdłuż zygzaka, dwie połówki spadają w przeciwne strony.
-- **Pop**: lekko puchnie i pęka na kropki w kolorach swojej flagi, z rozchodzącym się pierścieniem.
-- **Dust**: rozsypuje się w pył od lewej do prawej (pill odrysowany do canvasu, piksel po pikselu, a sam znika maską w tym samym tempie).
-- **Swirl**: obraca się i kurczy do własnego X, z lekkim rozmyciem.
-Przy „zmniejsz ruch” w systemie zawsze Classic, a sprężyny bez odbicia.
+## Znikanie i wygląd (04.12.2026)
+- Został jeden sposób znikania, **Classic**: pill zanika i zsuwa się o kilka pikseli (260 ms). Pasek wariantów na dole i strzałki na klawiaturze zniknęły; kod pozostałych stylów (Fall, Split, Pop, Dust, Swirl) został w pliku, nieużywany. Rzucanie pilla ręką w dół działa jak wcześniej.
+- Komponent stoi na środku sceny. Gdy lista się otwiera, całość podjeżdża w górę o połowę wysokości listy (sprężyna), więc pole z listą są razem wycentrowane; po zamknięciu wraca.
+- Lżej, jak reszta komponentów labu: pole i lista mają tylko cienką linię obrysu i ledwie widoczny cień, bez mocnych cieni pod spodem; tak samo pill w locie.
 
 ## Panel (Customize)
 Motyw jasny/ciemny, szerokość pola, Softness (sztywność sprężyn), Bounce (ile przestrzeliwują), Glide (długość pędu), rzucanie pilli i wlatywanie do pola (włącz/wyłącz), grawitacja i obrót przy spadaniu. „Refill the field” dorzuca brakujące kraje startowe.
