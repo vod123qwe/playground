@@ -20,7 +20,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v); } for (const c of kids) if (c != null) e.append(c); return e; };
 
 // ---------------------------------------------------------------- what can be chosen
-const OBJECTS = [["skateboard", "Skateboard"], ["wheel", "Wheel"], ["truck", "Truck"], ["ball", "Ball"], ["box", "Box"], ["cylinder", "Cylinder"], ["character", "Character (ragdoll)"]];
+const OBJECTS = [["skateboard", "Skateboard"], ["ball", "Ball"], ["box", "Box"], ["cylinder", "Cylinder"], ["character", "Character"]];   // (Jarek 04.12: just these five)
 const ORIENT_KEYS = ["normal", "edge", "upside", "head"];
 const SURFACES = ["concrete", "asphalt", "wood", "grass", "ice", "steel", "glass"];
 const BODY_MATS = ["rubber", "steel", "aluminium", "maple", "wood", "abs", "glass", "ice", "concrete", "urethane-87a"];
@@ -43,7 +43,7 @@ const ORIENT_Q = (obj, o) => {
   }
   return o === "normal" ? I : o === "edge" ? rx(90 * d) : rx(180 * d);
 };
-const DEFAULT_CFG = () => ({ object: "skateboard", material: "rubber", deck: "maple", trucks: "aluminium", wheels: "urethane-87a", surface: "concrete", obstacles: true,
+const DEFAULT_CFG = () => ({ object: "skateboard", material: "rubber", deck: "maple", trucks: "aluminium", wheels: "urethane-87a", surface: "concrete", stage: "road", obstacles: true, boxes: false,
   mass: null, friction: null, restitution: null, height: 1, speed: 0, spin: 0, orientation: "normal", assist: false, model: "man", push: 150, board: false });
 const SIMPLE = { ball: { r: 0.08 }, box: { half: [0.1, 0.1, 0.1] }, cylinder: { halfHeight: 0.1, r: 0.06 } };
 
@@ -94,6 +94,10 @@ function buildLane(S) {
   return g;
 }
 const OBST = { railX: 1.6, railY: 0.06, rampX0: 3.2, rampX1: 4.3, rampH: 0.4, halfW: 0.9 };
+const STAGES = [["road", "Skate road (ramp and rail)"], ["boxes", "Boxes on the road"], ["flat", "Open floor"]];
+const setStage = (c, v) => { c.stage = v; c.obstacles = v === "road"; c.boxes = v === "boxes"; };
+// (the boxes stage: two piles of empty cardboard boxes on the road, a big 3-2-1 and a smaller 4-3-2-1 further on; give it a throw speed and ride in)
+const PILES = [{ x: 2.2, size: 0.3, mass: 0.35, rows: 3 }, { x: 4.6, size: 0.22, mass: 0.2, rows: 4 }];   // (empty cardboard: about 0.35 and 0.2 kg)
 
 function simpleVisual(c) {
   const col = MATERIALS[c.material].color, mat = new THREE.MeshStandardMaterial({ color: col, roughness: c.material === "ice" || c.material === "glass" ? 0.15 : 0.55, metalness: c.material === "steel" || c.material === "aluminium" ? 0.8 : 0, transparent: c.material === "ice" || c.material === "glass", opacity: c.material === "ice" || c.material === "glass" ? 0.85 : 1 });
@@ -166,7 +170,7 @@ function build(S) {
   // It only pushes, it has a torque cap, and letting go = the figure is a ragdoll again (assist.js rules).
   S.hold = null; S.holdInfo = null;
   if (S.rd) { S.hold = createAssist((w, h) => holdStep(S, w, h), { fade: 0.12 }); pw.onPre((h) => { S.hold.update(h); holdWatch(S, h); }); }
-  S.extras = BARE ? stackFor(S, pw) : [];
+  S.extras = BARE ? stackFor(S, pw) : c.boxes ? PILES.reduce((o, P, k) => stackFor(S, pw, P, o, "p" + k), []) : [];
   S.r = { t: 0, hit: false, hitX: 0, hitZ: 0, phase: 0, apexY: 0, bounce: null, restAcc: 0, restT: null, slid: 0, speed: 0 };
   pw.onPost((h) => track(S, h));
   placeReady(S);
@@ -174,11 +178,11 @@ function build(S) {
 // the tile's target: a little pyramid of light cardboard-ish boxes (3, 2, 1) that the ball knocks over
 const STACK = { x: 1.7, size: 0.13, gap: 0.004, mass: 0.07 };
 const boxMat = new THREE.MeshStandardMaterial({ color: "#d9c3a0", roughness: 0.82 }), tapeMat = new THREE.MeshStandardMaterial({ color: "#c7ab80", roughness: 0.7 });
-function stackFor(S, pw) {
-  const out = [], a = STACK.size, h = a / 2;
-  for (let row = 0; row < 3; row++) for (let i = 0; i < 3 - row; i++) {
-    const x = STACK.x + (i - (2 - row) / 2) * (a + STACK.gap * 4), y = h + row * (a + STACK.gap) + 0.0005, z = (row % 2 ? 0.008 : 0);   // (the pyramid faces the camera)
-    const asm = pw.addAssembly({ id: "box" + row + i, totalMass: STACK.mass, bodies: [{ id: "b", ccd: true, parts: [{ id: "b", shape: { type: "box", half: [h, h, h] }, material: "wood" }] }] });
+function stackFor(S, pw, P = { x: STACK.x, size: STACK.size, mass: STACK.mass, rows: 3 }, out = [], tag = "") {
+  const a = P.size, h = a / 2, n = P.rows;
+  for (let row = 0; row < n; row++) for (let i = 0; i < n - row; i++) {
+    const x = P.x + (i - (n - 1 - row) / 2) * (a + STACK.gap * 4), y = h + row * (a + STACK.gap) + 0.0005, z = (row % 2 ? 0.008 : 0);   // (the pyramid faces the camera)
+    const asm = pw.addAssembly({ id: "box" + tag + row + i, totalMass: P.mass, bodies: [{ id: "b", ccd: true, parts: [{ id: "b", shape: { type: "box", half: [h, h, h] }, material: "wood" }] }] });
     const g = new THREE.Group(), m = new THREE.Mesh(new RoundedBoxGeometry(a, a, a, 3, 0.012), boxMat); m.castShadow = m.receiveShadow = true; g.add(m);
     const tape = new THREE.Mesh(new THREE.BoxGeometry(a * 0.22, 0.002, a * 1.002), tapeMat); tape.position.y = h + 0.0005; g.add(tape);    // a strip of tape over the top
     S.root.add(g); out.push({ asm, g, pos: [x, y, z] });
@@ -276,7 +280,7 @@ function rideStart(S, mode, speed) {      // the rider stands stiff on the board
 }
 function charAction(S, mode) {
   const c = S.cfg; if (!S.rd) return;
-  if (mode === "trip" && !c.obstacles) { c.obstacles = true; touch(S); build(S); }
+  if (mode === "trip" && c.stage === "flat") { setStage(c, "road"); touch(S); build(S); }   // (on the boxes stage the trip runs into the boxes)
   const orient = mode === "trip" ? "normal" : c.orientation, standing = orient === "normal", speed = mode === "trip" ? Math.max(c.speed, S.board ? 4 : 3) : c.speed;
   placeReady(S, S.board ? c.height : mode === "trip" || (mode === "push" && standing) ? 0.01 : c.height, orient);
   S.asm.setMotion([speed, 0, 0], [0, 0, -c.spin]); S.state = "running";
@@ -352,7 +356,7 @@ function build_panel() {
   ui.trucks = UI.select(g1, { label: "Trucks", options: matOpts(TRUCK_MATS), value: "aluminium", onChange: on((v) => { const c = cfg(); c.trucks = v; c.mass = null; touch(cur()); rebuild(cur()); }) });
   ui.wheels = UI.select(g1, { label: "Wheels", options: matOpts(WHEEL_MATS), value: "urethane-87a", onChange: on((v) => { const c = cfg(); c.wheels = v; c.mass = c.friction = c.restitution = null; touch(cur()); rebuild(cur()); }) });
   ui.surface = UI.select(g1, { label: "Surface", options: matOpts(SURFACES), value: "concrete", onChange: on((v) => { const c = cfg(); c.surface = v; c.friction = c.restitution = null; touch(cur()); rebuild(cur()); }) });
-  ui.obst = UI.check(g1, { label: "Ramp and rail on the floor", value: true, onChange: on((v) => { cfg().obstacles = v; touch(cur()); rebuild(cur()); }) });
+  ui.stage = UI.select(g1, { label: "Stage", options: STAGES, value: "road", onChange: on((v) => { const c = cfg(); setStage(c, v); if (v === "boxes") { if (c.speed < 3) c.speed = 4; c.height = 0.05; } touch(cur()); rebuild(cur()); }) });   // (boxes: it rolls in from the floor at a speed that reaches them; dropped from higher, a board loses most of its speed landing)
 
   // the body: mass, friction and restitution follow the materials (Auto) until moved by hand
   const massOpts = (min, max, step) => ({ label: "Mass", min, max, step, unit: "kg", auto: Math.min(max, Math.max(min, 1)),
@@ -431,7 +435,7 @@ function syncPanel() {
     UI.show(ui.deck, o === "skateboard"); ui.deck.set(c.deck);
     UI.show(ui.trucks, o === "skateboard" || o === "truck"); setLabel(ui.trucks, o === "truck" ? "Material" : "Trucks"); ui.trucks.set(c.trucks);
     UI.show(ui.wheels, o === "skateboard" || o === "wheel"); setLabel(ui.wheels, o === "wheel" ? "Material" : "Wheels"); ui.wheels.set(c.wheels);
-    ui.surface.set(c.surface); ui.obst.set(c.obstacles);
+    ui.surface.set(c.surface); ui.stage.set(c.stage);
     const pr = pairFor(c), m = isChar ? ui.massChar : ui.massObj;
     UI.show(ui.massChar, isChar); UI.show(ui.massObj, !isChar);
     autoVal(m, S.autoMass ?? (S.asm ? S.asm.mass : 1), c.mass);
@@ -468,7 +472,7 @@ const setup = {
   restitution: ${f(c.restitution ?? pr.restitution, 3)},
   rolling: ${f(pr.rolling, 4)},
   drop: { height: ${f(c.height, 2)}, speed: ${f(c.speed, 2)}, spin: ${f(c.spin, 2)}, orientation: "${c.orientation}" },   // m, m/s, rad/s${c.object === "character" ? "\n  push: " + f(c.push, 0) + ",                  // N*s on the chest (Push button)\n  onSkateboard: " + c.board + "," : ""}
-  obstacles: ${c.obstacles},
+  stage: "${c.stage}",                // road: ramp and rail; boxes: two piles of cardboard boxes; flat: open floor
   assist: ${c.assist},
 };`;
 }
@@ -514,7 +518,7 @@ function setStatusLight() { for (const S of active()) if (S.state === "running" 
   try {
     [R, ASSET] = await Promise.all([loadRapier(), loadBoard("../../shared/skate-assets/skateboard.glb"), loadCharacters("../../shared/physics/assets/")]);
     if (Q.has("surface")) SETUPS.A.cfg.surface = Q.get("surface"); if (Q.has("object")) SETUPS.A.cfg.object = Q.get("object");
-    if (BARE) Object.assign(SETUPS.A.cfg, { object: "ball", material: "rubber", surface: "concrete", obstacles: false, height: 0.5, speed: 4.5, spin: 6 });
+    if (BARE) Object.assign(SETUPS.A.cfg, { object: "ball", material: "rubber", surface: "concrete", stage: "flat", obstacles: false, boxes: false, height: 0.5, speed: 4.5, spin: 6 });
     build_panel(); build(SETUPS.A); SETUPS.B.root.visible = false; syncPanel(); setStatus(); resize(); $("boot").remove();
   } catch (e) { $("boot").textContent = "Could not start: " + e.message; console.error(e); return; }
   requestAnimationFrame(frame); window.__psReady = true;
