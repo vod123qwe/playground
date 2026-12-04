@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e9e7e1">
+<title>Physics Sketch · lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=32">
+<style>
+  /* Physics Sketch: a quiet sandbox. Type and weight do the work, no boxes. */
+  :root { --paper: #f4f3ef; --stage: #e9e7e1; --ink: #1d1d1b; --ink-2: rgba(29,29,27,.62); --muted: rgba(29,29,27,.42); --line: rgba(29,29,27,.14);
+    --a: #1d1d1b; --b: #c0532b;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace; --font: "Geist", system-ui, sans-serif; --ease: cubic-bezier(.22,.61,.36,1); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--paper); color: var(--ink); font: 400 13px/1.4 var(--font); overflow: hidden; -webkit-font-smoothing: antialiased; }
+  button, select, input { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  #app { display: grid; grid-template-columns: minmax(0, 1fr) 340px; height: 100%; height: 100dvh; }
+  #stage { position: relative; background: var(--stage); min-width: 0; min-height: 0; overflow: hidden; }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #cv.drag { cursor: grabbing; }
+  .mono { font-family: var(--mono); text-transform: uppercase; letter-spacing: .1em; font-size: 10px; font-weight: 500; }
+  .back { position: absolute; top: 16px; left: 16px; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--paper); color: var(--ink); text-decoration: none; }
+  .back:hover { translate: -2px 0; } .back svg { width: 18px; height: 18px; }
+  body.framed .back { display: none; }
+  #status { position: absolute; top: 24px; left: 68px; z-index: 2; color: var(--muted); pointer-events: none; }
+  #status b { color: var(--ink); font-weight: 600; }
+  /* readouts: plain numbers on the floor of the stage */
+  #readouts { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; gap: 28px; flex-wrap: wrap; z-index: 2; pointer-events: none; }
+  .ro { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .ro .tag { color: var(--muted); } .ro .tag i { font-style: normal; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: var(--a); }
+  .ro.b .tag i { background: var(--b); }
+  .ro .vals { display: flex; gap: 18px; flex-wrap: wrap; }
+  .ro .v { display: flex; flex-direction: column; gap: 1px; }
+  .ro .v span { font: 400 9px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .ro .v em { font: 500 17px/1.1 var(--mono); font-style: normal; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .ro .v em u { text-decoration: none; font-size: 10px; color: var(--muted); margin-left: 2px; }
+
+  /* the panel: the lab's shared controls (shared/lab-ui), a card beside the stage */
+  #panel { background: var(--paper); min-width: 0; min-height: 0; padding: 12px 12px 12px 0; display: flex; }
+  #panel .lab-card { position: relative; inset: auto; width: 100%; height: 100%; max-height: none; flex: 1; padding: 0 28px; --ui-pad: 28px; }   /* (wider sides, Jarek 03.12) */
+  .phead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 18px 0 10px; }
+  .phead h1 { margin: 0; font: 600 15px/1.2 var(--lab-font, var(--font)); letter-spacing: -.01em; }
+  .phead span { font: 500 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  /* opened in the board's popup: the board shows the panel in its left column, the stage takes the whole width */
+  html.hosted #panel { display: none; } html.hosted #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }   /* (also under 760 px: no room kept for a panel that is not here) */
+  #toast { position: fixed; left: 50%; top: 20px; translate: -50% -10px; background: var(--ink); color: var(--paper); padding: 9px 16px; opacity: 0; pointer-events: none; transition: opacity .2s, translate .25s var(--ease); z-index: 50; }
+  #toast.on { opacity: 1; translate: -50% 0; }
+  #toast.act { display: flex; gap: 14px; align-items: center; } #toast.act.on { pointer-events: auto; }
+  #toast button { border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0; }
+  #boot { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); z-index: 1; }
+  @media (max-width: 760px) {
+    #app { grid-template-columns: 1fr; grid-template-rows: 46dvh minmax(0, 1fr); }
+    #panel { padding: 0 8px 8px; }
+    #readouts { gap: 16px; bottom: 8px; left: 12px; right: 12px; } .ro .v em { font-size: 14px; } .ro .vals { gap: 12px; }
+    #status { top: 18px; } .back { top: 10px; left: 10px; width: 36px; height: 36px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  /* ?demo / ?thumb (the lab tile): the stage alone */
+  html.bare #panel, html.bare #readouts, html.bare #status, html.bare #toast, html.bare .back, html.bare a[aria-label] { display: none !important; }
+  html.bare #app { display: block !important; } html.bare #stage { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script>if (window.self !== window.top) document.body.classList.add("framed");</script>
+<div id="app">
+  <main id="stage">
+    <a class="back" href="../../" aria-label="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div id="status" class="mono"></div>
+    <canvas id="cv"></canvas>
+    <div id="boot" class="mono">Loading physics</div>
+    <div id="readouts"></div>
+  </main>
+  <aside id="panel" aria-label="Controls"></aside>
+</div>
+<div id="toast" class="mono" role="status"></div>
+<script src="../../shared/lab-ui.js?v=32"></script>
+<script type="module" src="app.js?v=3"></script>
+</body>
+</html>

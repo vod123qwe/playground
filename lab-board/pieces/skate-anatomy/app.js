@@ -1100,6 +1100,7 @@ let lastFocus = null;
 function focusOn(g, k) {
   /* another option of the same thing: the camera stays where you put it */
   const key = g + "/" + k;
+  gripOffK = 0;   /* the editor drives the grip: a grip lifted by hand goes back down; only Deck → Wood lifts it (Jarek 03.12) */
   if (key === lastFocus && view.level === "board" && !view.goalExplode) { gripLiftGoal = Math.max(g === "deck" && k === "wood" ? 1 : 0, gripOffK); return; }
   lastFocus = key;
   if (view.level !== "board" || view.goalExplode) { trail.length = 0; activeSet = null; view.part = null; view.goalExplode = 0; setView("board"); }

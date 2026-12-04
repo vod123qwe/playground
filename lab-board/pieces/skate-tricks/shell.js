@@ -1,13 +1,14 @@
 // The game's shell: the loader, the main menu over the live spot, settings, the pause menu, the prompt bar, the camera indicator, the toast,
 // and the one navigation that drives every screen from a pad, the keys, the mouse or a finger (D-pad / left stick / arrows move, A / Enter
 // accept, B / Esc go back, Start / Esc pause). Style: typography and weight, no frames; the selected word darker with a dot.
-import { UIS, settings, glyph, fillGlyphs, gtext, esc, padKind, KIND_NAME, DEV_NAME } from "./kit.js?v=1";
-import { mountDiagram } from "./diagram.js?v=1";
+import { UIS, settings, glyph, fillGlyphs, gtext, esc, padKind, KIND_NAME, DEV_NAME } from "./kit.js?v=4";
+import { mountDiagram } from "./diagram.js?v=9";
+import { CITY_SPOTS, MEDAL, spotRecs } from "./spots.js?v=6";
 
-const SPOTS = [["city", "City"], ["vert", "Vert ramp"], ["street", "Street"], ["estate", "Estate"], ["park", "Park"], ["rail", "Rail"], ["flat", "Flat"]];
+const SPOTS = [["city", "City"], ["hill", "Hill"], ["vert", "Vert ramp"], ["street", "Street"], ["estate", "Estate"], ["park", "Park"], ["rail", "Rail"], ["flat", "Flat"]];
 const CTLS = [["auto", "Auto"], ["pad", "Pad"], ["mk", "Mouse + keys"], ["t1", "Touch 1 hand"], ["t2", "Touch 2 hands"]];
 const TIPS = { kb: "Hold {key:W} to push off · {camera} changes the view", pad: "Hold {pad:a} to push off · {camera} changes the view", touch: "Left thumb pushes and steers · right thumb flicks up to pop" };
-const TITLES = { main: "Tricks", free: "Free skate", settings: "Settings", pause: "Paused" };
+const TITLES = { main: "Tricks", free: "Free skate", settings: "Settings", pause: "Paused", teleport: "Teleport" };
 const reduce = matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function createShell({ sheet, game, host }) {
@@ -18,17 +19,21 @@ export function createShell({ sheet, game, host }) {
 
   // ---- the screens
   const S = {};
-  S.main = mk("gm-s", `<div class="gm-list">${btn("levels", "Levels")}${btn("free", "Free skate")}${btn("book", "Trick list")}${btn("how", "How to play")}${btn("settings", "Settings")}${btn("lab", "Back to lab")}</div>`);
+  S.main = mk("gm-s", `<div class="gm-list">${btn("levels", "Levels")}${btn("maps", "Maps")}${btn("free", "Free skate")}${btn("book", "Trick list")}${btn("how", "How to play")}${btn("settings", "Settings")}${btn("lab", "Back to lab")}</div>`);
   S.free = mk("gm-s", `<div class="gm-list">${SPOTS.map(([k, n]) => btn("spot", n).replace('data-k="spot"', `data-k="spot" data-spot="${k}"`)).join("")}${btn("back", "Back", "")}</div>`);
   const row = (k, label, opts, note = false) => `<div class="gs-row" data-set="${k}"><span class="gs-l">${label}</span><div class="gs-opts" data-choice role="radiogroup" aria-label="${label}">${opts.map(([v, n]) => `<button type="button" class="gs-o" role="radio" data-v="${v}" data-nav>${n}</button>`).join("")}</div>${note ? `<p class="gs-n"></p>` : ""}</div>`;
   S.settings = mk("gm-s gm-set", `<div class="gs-main"><div class="gm-list gs-list">
       ${row("diff", "Difficulty", [["easy", "Easy"], ["hard", "Hard"]])}
       ${row("ctl", "Controls", CTLS, true)}
-      ${row("cam", "Camera", [["behind", "Behind"], ["follow", "Follow"], ["side", "Side"], ["wide", "Wide"]])}
+      ${row("flip", "Flip", [["momentum", "Momentum"], ["auto", "Auto catch"], ["hold", "Hold"]])}
+      ${row("cam", "Camera", [["chase", "Chase"], ["top", "Top"], ["behind", "Behind"], ["follow", "Follow"], ["side", "Side"], ["wide", "Wide"]])}
+      ${row("pad", "Pad", [["skate", "skate."], ["classic", "Classic"]])}
+      ${row("look", "Look", [["textured", "Textured"], ["technical", "Technical"]])}
       ${row("fps", "FPS meter", [["off", "Off"], ["on", "On"]])}
       ${row("quality", "Quality", [["optimized", "Optimized"], ["visual", "Visual"]])}
       ${btn("back", "Back")}</div></div><aside class="gs-dg" aria-label="Controls diagram"><p class="gs-dgt">Controls</p><div class="gs-dgv"></div></aside>`);
-  S.pause = mk("gm-s", `<p class="gm-meta"></p><div class="gm-list">${btn("resume", "Resume")}${btn("restart", "Restart")}${btn("settings", "Settings")}${btn("book", "Trick list")}${btn("menu", "Main menu")}</div>`);
+  S.pause = mk("gm-s", `<p class="gm-meta"></p><div class="gm-list">${btn("resume", "Resume")}${btn("restart", "Restart")}${btn("teleport", "Maps")}${btn("settings", "Settings")}${btn("book", "Trick list")}${btn("menu", "Main menu")}</div>`);
+S.teleport = mk("gm-s", `<div class="gm-list gm-tp"></div>`);
   for (const k in S) { S[k].dataset.s = k; scr.append(S[k]); }
   const dg = mountDiagram(S.settings.querySelector(".gs-dgv"), () => { const c = settings.get("ctl"); return c !== "auto" ? c : UIS.dev === "pad" ? "pad" : UIS.dev === "touch" ? (game.ctl() === "two" ? "t2" : "t1") : "mk"; });
 
@@ -58,10 +63,10 @@ export function createShell({ sheet, game, host }) {
   function show(name, push) {
     if (push) { stack.push(screen); } screen = name;
     for (const k in S) S[k].classList.toggle("on", k === name);
-    titleEl.textContent = TITLES[name]; root.dataset.screen = name;
+    titleEl.textContent = TITLES[name]; root.dataset.screen = name; document.body.dataset.gscreen = name;      /* the toast keeps clear of the settings list */
     S[name].querySelectorAll(".gm-it, .gs-row").forEach((e, i) => e.style.setProperty("--i", i));
     S[name].classList.remove("in"); void S[name].offsetWidth; S[name].classList.add("in");
-    if (name === "settings") syncSettings(); if (name === "pause") syncPause();
+    if (name === "settings") syncSettings(); if (name === "pause") syncPause(); if (name === "teleport") syncTeleport();
     if (name === "free") syncFree();
     setFocus(null); requestAnimationFrame(() => focusDefault());
   }
@@ -79,6 +84,7 @@ export function createShell({ sheet, game, host }) {
     const pick = (L.kind === "screen" && last[screen] && list.find((e) => e.dataset.k === last[screen])) || list.find((e) => e.classList.contains("on") && e.closest("[data-set]")) || (L.kind === "ov" ? list.find((e) => !e.classList.contains("gov-x") && !e.hasAttribute("disabled")) : null) || list[0];
     setFocus(pick || list[0]);
   }
+  document.addEventListener("focusin", (e) => { const t = e.target, L = layer(); if (t && t !== cur && L && L.root.contains(t) && t.matches && t.matches("[data-nav], button")) setFocus(t, true); });      /* a tap or a script focusing a row: the outline follows */
   document.addEventListener("pointerover", (e) => { if (e.pointerType === "touch") return; const t = e.target.closest && e.target.closest(".gm-it, .gs-o, .gov-card button"); const L = layer(); if (t && L && L.root.contains(t) && !t.disabled) setFocus(t, true); });
 
   function move(dir) {
@@ -109,17 +115,27 @@ export function createShell({ sheet, game, host }) {
   }
   function syncSettings() {
     const mark = (k, v) => S.settings.querySelectorAll(`[data-set="${k}"] .gs-o`).forEach((b) => { const on = b.dataset.v === v; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
-    mark("diff", settings.get("diff")); mark("ctl", settings.get("ctl")); mark("cam", settings.get("cam")); mark("fps", settings.get("fps") ? "on" : "off"); mark("quality", host.getQuality());
+    mark("diff", settings.get("diff")); mark("ctl", settings.get("ctl")); mark("cam", settings.get("cam")); mark("flip", settings.get("flip")); mark("pad", settings.get("pad") === "classic" ? "classic" : "skate"); mark("look", game.look ? game.look() : settings.get("look")); mark("fps", settings.get("fps") ? "on" : "off"); mark("quality", host.getQuality());
     const n = S.settings.querySelector('[data-set="ctl"] .gs-n'), c = settings.get("ctl");
     gtext(n, c === "auto" ? `Following what you use · now: ${UIS.dev === "pad" ? KIND_NAME[UIS.pad] : DEV_NAME[UIS.dev]}` : "Pinned: it will not switch by itself");
   }
-  function syncPause() { S.pause.querySelector(".gm-meta").textContent = `Streak ${String(game.streak()).padStart(2, "0")} · best ${String(game.best()).padStart(2, "0")}`; }
+  function syncTeleport() {      // the city's spots, with the medal each one has
+    const rec = spotRecs(), two = (n) => String(n).padStart(2, "0"), box = S.teleport.querySelector(".gm-tp");
+    box.innerHTML = CITY_SPOTS.map((z) => { const r = rec[z.id] || { medal: 0 };
+      return btn("tp", `<em class="tpn">${two(z.n)}</em>${z.name}`, `<span class="tpm" aria-label="${r.medal ? MEDAL[r.medal] + " medal" : "no medal"}">${[0, 1, 2].map((k) => `<i class="${k < r.medal ? "on" : ""}"></i>`).join("")}</span>`).replace('data-k="tp"', `data-k="tp" data-id="${z.id}"`); }).join("") + btn("back", "Back");
+    box.querySelectorAll(".gm-it").forEach((e, i) => e.style.setProperty("--i", i));
+  }
+  function syncPause() {
+    const tp = S.pause.querySelector('[data-k="teleport"]'); if (tp) tp.hidden = false; S.pause.querySelector(".gm-meta").textContent = `Streak ${String(game.streak()).padStart(2, "0")} · best ${String(game.best()).padStart(2, "0")}`; }
   function syncFree() { const m = game.spot(); S.free.querySelectorAll("[data-spot]").forEach((b) => b.classList.toggle("on", b.dataset.spot === m)); }
   S.settings.addEventListener("click", (e) => {
     const o = e.target.closest(".gs-o"); if (!o) return; const k = o.closest("[data-set]").dataset.set, v = o.dataset.v;
     if (k === "diff") { settings.set("diff", v); game.setHard(v === "hard"); }
     else if (k === "ctl") { settings.set("ctl", v); game.applyCtl(); }
     else if (k === "cam") { settings.set("cam", v); game.setCam(v); }
+    else if (k === "flip") settings.set("flip", v);
+    else if (k === "pad") settings.set("pad", v);      /* the diagram redraws itself (it watches the setting) */
+    else if (k === "look") { if (game.setLook) game.setLook(v); else settings.set("look", v); }
     else if (k === "fps") { settings.set("fps", v === "on"); host.setFps(v === "on"); }
     else if (k === "quality") host.setQuality(v);
     syncSettings();
@@ -129,6 +145,7 @@ export function createShell({ sheet, game, host }) {
   scr.addEventListener("click", (e) => {
     const b = e.target.closest(".gm-it"); if (!b) return; const k = b.dataset.k; last[screen] = k;
     if (k === "levels") game.ui().levels();
+    else if (k === "maps") game.ui().maps(game.spot());
     else if (k === "free") show("free", true);
     else if (k === "spot") { game.setSpot(b.dataset.spot); play(); }
     else if (k === "book") game.ui().book();
@@ -136,18 +153,20 @@ export function createShell({ sheet, game, host }) {
     else if (k === "settings") show("settings", true);
     else if (k === "lab") game.exit();
     else if (k === "back") goBack();
+    else if (k === "teleport") game.ui().maps(game.spot());      /* round 6: the map picker (it was the city's spot list) */
+    else if (k === "tp") { resume(); game.teleport(b.dataset.id); }
     else if (k === "resume") resume();
     else if (k === "restart") { resume(); game.restart(); }
     else if (k === "menu") toMenu();
   });
 
-  function setMode(m) { UIS.mode = m; root.dataset.mode = m; document.body.classList.toggle("paused", m === "pause"); document.body.classList.toggle("inmenu", m === "menu" || m === "boot"); UIS.emit("mode", m); }
+  function setMode(m) { UIS.mode = m; root.dataset.mode = m; if (m === "play") delete document.body.dataset.gscreen; document.body.classList.toggle("paused", m === "pause"); document.body.classList.toggle("inmenu", m === "menu" || m === "boot"); UIS.emit("mode", m); }
   function play() { setMode("play"); stack = []; game.play(); setFocus(null); showCam(settings.get("cam"), false); }
   function leaveMenu() { if (UIS.mode === "menu") { setMode("play"); stack = []; setFocus(null); showCam(settings.get("cam"), false); } }
   function pause() { if (UIS.mode !== "play" || game.ui().open) return; setMode("pause"); stack = []; show("pause"); }
   function resume() { if (UIS.mode !== "pause") return; setMode("play"); stack = []; setFocus(null); }
   function toMenu() { game.toMenu(); setMode("menu"); stack = []; show("main"); }
-  UIS.hooks.pause = pause; UIS.hooks.leaveMenu = leaveMenu;
+  UIS.hooks.pause = pause; UIS.hooks.leaveMenu = leaveMenu; UIS.hooks.resume = resume;
 
   // ---- the loader → the menu: the title stays, the line fills, the words slide in
   const setLoad = (k) => { barEl.style.transform = `scaleX(${Math.max(0, Math.min(1, k)).toFixed(3)})`; };

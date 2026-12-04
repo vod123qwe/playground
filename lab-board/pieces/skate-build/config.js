@@ -836,6 +836,7 @@ export function createConfigurator({ REAL, LIST, sheet, app }) {
     if (kind === "wheel") return { title: "Wheels", preview: "wheel", keys: [["wheels", "color"]], now: cfg.wheels.color, list: WHEEL_COLORS.map(([v, n]) => ({ v, name: n, c: v })) };
     if (kind === "bushing") return { title: "Bushings", preview: "bushing", keys: [["bushings", "hard"]], now: cfg.bushings.hard, list: L(BUSHINGS, (v, a) => ({ v, name: `${v} · ${a.name}`, badge: a.name.replace("Medium soft", "Med-soft"), c: a.color })) };
     if (kind === "bolt" || kind === "nut") return { title: "Hardware", keys: [["hardware", "color"]], now: cfg.hardware.color, list: L(HW_COLORS, (v, a) => ({ v, name: a[0], c: a[1] })) };
+    if (kind === "grip") return { title: "Grip", keys: [["grip", "color"]], now: cfg.grip.color, list: L(GRIPS, (v, a) => ({ v, name: a[0], c: a[1] })) };      /* the grip sheets on the desk (the build's own, not a ring) */
     if (kind === "deck") { const rec = C.recentGraphics(); return { title: "Graphic", gfx: true, keys: [["deck", "graphic"]], now: cfg.deck.graphic,
       list: [...rec.map((v) => ({ v, name: v === "upload" ? "Your image" : GRAPHICS[v].name, img: v === "upload" ? upload : thumbs[v] })), { v: "__all", name: "All graphics", icon: "grid" }, { v: "__upload", name: "Upload", icon: "up" }] }; }
     return null;

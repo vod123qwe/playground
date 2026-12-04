@@ -7,7 +7,7 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "
 
 // ---- settings: the game's own key (the anatomy piece's `skate.quality.v4` is not read for anything here: its FPS meter used to leak in)
 const SKEY = "skate.game.settings.v1";
-const DEF = { diff: "easy", ctl: "auto", cam: "behind", fps: false };
+const DEF = { diff: "easy", ctl: "auto", cam: "behind", fps: false, flip: "momentum", look: "textured", pad: "skate" };      /* pad: skate (the right stick does manuals) · classic (the left stick does) */      // flip: momentum · auto · hold (FLIP-RESEARCH.md); look: textured · technical (PARK.md "Look switch")
 let store = { ...DEF };
 try { const o = JSON.parse(localStorage.getItem(SKEY) || "null"); if (o && typeof o === "object") for (const k in DEF) if (k in o && typeof o[k] === typeof DEF[k]) store[k] = o[k]; } catch (_) {}
 export const settings = {

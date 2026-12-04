@@ -24,7 +24,16 @@ export function createReal({ renderer, scene, fx, root, techCam, LIST, wheelMats
   key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.002;
   Object.assign(key.shadow.camera, { left: -0.7, right: 0.7, top: 0.7, bottom: -0.7, near: 0.1, far: 5 }); studio.add(key, key.target);
   const keyBase = key.position.clone();
-  R.followShadow = (x) => { key.position.set(keyBase.x + x, keyBase.y, keyBase.z); key.target.position.set(x, 0, 0); key.target.updateMatrixWorld(); };
+  // the key light's shadow: in the studio a 1.4 m square round the board (x only, as before); with ext (the game) it follows x, y and z and
+  // covers 2 x ext metres, the light 30 m off along its own direction (it covered 1.4 m at z = 0: in the City and on the Hill nothing cast a shadow)
+  const keyDir = keyBase.clone().normalize(); let shExt = 0;
+  R.followShadow = (x, z = 0, y = 0, ext = 0) => {
+    if (ext) { key.position.set(x + keyDir.x * 30, y + keyDir.y * 30, z + keyDir.z * 30); key.target.position.set(x, y, z); }
+    else { key.position.set(keyBase.x + x, keyBase.y, keyBase.z); key.target.position.set(x, 0, 0); }
+    key.target.updateMatrixWorld();
+    if (ext !== shExt) { shExt = ext; const e = ext || 0.7; Object.assign(key.shadow.camera, { left: -e, right: e, top: e, bottom: -e, near: ext ? 1 : 0.1, far: ext ? 70 : 5 }); key.shadow.camera.updateProjectionMatrix();
+      key.shadow.bias = ext ? -0.0006 : -0.0004; key.shadow.normalBias = ext ? 0.03 : 0.002; key.shadow.radius = ext ? 3 : 6; }
+  };
   const fill = new THREE.DirectionalLight("#dfe8ff", 0.5); fill.position.set(1, 0.6, -0.6); studio.add(fill);
   const fog = new THREE.Fog(BG, 2.2, 7.5);
   let envTex = null;
@@ -208,10 +217,11 @@ export function createReal({ renderer, scene, fx, root, techCam, LIST, wheelMats
     const c = R.cam;
     if (c.isPerspectiveCamera) {
       const hh = (techCam.top - techCam.bottom) / 2 / (techCam.zoom || 1), dir = techCam.position.clone().sub(R.target).normalize();
-      c.aspect = (techCam.right - techCam.left) / Math.max(1e-6, techCam.top - techCam.bottom); c.near = 0.02; c.far = 40;
+      c.aspect = (techCam.right - techCam.left) / Math.max(1e-6, techCam.top - techCam.bottom); c.near = R.camNear || 0.02; c.far = R.camFar || 40;
       c.position.copy(R.target).addScaledVector(dir, hh / Math.tan(THREE.MathUtils.degToRad(c.fov / 2))); c.quaternion.copy(techCam.quaternion); c.updateProjectionMatrix(); c.updateMatrixWorld();
     } else {
       for (const k of ["left", "right", "top", "bottom", "near", "far", "zoom"]) c[k] = techCam[k];
+      if (R.orthoNear != null) { c.near = R.orthoNear; c.far = R.orthoFar; }      // a wide map seen from high up (the game's map picker): deeper than the studio's 40 m
       c.updateProjectionMatrix(); c.position.copy(techCam.position); c.quaternion.copy(techCam.quaternion); c.updateMatrixWorld();
     }
     const d = techCam.position.distanceTo(R.target); fog.near = d + (R.fogNear || 0.6); fog.far = d + (R.fogFar || 4.5);   // the fog only fades the far floor

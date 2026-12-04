@@ -31,9 +31,9 @@
   "line": "A shape drawn with a finger becomes a trick",
   "icon": "tech/icons/gesture-tricks.svg",
   "thumb": "tech/thumbs/gesture-tricks.webp",
-  "play": null,
+  "play": "../pieces/skate-tricks/?tech=gesture-tricks",
   "notice": "The shape and the speed of the stroke pick the trick. Lean the flick for a flip, circle after it for a spin. A rough stroke still flips, just not all the way round.",
-  "loop": null
+  "loop": "tech/loops/gesture-tricks.mp4"
  },
  {
   "id": "soft-rail-entry",
@@ -43,9 +43,9 @@
   "line": "Hit a rail at 45 degrees and slide into the grind",
   "icon": "tech/icons/soft-rail-entry.svg",
   "thumb": "tech/thumbs/soft-rail-entry.webp",
-  "play": null,
-  "notice": "You do not have to land square on the rail. Up to about 50 degrees the board eases onto the line in a fifth of a second. Further across, it turns into a slide.",
-  "loop": null
+  "play": "../pieces/skate-tricks/?tech=soft-rail-entry",
+  "notice": "You do not have to land square on the rail. Hit it at up to about 50 degrees and the board eases onto the line for a 50-50. Further across it turns into a boardslide, and square across it can bail.",
+  "loop": "tech/loops/soft-rail-entry.mp4"
  },
  {
   "id": "forgiving-landing",
@@ -55,9 +55,9 @@
   "line": "A sketchy landing saves the combo",
   "icon": "tech/icons/forgiving-landing.svg",
   "thumb": "tech/thumbs/forgiving-landing.webp",
-  "play": null,
-  "notice": "A landing does not have to be perfect to count. A little crooked rides on with a wobble and keeps the combo as sketchy. Only a board that is not back on its wheels in time is a bail.",
-  "loop": null
+  "play": "../pieces/skate-tricks/?tech=forgiving-landing",
+  "notice": "A landing does not have to be perfect to count. A trick turned only roughly comes down crooked, rides on with a wobble and keeps the combo, marked Sketchy for a quarter fewer points. Only a board that is not back on its wheels in time is a bail.",
+  "loop": "tech/loops/forgiving-landing.mp4"
  },
  {
   "id": "line-gates",
@@ -67,9 +67,9 @@
   "line": "The next gate glows, passed ones go",
   "icon": "tech/icons/line-gates.svg",
   "thumb": "tech/thumbs/line-gates.webp",
-  "play": null,
+  "play": "../pieces/skate-tricks/?tech=line-gates",
   "notice": "Only the next gate is orange, the rest wait faintly. A passed gate disappears, so you always see what is left. The counter at the top ticks up with each one.",
-  "loop": null
+  "loop": "tech/loops/line-gates.mp4"
  },
  {
   "id": "step-explode",
@@ -94,5 +94,17 @@
   "play": "../pieces/skate-anatomy/?tech=right-click-ring",
   "notice": "The choices open around the cursor, so each one is a short move away. Every option is a real render of the part, and the current one is marked. One pick changes all four wheels.",
   "loop": "tech/loops/right-click-ring.mp4"
+ },
+ {
+  "id": "dust-motes",
+  "name": "Dust motes",
+  "cat": "Render",
+  "project": "skate-build",
+  "line": "Dust drifts through a shaft of sun on the desk, stirred by the hand",
+  "icon": "tech/icons/dust-motes.svg",
+  "thumb": "tech/thumbs/dust-motes.webp",
+  "play": "../pieces/skate-build/?tech=dust-motes",
+  "notice": "Move the pointer through the light and the air stirs, then slowly settles. Only the specks in the sun shine, and they glow brighter when you look toward the light. The leaves cut the beam and its shadows into stripes.",
+  "loop": "tech/loops/dust-motes.mp4"
  }
 ]
