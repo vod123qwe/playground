@@ -25,14 +25,15 @@
   body.tuning .stage { background: var(--box); border-radius: 26px; }
 
   /* ---------- the multiselect ---------- */
-  .ms { position: absolute; left: 50%; top: max(96px, 24vh); width: min(var(--w, 400px), calc(100% - 32px)); translate: -50% 0; }
+  .ms { position: absolute; left: 50%; top: 50%; width: min(var(--w, 400px), calc(100% - 32px)); translate: -50% calc(-50% - var(--lift, 0px)); transition: translate .62s var(--soft); }
+  .ms:not(.open) { transition: translate .4s var(--ease); }   /* (Jarek 04.12: centred in its stage; it moves up as the list opens) */
   .ms-top { display: flex; align-items: baseline; justify-content: space-between; margin: 0 6px 8px; font-size: 13px; }
   .ms-label { font-weight: 600; } .ms-count { color: var(--muted); font-variant-numeric: tabular-nums; }
   .ms-field { position: relative; display: flex; height: 52px; border-radius: 18px; background: var(--field); box-shadow: 0 0 0 1px var(--line); overflow: hidden; cursor: pointer; outline: none; transition: box-shadow .25s, background .4s; }
   .ms-field:focus-visible { box-shadow: 0 0 0 1px var(--line), 0 0 0 4px color-mix(in srgb, var(--ink) 7%, transparent); }
   .ms-box { position: relative; }
   .ms-field { transition: box-shadow .35s, background .4s; }
-  .ms.open .ms-field { box-shadow: 0 0 0 1px var(--line), 0 14px 34px -22px rgba(0,0,0,.28); }
+  .ms.open .ms-field { box-shadow: 0 0 0 1px var(--line); }
   .ms-view { position: relative; flex: 1; min-width: 0; touch-action: none; --fl: 0px; --fr: 0px;
     -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
   .ms-ph { position: absolute; left: 16px; top: 16px; color: var(--muted); font-size: 15px; line-height: 20px; pointer-events: none; transition: opacity .2s; }
@@ -44,12 +45,13 @@
   .ms-x:hover { background: var(--hover); color: var(--ink); } .ms-x svg { width: 13px; height: 13px; }
   .ms-x:focus-visible { outline: 2px solid color-mix(in srgb, var(--ink) 40%, transparent); outline-offset: 0; }
   .fly { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
-  .fly .ms-pill { box-shadow: 0 10px 26px -10px rgba(0,0,0,.28), 0 0 0 1px var(--line); background: var(--field); }
+  .fly .ms-pill { box-shadow: 0 0 0 1px var(--line), 0 8px 18px -12px rgba(0,0,0,.14); background: var(--field); }
   .fly .ms-pill.lifted { cursor: grabbing; }
   .fly .ms-pill.out { background: color-mix(in srgb, var(--red) 12%, var(--field)); } .fly .ms-pill.out .ms-x { color: var(--red); }
-  .fly .ms-pill.falling { box-shadow: 0 6px 18px -8px rgba(0,0,0,.22); }
+  .fly .ms-pill.falling { box-shadow: 0 0 0 1px var(--line), 0 6px 14px -10px rgba(0,0,0,.12); }
   .fly .ms-pill.ghost { background: var(--pill); box-shadow: none; }
   .fx { position: fixed; inset: 0; z-index: 31; width: 100%; height: 100%; pointer-events: none; }
+  .dock { display: none !important; }   /* (Classic only: no bar of variants) */
   .dock { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 4; transform: translateX(-50%); transition: left var(--morph), bottom var(--morph); }
   .ms-more { flex: none; align-self: center; width: 0; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 999px; overflow: hidden; background: var(--ink); color: var(--field); font: 600 12.5px/30px var(--font);
     font-variant-numeric: tabular-nums; text-align: center; opacity: 0; cursor: pointer; transition: width .45s var(--soft), margin .45s var(--soft), opacity .2s, scale .35s var(--soft); }
@@ -60,7 +62,7 @@
   .ms-hint { margin: 14px 0 0; text-align: center; color: var(--muted); font-size: 13px; transition: opacity .5s; } .ms-hint.gone { opacity: 0; }
   /* the list: a card under the field, opening with a soft spring */
   .ms-menu { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 5; display: grid; grid-template-rows: 0fr; border-radius: 18px; background: var(--menu);
-    box-shadow: 0 0 0 1px var(--line), 0 24px 44px -20px rgba(0,0,0,.24); opacity: 0; translate: 0 -6px; visibility: hidden;
+    box-shadow: 0 0 0 1px var(--line), 0 16px 30px -24px rgba(0,0,0,.1); opacity: 0; translate: 0 -6px; visibility: hidden;
     transition: grid-template-rows .34s cubic-bezier(.4,0,.6,1), translate .34s var(--ease), opacity .2s .12s, visibility 0s .34s; }
   .ms.open .ms-menu { grid-template-rows: 1fr; opacity: 1; translate: 0 0; visibility: visible; transition: grid-template-rows .62s cubic-bezier(.2,.9,.22,1), translate .62s var(--soft), opacity .14s; }
   .ms-in { min-height: 0; overflow: hidden; padding: 0 6px; }
@@ -102,7 +104,6 @@
   @media (max-width: 760px) {
     .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); }
     body.tuning .panel { translate: 0 0; } body.tuning .stage { inset: 8px 8px calc(56vh + 16px) 8px; border-radius: 22px; } body.tuning .back { top: 18px; left: 18px; } body.tuning .dock { display: none; }
-    .ms { top: 84px; }
   }
 </style>
 </head>
@@ -140,7 +141,7 @@
 <script>
 // ---------- the settings and the choice; kept in the browser ----------
 const KEY = 'lab.multiselect.v1';
-const DEF = { theme: 'light', width: 400, soft: .5, bounce: .35, glide: .38, gravity: 2600, spin: 1, throwAway: true, flyIn: true, exit: 'fall' };
+const DEF = { theme: 'light', width: 400, soft: .5, bounce: .35, glide: .38, gravity: 2600, spin: 1, throwAway: true, flyIn: true, exit: 'classic' };   // (Jarek 04.12: Classic only)
 const START = ['pl', 'de', 'fr', 'it', 'es', 'pt', 'nl', 'se', 'no'];
 const q = new URLSearchParams(location.search), THUMB = q.has('thumb');
 let P = (() => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEF }; } })();
@@ -302,6 +303,7 @@ view.addEventListener('wheel', e => { if (EXP) return; e.preventDefault(); let d
 // ---------- the list ----------
 let OPEN = false, ACT = 0, ROWS = [];
 function openMenu(on) { if (THUMB && !on) return; OPEN = on; if (on) { search.value = ''; render(); void list.offsetHeight; }   // (rows in place first, so they settle in one by one)
+  ms.style.setProperty('--lift', on && !THUMB ? ($('menu').firstElementChild.scrollHeight + 4) / 2 + 'px' : '0px');
   ms.classList.toggle('open', on); field.setAttribute('aria-expanded', String(on));
   if (on) { if (!coarse && !THUMB) setTimeout(() => search.focus({ preventScroll: true }), 20); }
   else if (document.activeElement === search) field.focus({ preventScroll: true }); }
@@ -383,9 +385,8 @@ $('tune').onclick = () => openPanel(true);
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('tuning')) openPanel(false); });
 
 // ---------- start (?thumb=1: the lab board's still picture: no chrome, the list open) ----------
-if (!THUMB) { buildPanel(); const stepExit = d => setExit(EXITS[(EXITS.indexOf(P.exit) + d + EXITS.length) % EXITS.length]);
-  LabUI.variants($('vars'), { prev: $('prev'), next: $('next'), name: $('nm'), onStep: stepExit, items: () => EXITS.map(k => EXIT_NAME[k]), current: () => EXIT_NAME[P.exit], onPick: n => setExit(EXITS.find(k => EXIT_NAME[k] === n)) });
-  addEventListener('keydown', e => { if (e.target.closest?.('input, .panel, .ms')) return; if (e.key === 'ArrowRight') stepExit(1); if (e.key === 'ArrowLeft') stepExit(-1); }); }
+P.exit = 'classic';   // (a way out saved before goes back to Classic)
+if (!THUMB) buildPanel();
 apply(); for (const p of PILLS.values()) { p.x = p.tx; p.y = p.ty; }
 if (THUMB) { document.body.classList.add('thumb'); openMenu(true); ACT = ROWS.findIndex(r => r[0] === 'fr'); render(); const fi = $('o-fi'); if (fi) list.scrollTop = fi.offsetTop - list.offsetTop; }
 requestAnimationFrame(frame);
