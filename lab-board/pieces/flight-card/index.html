@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flight Card · lab</title>
+<meta name="theme-color" content="#f3f2ee">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
+<style>
+  /* One card for one flight, Warsaw to Lisbon, that lives through the day: upcoming, boarding, in the air, landed, arrived. It never
+     swaps for another card: the route and the line between the airports stay put, and the rest rearranges itself. Each moment has
+     one hero (the time to go, the gate, the time to landing, the baggage belt), the status pill rolls to its new words, numbers roll
+     digit by digit, the line fills in as the plane rides it, and at the end the card folds down to a short summary. Drag "now"
+     along the day under the card; Delayed moves the whole day on. Kept quiet, close to Bencho: a white card, no shadow, one accent. */
+  :root { --font: var(--lab-font); --mono: "Geist Mono", ui-monospace, monospace; --bg: #f3f2ee; --card: #fff; --ink: #17181a; --mute: rgba(23,24,26,.48); --faint: rgba(23,24,26,.2);
+    --line: rgba(23,24,26,.08); --amber: #c2700a; --amberBg: rgba(194,112,10,.1); --live: #1f8a4c;
+    --acc: #073590; --stub: #073590; --hi: #f1c933; --ease: cubic-bezier(.22,.61,.36,1); --spring: cubic-bezier(.34,1.3,.64,1); --page: #fff; --box: var(--bg); --morph: .55s cubic-bezier(.3,1.12,.4,1); --k: 1; --blur: 4px; --dur: 1; }
+  body.dark { --bg: #0e0e10; --card: #1c1c1f; --ink: #f2f2f0; --mute: rgba(242,242,240,.5); --faint: rgba(242,242,240,.22); --line: rgba(255,255,255,.07);
+    --amber: #f0a43a; --amberBg: rgba(240,164,58,.14); --live: #4cc983; --page: #17181b; --box: #151517; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font); overflow: hidden; transition: background .4s; -webkit-font-smoothing: antialiased; }
+  body.tuning { background: var(--page); }
+  .stage { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); transition: inset var(--morph), border-radius var(--morph), background .4s; }
+  body.tuning .stage { background: var(--box); border-radius: 26px; }
+  .ui { display: flex; flex-direction: column; align-items: center; gap: 30px; scale: var(--k); }
+
+  /* ---------- the card: alone in the middle of the stage, centred as it grows (stub, map, drawer) and folds ---------- */
+  .cardBox { display: flex; align-items: flex-start; }
+  .card { width: 360px; padding: 20px 24px 22px; border-radius: 28px; background: var(--card); transition: background .4s, border-radius calc(.5s * var(--dur)) var(--ease); }
+  .cardBox { position: relative; }
+  .ticket { display: flex; flex-direction: column; }
+  /* (card and stub as one ticket: a dashed perforation between them, a round bite out of each side where they meet) */
+  .ticket.stubbed .card { border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+    -webkit-mask: radial-gradient(circle at 0 100%, transparent 9px, #000 9.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 100%, transparent 9px, #000 9.5px) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle at 0 100%, transparent 9px, #000 9.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 100%, transparent 9px, #000 9.5px) right / 51% 100% no-repeat; }
+  .stubWrap { position: relative; height: 0; overflow: hidden; transition: height calc(.55s * var(--dur)) var(--spring) calc(.18s * var(--dur)); }
+  .ticket.stubbed .stubWrap { transition-delay: 0s; }
+  .stub { position: relative; display: flex; align-items: center; justify-content: space-between; width: 360px; padding: 18px 24px 20px; border-radius: 0 0 28px 28px; background: var(--stub);
+    -webkit-mask: radial-gradient(circle at 0 0, transparent 9px, #000 9.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent 9px, #000 9.5px) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle at 0 0, transparent 9px, #000 9.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent 9px, #000 9.5px) right / 51% 100% no-repeat; transition: background .4s; }
+  .stub::before { content: ''; position: absolute; left: 14px; right: 14px; top: -4px; height: 8px; background: radial-gradient(circle at 4px 4px, var(--bg) 2.3px, transparent 2.8px) 0 0 / 8px 8px repeat-x; }
+  .ticket.stubbed .card::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: -4px; height: 8px; background: radial-gradient(circle at 4px 4px, var(--bg) 2.3px, transparent 2.8px) 0 0 / 8px 8px repeat-x; }   /* (the perforation: holes across the seam) */
+  .stub.stub-again { animation: reattach calc(.5s * var(--dur)) var(--spring); } @keyframes reattach { 0% { translate: 0 -14px; opacity: 0; } 100% { translate: 0 0; opacity: 1; } }
+  .sinfo { display: flex; flex-direction: column; gap: 5px; }
+  .sl { font: 600 11px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--hi); }
+  .sb, .sg { font-size: 13px; color: rgba(255,255,255,.7); } .sb b, .sg b { color: #fff; font-weight: 500; }
+  .qr { position: relative; width: 66px; height: 66px; padding: 4px; border-radius: 8px; flex: none; } .qr svg { display: block; width: 100%; height: 100%; fill: #fff; }
+  .scan { position: absolute; left: -2px; right: -2px; top: 4px; height: 2px; border-radius: 2px; background: var(--hi); box-shadow: 0 0 10px 1px var(--hi); opacity: 0; transition: opacity .3s; }
+  .ticket.boarding .scan { opacity: .9; animation: scan 2.4s ease-in-out infinite; } @keyframes scan { 0%, 100% { top: 4px; } 50% { top: 60px; } }
+  /* (the torn stub: a copy left where the stub was, tipping and dropping away while the card closes up over it) */
+  .cloth { position: absolute; z-index: 3; pointer-events: none; }
+  .ticket.boarding .stub { cursor: grab; touch-action: none; } .ticket.pulling, .ticket.pulling * { cursor: grabbing; }
+  .tear { position: absolute; left: 0; z-index: 2; width: 0; height: 0; pointer-events: none; }
+  .tear .strip { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; will-change: transform; }
+  .tear .stub { position: absolute; top: 0; margin: 0; animation: none; --back: color-mix(in srgb, var(--stub) 42%, #fff); --back-hi: color-mix(in srgb, var(--stub) 18%, #fff); --back-lo: color-mix(in srgb, var(--stub) 62%, #fff); }
+  .tear .flap { position: absolute; inset: 0; pointer-events: none; }
+  .stub.fly { position: absolute; left: 0; z-index: 2; pointer-events: none; transform-origin: 97% 0; animation: tear calc(1.5s * var(--dur)) linear forwards; }
+  @keyframes tear {
+    0% { transform: none; animation-timing-function: cubic-bezier(.3,0,.6,1); }
+    14% { transform: rotate(-3deg); animation-timing-function: cubic-bezier(.4,0,.5,1); }
+    34% { transform: rotate(-17deg); animation-timing-function: cubic-bezier(.4,0,.5,1); }
+    48% { transform: rotate(-11deg); animation-timing-function: cubic-bezier(.4,0,.5,1); }
+    58% { transform: rotate(-14.5deg); opacity: 1; animation-timing-function: cubic-bezier(.55,0,.9,.45); }
+    100% { transform: translate(14px, 200px) rotate(-26deg); opacity: 0; } }
+  .ticket.measure, .ticket.measure * { transition: none !important; }
+  /* (landed, bags out: a drawer slides out from under the card, in the stub's colour, with one way on: Find transport) */
+  .drawerWrap { position: relative; z-index: 0; height: 0; margin-top: -28px; transition: height calc(.42s * var(--dur)) var(--spring);
+    clip-path: inset(0 -40px -400px -40px); }   /* (only the top is cut, and that line lies under the white card: the blue never shows above or beside it while it slides in) */
+  /* (the drawer is not cut by a mask: it slides up under the card and out of sight, quicker going in than coming out) */
+  .drawer { transform: translateY(-100%); visibility: hidden; transition: transform calc(.26s * var(--dur)) cubic-bezier(.5,0,.9,.6), visibility 0s calc(.26s * var(--dur)), height calc(.42s * var(--dur)) var(--spring); }
+  .ticket.with-drawer .drawer { transform: none; visibility: visible; transition: transform calc(.5s * var(--dur)) var(--spring), visibility 0s, height calc(.42s * var(--dur)) var(--spring); }
+  .card { position: relative; z-index: 1; }   /* (the card lies on the drawer: its round corners over the blue) */
+  .drawer { display: grid; width: 360px; padding: 44px 8px 18px; border-radius: 0 0 28px 28px; background: var(--stub); }
+  .act.find { flex: 1; flex-direction: row; align-items: center; gap: 10px; } .act.find svg { margin: 0; } .act.find .go { width: 16px; height: 16px; margin-left: auto; color: rgba(255,255,255,.6); }
+  .act { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 4px 16px; border: 0; border-radius: 0; background: none; color: #fff;
+    font: 600 13px/1.2 var(--font); text-align: left; cursor: pointer; transition: color .2s, opacity .2s, scale .3s var(--spring); }
+  .act:hover { opacity: .85; } .act:active { scale: .97; } .act:focus-visible { outline: 2px solid var(--hi); outline-offset: 4px; border-radius: 10px; }
+  .act svg { width: 20px; height: 20px; margin-bottom: 4px; color: var(--hi); } .act small { font-weight: 500; font-size: 11.5px; color: rgba(255,255,255,.66); }
+  /* (the trip over: a banner opens inside the card, the destination under a dark veil, the words on the left. It opens a beat after the hero starts to fold) */
+  .tripWrap { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows calc(.5s * var(--dur)) var(--spring), opacity calc(.25s * var(--dur)); }
+  .tripWrap > div { overflow: hidden; min-height: 0; }
+  .card.done .tripWrap { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows calc(.8s * var(--dur)) var(--spring) calc(.3s * var(--dur)), opacity calc(.5s * var(--dur)) calc(.45s * var(--dur)); }
+  .trip { position: relative; display: block; width: 100%; height: 72px; margin-top: 18px; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: #1d2433; cursor: pointer; isolation: isolate; }
+  .trip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; transition: scale calc(.8s * var(--dur)) var(--ease); }
+  .trip::after { content: ''; position: absolute; inset: 0; background: rgba(9,13,26,.56); }   /* (one even veil: the photo is a mood, the words carry it) */
+  .trip .tt { position: absolute; left: 18px; top: 50%; translate: 0 -50%; z-index: 1; display: flex; align-items: center; gap: 4px; color: #fff; text-align: left; }
+  .trip b { font: 600 14px/1.15 var(--font); } .trip .tt svg { width: 14px; height: 14px; opacity: .75; transition: translate .3s var(--spring); }
+  .trip:hover img { scale: 1.05; } .trip:hover .tt svg { translate: 2px 0; } .trip:active { scale: .985; } .trip:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+  .mapWrap { height: 0; overflow: hidden; transition: height calc(.6s * var(--dur)) var(--spring); }
+  .mapIn { position: relative; padding-top: 16px; }
+  .map { position: relative; height: 130px; border-radius: 18px; overflow: hidden; background: var(--line); container-type: inline-size; }
+  .map .mz { position: absolute; left: 0; top: 0; transform-origin: 0 0; }   /* (the whole map at its own shape, scaled and moved so the plane sits in the middle) */
+  .map img, .map svg.ov { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .map .mz .r0 { stroke-width: calc(2.6px * var(--iz, 1)); stroke-dasharray: .1 calc(7px * var(--iz, 1)); } .map .mz .r1 { stroke-width: calc(2.8px * var(--iz, 1)); } .map .mz .r1c { stroke-width: calc(6.5px * var(--iz, 1)); }
+  .map .mz .ap { stroke-width: calc(2.2px * var(--iz, 1)); } .map .mz .puck { stroke-width: calc(2.2px * var(--iz, 1)); }   /* (lines keep their weight when the map is zoomed) */
+  .map.big .mz { inset: 0; width: 100% !important; height: 100% !important; transform: none !important; }
+  .map img { object-fit: cover; }
+  .map .r0 { fill: none; stroke: var(--acc); stroke-opacity: .55; stroke-width: 2.6; stroke-dasharray: .1 7; stroke-linecap: round; vector-effect: non-scaling-stroke; animation: ahead 1.2s linear infinite; }
+  @keyframes ahead { to { stroke-dashoffset: -7.1; } }   /* (the way still to fly: dots drifting on toward Lisbon) */
+  .map .r1c { fill: none; stroke: #fff; stroke-opacity: .9; stroke-width: 6.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  body.dark .map .r1c { stroke: #000; stroke-opacity: .45; }
+  .map .r1 { fill: none; stroke: var(--acc); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .map .ap { fill: var(--card); stroke: var(--acc); stroke-width: 2.2; vector-effect: non-scaling-stroke; } .map .ap.on { fill: var(--acc); }
+  .map .pl .puck { fill: var(--stub); stroke: #fff; stroke-width: 2.2; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.25)); } .map .pl .pi { fill: var(--hi); }
+  .map .code { position: absolute; transform-origin: 50% 100%; scale: var(--iz, 1); translate: -50% calc(-100% - 5px); padding: 4px 7px; border-radius: 999px; background: var(--card); color: var(--ink); font: 600 10.5px/1 var(--font);
+    box-shadow: 0 1px 5px rgba(0,0,0,.12); pointer-events: none; }
+  .map.big .code { font-size: 13px; padding: 6px 10px; translate: -50% calc(-100% - 12px); }
+  .full { position: absolute; z-index: 2; right: 10px; bottom: 10px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 999px; background: var(--card); color: var(--ink);
+    cursor: pointer; } .full svg { width: 15px; height: 15px; }
+  .full:focus-visible, .mfClose:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  body.bare .full { display: none; }
+  /* (full screen: the map grows out of the card into the middle of the page, and goes back into it) */
+  .mapFull { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(6px);
+    opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .mapFull.on { opacity: 1; pointer-events: auto; }
+  .mfBox { position: relative; width: min(92vw, calc(88vh * 600 / 377)); aspect-ratio: 600 / 377; transform-origin: 0 0; }
+  .mfBox .map { height: 100%; border-radius: 26px; }
+  .mfClose { position: absolute; z-index: 2; right: 14px; top: 14px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 999px; background: var(--card); color: var(--ink);
+    box-shadow: 0 2px 10px rgba(0,0,0,.14); cursor: pointer; } .mfClose svg { width: 18px; height: 18px; }
+  .top { display: flex; align-items: center; justify-content: space-between; height: 28px; }
+  .fl { display: flex; align-items: baseline; gap: 8px; font-size: 13px; } .fl b { font-weight: 600; } .fl span { color: var(--mute); }
+  .pill { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px 0 10px; border-radius: 999px; background: var(--line); color: var(--ink);
+    font: 600 12px/1 var(--font); overflow: hidden; transition: width calc(.45s * var(--dur)) var(--spring), background .35s, color .35s; white-space: nowrap; }
+  .pill.late { background: var(--amberBg); color: var(--amber); }
+  .dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; opacity: .55; transition: background .35s, opacity .35s; }
+  .pill.live .dot { background: var(--acc); opacity: 1; animation: beat 1.6s ease-in-out infinite; } .pill.late.live .dot { background: var(--amber); }
+  @keyframes beat { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 0%, transparent); scale: 1; } 50% { scale: .8; } }
+  .pt { position: relative; display: inline-grid; } .pt span { grid-area: 1 / 1; transition: opacity calc(.3s * var(--dur)) linear, translate calc(.4s * var(--dur)) var(--ease), filter calc(.3s * var(--dur)); }
+  .pt span.out { opacity: 0; translate: 0 -8px; filter: blur(var(--blur)); } .pt span.pre { opacity: 0; translate: 0 8px; filter: blur(var(--blur)); transition: none; }
+
+  .route { display: grid; grid-template-columns: minmax(74px, auto) 1fr minmax(74px, auto); column-gap: 6px; align-items: end; margin-top: 18px; }
+  .end { display: flex; flex-direction: column; gap: 3px; } .end.b { align-items: flex-end; text-align: right; }
+  .code { font: 600 28px/1 var(--font); letter-spacing: -.02em; } .city { font-size: 12.5px; color: var(--mute); }
+  .tm { position: relative; display: inline-flex; margin-top: 6px; font: 500 13px/1 var(--mono); font-variant-numeric: tabular-nums; }
+  .tm s { color: var(--mute); text-decoration-thickness: 1px; max-width: 0; margin-right: 0; overflow: hidden; opacity: 0; transition: max-width calc(.45s * var(--dur)) var(--ease), margin-right calc(.45s * var(--dur)) var(--ease), opacity .3s; }
+  .tm.late s { max-width: 50px; margin-right: 6px; opacity: 1; } .tm.late .nv { color: var(--amber); }
+  .arc { display: block; width: 100%; height: 52px; overflow: visible; margin-bottom: 30px; }
+  .arc .base { fill: none; stroke: var(--faint); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: .1 5; }
+  .arc .done { fill: none; stroke: var(--acc); stroke-width: 1.8; stroke-linecap: round; }
+  .arc .pin { fill: var(--card); stroke: var(--faint); stroke-width: 1.5; transition: fill .3s, stroke .3s; } .arc .pin.on { fill: var(--acc); stroke: var(--acc); }
+  .arc .plane { fill: var(--acc); transition: opacity .4s; }
+
+  /* (the hero folds away at the end: its row shrinks to nothing, and the card with it) */
+  .fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows calc(.6s * var(--dur)) var(--spring), opacity .35s; }
+  .fold > div { overflow: hidden; min-height: 0; }
+  .card.done .fold { grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows calc(.95s * var(--dur)) cubic-bezier(.5,0,.2,1), opacity calc(.5s * var(--dur)); }   /* (slower than the blue drawer under it: two drawers, the inner one quicker) */
+  .hero { position: relative; height: 106px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .slot { position: absolute; inset: 18px 0 0; display: flex; flex-direction: column; gap: 6px;
+    transition: opacity calc(.32s * var(--dur)) linear, translate calc(.5s * var(--dur)) var(--ease), filter calc(.35s * var(--dur)) var(--ease); }
+  .slot.out { opacity: 0; translate: 0 -10px; filter: blur(var(--blur)); } .slot.pre { opacity: 0; translate: 0 12px; filter: blur(var(--blur)); transition: none; }
+  .hl { font-size: 12.5px; color: var(--mute); }
+  .hv { font: 600 34px/1 var(--font); letter-spacing: -.025em; height: 36px; white-space: pre; } .hv.mono { font: 500 34px/1 var(--mono); letter-spacing: -.04em; }
+  .hs { font-size: 13px; color: var(--mute); white-space: nowrap; } .hs b { color: var(--ink); font-weight: 500; }
+  /* (a digit that changes rolls: the old one up and away, the new one up into its place) */
+  .ch { position: relative; display: inline-block; } .ch i { display: inline-block; font-style: normal; transition: transform calc(.42s * var(--dur)) var(--spring), opacity .25s, filter .25s; }
+  .ch i.gone { position: absolute; left: 0; top: 0; transform: translateY(-60%); opacity: 0; filter: blur(2px); } .ch i.come { transform: translateY(60%); opacity: 0; filter: blur(2px); transition: none; }
+  body.noroll .ch i { transition: none; }
+
+  /* ---------- the day under the card: drag "now" along it ---------- */
+  .day { width: 100%; padding: 2px 0 6px; user-select: none; -webkit-user-select: none; }
+  .day .tick { background: var(--ui-bg); } .day .thumb:focus-visible { box-shadow: 0 0 0 3px var(--ui-bg), 0 0 0 5px var(--ui-muted); }
+  .day .dayTop { color: var(--ui-muted); } .day .sw { color: var(--ui-ink); } .day .tick span { color: var(--ui-muted); }
+  .dayTop { display: flex; justify-content: space-between; align-items: center; height: 28px; margin-bottom: 14px; font-size: 12.5px; color: var(--mute); }
+  .sw { display: inline-flex; align-items: center; gap: 8px; border: 0; padding: 0; background: none; color: var(--ink); font: 500 12.5px var(--font); cursor: pointer; }
+  .sw i { position: relative; width: 30px; height: 18px; border-radius: 999px; background: var(--faint); transition: background .25s; }
+  .sw i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: translate .35s var(--spring); }
+  .sw[aria-checked=true] i { background: var(--amber); } .sw[aria-checked=true] i::after { translate: 12px 0; }
+  .sw:focus-visible { outline: 2px solid var(--mute); outline-offset: 4px; border-radius: 6px; }
+  .track { position: relative; height: 44px; cursor: pointer; touch-action: none; }
+  .rail { position: absolute; left: 0; right: 0; top: 21px; height: 2px; border-radius: 2px; background: var(--faint); }
+  .fill { position: absolute; left: 0; top: 21px; height: 2px; border-radius: 2px; background: var(--acc); }
+  .tick { position: absolute; top: 18px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--faint); transition: left calc(.5s * var(--dur)) var(--spring), border-color .25s, background .25s; }
+  .tick.past { background: var(--acc); border-color: var(--acc); }
+  .tick span { position: absolute; top: 14px; left: 50%; translate: -50% 0; font-size: 10.5px; color: var(--mute); white-space: nowrap; }
+  .thumb { position: absolute; top: 8px; height: 28px; padding: 0 10px; margin-left: 0; border-radius: 999px; background: var(--stub); color: var(--hi); display: grid; place-items: center;
+    font: 500 12px/1 var(--mono); font-variant-numeric: tabular-nums; translate: -50% 0; cursor: grab; transition: scale .2s var(--spring); outline: none; }
+  .thumb:active, .track.drag .thumb { cursor: grabbing; scale: 1.06; } .thumb:focus-visible { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--mute); }
+  .track.drag .tick { transition: border-color .25s, background .25s; }
+
+  /* ---------- the next step: the one control in the middle (the whole day lives in the panel) ---------- */
+  .next { position: absolute; left: 50%; bottom: 32px; translate: -50% 0; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px 0 14px; border: 0; border-radius: 999px;
+    background: var(--card); color: var(--ink); font: 600 13px/1 var(--font); cursor: pointer; transition: background .4s, color .4s, scale .25s var(--spring); }
+  .next svg { width: 14px; height: 14px; color: var(--acc); } .next .i-again, .next.again .i-go { display: none; } .next.again .i-again { display: block; }
+  .next em { font-style: normal; font-weight: 500; color: var(--mute); margin-right: 1px; } .next:hover svg { scale: 1.12; } .next svg { transition: scale .25s var(--spring); } .next:active { scale: .97; }
+  .next:focus-visible { outline: 2px solid var(--mute); outline-offset: 3px; }
+  .tip { position: absolute; left: 50%; bottom: 84px; translate: -50% 6px; margin: 0; font-size: 12.5px; color: var(--mute); white-space: nowrap; opacity: 0; pointer-events: none;
+    transition: opacity calc(.3s * var(--dur)), translate calc(.45s * var(--dur)) var(--spring); } .tip.on { opacity: 1; translate: -50% 0; transition-delay: calc(.5s * var(--dur)); }
+  /* (the pull, shown: a fingertip presses on the pass and draws it down, the pass dips at the free corner as if it begins to give; it loops until you try it) */
+  .stubWrap > div { position: relative; }
+  .finger { position: absolute; left: 26%; top: 34%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: rgba(255,255,255,.34); box-shadow: 0 0 0 1.5px rgba(255,255,255,.7); opacity: 0; pointer-events: none; }
+  .ticket.hinting .finger { animation: finger 2.8s calc(.6s * var(--dur)) ease-in-out infinite; } .ticket.hinting .stub { animation: nudge 2.8s calc(.6s * var(--dur)) ease-in-out infinite; transform-origin: 100% 0; }
+  @keyframes finger { 0% { opacity: 0; scale: 1.35; translate: 0 0; } 12% { opacity: 1; scale: 1; translate: 0 0; } 20% { scale: .8; translate: 0 0; } 52% { opacity: 1; scale: .8; translate: -4px 26px; } 64%, 100% { opacity: 0; scale: .8; translate: -5px 30px; } }
+  @keyframes nudge { 0%, 20% { rotate: 0deg; } 50% { rotate: -1.6deg; } 64% { rotate: .25deg; } 74%, 100% { rotate: 0deg; } }
+  body.bare .next, body.bare .tip { display: none; }
+
+  /* ---------- the page's chrome, as in the other lab pieces ---------- */
+  .back { position: fixed; top: 16px; left: 16px; z-index: 6; transition: top var(--morph), left var(--morph); }
+  .tune { position: fixed; top: 16px; right: 16px; z-index: 6; } body.tuning .tune { opacity: 0; pointer-events: none; }
+  .mode { position: fixed; top: 16px; left: 50%; z-index: 6; transform: translateX(-50%); transition: left var(--morph), top var(--morph); }
+  body.dark .back, body.dark .tune, body.dark .mode { background: #1c1c1f; color: #f2f2f0; }
+  body.dark .mode button { color: rgba(255,255,255,.5); } body.dark .mode button:hover { color: #fff; } body.dark .mode button[aria-checked=true] { background: #f2f2f0; color: #1b1c20; }
+  .panel { z-index: 5; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
+  body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
+  .lab-ui { font-family: var(--font); }
+  .play-day { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ui-field); font: 500 12.5px var(--font); color: var(--ui-ink); cursor: pointer; }
+  .play-day:hover { background: var(--ui-field-hi); }
+  body.tuning .back, body.tuning .mode { top: 30px; } body.tuning .back { left: 30px; }
+  @media (min-width: 761px) { body.tuning .stage { inset: 16px 368px 16px 16px; } body.tuning .mode { left: calc(50% - 176px); } }
+  @media (max-width: 760px) {
+    .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); }
+    body.tuning .panel { translate: 0 0; } body.tuning .stage { inset: 8px 8px calc(56vh + 16px) 8px; border-radius: 22px; }
+    body.tuning .back, body.tuning .mode { top: 18px; } body.tuning .back { left: 18px; }
+  }
+  @media (max-width: 420px) { .ui { --k: .92; } }
+  body.bare .back, body.bare .tune, body.bare .mode, body.bare .panel, body.bare .day { display: none; }
+  @media (prefers-reduced-motion: reduce) { .pill .dot { animation: none !important; } }
+</style>
+</head>
+<body>
+<a class="back lab-back" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+<button class="tune lab-tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
+<main class="stage" id="stage">
+  <div class="ui" id="ui">
+    <div class="cardBox" id="cardBox"><div class="ticket" id="ticket"><article class="card" id="card" aria-label="Flight 412, Warsaw to Lisbon">
+      <header class="top"><div class="fl"><b>Flight 412</b><span>Today</span></div><span class="pill" id="pill" role="status" aria-live="polite"><i class="dot"></i><span class="pt" id="pt"></span></span></header>
+      <div class="route">
+        <div class="end a"><span class="code">WAW</span><span class="city">Warsaw</span><span class="tm" id="depT"><s></s><span class="nv"></span></span></div>
+        <svg class="arc" id="arc" viewBox="0 0 160 52" aria-hidden="true">
+          <path class="base" id="base" d="M8 46 Q80 -12 152 46"/>
+          <path class="done" id="done" d="M8 46 Q80 -12 152 46"/>
+          <circle class="pin" id="pinA" cx="8" cy="46" r="3"/><circle class="pin" id="pinB" cx="152" cy="46" r="3"/>
+          <g class="plane" id="plane"><path transform="rotate(90) scale(.62) translate(-11.5 -12)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></g>
+        </svg>
+        <div class="end b"><span class="code">LIS</span><span class="city">Lisbon</span><span class="tm" id="arrT"><s></s><span class="nv"></span></span></div>
+      </div>
+      <div class="fold"><div><div class="hero" id="hero"></div></div></div>
+      <div class="mapWrap" id="mapWrap"><div class="mapIn"><div class="map" id="map"><button class="full" id="full" type="button" aria-label="Show the map full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div></div></div>
+      <div class="tripWrap" id="tripWrap"><div><button class="trip" id="trip" type="button"><img src="lisbon.webp" alt="" width="800" height="206" decoding="async"><span class="tt"><b>Your trip to Lisbon</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div></div>
+    </article>
+    <div class="stubWrap"><div><div class="stub" id="stub" aria-label="Boarding pass" title="Pull to tear it off">
+      <div class="sinfo"><span class="sl">Boarding pass</span><span class="sb">Seat <b>14A</b> · group 2</span><span class="sg" id="sg"></span></div>
+      <div class="qr" id="qr" aria-hidden="true"><i class="scan"></i></div>
+    </div><i class="finger" aria-hidden="true"></i></div></div>
+    <div class="drawerWrap" id="drawerWrap"><div class="drawer" id="drawer" role="group" aria-label="Into town"><button class="act find" id="find" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span class="at">Find transport</span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div></div></div>
+    <div class="day" id="day">
+      <div class="dayTop"><span>Drag through the day</span><button class="sw" id="late" type="button" role="switch" aria-checked="false"><i></i>Delayed</button></div>
+      <div class="track" id="track"><span class="rail"></span><span class="fill" id="fill"></span><div id="ticks"></div>
+        <span class="thumb" id="thumb" role="slider" tabindex="0" aria-label="Time of day, Warsaw" aria-valuemin="360" aria-valuemax="1000"></span></div>
+    </div>
+  </div>
+  <p class="tip" id="tip" aria-live="polite">Pull the boarding pass to tear it off</p>
+  <button class="next" id="next" type="button"><svg class="i-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><svg class="i-again" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.6h3.6"/></svg><span id="nextL"></span></button>
+</main>
+<div class="mapFull" id="mapFull" aria-hidden="true" inert><div class="mfBox" id="mfBox" role="dialog" aria-label="Map of the flight"><div class="map big" id="mapBig"></div><button class="mfClose" id="mfClose" type="button" aria-label="Close the map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+<div class="mode lab-seg lab-mode" id="mode" role="radiogroup" aria-label="Light or dark"><button type="button" role="radio" data-m="light">Light</button><button type="button" role="radio" data-m="dark">Dark</button></div>
+<aside class="panel lab-ui soft lab-panel" id="panel" aria-label="Customize the flight card"></aside>
+
+<script src="../../shared/lab-ui.js?v=38"></script>
+<script>
+// ---------- settings, kept in the browser ----------
+const KEY = 'lab.flight-card.v1';
+const DEF = { delay: 45, speed: 1, blur: 4, roll: true, countries: true, acc: 'navy', sound: true, vol: .55 };
+const ACC = {   // (l / d: the accent on light and on dark; stub: the boarding pass; hi: the small highlight on it)
+  navy: { l: '#073590', d: '#86a6f2', stub: '#073590', hi: '#f1c933', name: 'Navy and yellow' },
+  blue: { l: '#2f6bff', d: '#6b95ff', stub: '#2f6bff', hi: '#ffffff', name: 'Blue' },
+  coral: { l: '#f2552c', d: '#ff7d5c', stub: '#e2481f', hi: '#ffe7a3', name: 'Coral' },
+  green: { l: '#119b67', d: '#3cc98f', stub: '#0d7f54', hi: '#d8ff6e', name: 'Green' },
+  violet: { l: '#6d4cf5', d: '#9a84ff', stub: '#5a38e8', hi: '#ffd6f5', name: 'Violet' },
+  ink: { l: '#17181a', d: '#f2f2f0', stub: '#17181a', hi: '#ffffff', name: 'Ink' } };
+let P = (() => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEF }; } })();
+const q = new URLSearchParams(location.search), BARE = q.has('thumb') || q.has('demo'), DEMO = q.has('demo');
+if (BARE) P = { ...DEF };
+const save = () => { if (BARE) return; try { const d = {}; for (const k in P) if (P[k] !== DEF[k]) d[k] = P[k]; localStorage.setItem(KEY, JSON.stringify(d)); } catch { } };
+let mode = BARE ? (q.get('mode') === 'dark' ? 'dark' : 'light') : (() => { try { return localStorage.getItem(KEY + '.mode') || 'light'; } catch { return 'light'; } })();
+const $ = id => document.getElementById(id), reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- the flight: times are minutes after midnight in Warsaw; Lisbon is an hour behind ----------
+const DAY0 = 360, DAY1 = 1000, DEP = 580, FLY = 250, LIS = -60;
+const COUNTRIES = [[.12, 'Poland'], [.38, 'Germany'], [.7, 'France'], [.93, 'Spain'], [1.01, 'Portugal']];
+let now = 430, late = false;
+const hm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const span = m => { m = Math.max(0, Math.ceil(m)); const h = Math.floor(m / 60), r = m % 60; return h ? `${h} h ${String(r).padStart(2, '0')} min` : `${r} min`; };
+function plan() { const d = late ? P.delay : 0, dep = DEP + d; return { d, dep, open: dep - 40, close: dep - 15, arr: dep + FLY, bags: dep + FLY + 18, end: dep + FLY + 40 }; }
+function view(t) { const F = plan();
+  const v = { phase: '', pill: '', live: false, label: '', value: '', mono: false, sub: '', p: 0 };
+  const latePill = late && t < F.dep ? `Delayed ${F.d} min` : '';
+  if (t < F.open) Object.assign(v, { phase: 'up', pill: latePill || 'On time', label: 'Departs in', value: span(F.dep - t), sub: `Terminal A · seat <b>14A</b>` });
+  else if (t < F.dep) Object.assign(v, { phase: 'board', pill: latePill || 'Boarding', live: true, label: 'Gate', value: 'B23',
+    sub: boarded ? `On board · seat <b>14A</b>` : t < F.close ? `Boarding · closes in <b>${span(F.close - t)}</b>` : `Gate closed · seat <b>14A</b>` });
+  else if (t < F.arr) { const p = (t - F.dep) / FLY, over = COUNTRIES.find(c => p < c[0])[1], left = Math.ceil(F.arr - t);
+    Object.assign(v, { phase: 'air', pill: 'In the air', live: true, label: 'Lands in', value: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, mono: true, p,
+      sub: (P.countries ? `Over <b>${over}</b> · ` : '') + `${hm(F.arr + LIS)} Lisbon time` }); }
+  else if (t < F.end) Object.assign(v, { phase: 'landed', pill: 'Landed', label: 'Baggage belt', value: '7', p: 1,
+    sub: t < F.bags ? `Gate 41 · bags in <b>${span(F.bags - t)}</b>` : `Gate 41 · bags on the belt` });
+  else Object.assign(v, { phase: 'done', pill: 'Arrived', p: 1 });
+  return v; }
+
+// ---------- morphing pieces ----------
+function rollText(el, str, whole) {   // (the hero's value: digits that change roll; a new kind of value comes in whole)
+  if (el._v === str) return; const prev = el._v; el._v = str;
+  if (whole || prev == null || prev.length !== str.length || !P.roll) { el.innerHTML = ''; for (const ch of str) { const c = document.createElement('span'); c.className = 'ch'; c.innerHTML = '<i></i>'; c.firstChild.textContent = ch; el.appendChild(c); } return; }
+  const t = performance.now();
+  [...str].forEach((ch, i) => { if (ch === prev[i]) return; const c = el.children[i], quick = t - (c._t || 0) < 180; c._t = t;
+    if (quick) { c.innerHTML = '<i></i>'; c.firstChild.textContent = ch; return; }   /* (a digit changing faster than it can roll just changes: no pile of ghosts) */
+    for (const g of c.querySelectorAll('i.gone')) g.remove();
+    const old = c.querySelector('i:not(.gone)'), n = document.createElement('i');
+    n.textContent = ch; n.className = 'come'; c.appendChild(n); if (old) { old.classList.add('gone'); setTimeout(() => old.remove(), 450); }
+    void n.offsetWidth; n.classList.remove('come'); }); }   /* (a forced layout, not a frame: it comes in even while the tab sits in the background) */
+function swapIn(box, cls, html, tag = 'span') {   // (words that change: the old line goes up and blurs away, the new one comes up into place)
+  const cur = box.querySelector(`${tag}:not(.out)`); if (cur && cur._h === html) return cur;
+  if (cur) { cur.classList.add('out'); setTimeout(() => cur.remove(), 520 / P.speed); }
+  const n = document.createElement(tag); if (cls) n.className = cls; n.classList.add('pre'); n.innerHTML = html; n._h = html; box.appendChild(n);
+  void n.offsetWidth; n.classList.remove('pre'); return n; }
+const pill = $('pill'), pt = $('pt'), hero = $('hero'), card = $('card');
+function sizePill() { const s = pt.querySelector('span:not(.out)'); if (!s) return; pill.style.width = (s.offsetWidth + 10 + 6 + 7 + 12) + 'px'; }
+let slot = null, phase = '';
+// (the plane does not jump to where the time says: it flies there, the line filling in behind it)
+let pT = 0, pD = null, arcRaf = 0;
+// ---------- the map: a calm base drawn once (OpenFreeMap tiles, its own style: land, water, borders, country names; map-light / map-dark.webp),
+// with the route, the airports and the plane drawn over it in the very projection it was rendered in (map-route.json, 600 x 377) ----------
+const MAPH = 146, MW = 600, MH = 377, ROUTE = [[527.75, 46], [521.82, 48.27], [515.92, 50.57], [510.04, 52.89], [504.18, 55.24], [498.36, 57.62], [492.55, 60.02], [486.78, 62.45], [481.02, 64.9], [475.3, 67.38], [469.59, 69.87], [463.92, 72.4], [458.27, 74.94], [452.65, 77.51], [447.05, 80.1], [441.47, 82.72], [435.93, 85.35], [430.41, 88], [424.91, 90.68], [419.45, 93.38], [414.01, 96.09], [408.59, 98.83], [403.2, 101.58], [397.84, 104.36], [392.5, 107.15], [387.19, 109.96], [381.9, 112.78], [376.65, 115.63], [371.41, 118.49], [366.21, 121.37], [361.03, 124.26], [355.87, 127.17], [350.75, 130.1], [345.64, 133.04], [340.57, 136], [335.52, 138.97], [330.49, 141.95], [325.5, 144.95], [320.52, 147.96], [315.58, 150.99], [310.65, 154.02], [305.76, 157.07], [300.89, 160.14], [296.04, 163.21], [291.22, 166.3], [286.42, 169.4], [281.65, 172.51], [276.91, 175.63], [272.19, 178.76], [267.49, 181.9], [262.82, 185.05], [258.17, 188.21], [253.55, 191.38], [248.95, 194.56], [244.38, 197.75], [239.83, 200.95], [235.3, 204.15], [230.8, 207.37], [226.32, 210.59], [221.86, 213.82], [217.43, 217.06], [213.02, 220.3], [208.64, 223.56], [204.27, 226.81], [199.93, 230.08], [195.62, 233.35], [191.32, 236.63], [187.05, 239.91], [182.8, 243.2], [178.57, 246.5], [174.37, 249.8], [170.18, 253.11], [166.02, 256.42], [161.88, 259.74], [157.76, 263.06], [153.66, 266.38], [149.58, 269.71], [145.53, 273.05], [141.49, 276.39], [137.48, 279.73], [133.49, 283.08], [129.51, 286.42], [125.56, 289.78], [121.63, 293.13], [117.71, 296.49], [113.82, 299.86], [109.95, 303.22], [106.09, 306.59], [102.26, 309.96], [98.44, 313.33], [94.64, 316.71], [90.87, 320.08], [87.11, 323.46], [83.37, 326.85], [79.64, 330.23], [75.94, 333.61], [72.25, 337]];
+const RD = 'M' + ROUTE.map(q => q.join(' ')).join(' L');
+const maps = [];
+function buildMap(el) { el.insertAdjacentHTML('afterbegin', `<div class="mz"><img alt="" src="map-${mode === 'dark' ? 'dark' : 'light'}.webp" decoding="async">
+  <svg class="ov" viewBox="0 0 ${MW} ${MH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="r0" d="${RD}"/><path class="r1c" d="${RD}"/><path class="r1" d="${RD}"/>
+  <circle class="ap a" cx="${ROUTE[0][0]}" cy="${ROUTE[0][1]}" r="4.5"/><circle class="ap b" cx="${ROUTE.at(-1)[0]}" cy="${ROUTE.at(-1)[1]}" r="4.5"/>
+  <g class="pl"><circle class="puck" r="13"/><path class="pi" transform="rotate(90) scale(.7) translate(-11.5 -12)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></g></svg>
+  <span class="code" style="left:${ROUTE[0][0] / MW * 100}%;top:${ROUTE[0][1] / MH * 100}%">WAW</span><span class="code" style="left:${ROUTE.at(-1)[0] / MW * 100}%;top:${ROUTE.at(-1)[1] / MH * 100}%">LIS</span></div>`);
+  const m = { el, mz: el.querySelector('.mz'), r1c: el.querySelector('.r1c'), Z: el.classList.contains('big') ? 1 : 2.4, img: el.querySelector('img'), r1: el.querySelector('.r1'), pl: el.querySelector('.pl'), a: el.querySelector('.ap.a'), b: el.querySelector('.ap.b'), px: el.classList.contains('big') ? 30 : 23, k: 1 };
+  maps.push(m); sizeMap(m); return m; }
+// (the overlay is drawn in the map's 600 x 377 units: the plane and the airport dots are set to the same size on screen in every view)
+function sizeMap(m) { const w = m.el.clientWidth || 312; if (m.Z !== 1) { m.mz.style.width = w + 'px'; m.mz.style.height = (w * MH / MW) + 'px'; m.mz.style.setProperty('--iz', (1 / m.Z).toFixed(3)); }
+  const sc = (m.Z === 1 ? Math.max(m.el.clientWidth / MW, m.el.clientHeight / MH) : w / MW) * m.Z || .52; m.k = m.px / 24 / sc; for (const c of [m.a, m.b]) c.setAttribute('r', (m.px * .2 / sc).toFixed(2)); }
+addEventListener('resize', () => { maps.forEach(sizeMap); mapDraw(mapP); });
+let mapP = 0;
+function mapDraw(p) { mapP = p; p = Math.max(0, Math.min(1, p)); const f = p * (ROUTE.length - 1), i = Math.min(ROUTE.length - 2, Math.floor(f)), u = f - i, A = ROUTE[i], B = ROUTE[i + 1];
+  const at = [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u], ang = Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI;
+  const d = 'M' + [...ROUTE.slice(0, i + 1), at].map(q => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join(' L');
+  for (const m of maps) { m.r1.setAttribute('d', p > 0 ? d : 'M0 0'); m.r1c.setAttribute('d', p > 0 ? d : 'M0 0'); m.pl.setAttribute('transform', `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)}) rotate(${ang.toFixed(1)}) scale(${m.k.toFixed(3)})`);
+    m.a.classList.toggle('on', p > 0); m.b.classList.toggle('on', p >= 1);
+    if (m.Z !== 1) { const W = m.el.clientWidth || 312, H = m.el.clientHeight || 130, u = W / MW * m.Z;   // (the camera on the plane: kept in the middle, never past the map's edge)
+      const tx = Math.min(0, Math.max(W - W * m.Z, W / 2 - at[0] * u)), ty = Math.min(0, Math.max(H - W * MH / MW * m.Z, H / 2 - at[1] * u));
+      m.mz.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${m.Z})`; } } }
+function mapStyle() { for (const m of maps) m.img.src = `map-${mode === 'dark' ? 'dark' : 'light'}.webp`; }
+let mapOpen = false;
+let mapT = 0, tearT = 0;
+function openMap(on) { if (on === mapOpen) return; mapOpen = on; clearTimeout(mapT);   // (after a tear the map waits for the stub to be gone: the corner, the tear, then the map)
+  const go = () => { $('mapWrap').style.height = (mapOpen ? MAPH : 0) + 'px'; if (mapOpen) { maps.forEach(sizeMap); mapDraw(mapP); } };
+  const wait = on ? Math.max(0, tearT + 1250 / P.speed - performance.now()) : 0; if (wait) mapT = setTimeout(go, wait); else go(); if (!on) fullMap(false); }
+// (full screen: the box starts on the card's map and grows to its place; closing runs it back)
+function flip(box, from, to, done) { const r = box.getBoundingClientRect(), sx = from.width / r.width, sy = from.height / r.height;
+  box.style.transition = 'none'; box.style.transform = `translate(${from.left - r.left}px, ${from.top - r.top}px) scale(${sx}, ${sy})`; void box.offsetWidth;
+  box.style.transition = `transform ${.55 / P.speed}s cubic-bezier(.3,1.08,.4,1)`; box.style.transform = to || 'none'; if (done) setTimeout(done, 560 / P.speed); }
+function fullMap(on) { const f = $('mapFull'), box = $('mfBox'); if (on === f.classList.contains('on')) return;
+  if (on) { f.classList.add('on'); f.setAttribute('aria-hidden', 'false'); f.inert = false; maps.forEach(sizeMap); mapDraw(mapP); flip(box, $('map').getBoundingClientRect()); setTimeout(() => $('mfClose').focus({ preventScroll: true }), 300); }
+  else { const r = box.getBoundingClientRect(), m = $('map').getBoundingClientRect(); box.style.transition = `transform ${.45 / P.speed}s cubic-bezier(.4,0,.2,1)`;
+    box.style.transform = `translate(${m.left - r.left}px, ${m.top - r.top}px) scale(${m.width / r.width}, ${m.height / r.height})`; f.classList.remove('on'); f.setAttribute('aria-hidden', 'true'); f.inert = true;
+    setTimeout(() => { box.style.transition = 'none'; box.style.transform = ''; }, 460 / P.speed); $('full').focus({ preventScroll: true }); } }
+$('full').addEventListener('click', () => fullMap(true)); $('mfClose').addEventListener('click', () => fullMap(false));
+$('mapFull').addEventListener('click', e => { if (e.target === $('mapFull')) fullMap(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape') fullMap(false); });
+buildMap($('map')); buildMap($('mapBig'));
+
+function drawArc(p) { mapDraw(p); const done = $('done'), L = done.getTotalLength();
+  done.style.strokeDasharray = L; done.style.strokeDashoffset = L * (1 - p);
+  const a = done.getPointAtLength(L * p), b = done.getPointAtLength(Math.min(L, L * p + .5)), c = done.getPointAtLength(Math.max(0, L * p - .5)), ang = Math.atan2(b.y - c.y, b.x - c.x) * 180 / Math.PI;
+  $('plane').setAttribute('transform', `translate(${a.x.toFixed(2)} ${a.y.toFixed(2)}) rotate(${ang.toFixed(1)})`); }
+function arcLoop() { arcRaf = 0; const d = pT - pD; pD = reduced || Math.abs(d) < .0006 ? pT : pD + d * Math.min(1, .14 * P.speed); drawArc(pD); if (pD !== pT) arcRaf = requestAnimationFrame(arcLoop); }
+
+// ---------- the boarding pass stub: the code is needed from check-in to the gate; when the gate closes you are on board,
+// so the stub tears off along the perforation and falls away. Scrub back and it comes back on ----------
+let stubOn = null, boarded = false, handTear = false;
+function stub(on, boarding, F) { const tk = $('ticket'); tk.classList.toggle('boarding', boarding && on);
+  $('sg').innerHTML = boarding ? 'Show it at gate <b>B23</b>' : `Boards <b>${hm(F.open)}</b>`;
+  if (on === stubOn) return; const first = stubOn === null; stubOn = on;
+  if (first) { const wrap = $('stub').closest('.stubWrap'); wrap.style.transition = 'none'; requestAnimationFrame(() => wrap.style.transition = ''); }
+  const wrap = $('stub').closest('.stubWrap'); wrap.style.height = (on ? $('stub').offsetHeight : 0) + 'px';
+  if (on) { tk.classList.add('stubbed'); if (!first) { const s = $('stub'); s.classList.remove('stub-again'); void s.offsetWidth; s.classList.add('stub-again'); } return; }
+  if (!first && !reduced && !handTear) { if (!(THREE3 && tearCloth($('stub')))) tearSoft($('stub')); }
+  tk.classList.remove('stubbed'); }
+// ---------- the tear, soft: the stub becomes a row of thin strips, each hanging from the one before like links of a chain. The
+// perforation gives from the left, so the paper drops away from the card; it hangs a moment on the last teeth at the right, bending
+// as it swings, then comes free and falls, fluttering a little and curling as it goes. Paper, not a plate. ----------
+function tearSoft(s) { tearT = performance.now(); const box = $('cardBox'), W = s.offsetWidth, H = s.offsetHeight, N = 20, w = W / N, sp = P.speed;
+  const fly = document.createElement('div'); fly.className = 'tear'; fly.style.top = s.closest('.stubWrap').offsetTop + 'px'; box.appendChild(fly);
+  const strips = [], clones = []; for (let k = 0; k < N; k++) { const st = document.createElement('div'); st.className = 'strip'; st.style.width = (w + .9) + 'px'; st.style.height = H + 'px';
+    const c = s.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); c.classList.remove('stub-again'); c.style.left = (-k * w) + 'px';
+    const flap = document.createElement('i'); flap.className = 'flap'; c.appendChild(flap); st.appendChild(c); fly.appendChild(st); strips.push(st); clones.push([c, flap]); }
+  // (the peel: you take the corner where the tear starts and pull; it folds down and in over the paper, the back of the paper showing,
+  // lighter at the fold where it catches the light, darker at the tip; only then does the perforation start to give)
+  const fold = a => { const r = a * .7071; for (const [c, f] of clones) { c.style.clipPath = a < .5 ? '' : `polygon(${a}px 0, 100% 0, 100% 100%, 0 100%, 0 ${a}px)`;
+      f.style.clipPath = `polygon(${a}px 0, 0 ${a}px, ${a}px ${a}px)`; f.style.background = `linear-gradient(135deg, var(--back-hi) ${r.toFixed(1)}px, var(--back) ${(r * 1.6).toFixed(1)}px, var(--back-lo) ${(r * 2).toFixed(1)}px)`;
+      f.style.boxShadow = 'none'; } };
+  const pt = Array.from({ length: N + 1 }, (_, k) => ({ x: k * w, y: 0, ox: k * w, oy: 0, pin: true }));
+  const t0 = performance.now(); let last = t0, raf;
+  const step = now => { const t = (now - t0) / 1000 * sp, dt = Math.min(1 / 30, (now - last) / 1000) * sp; last = now;
+    for (let k = 0; k <= N; k++) { if (k < N && t > .3 + k / N * .3) pt[k].pin = false; }     // (the perforation gives, tooth by tooth, left to right)
+    if (t > .72) pt[N].pin = false; 
+    { const u = Math.min(1, t / .3), e = 1 - Math.pow(1 - u, 3); fold(4 + 30 * e + Math.min(22, Math.max(0, t - .3) * 30)); }   /* (a small corner first, curling a little further as it goes) */                                                            // (and the last teeth let go)
+    const free = !pt[N].pin;
+    for (let k = 0; k <= N; k++) { const q = pt[k]; if (q.pin) continue;
+      const vx = (q.x - q.ox) * .955, vy = (q.y - q.oy) * .93;                                     // (the air holds it back: paper drifts down, it does not drop)
+      const tf = Math.max(0, t - .3), wind = Math.sin(t * 4.6 + k * .42) * 520 * Math.min(1, tf * 2), lift = Math.cos(t * 3.1 + k * .3) * 240 * Math.min(1, tf * 2);   // (and catches it unevenly: it ripples and curls)
+      q.ox = q.x; q.oy = q.y; q.x += vx + wind * dt * dt; q.y += vy + (1250 + lift) * dt * dt; }
+    for (let it = 0; it < 14; it++) {
+      for (let k = 0; k < N; k++) { const a = pt[k], b = pt[k + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, e = (d - w) / d;
+        const wa = a.pin ? 0 : b.pin ? 1 : .5, wb = b.pin ? 0 : a.pin ? 1 : .5; a.x += dx * e * wa; a.y += dy * e * wa; b.x -= dx * e * wb; b.y -= dy * e * wb; }
+      for (let k = 1; k < N; k++) { const a = pt[k - 1], m = pt[k], b = pt[k + 1]; if (m.pin) continue;   // (paper has a little stiffness: a bend spreads instead of folding sharp)
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; m.x += (mx - m.x) * .2; m.y += (my - m.y) * .2; } }
+    for (let k = 0; k < N; k++) { const a = pt[k], b = pt[k + 1], ang = Math.atan2(b.y - a.y, b.x - a.x);
+      const prev = k ? Math.atan2(a.y - pt[k - 1].y, a.x - pt[k - 1].x) : ang, bend = Math.abs(ang - prev);
+      strips[k].style.transform = `translate(${a.x.toFixed(2)}px, ${a.y.toFixed(2)}px) rotate(${ang.toFixed(4)}rad)`;
+      strips[k].style.filter = `brightness(${(1 - Math.min(.28, bend * 1.8) + Math.sin(ang) * .06).toFixed(3)})`; }   // (a bend catches a little shadow)
+    fly.style.opacity = t < 1.55 ? 1 : Math.max(0, 1 - (t - 1.55) / .6);
+    if (t < 2.2) raf = requestAnimationFrame(step); else fly.remove(); };
+  raf = requestAnimationFrame(step); }
+// ---------- the sound of tearing a coupon, made from noise on the spot (no files): each tooth of the perforation that gives is a short
+// dry crack; under them runs the rip itself, louder the faster the tear goes. When it comes free there is no sound: it just goes.
+// The browser lets sound start only after a touch, so the sound wakes with the first press anywhere on the page. Silent on the lab board. ----------
+const SND = { ctx: null, noise: null, out: null, bed: null };
+// (a perforated coupon does not hiss when it tears: it ticks. Every little bridge of card between two holes snaps on its own, so the
+//  sound is a row of small dry ticks, one per hole, as fast as the tear runs: pulled slowly, tik... tik... tik; pulled hard, trrrt.
+//  Each tick is a few milliseconds of bright noise with a short knock of the card's body under it; a faint brush of paper rides along,
+//  and when the stub comes free the sound simply stops. Quiet, and through a gentle low-pass and compressor)
+function audio() { if (BARE || !P.sound) return null; if (SND.ctx) { if (SND.ctx.state === 'suspended') SND.ctx.resume(); return SND.ctx; }
+  try { const c = SND.ctx = new (window.AudioContext || window.webkitAudioContext)(), len = c.sampleRate, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; SND.noise = b;
+    const comp = c.createDynamicsCompressor(); comp.threshold.value = -18; comp.knee.value = 10; comp.ratio.value = 3; comp.attack.value = .002; comp.release.value = .15;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400; lp.Q.value = .35;   // (warm and rounded: the top of the click taken off)
+    const out = c.createGain(); out.gain.value = .6; out.connect(lp).connect(comp).connect(c.destination); SND.out = out; return c; } catch { return null; } }
+addEventListener('pointerdown', () => audio(), { capture: true });
+const live = () => SND.ctx && P.sound && SND.ctx.state === 'running';
+// (one bridge snapping: a click of bright noise and, under it, the card's knock)
+function tick(at, amp) { const c = SND.ctx;
+  { const src = c.createBufferSource(), hp = c.createBiquadFilter(), bp = c.createBiquadFilter(), g = c.createGain(), dur = .004 + Math.random() * .004;
+    src.buffer = SND.noise; hp.type = 'highpass'; hp.frequency.value = 900; bp.type = 'bandpass'; bp.frequency.value = 1500 + Math.random() * 900; bp.Q.value = 1.6;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.3 * amp * P.vol, at + .0012); g.gain.exponentialRampToValueAtTime(.0004, at + dur);
+    src.connect(hp).connect(bp).connect(g).connect(SND.out); src.start(at, Math.random() * .9, dur + .01); }
+  { const src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(), dur = .018;
+    src.buffer = SND.noise; bp.type = 'bandpass'; bp.frequency.value = 640 + Math.random() * 220; bp.Q.value = 6;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.6 * amp * P.vol, at + .0015); g.gain.exponentialRampToValueAtTime(.0004, at + dur);   /* (the card's knock: low and soft) */
+    src.connect(bp).connect(g).connect(SND.out); src.start(at, Math.random() * .9, dur + .01); } }
+// (the holes the tear front went past since the last frame: their ticks spread over that frame, in order)
+function holes(n, dt, speed) { if (!live() || n <= 0) return; const t = SND.ctx.currentTime, m = Math.min(n, 30), amp = .55 + Math.min(.45, speed * .5);
+  for (let i = 0; i < m; i++) tick(t + (i + Math.random() * .6) / m * dt, amp * (.65 + Math.random() * .5)); }
+// (the paper brushing on itself while it tears: barely there)
+function rip(level) { if (!live()) return; const c = SND.ctx;
+  if (!SND.bed) { const src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(); src.buffer = SND.noise; src.loop = true; bp.type = 'bandpass'; bp.frequency.value = 1300; bp.Q.value = .6;
+    g.gain.value = 0; src.connect(bp).connect(g).connect(SND.out); src.start(); SND.bed = g; }
+  SND.bed.gain.setTargetAtTime(Math.min(.05, level * .06) * P.vol, c.currentTime, level > 0 ? .02 : .05); }
+
+// ---------- the tear as paper: the stub becomes a sheet of cloth in 3D (a grid of points held by springs, its own face painted on it,
+// lit so its bends show). A hand takes the near corner and pulls along the perforation: the line gives just behind the hand, the
+// torn part lifts and rolls after it. At the end the hand lets go and the sheet falls the way paper does: the air pushes on it hardest
+// where it lies flat to its motion, so it slides off to one side, tips, swings back and drops. ----------
+let THREE3 = null;
+function loadThree() { if (THREE3 || reduced) return; import('https://unpkg.com/three@0.160.0/build/three.module.js').then(m => { THREE3 = m; if (typeof paintNext === 'function') paintNext(); }).catch(() => { }); }
+function paintStub(s, scale) {   // (the stub's face, drawn from the page: its colour, perforation, words and code where they sit)
+  const W = s.offsetWidth, H = s.offsetHeight, cv = document.createElement('canvas'); cv.width = W * scale; cv.height = H * scale;
+  const x = cv.getContext('2d'), cs = getComputedStyle(s), r0 = s.getBoundingClientRect(), k = r0.width / W || 1; x.scale(scale, scale);
+  x.fillStyle = cs.backgroundColor; x.beginPath(); x.roundRect(0, 0, W, H, [0, 0, 28, 28]); x.fill();
+  x.globalCompositeOperation = 'destination-out'; for (const cx of [0, W]) { x.beginPath(); x.arc(cx, 0, 9.5, 0, Math.PI * 2); x.fill(); } x.globalCompositeOperation = 'source-over';
+  x.globalCompositeOperation = 'destination-out'; for (let hx = 18; hx < W - 14; hx += 8) { x.beginPath(); x.arc(hx, 0, 2.5, 0, Math.PI * 2); x.fill(); } x.globalCompositeOperation = 'source-over';   // (the torn half of each hole)
+  const walk = document.createTreeWalker(s.querySelector('.sinfo'), NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) { if (!n.textContent.trim()) continue; const el = n.parentElement, c = getComputedStyle(el), rg = document.createRange(); rg.selectNodeContents(n);
+    const rr = rg.getBoundingClientRect(); x.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; x.fillStyle = c.color; x.textBaseline = 'middle'; try { x.letterSpacing = c.letterSpacing; } catch { }
+    x.fillText(c.textTransform === 'uppercase' ? n.textContent.toUpperCase() : n.textContent, (rr.left - r0.left) / k, (rr.top - r0.top + rr.height / 2) / k, rr.width / k + .5); }   /* (each run kept to its width on the page) */
+  const qr = s.querySelector('.qr svg'), qp = qr?.querySelector('path'); if (qp) { const qb = qr.getBoundingClientRect(), vb = qr.viewBox.baseVal, sc = qb.width / k / vb.width;
+    x.save(); x.translate((qb.left - r0.left) / k, (qb.top - r0.top) / k); x.scale(sc, sc); x.fillStyle = '#fff'; x.fill(new Path2D(qp.getAttribute('d'))); x.restore(); }
+  return cv; }
+function tearCloth(s, opt = {}) { const T3 = THREE3; tearT = performance.now(); const box = $('cardBox'), W = s.offsetWidth, H = s.offsetHeight, sp = P.speed;
+  const PADX = 300, PADT = 160, PADB = 600, CW = W + PADX * 2, CH = H + PADT + PADB, top = s.closest('.stubWrap').offsetTop, dpr = Math.min(2, devicePixelRatio || 1);
+  let R; try { R = new T3.WebGLRenderer({ antialias: true, alpha: true }); } catch { return false; }
+  R.setPixelRatio(dpr); R.setSize(CW, CH); const cvs = R.domElement; cvs.className = 'cloth'; Object.assign(cvs.style, { left: -PADX + 'px', top: (top - PADT) + 'px', width: CW + 'px', height: CH + 'px' }); box.appendChild(cvs);
+  const scene = new T3.Scene(), fov = 24, cam = new T3.PerspectiveCamera(fov, CW / CH, 10, 6000); cam.position.set(0, 0, (CH / 2) / Math.tan(fov * Math.PI / 360)); cam.lookAt(0, 0, 0);
+  const NX = 30, NY = 9, geo = new T3.PlaneGeometry(W, H, NX - 1, NY - 1), tex = new T3.CanvasTexture(paintStub(s, 2 * dpr)); tex.colorSpace = T3.SRGBColorSpace; tex.anisotropy = 4;
+  const back = new T3.Color(getComputedStyle(s).backgroundColor).lerp(new T3.Color('#ffffff'), .55);
+  // (no lights: the colours stay exactly the stub's on the page; the bends are shaded by hand, a flat sheet facing you is shaded 1, so nothing shifts at the tear)
+  const face = new T3.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .4, vertexColors: true, side: T3.FrontSide });
+  const rear = new T3.MeshBasicMaterial({ color: back, transparent: true, vertexColors: true, side: T3.BackSide });
+  geo.setAttribute('color', new T3.BufferAttribute(new Float32Array(NX * NY * 3).fill(1), 3));
+  scene.add(new T3.Mesh(geo, face), new T3.Mesh(geo, rear));
+  // (the sheet in the canvas's own pixels: x right, y up, its top left where the stub's top left is on the page)
+  const ox = -CW / 2 + PADX, oy = CH / 2 - PADT, n = NX * NY, px = new Float32Array(n * 3), pv = new Float32Array(n * 3), pin = new Uint8Array(n), dx = W / (NX - 1), dy = H / (NY - 1);
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const q = j * NX + i; px[q * 3] = ox + i * dx; px[q * 3 + 1] = oy - j * dy; px[q * 3 + 2] = 0; pin[q] = j === 0 ? 1 : 0; }
+  pv.set(px);
+  const C = []; const link = (a, b, k) => C.push([a, b, Math.hypot(px[a * 3] - px[b * 3], px[a * 3 + 1] - px[b * 3 + 1]), k]);
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const q = j * NX + i;
+    if (i < NX - 1) link(q, q + 1, 1); if (j < NY - 1) link(q, q + NX, 1); if (i < NX - 1 && j < NY - 1) { link(q, q + NX + 1, .9); link(q + 1, q + NX, .9); }
+    if (i < NX - 2) link(q, q + 2, 1); if (j < NY - 2) link(q, q + 2 * NX, 1); if (i < NX - 3) link(q, q + 3, 1); if (j < NY - 3) link(q, q + 3 * NX, 1); if (j < NY - 5) link(q, q + 5 * NX, .7);
+    if (i < NX - 2 && j < NY - 2) { link(q, q + 2 * NX + 2, 1); link(q + 2, q + 2 * NX, 1); } if (i < NX - 5) link(q, q + 5, .8); if (i < NX - 8) link(q, q + 8, .5); }   // (the long links: paper's own stiffness, it bends in one easy curve, it does not wrinkle or go limp)
+  // (where the hand takes hold: a hand on the page takes the nearest bit of paper, and the tear runs from that side; on its own it takes the near corner)
+  const toWorld = (cx, cy) => { const r = cvs.getBoundingClientRect(); return [(cx - r.left) / r.width * CW - CW / 2, CH / 2 - (cy - r.top) / r.height * CH]; };
+  let hand = 0, dir = 1, g0 = null;
+  if (opt.grab) { g0 = toWorld(opt.grab.cx, opt.grab.cy); let best = 1e9; for (let q = 0; q < n; q++) { const d = Math.hypot(px[q * 3] - g0[0], px[q * 3 + 1] - g0[1]); if (d < best) { best = d; hand = q; } }
+    dir = px[hand * 3] < ox + W / 2 ? 1 : -1; }
+  const HX = px[hand * 3], HY = px[hand * 3 + 1]; if (hand < NX) pin[hand] = 0;   // (a grip right on the perforation holds that bridge itself)
+  // (how far each bridge of the perforation is from the grip, in the flat sheet: the paper can never be farther than that from it)
+  const Ls = Array.from({ length: NX }, (_, i) => Math.hypot(ox + i * dx - HX, oy - HY));
+  // (the next bridge to give: one at the edge of the tear already made (or at either end of the line before it starts), the one pulled hardest)
+  const nextBridge = (hx, hy) => { let any = false; for (let i = 0; i < NX; i++) if (!pin[i]) any = true; let best = -1, bv = -1e9;
+    for (let i = 0; i < NX; i++) if (pin[i] && (any ? (i > 0 && !pin[i - 1]) || (i < NX - 1 && !pin[i + 1]) : i === 0 || i === NX - 1)) { const v = Math.hypot(hx - px[i * 3], hy - px[i * 3 + 1]) / (Ls[i] + dx); if (v > bv) { bv = v; best = i; } }
+    return best; };
+  const live = { x: g0 ? g0[0] : 0, y: g0 ? g0[1] : 0, prog: 0, released: false, committed: false };
+  const PULL = .95, t0 = performance.now(); let last = t0, gone = false, relT = null;
+  const pos = geo.attributes.position;
+  const step = now => { if (gone) return; const t = (now - t0) / 1000 * sp, dt = Math.min(1 / 40, (now - last) / 1000) * sp; last = now;
+    let held, hx, hy, hz, autoX = null;
+    if (opt.grab) {   // (by hand: the paper follows the pointer as far as it can; pulled farther, the perforation gives hole by hole)
+      held = !live.released; const ddx = live.x - g0[0], ddy = live.y - g0[1], dist = Math.hypot(ddx, ddy);
+      hx = HX + ddx; hy = HY + ddy; hz = Math.min(130, dist * .5);
+    } else { const u = Math.min(1, t / PULL), e = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2; held = t < PULL;   // (on its own: the corner drawn down and toward you, the tear along the line)
+      hx = ox + W * .62 * e; hy = oy - (H * .7 + 90) * e; hz = 110 * Math.sin(Math.PI * Math.min(1, u * 1.05)) + 30 * e; autoX = ox + (W + 24) * e; }
+    // (paper does not stretch. The grip goes where the pointer is as long as the sheet can reach there from every bridge still holding:
+    //  inside that it folds out toward you; asked for more, the bridges give one by one from the torn end, and the grip waits for them)
+    let gave = 0; if (held) {
+      if (autoX != null) { for (let i = 0; i < NX; i++) if (pin[i] && ox + i * dx < autoX) { pin[i] = 0; gave++; } }
+      else { let need = 0; for (let i = 0; i < NX; i++) if (pin[i]) need = Math.max(need, Math.hypot(hx - px[i * 3], hy - px[i * 3 + 1]) - Ls[i]);
+        const k = need < 14 ? 0 : need < 34 ? 1 : need < 60 ? 2 : 3;
+        for (let r = 0; r < k; r++) { const b = nextBridge(hx, hy); if (b < 0) break; pin[b] = 0; gave++; }
+        // (the peel: once torn from one end, every bridge the grip has already gone past, along the line, lets go)
+        if (!pin[0] || !pin[NX - 1]) { const fromL = !pin[0]; for (let r = 0; r < 2; r++) { let f = -1; if (fromL) { for (let i = 0; i < NX; i++) if (pin[i]) { f = i; break; } } else { for (let i = NX - 1; i >= 0; i--) if (pin[i]) { f = i; break; } }
+          if (f < 0 || (fromL ? ox + f * dx > hx - dx * .5 : ox + f * dx < hx + dx * .5)) break; pin[f] = 0; gave++; } } }
+      for (let pass = 0; pass < 4; pass++) for (let i = 0; i < NX; i++) if (pin[i]) { const ax = px[i * 3], ay = px[i * 3 + 1], d = Math.hypot(hx - ax, hy - ay); if (d > Ls[i]) { const f = Ls[i] / d; hx = ax + (hx - ax) * f; hy = ay + (hy - ay) * f; } }
+      let zm = 1e9; for (let i = 0; i < NX; i++) if (pin[i]) { const d = Math.hypot(hx - px[i * 3], hy - px[i * 3 + 1]); zm = Math.min(zm, Math.sqrt(Math.max(0, Ls[i] * Ls[i] - d * d))); }
+      hz = Math.min(hz, zm); }
+    // gravity, and the air: it pushes against each little patch along its normal, hardest when the patch meets the air flat
+    const fx = new Float32Array(n * 3);
+    for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = j * NX + i, b = a + 1, c = a + NX, d = c + 1;
+      const ux = px[b * 3] - px[a * 3], uy = px[b * 3 + 1] - px[a * 3 + 1], uz = px[b * 3 + 2] - px[a * 3 + 2], vx = px[c * 3] - px[a * 3], vy = px[c * 3 + 1] - px[a * 3 + 1], vz = px[c * 3 + 2] - px[a * 3 + 2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+      let wx = 0, wy = 0, wz = 0; for (const q of [a, b, c, d]) { wx += px[q * 3] - pv[q * 3]; wy += px[q * 3 + 1] - pv[q * 3 + 1]; wz += px[q * 3 + 2] - pv[q * 3 + 2]; }
+      const vn = (wx * nx + wy * ny + wz * nz) / 4 / Math.max(dt, 1e-4), f = -vn * Math.abs(vn) * .00045 * dx * dy / 4;
+      for (const q of [a, b, c, d]) { fx[q * 3] += f * nx; fx[q * 3 + 1] += f * ny; fx[q * 3 + 2] += f * nz; } }
+    for (let q = 0; q < n; q++) { if (pin[q] || (held && q === hand)) continue; const i3 = q * 3;
+      for (let k = 0; k < 3; k++) { const cur = px[i3 + k], v = (cur - pv[i3 + k]) * .995; pv[i3 + k] = cur; px[i3 + k] = cur + v + (fx[i3 + k] + (k === 1 ? -2000 : 0)) * dt * dt; } }
+    if (held) { const h3 = hand * 3; pv[h3] = px[h3]; pv[h3 + 1] = px[h3 + 1]; pv[h3 + 2] = px[h3 + 2]; px[h3] = hx; px[h3 + 1] = hy; px[h3 + 2] = hz; }   // (the hand's own motion is kept: let go, and the paper flies on with it)
+    else if (!step.go) { step.go = 1; relT = t; if (!opt.freezeAt) rip(0); for (let q = 0; q < n; q++) pin[q] = 0; if (!opt.grab) for (let q = 0; q < n; q++) pv[q * 3] -= .7 * sp; }
+    const tether = () => { const anc = []; if (held) anc.push(hand); for (let i = 0; i < NX; i++) if (pin[i]) anc.push(i); if (!anc.length) return;
+      for (let q = 0; q < n; q++) { if (pin[q] || (held && q === hand)) continue; const qx = (q % NX) * dx, qy = Math.floor(q / NX) * dy;
+        for (const a of anc) { const R = Math.hypot((a % NX) * dx - qx, Math.floor(a / NX) * dy - qy) * 1.005, a3 = a * 3, q3 = q * 3, ex = px[q3] - px[a3], ey = px[q3 + 1] - px[a3 + 1], ez = px[q3 + 2] - px[a3 + 2], d = Math.hypot(ex, ey, ez);
+          if (d > R) { const f = R / d; px[q3] = px[a3] + ex * f; px[q3 + 1] = px[a3 + 1] + ey * f; px[q3 + 2] = px[a3 + 2] + ez * f; } } } };
+    for (let it = 0; it < 30; it++) { if (it % 10 === 9) tether(); for (const [a, b, L, k] of C) { const a3 = a * 3, b3 = b * 3, ddx = px[b3] - px[a3], ddy = px[b3 + 1] - px[a3 + 1], ddz = px[b3 + 2] - px[a3 + 2], d = Math.hypot(ddx, ddy, ddz) || 1, diff = (d - L) / d * k;
+      const fa = pin[a] || (held && a === hand) ? 0 : pin[b] || (held && b === hand) ? 1 : .5, fb = pin[b] || (held && b === hand) ? 0 : pin[a] || (held && a === hand) ? 1 : .5;
+      px[a3] += ddx * diff * fa; px[a3 + 1] += ddy * diff * fa; px[a3 + 2] += ddz * diff * fa; px[b3] -= ddx * diff * fb; px[b3 + 1] -= ddy * diff * fb; px[b3 + 2] -= ddz * diff * fb; } }
+    tether();
+    // (tension: if the sheet is pulled longer than it is, the next bridge along the perforation gives; the harder the pull, the more go at once)
+    let freed = 0; for (let i = 0; i < NX; i++) if (!pin[i]) freed++; live.prog = live.committed ? 1 : freed / NX;
+    if (!opt.freezeAt) { const run = freed * dx, hole = Math.floor(run / 8), was = step.hole ?? 0;   // (the perforation: a hole every 8 px, one tick each)
+      if (hole > was) holes(hole - was, dt, Math.min(1, gave / 2)); step.hole = Math.max(was, hole); step.lv = (step.lv || 0) * .6 + (gave ? 1 : 0) * .4; rip(step.lv * .6); }
+    for (let q = 0; q < n; q++) pos.setXYZ(q, px[q * 3] - ox - W / 2, px[q * 3 + 1] - oy + H / 2, px[q * 3 + 2]);
+    pos.needsUpdate = true; geo.computeVertexNormals();
+    { const nr = geo.attributes.normal, col = geo.attributes.color, Lx = -.22, Ly = .42, Lz = .88, flat = Lz;   // (light from the upper left and in front; a sheet facing you gets exactly 1)
+      for (let q = 0; q < n; q++) { const d = Math.abs(nr.getX(q) * Lx + nr.getY(q) * Ly + nr.getZ(q) * Lz), sh = Math.min(1.06, Math.max(.6, .6 + .4 * d / flat)); col.setXYZ(q, sh, sh, sh); }
+      col.needsUpdate = true; }
+    const tf = relT == null ? 0 : t - relT, fade = tf < .6 ? 1 : Math.max(0, 1 - (tf - .6) / .45); face.opacity = rear.opacity = fade; cvs.style.opacity = fade;
+    R.render(scene, cam);
+    if (relT == null || tf < 1.1) { if (!step.manual) requestAnimationFrame(step); } else end(); };
+  const end = () => { if (gone) return; gone = true; rip(0); R.dispose(); geo.dispose(); tex.dispose(); face.dispose(); rear.dispose(); cvs.remove(); };
+  for (const m of scene.children) if (m.isMesh) m.position.set(ox + W / 2, oy - H / 2, 0);
+  if (opt.probe) step.manual = 1; let ft = t0; const stat = () => { let st = 1, w = null; for (const [a, b, L, k] of C) if (k === 1) { const d = Math.hypot(px[b * 3] - px[a * 3], px[b * 3 + 1] - px[a * 3 + 1], px[b * 3 + 2] - px[a * 3 + 2]); if (d / L > st) { st = d / L; w = [a, b]; } } return { stretch: +st.toFixed(3), prog: +live.prog.toFixed(2), w, hand, pins: [...pin.slice(0, NX)].join('') }; };
+  if (opt.freezeAt != null) { step.manual = 1; for (let k = 1; k * 16.667 <= opt.freezeAt / sp; k++) step(t0 + k * 16.667); }   /* (tests: the sheet stepped to a moment and held there) */
+  else if (!opt.probe) requestAnimationFrame(step);
+  if (!opt.grab) return true;
+  return { tick() { ft += 16.667; step(ft); }, stat, move(cx, cy) { const w = toWorld(cx, cy); live.x = w[0]; live.y = w[1]; },
+    release() { live.released = true; if (live.prog >= .4) { live.committed = true; return true; } end(); return false; } }; }
+// ---------- tearing it yourself: during boarding take the stub anywhere and pull. Let go before the tear is well under way and it
+// settles back; pull it far enough and it comes away in your hand, falls, and the card knows you are on board ----------
+$('stub').addEventListener('pointerdown', e => { const tk = $('ticket'); if (e.button || !tk.classList.contains('boarding') || !THREE3 || reduced) return; e.preventDefault(); stopPlay(); hintSeen = true; paintNext();
+  const s = $('stub'), ctl = tearCloth(s, { grab: { cx: e.clientX, cy: e.clientY } }); if (!ctl) return; s.style.visibility = 'hidden'; tk.classList.add('pulling');
+  const mv = ev => ctl.move(ev.clientX, ev.clientY);
+  const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); tk.classList.remove('pulling');
+    if (ctl.release()) { boarded = true; handTear = true; render(); handTear = false; setTimeout(() => s.style.visibility = '', 700); }
+    else { s.style.visibility = ''; s.classList.remove('stub-again'); void s.offsetWidth; s.classList.add('stub-again'); } };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); });
+const scaleK = () => { const r = $('cardBox').getBoundingClientRect(); return r.width / $('cardBox').offsetWidth || 1; };
+function render() { const v = view(now), F = plan();
+  // status
+  swapIn(pt, '', v.pill); pill.classList.toggle('live', v.live); pill.classList.toggle('late', late && now < F.dep); sizePill();
+  // hero: a new moment brings a new slot; inside it the value rolls and the line under it changes
+  if (v.phase !== phase) { phase = v.phase; card.classList.toggle('done', phase === 'done');
+    if (phase !== 'done') { slot = swapIn(hero, 'slot', '<span class="hl"></span><div class="hv"></div><span class="hs"></span>', 'div'); slot.querySelector('.hl').textContent = v.label; } }
+  { const on = (phase === 'landed' && now >= F.bags) || phase === 'done', tk = $('ticket'); tk.classList.toggle('with-drawer', on);
+    $('drawerWrap').style.height = (on ? $('drawer').offsetHeight : 0) + 'px'; $('drawerWrap').inert = !on; $('tripWrap').inert = phase !== 'done'; }
+  if (slot && phase !== 'done') { const hv = slot.querySelector('.hv'); hv.classList.toggle('mono', v.mono); rollText(hv, v.value, false); const hs = slot.querySelector('.hs'); if (hs._h !== v.sub) { hs._h = v.sub; hs.innerHTML = v.sub; } }
+  // the times under the codes: delayed shows the old time struck through beside the new one
+  for (const [id, base, at] of [['depT', DEP, F.dep], ['arrT', DEP + FLY + LIS, F.arr + LIS]]) { const el = $(id); el.classList.toggle('late', late); el.querySelector('s').textContent = hm(base); el.querySelector('.nv').textContent = hm(at); }
+  // the line: filled up to the plane, the plane riding it, the ends marked as they are reached
+  pT = Math.max(0, Math.min(1, v.p)); if (pD == null) { pD = pT; drawArc(pD); } else if (!arcRaf) arcRaf = requestAnimationFrame(arcLoop);
+  $('plane').style.opacity = phase === 'up' ? .35 : 1;
+  if (now < F.open) boarded = false;
+  stub(now < F.close && !boarded, phase === 'board', F); openMap(phase === 'air'); paintNext();
+  $('pinA').classList.toggle('on', now >= F.dep); $('pinB').classList.toggle('on', now >= F.arr);
+  paintDay(); }
+
+{ const N = 21, m = 3, r = (() => { let x = 412; return () => (x = (x * 16807) % 2147483647) / 2147483647; })(); let d = '';
+  const finder = (x, y) => (x >= 0 && x < 7 && y >= 0 && y < 7) && (x === 0 || x === 6 || y === 0 || y === 6 || (x > 1 && x < 5 && y > 1 && y < 5));
+  const inF = (x, y) => (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const on = inF(x, y) ? finder(x < 8 ? x : x - (N - 7), y < 8 ? y : y - (N - 7)) : r() < .48; if (on) d += `M${x * m} ${y * m}h${m}v${m}h-${m}z`; }
+  $('qr').insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${N * m} ${N * m}"><path d="${d}"/></svg>`); }
+
+// ---------- the day: a track from 06:00 to 16:40, a tick for each turn of the day, "now" as a pill you drag ----------
+const track = $('track'), thumb = $('thumb'), ticksEl = $('ticks');
+const TICKS = [['open', 'Boarding'], ['dep', 'Take-off'], ['arr', 'Landing'], ['end', 'Arrived']];
+for (const [k, n] of TICKS) { const t = document.createElement('span'); t.className = 'tick'; t.dataset.k = k; t.innerHTML = `<span>${n}</span>`; ticksEl.appendChild(t); }
+const SEG = [0, .25, .43, .72, .88, 1];   // (where each turn of the day sits on the track: the day's parts get room by what happens in them, not by their length)
+const keys = F => [DAY0, F.open, F.dep, F.arr, F.end, DAY1];
+const X = m => { const K = keys(plan()); let i = 0; while (i < 4 && m > K[i + 1]) i++; const u = (m - K[i]) / (K[i + 1] - K[i]); return (SEG[i] + (SEG[i + 1] - SEG[i]) * Math.max(0, Math.min(1, u))) * 100; };
+const T = x => { const K = keys(plan()); let i = 0; while (i < 4 && x > SEG[i + 1]) i++; const u = (x - SEG[i]) / (SEG[i + 1] - SEG[i]); return K[i] + (K[i + 1] - K[i]) * Math.max(0, Math.min(1, u)); };
+function paintDay() { const F = plan(); thumb.style.left = X(now) + '%'; $('fill').style.width = X(now) + '%'; thumb.textContent = hm(now);
+  thumb.setAttribute('aria-valuenow', Math.round(now)); thumb.setAttribute('aria-valuetext', hm(now) + ' in Warsaw');
+  for (const t of ticksEl.children) { t.style.left = X(F[t.dataset.k]) + '%'; t.classList.toggle('past', now >= F[t.dataset.k]); } }
+// (the day's steps, for the one button in the middle: each press glides on to the next; after the last, back to the morning)
+const START = 430, STEPS = F => [['Boarding', F.open + 1], ['Gate closes', F.close + 1], ['Take-off', F.dep + 1], ['In the air', F.dep + 110], ['Landing', F.arr + 1], ['Bags', F.bags + 1], ['Arrived', F.end + 1]];
+function paintNext() { const F = plan(), nx = STEPS(F).find(([, t]) => t > now + .5), b = $('next'), l = nx ? `<em>Next</em> ${nx[0]}` : 'Start again';
+  if (b._l !== l) { b._l = l; $('nextL').innerHTML = l; } b.classList.toggle('again', !nx); b.dataset.t = nx ? nx[1] : '';
+  // (the tip and the finger: while the pass can be torn by hand, until you try)
+  const tk = $('ticket'), hint = tk.classList.contains('boarding') && !hintSeen && !BARE && !reduced && !!THREE3; tk.classList.toggle('hinting', hint); $('tip').classList.toggle('on', hint); }
+let hintSeen = false;
+$('next').addEventListener('click', () => { stopPlay(); const t = $('next').dataset.t; if (t) glideTo(+t); else { boarded = false; setNow(START); } });
+function setNow(m) { now = Math.max(DAY0, Math.min(DAY1, m)); render(); }
+let dragging = false, press = null, glideRaf = 0;
+const atX = e => { const r = track.getBoundingClientRect(); return T((e.clientX - r.left) / r.width); };
+// (a click: "now" glides to the spot along the track, easing out, and the card lives every moment on the way)
+function glideTo(m) { cancelAnimationFrame(glideRaf); const x0 = X(now), x1 = X(Math.max(DAY0, Math.min(DAY1, m))); if (Math.abs(x1 - x0) < .05) return;
+  const dur = (280 + Math.min(1, Math.abs(x1 - x0) / 60) * 520) / P.speed, t0 = performance.now();
+  const step = t => { const u = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - u, 3); setNow(T((x0 + (x1 - x0) * e) / 100)); glideRaf = u < 1 ? requestAnimationFrame(step) : 0; };
+  glideRaf = requestAnimationFrame(step); }
+const stopGlide = () => { cancelAnimationFrame(glideRaf); glideRaf = 0; };
+track.addEventListener('pointerdown', e => { if (e.button) return; stopPlay(); press = { x: e.clientX }; try { track.setPointerCapture(e.pointerId); } catch { } thumb.focus({ preventScroll: true });
+  if (e.target === thumb) { stopGlide(); dragging = true; track.classList.add('drag'); } else glideTo(atX(e)); });
+track.addEventListener('pointermove', e => { if (!press) return; if (!dragging && Math.abs(e.clientX - press.x) > 4) { stopGlide(); dragging = true; track.classList.add('drag'); } if (dragging) setNow(atX(e)); });
+const end = () => { press = null; dragging = false; track.classList.remove('drag'); }; track.addEventListener('pointerup', end); track.addEventListener('pointercancel', end);
+thumb.addEventListener('keydown', e => { const s = e.shiftKey ? 30 : 5; if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); stopPlay(); setNow(now + s); } if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); stopPlay(); setNow(now - s); }
+  if (e.key === 'Home') glideTo(DAY0); if (e.key === 'End') glideTo(DAY1); });
+$('late').addEventListener('click', () => { late = !late; $('late').setAttribute('aria-checked', String(late)); render(); });
+
+// ---------- playing the day by itself (the panel's button, and the board's live box) ----------
+let playT = 0;
+function stopPlay() { clearTimeout(playT); playT = 0; cancelAnimationFrame(glideRaf); glideRaf = 0; }
+function playDay(loop) { stopPlay(); if (now >= DAY1 - 5) now = DAY0;
+  const step = () => { const F = plan(), marks = [F.open, F.dep, F.arr, F.end].filter(m => m > now);
+    const next = marks[0] ?? DAY1, fast = now < F.dep ? 1.6 : now < F.arr ? 1.4 : 1.2;
+    if (now >= DAY1) { if (!loop) return; playT = setTimeout(() => { now = DAY0; render(); playT = setTimeout(step, 1400); }, 1600); return; }
+    const to = Math.min(next, now + fast); setNow(to); playT = setTimeout(step, to === next ? 1500 : 40); };
+  step(); }
+
+// ---------- look ----------
+function apply() { document.body.classList.toggle('dark', mode === 'dark'); document.body.classList.toggle('noroll', !P.roll); $('panel').classList.toggle('dark', mode === 'dark');
+  const A = ACC[P.acc] || ACC.navy, R = document.documentElement.style; R.setProperty('--acc', mode === 'dark' ? A.d : A.l); R.setProperty('--stub', A.stub); R.setProperty('--hi', A.hi);
+  mapStyle();
+  document.documentElement.style.setProperty('--dur', String(1 / P.speed)); document.documentElement.style.setProperty('--blur', P.blur + 'px');
+  document.querySelector('meta[name=theme-color]').content = mode === 'dark' ? '#0e0e10' : '#f3f2ee';
+  document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.m === mode))); }
+document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { mode = b.dataset.m; try { localStorage.setItem(KEY + '.mode', mode); } catch { } apply(); });
+
+// ---------- the panel ----------
+const panel = $('panel'), ctl = {}, dayEl = $('day');   // (the day: built in the page, moved into the panel's first group)
+function buildPanel() { panel.innerHTML = '';
+  const head = document.createElement('header'); head.className = 'ph lab-ph'; head.innerHTML = '<div><h2>Tune</h2><p>How the card moves from one moment of the flight to the next.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  head.querySelector('.pc').onclick = () => openPanel(false); panel.appendChild(head);
+  const set = (k, v) => { P[k] = v; save(); apply(); render(); };
+  const sl = (g, k, label, min, max, step, unit) => ctl[k] = LabUI.slider(g, { label, min, max, step, unit, value: P[k], def: DEF[k], onInput: v => set(k, v) });
+  const ck = (g, k, label) => ctl[k] = LabUI.check(g, { label, value: P[k], onChange: v => set(k, v) });
+  const gd = LabUI.group(panel, 'Day', { key: KEY + '.g.day', open: true }); gd.appendChild(dayEl);   // (the same element every time the panel is rebuilt: its handlers stay)
+  const g1 = LabUI.group(panel, 'Flight', { key: KEY + '.g.flight' }); sl(g1, 'delay', 'Delay when delayed', 10, 120, 5, 'min'); ck(g1, 'countries', 'Say which country it is over');
+  { const r = document.createElement('div'); r.className = 'ui-row'; r.innerHTML = '<span class="ui-label">The whole day</span><button type="button" class="play-day">Play</button>'; gd.appendChild(r); r.querySelector('button').onclick = () => { openPanel(false); playDay(false); }; }
+  const gc = LabUI.group(panel, 'Colour', { key: KEY + '.g.colour' }); ctl.acc = LabUI.swatches(gc, { label: 'Accent', options: Object.entries(ACC).map(([v, a]) => ({ v, name: a.name, css: `linear-gradient(135deg, ${a.stub} 0 62%, ${a.hi === '#ffffff' ? a.l : a.hi} 62% 100%)` })), value: P.acc, onChange: v => set('acc', v) });
+  const gs = LabUI.group(panel, 'Sound', { key: KEY + '.g.sound' }); ck(gs, 'sound', 'The paper tearing'); sl(gs, 'vol', 'Volume', 0, 1, .05, '');
+  const g2 = LabUI.group(panel, 'Motion', { key: KEY + '.g.motion' }); sl(g2, 'speed', 'Speed', .5, 2, .05, '×'); sl(g2, 'blur', 'Blur between moments', 0, 10, .5, 'px'); ck(g2, 'roll', 'Roll the digits');
+  const acts = document.createElement('div'); acts.className = 'acts lab-pfoot'; acts.innerHTML = '<button type="button" data-a="reset">Reset all</button><button type="button" data-a="copy">Copy settings</button>'; panel.appendChild(acts);
+  acts.querySelector('[data-a=reset]').onclick = () => { P = { ...DEF }; save(); for (const k in ctl) ctl[k].set?.(P[k]); apply(); render(); };
+  acts.querySelector('[data-a=copy]').onclick = e => { const d = {}; for (const k in P) if (P[k] !== DEF[k]) d[k] = P[k]; navigator.clipboard?.writeText(JSON.stringify(d, null, 2)); e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy settings', 1200); }; }
+function openPanel(on) { document.body.classList.toggle('tuning', on); $('tune').setAttribute('aria-expanded', String(on)); }
+$('tune').onclick = () => openPanel(true);
+addEventListener('keydown', e => { if (e.key === 'Escape') openPanel(false); });
+
+// ---------- start; the board's box: ?thumb=1 the card at boarding (its cover), &clear without the ground; ?demo=1 the day playing from that moment on ----------
+buildPanel(); apply(); LabUI.segThumb($('mode'));
+if (BARE) { document.body.classList.add('bare'); now = DEP - 28;   /* (boarding, the stub still on: the cover, and where the live box starts) */
+  if (q.has('clear')) { document.documentElement.style.background = 'transparent'; document.body.style.background = 'transparent'; $('stage').style.background = 'transparent'; }
+  const fit = () => $('ui').style.setProperty('--k', Math.max(.6, Math.min(1.7, innerWidth / 420, innerHeight / ((fullH || $('cardBox').offsetHeight || 420) + 60))).toFixed(3)); requestAnimationFrame(fit); setTimeout(fit, 300); addEventListener('resize', fit); }   /* (sized to the whole ticket, stub and all) */
+render(); let fullH = 0; const holdBox = () => { const tk = $('ticket'), was = [card.classList.contains('done'), tk.classList.contains('stubbed')]; tk.classList.add('measure'); card.classList.remove('done'); tk.classList.add('stubbed'); const sw = $('stub').closest('.stubWrap'), swH = sw.style.height; sw.style.height = $('stub').offsetHeight + 'px';
+  fullH = card.offsetHeight - $('mapWrap').offsetHeight + Math.max($('stub').offsetHeight, MAPH); card.classList.toggle('done', was[0]); tk.classList.toggle('stubbed', was[1]); sw.style.height = swH; void tk.offsetWidth; tk.classList.remove('measure'); };
+holdBox(); document.fonts?.ready.then(() => { sizePill(); holdBox(); });
+if (DEMO) setTimeout(() => playDay(true), 900);
+setTimeout(() => (window.requestIdleCallback || setTimeout)(loadThree), 1200);   /* (the 3D paper ready before the gate closes) */
+window.FLIGHT = { fullMap, pullTest(path) { const s = $('stub'), r = s.getBoundingClientRect(), ctl = tearCloth(s, { grab: { cx: r.left + path[0][0] * r.width, cy: r.top + path[0][1] * r.height }, probe: true }); const out = [];
+    for (const [u, v, rel] of path) { ctl.move(r.left + u * r.width, r.top + v * r.height); for (let k = 0; k < 4; k++) ctl.tick(); out.push(ctl.stat()); if (rel) { out.push({ committed: ctl.release() }); break; } } return out; }, tearAt: ms => { document.querySelectorAll('.cloth').forEach(c => c.remove()); $('stub').style.visibility = 'hidden'; return tearCloth($('stub'), { freezeAt: ms }); }, get three() { return !!THREE3; }, setNow, get now() { return now; }, view, plan, playDay, stopPlay, setLate: v => { late = v; $('late').setAttribute('aria-checked', String(v)); render(); } };
+</script>
+</body>
+</html>
