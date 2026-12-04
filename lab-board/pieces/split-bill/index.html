@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Split the Bill · lab</title>
+<meta name="theme-color" content="#f3f2ee">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
+<style>
+  /* A dinner bill split between friends, on one square card. The people sit in a small overlapping stack at the top; the plus adds
+     one more. The new face pops in at the front and the others are pushed along, one after another like a little wave; past the
+     faces the stack can show, the last one slips into a "+2" bubble whose number rolls. Under them the share each one pays rolls
+     down digit by digit. Press a face to take that person off: the gap closes, and someone waiting in the bubble comes back out.
+     Each change has a short, soft, muffled pop. Kept quiet, close to Bencho: a white card, no shadow, one accent. */
+  :root { --font: var(--lab-font); --mono: "Geist Mono", ui-monospace, monospace; --bg: #f3f2ee; --card: #fff; --ink: #17181a; --mute: rgba(23,24,26,.5); --faint: rgba(23,24,26,.16);
+    --line: rgba(23,24,26,.08); --chip: #f1f0ec; --chipHi: #e8e7e2; --acc: #1d4ed8;
+    --spring: cubic-bezier(.34,1.42,.64,1); --fold: cubic-bezier(.3,1.08,.4,1); --ok: #1f8a4c; --ease: cubic-bezier(.22,.61,.36,1); --page: #fff; --box: var(--bg); --morph: .55s cubic-bezier(.3,1.12,.4,1); --k: 1; --dur: 1;
+    --size: 46px; --step: 32px; }
+  body.dark { --bg: #0e0e10; --card: #1c1c1f; --ink: #f2f2f0; --mute: rgba(242,242,240,.52); --faint: rgba(242,242,240,.2); --line: rgba(255,255,255,.07);
+    --chip: #2a2a2e; --chipHi: #333338; --acc: #7aa2ff; --ok: #3fbf78; --page: #17181b; --box: #151517; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font); overflow: hidden; transition: background .4s; -webkit-font-smoothing: antialiased; }
+  body.tuning { background: var(--page); }
+  .stage { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); transition: inset var(--morph), border-radius var(--morph), background .4s; }
+  body.tuning .stage { background: var(--box); border-radius: 26px; }
+  .ui { scale: var(--k); }
+
+  /* ---------- the card ---------- */
+  .card { position: relative; width: 340px; height: 340px; border-radius: 30px; background: var(--card); overflow: hidden;
+    transition: background .4s, width calc(.62s * var(--dur)) var(--fold) var(--fd, 0s), height calc(.62s * var(--dur)) var(--fold) var(--fd, 0s), border-radius calc(.62s * var(--dur)) var(--fold) var(--fd, 0s); }
+  .full { position: absolute; left: 0; top: 0; width: 340px; height: 340px; padding: 24px; display: flex; flex-direction: column; transform-origin: 50% 0;
+    transition: opacity calc(.3s * var(--dur)) calc(.12s * var(--dur)), transform calc(.5s * var(--dur)) var(--fold); }
+  .top { display: flex; align-items: center; justify-content: space-between; height: var(--size); }
+  .pile { position: relative; height: var(--size); flex: 1; }
+  .add { flex: none; width: var(--size); height: var(--size); border: 0; border-radius: 50%; background: var(--chip); color: var(--ink); display: grid; place-items: center; cursor: pointer;
+    transition: background .25s, scale .3s var(--spring), opacity .3s; }
+  .add svg { width: 20px; height: 20px; transition: rotate .45s var(--spring); }
+  .add:hover { background: var(--chipHi); } .add:hover svg { rotate: 90deg; } .add:active { scale: .9; }
+  .add:disabled { opacity: .4; cursor: default; } .add:disabled:hover svg { rotate: 0deg; } .add:disabled:active { scale: 1; }
+  .add:focus-visible, .face:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+
+  /* a face: a soft colour and the initials; a ring in the card's colour cuts it from the one under it */
+  .face { position: absolute; left: 0; top: 0; width: var(--size); height: var(--size); padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+    background: var(--a); color: var(--b); box-shadow: 0 0 0 3px var(--card); font: 600 16px/1 var(--font); display: grid; place-items: center;
+    translate: var(--x, 0) 0; transition: translate calc(.62s * var(--dur)) var(--spring) var(--d, 0s), scale calc(.35s * var(--dur)) var(--spring), opacity calc(.3s * var(--dur)), box-shadow .4s, background .4s, color .4s; }
+  .face.you svg { width: 20px; height: 20px; opacity: .8; }
+  body.dark .face { background: color-mix(in oklab, var(--b) 62%, #1c1c1f); color: var(--a); }
+  .face:hover { scale: 1.06; } .face:active { scale: .94; }
+  .face::after { content: ''; position: absolute; right: -3px; top: -3px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink) no-repeat center / 8px
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 2l6 6M8 2L2 8' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    box-shadow: 0 0 0 2px var(--card); scale: .4; opacity: 0; transition: scale .3s var(--spring), opacity .2s; }
+  body.dark .face::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 2l6 6M8 2L2 8' stroke='%2317181a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .face:hover::after, .face:focus-visible::after { scale: 1; opacity: 1; }
+  .face.you::after { display: none; } .face.you { cursor: default; } .face.you:hover { scale: 1; }   /* (you are always on your own bill) */
+  /* comes in: from nothing, a little past full size, and back; goes out: shrinks away (into the bubble, or for good) */
+  .face.in { animation: pop calc(.56s * var(--dur)) var(--ease) both; }
+  @keyframes pop { 0% { scale: 0; } 55% { scale: 1.13; } 78% { scale: .96; } 100% { scale: 1; } }
+  .face.out { scale: .3; opacity: 0; pointer-events: none; }
+  .face.tobubble { scale: .55; opacity: 0; pointer-events: none; transition: translate calc(.42s * var(--dur)) var(--ease), scale calc(.42s * var(--dur)) var(--ease), opacity calc(.3s * var(--dur)) calc(.12s * var(--dur)); }
+  .bubble { position: absolute; left: 0; top: 0; width: var(--size); height: var(--size); border-radius: 50%; background: var(--chip); color: var(--ink); box-shadow: 0 0 0 3px var(--card);
+    display: grid; place-items: center; padding-left: 7px; font: 600 13px/1 var(--font); translate: var(--x, 0) 0; scale: 0; opacity: 0; pointer-events: none;
+    transition: translate calc(.62s * var(--dur)) var(--spring), scale calc(.45s * var(--dur)) var(--spring), opacity .25s, background .4s, box-shadow .4s; }
+  .bubble.on { scale: 1; opacity: 1; pointer-events: auto; cursor: default; } .bubble.gulp { animation: gulp calc(.45s * var(--dur)) var(--ease); }
+  @keyframes gulp { 0% { scale: 1; } 40% { scale: 1.14; } 100% { scale: 1; } }
+
+  /* the bill */
+  .what { margin-top: auto; }
+  .what h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .what p { margin: 6px 0 0; font-size: 13.5px; color: var(--mute); }
+  .share { display: flex; align-items: baseline; gap: 8px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .amt { font-size: 44px; font-weight: 600; letter-spacing: -.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .share small { font-size: 14px; color: var(--mute); }
+  /* the tick that closes the bill: a dark round button; sent, it widens into a green 'Sent' pill (press it again to undo) */
+  .ok { align-self: center; margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 46px; width: 46px; padding: 0 0 0 13px; border: 0; border-radius: 999px; overflow: hidden;
+    background: var(--ink); color: var(--card); font: 600 14px/1 var(--font); cursor: pointer; white-space: nowrap;
+    transition: width calc(.5s * var(--dur)) var(--spring), background .35s, color .35s, scale .25s var(--spring), opacity .3s; }
+  .ok svg { flex: none; width: 20px; height: 20px; } .ok span { opacity: 0; transition: opacity .2s; } .ok:hover { scale: 1.05; } .ok:active { scale: .93; } .ok:disabled { opacity: .3; cursor: default; scale: 1; }
+  .ok:focus-visible, .undo:focus-visible, .rec:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+  .card.sent .ok { width: 86px; background: var(--ok); color: #fff; } .card.sent .ok span { opacity: 1; transition-delay: .15s; }
+  /* the line under the title: the split, or, once sent, who it went to */
+  .sub { display: grid; } .sub > span { grid-area: 1 / 1; transition: opacity calc(.3s * var(--dur)), translate calc(.45s * var(--dur)) var(--spring); }
+  .sub .s2 { opacity: 0; translate: 0 6px; pointer-events: none; } .card.sent .sub .s1 { opacity: 0; translate: 0 -6px; } .card.sent .sub .s2 { opacity: 1; translate: 0 0; pointer-events: auto; transition-delay: .2s; }
+  .sub b { color: var(--ink); font-weight: 600; } .undo { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--faint); cursor: pointer; }
+  .undo:hover { text-decoration-color: currentColor; }
+  /* 1 · sent to everyone: the plus steps back, the faces pull together, and a tick lands on each, one after another */
+  .card.sent .add { scale: 0; opacity: 0; pointer-events: none; }
+  .face::before, .bubble::before { content: ''; position: absolute; right: -4px; bottom: -3px; width: 17px; height: 17px; border-radius: 50%; z-index: 1; background: var(--ok) no-repeat center / 10px
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    box-shadow: 0 0 0 2.5px var(--card); scale: 0; transition: scale calc(.25s * var(--dur)) var(--ease); }
+  .card.sent .face::before, .card.sent .bubble::before { scale: 1; transition: scale calc(.5s * var(--dur)) var(--spring) var(--td, 0s); }
+  .card.sent .face.you::before { scale: 0; }   /* (the request goes to your friends, not to you) */
+  .card.sent .face { cursor: default; } .card.sent .face::after { display: none; } .card.sent .face:hover { scale: 1; }
+  /* 2 · fold into a receipt: the face of the card tips back and fades, the card closes down to a pill, the receipt comes up in it */
+  .card.folded { width: 312px; height: 72px; border-radius: 36px; cursor: pointer; }
+  .card.folded .full { opacity: 0; transform: perspective(700px) rotateX(38deg) scale(.9); pointer-events: none; transition: opacity calc(.32s * var(--dur)) calc(.04s * var(--dur)), transform calc(.5s * var(--dur)) var(--ease); }
+  .rec { position: absolute; inset: 0; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+    opacity: 0; translate: 0 8px; pointer-events: none; transition: opacity calc(.2s * var(--dur)), translate calc(.3s * var(--dur)) var(--ease); }
+  .card.folded .rec { opacity: 1; translate: 0 0; pointer-events: auto; transition: opacity calc(.35s * var(--dur)) calc(.3s * var(--dur)), translate calc(.55s * var(--dur)) var(--spring) calc(.3s * var(--dur)); }
+  .mini { position: relative; flex: none; height: 30px; } .mini i { position: absolute; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--a); color: var(--b); box-shadow: 0 0 0 2.5px var(--card);
+    display: grid; place-items: center; font: 600 12px/1 var(--font); font-style: normal; }
+  body.dark .mini i { background: color-mix(in oklab, var(--b) 62%, #1c1c1f); color: var(--a); } .mini i svg { width: 15px; height: 15px; opacity: .8; }
+  .rt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .rt b { font-size: 13.5px; font-weight: 600; } .rt small { font-size: 12px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .done { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ok); color: #fff; display: grid; place-items: center; scale: .4; transition: scale calc(.3s * var(--dur)); }
+  .done svg { width: 18px; height: 18px; } .done .tk { stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset calc(.3s * var(--dur)) var(--ease); }
+  .card.folded .done { scale: 1; transition: scale calc(.55s * var(--dur)) var(--spring) calc(.5s * var(--dur)); } .card.folded .done .tk { stroke-dashoffset: 0; transition: stroke-dashoffset calc(.38s * var(--dur)) var(--ease) calc(.68s * var(--dur)); }
+  .ok .tk { stroke-dasharray: 22; stroke-dashoffset: 0; } .card.sent .ok .tk { animation: draw calc(.42s * var(--dur)) var(--ease) both; } @keyframes draw { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
+  /* rolling digits: each character in its own little window; a change slides the old one out and the new one in */
+  .roll { display: inline-flex; } .roll .ch { position: relative; display: inline-block; overflow: hidden; height: 1.08em; line-height: 1.08em; }
+  .roll .ch i { display: block; font-style: normal; transition: translate calc(.5s * var(--dur)) var(--spring) var(--d, 0s), opacity calc(.3s * var(--dur)) var(--d, 0s), filter calc(.3s * var(--dur)) var(--d, 0s); }
+  .roll .ch i.old { position: absolute; left: 0; top: 0; }
+  .roll .ch i.from-up { translate: 0 -100%; opacity: 0; filter: blur(2px); } .roll .ch i.from-down { translate: 0 100%; opacity: 0; filter: blur(2px); }
+  .roll .ch i.to-up { translate: 0 -100%; opacity: 0; filter: blur(2px); } .roll .ch i.to-down { translate: 0 100%; opacity: 0; filter: blur(2px); }
+  .roll .ch i.snap { transition: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- the page's chrome, as in the other lab pieces ---------- */
+  .back { position: fixed; top: 16px; left: 16px; z-index: 6; transition: top var(--morph), left var(--morph); }
+  .tune { position: fixed; top: 16px; right: 16px; z-index: 6; } body.tuning .tune { opacity: 0; pointer-events: none; }
+  .mode { position: fixed; top: 16px; left: 50%; z-index: 6; transform: translateX(-50%); transition: left var(--morph), top var(--morph); }
+  body.dark .back, body.dark .tune, body.dark .mode { background: #1c1c1f; color: #f2f2f0; }
+  body.dark .mode button { color: rgba(255,255,255,.5); } body.dark .mode button:hover { color: #fff; } body.dark .mode button[aria-checked=true] { background: #f2f2f0; color: #1b1c20; }
+  .panel { z-index: 5; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
+  body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
+  .lab-ui { font-family: var(--font); }
+  body.tuning .back, body.tuning .mode { top: 30px; } body.tuning .back { left: 30px; }
+  @media (min-width: 761px) { body.tuning .stage { inset: 16px 368px 16px 16px; } body.tuning .mode { left: calc(50% - 176px); } }
+  @media (max-width: 760px) {
+    .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); }
+    body.tuning .panel { translate: 0 0; } body.tuning .stage { inset: 8px 8px calc(56vh + 16px) 8px; border-radius: 22px; }
+    body.tuning .back, body.tuning .mode { top: 18px; } body.tuning .back { left: 18px; }
+  }
+  @media (max-width: 400px) { .ui { --k: .9; } }
+  body.bare .back, body.bare .tune, body.bare .mode, body.bare .panel { display: none; }
+  @media (prefers-reduced-motion: reduce) { .face, .bubble, .roll .ch i { transition-duration: .01s !important; } .face.in, .bubble.gulp { animation: none; } }
+</style>
+</head>
+<body>
+<a class="back lab-back" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+<button class="tune lab-tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
+<main class="stage" id="stage">
+  <div class="ui" id="ui">
+    <article class="card" id="card" aria-label="Dinner bill, split between friends">
+     <div class="full" id="full">
+      <div class="top">
+        <div class="pile" id="pile" role="group" aria-label="People splitting the bill"><span class="bubble" id="bubble" aria-hidden="true"><span class="roll" id="more"></span></span></div>
+        <button class="add" id="add" type="button" aria-label="Add a person"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <div class="what">
+        <h1>Dinner at Taberna</h1>
+        <p class="sub"><span class="s1"><span id="total"></span> · split <span class="roll" id="ways"></span> ways</span><span class="s2" id="sentL">Sent to <b id="sentN"></b> · <button class="undo" id="undo" type="button">Undo</button></span></p>
+      </div>
+      <div class="share"><span class="amt roll" id="amt"></span><small>each</small>
+        <button class="ok" id="ok" type="button" aria-label="Close the bill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="tk" d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg><span>Sent</span></button></div>
+     </div>
+     <button class="rec" id="rec" type="button" aria-label="Bill closed. Open it again"><span class="mini" id="mini"></span><span class="rt"><b>Dinner at Taberna</b><small id="recL"></small></span><span class="done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="tk" d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg></span></button>
+     <p class="sr" id="say" aria-live="polite"></p>
+    </article>
+  </div>
+</main>
+<div class="mode lab-seg lab-mode" id="mode" role="radiogroup" aria-label="Light or dark"><button type="button" role="radio" data-m="light">Light</button><button type="button" role="radio" data-m="dark">Dark</button></div>
+<aside class="panel lab-ui soft lab-panel" id="panel" aria-label="Customize the bill card"></aside>
+<script src="../../shared/lab-ui.js?v=38"></script>
+<script>
+// ---------- settings ----------
+const KEY = 'lab.split-bill.v1';
+const DEF = { total: 120, shown: 5, overlap: 14, speed: 1, sound: true, vol: .6, close: 'send' };
+const q = new URLSearchParams(location.search), BARE = q.has('thumb') || q.has('demo'), DEMO = q.has('demo');
+let P = (() => { try { const v = BARE ? null : JSON.parse(localStorage.getItem(KEY) || '{}').close; return { ...DEF, close: v === 'fold' ? 'fold' : 'send' }; } catch { return { ...DEF }; } })();
+const save = () => { if (BARE) return; try { const d = {}; for (const k in P) if (P[k] !== DEF[k]) d[k] = P[k]; localStorage.setItem(KEY, JSON.stringify(d)); } catch { } };
+let mode = BARE ? (q.get('mode') === 'dark' ? 'dark' : 'light') : (() => { try { return localStorage.getItem(KEY + '.mode') || 'light'; } catch { return 'light'; } })();
+const $ = id => document.getElementById(id), reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- the people: who can join, each with a soft colour (light background, deep ink) ----------
+const POOL = [['Ana', '#fde2c8', '#8a4a12'], ['Ben', '#d9e8ff', '#1d4d99'], ['Chloé', '#dcf2e2', '#226b3c'], ['Dan', '#f7dae8', '#8c2b5c'], ['Eli', '#e8e1ff', '#4b3a9e'],
+  ['Fay', '#fff1bf', '#7a5c00'], ['Gus', '#d6f1f3', '#17646b'], ['Hana', '#f2e3d5', '#6b4426'], ['Ivo', '#e3ecd2', '#4a5f1c'], ['Jun', '#ffe0dc', '#9a2f22'], ['Kai', '#dfe6ee', '#33475c']];
+const YOU = { id: 'you', name: 'You', a: '#e9e7e1', b: '#3a3b3e', you: true };
+let people = [], next = 0;   // (the whole party, newest first; the stack shows the first few)
+const MAX = 12, money = v => '€' + v.toFixed(2);
+const fresh = () => { for (let k = 0; k < POOL.length; k++) { const [name, a, b] = POOL[(next + k) % POOL.length]; if (!people.some(p => p.name === name)) { next = (next + k + 1) % POOL.length; return { id: name + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), name, a, b }; } } return null; };
+
+// ---------- rolling text: a character per window; one that changes slides out one way and the new one comes from the other ----------
+function roll(el, str, up) { const chs = [...el.children], n = str.length;
+  while (chs.length < n) { const c = document.createElement('span'); c.className = 'ch'; c.innerHTML = '<i></i>'; el.appendChild(c); chs.push(c); }
+  while (chs.length > n) chs.pop().remove();
+  chs.forEach((c, i) => { const cur = c.querySelector('i:not(.old)'), ch = str[i]; if (cur.textContent === ch) return; if (!cur.textContent || reduced) { cur.textContent = ch; return; }
+    c.querySelectorAll('i.old').forEach(o => o.remove()); cur.classList.add('old'); const d = ((n - 1 - i) * 26) / 1000 / P.speed + 's'; cur.style.setProperty('--d', d);
+    const nu = document.createElement('i'); nu.textContent = ch; nu.className = (up ? 'from-down' : 'from-up') + ' snap'; nu.style.setProperty('--d', d); c.appendChild(nu);
+    void nu.offsetWidth; nu.classList.remove('snap', 'from-down', 'from-up'); cur.classList.add(up ? 'to-up' : 'to-down'); setTimeout(() => cur.remove(), 700 / P.speed); }); }
+
+// ---------- the stack: the first few faces in a row, each overlapping the next; past them, a bubble with how many more ----------
+const YOU_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.6" r="3.7"/><path d="M4.8 19.2c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6c.1.5-.2.8-.7.8H5.5c-.5 0-.8-.3-.7-.8z"/></svg>';
+const pile = $('pile'), bubble = $('bubble'), els = new Map(), bubbleTip = LabUI.tip(bubble, '');
+let closed = false;   // (the bill closed: sent to everyone, or folded into a receipt)
+const stepX = () => 46 - P.overlap - (closed && P.close === 'send' ? 4 : 0);   // (sent: the faces pull together)
+function faceEl(p) { const b = document.createElement('button'); b.type = 'button'; b.className = 'face' + (p.you ? ' you' : '');
+  if (p.you) b.innerHTML = YOU_ICON; else b.textContent = p.name[0];   // (one letter, in the middle: the face over it never reaches it)
+  b.style.setProperty('--a', p.a); b.style.setProperty('--b', p.b); b.setAttribute('aria-label', p.you ? 'You' : 'Remove ' + p.name); b._t = LabUI.tip(b, '');   // (the kit's tooltip: who, and what they pay)
+  if (!p.you) b.onclick = () => removeP(p.id); pile.insertBefore(b, bubble); return b; }
+function layout(born, wave) { const shown = Math.min(people.length, P.shown), more = people.length - shown, s = stepX();
+  // (the front face lies on top: the row reads as a little crowd, the newest pressing in)
+  people.slice(0, shown).forEach((p, i) => { let el = els.get(p.id), isNew = !el; if (isNew) { el = faceEl(p); els.set(p.id, el); }
+    el.classList.remove('tobubble', 'out'); el.style.zIndex = String(40 - i);
+    if (isNew) { const from = born === p.id ? i * s : shown * s; el.style.transition = 'none'; el.style.setProperty('--x', from + 'px'); el.style.setProperty('--d', '0s');
+      if (born === p.id) { el.classList.add('in'); el.addEventListener('animationend', () => el.classList.remove('in'), { once: true }); }
+      else { el.classList.add('tobubble'); }   // (one coming back out of the bubble: it starts there, small, and grows into its place)
+      void el.offsetWidth; el.style.transition = ''; el.classList.remove('tobubble'); }
+    el.style.setProperty('--d', (wave != null ? Math.max(0, i - wave) * 34 / 1000 / P.speed : 0) + 's'); el.style.setProperty('--x', i * s + 'px'); });
+  // (the ones the stack has no room for: into the bubble)
+  for (const [id, el] of els) { const idx = people.findIndex(p => p.id === id); if (idx >= 0 && idx < shown) continue;
+    els.delete(id); if (idx >= shown) { el.style.setProperty('--d', '0s'); el.style.setProperty('--x', shown * s + 'px'); el.classList.add('tobubble'); bubble.classList.remove('gulp'); void bubble.offsetWidth; bubble.classList.add('gulp'); }
+    else el.classList.add('out');
+    setTimeout(() => el.remove(), 520 / P.speed); }
+  bubble.style.setProperty('--x', shown * s + 'px'); bubble.style.zIndex = '1'; bubble.classList.toggle('on', more > 0);
+  if (more > 0) roll($('more'), '+' + more, more > (layout.more || 0)); layout.more = more;
+  $('add').disabled = people.length >= MAX || closed; $('ok').disabled = people.length < 2 && !closed; }
+function tips() { const n = people.length, each = money(P.total / n);
+  for (const p of people) { const el = els.get(p.id); el?._t?.set(p.you ? `You pay ${each}` : closed ? `${p.name} · ${each} requested` : `${p.name} pays ${each} · press to remove`); }
+  const hid = people.slice(Math.min(n, P.shown)); const nm = hid.map(p => p.you ? 'you' : p.name); bubbleTip.set(hid.length ? 'Also splitting: ' + (nm.length > 1 ? nm.slice(0, -1).join(', ') + ' and ' + nm.at(-1) : nm[0]) : ''); }
+function paint(up) { tips(); const n = people.length; roll($('ways'), String(n), up); roll($('amt'), money(P.total / n), !up); $('total').textContent = money(P.total); }
+
+function addP() { if (people.length >= MAX || closed) return; const p = fresh(); if (!p) return; people.unshift(p); layout(p.id, 0); paint(true); pop(true, people.length); $('say').textContent = `${p.name} joined. ${money(P.total / people.length)} each.`; }
+function removeP(id) { const i = people.findIndex(p => p.id === id); if (i < 0 || people[i].you || closed) return; const [p] = people.splice(i, 1);
+  layout(null, i); paint(false); pop(false, people.length); $('say').textContent = `${p.name} left. ${money(P.total / people.length)} each.`; }
+$('add').onclick = addP;
+
+// ---------- closing the bill: the tick. Two ways to compare (panel, Closing) ----------
+const hideParts = () => { const c = $('card'); $('sentL').inert = !c.classList.contains('sent'); $('rec').inert = !c.classList.contains('folded'); $('full').inert = c.classList.contains('folded'); };
+function closeBill() { if (closed || people.length < 2) return; closed = true; const card = $('card'), n = people.length, each = money(P.total / n), others = n - 1;
+  if (P.close === 'send') {   // (sent: a tick on every face in turn, left to right, each with its own quiet ping, the notes rising)
+    $('sentN').textContent = others + (others === 1 ? ' friend' : ' friends');
+    const shown = Math.min(n, P.shown); let k = 0; const ticks = [];
+    people.slice(0, shown).forEach(p => { if (p.you) return; els.get(p.id)?.style.setProperty('--td', (.18 + k * .09) / P.speed + 's'); ticks.push(k++); });
+    if (shown < n) { bubble.style.setProperty('--td', (.18 + k * .09) / P.speed + 's'); ticks.push(k++); }
+    card.classList.add('sent'); layout(null, 0); for (const i of ticks) ping(i, (.18 + i * .09) / P.speed);
+    $('ok').setAttribute('aria-label', 'Sent. Undo'); tips(); hideParts(); $('say').textContent = `Sent to ${others} ${others === 1 ? 'friend' : 'friends'}, ${each} each.`;
+  } else {   // (folded: the face tips back, the card closes to a pill-shaped receipt, a tick draws itself in it)
+    const mini = $('mini'); mini.innerHTML = ''; people.slice(0, 3).forEach((p, i) => { const f = document.createElement('i'); f.style.cssText = `--a:${p.a};--b:${p.b};left:${i * 19}px;z-index:${9 - i}`;
+      if (p.you) f.innerHTML = YOU_ICON; else f.textContent = p.name[0]; mini.appendChild(f); }); mini.style.width = (30 + (Math.min(3, n) - 1) * 19) + 'px';
+    $('recL').textContent = `${each} each · ${n} people`; card.classList.add('folded'); hideParts(); fold(true); setTimeout(() => ping(4, 0), 600 / P.speed);
+    $('say').textContent = `Bill closed. ${n} people, ${each} each.`; setTimeout(() => $('rec').focus({ preventScroll: true }), 650 / P.speed); layout(null, null); } }
+function openBill() { if (!closed) return; const card = $('card'); closed = false;
+  const wasSent = card.classList.contains('sent'); if (wasSent) { card.classList.remove('sent'); layout(null, 0); pop(false, 3); } else layout(null, null);
+  if (card.classList.contains('folded')) { card.classList.remove('folded'); fold(false); setTimeout(() => $('ok').focus({ preventScroll: true }), 500 / P.speed); }
+  $('ok').setAttribute('aria-label', 'Close the bill'); $('say').textContent = 'Bill open again.'; tips(); hideParts(); }
+$('ok').onclick = () => closed ? openBill() : closeBill();
+$('undo').onclick = openBill; $('rec').onclick = openBill;
+
+// ---------- sound: one soft pop per change, made on the spot (no files). Going in it rises a touch, and a little higher with each person;
+// going out it falls. A sine with a quick pitch bend, a breath of filtered noise for the lips of the pop, all through a low-pass:
+// muffled and short, like the quiet interface sounds on Bencho ----------
+const SND = { ctx: null, out: null, noise: null };
+function audio() { if (BARE || !P.sound) return null; if (SND.ctx) { if (SND.ctx.state === 'suspended') SND.ctx.resume(); return SND.ctx; }
+  try { const c = SND.ctx = new (window.AudioContext || window.webkitAudioContext)(), len = c.sampleRate * .2, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; SND.noise = b;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = .5;
+    const comp = c.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3; comp.attack.value = .003; comp.release.value = .12;
+    const out = c.createGain(); out.gain.value = .9; out.connect(lp).connect(comp).connect(c.destination); SND.out = out; return c; } catch { return null; } }
+addEventListener('pointerdown', () => audio(), { capture: true });
+function pop(up, n) { const c = audio(); if (!c || c.state !== 'running') return; const t = c.currentTime + .005, v = P.vol;
+  const semi = Math.min(10, n - 1) * (up ? 1 : -.5), f0 = (up ? 300 : 520) * Math.pow(2, semi / 12), f1 = (up ? 620 : 260) * Math.pow(2, semi / 12);
+  { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + .045);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22 * v, t + .004); g.gain.exponentialRampToValueAtTime(.0005, t + (up ? .11 : .13)); o.connect(g).connect(SND.out); o.start(t); o.stop(t + .16); }
+  { const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(); s.buffer = SND.noise; bp.type = 'bandpass'; bp.frequency.value = up ? 1500 : 1100; bp.Q.value = 1.2;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07 * v, t + .002); g.gain.exponentialRampToValueAtTime(.0004, t + .02); s.connect(bp).connect(g).connect(SND.out); s.start(t, 0, .03); } }
+
+function ping(i, delay) { const c = audio(); if (!c || c.state !== 'running') return; const t = c.currentTime + .005 + delay, v = P.vol;
+  const f = 880 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, i)] / 12);
+  for (const [m, a] of [[1, .1], [2.01, .025]]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f * m;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * v, t + .006); g.gain.exponentialRampToValueAtTime(.0004, t + .32); o.connect(g).connect(SND.out); o.start(t); o.stop(t + .34); } }
+function fold(closing) { const c = audio(); if (!c || c.state !== 'running') return; const t = c.currentTime + .01, v = P.vol;
+  { const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(); s.buffer = SND.noise; s.loop = true; bp.type = 'bandpass'; bp.Q.value = .9;
+    bp.frequency.setValueAtTime(closing ? 1800 : 700, t); bp.frequency.exponentialRampToValueAtTime(closing ? 600 : 1600, t + .28);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06 * v, t + .06); g.gain.exponentialRampToValueAtTime(.0004, t + .32); s.connect(bp).connect(g).connect(SND.out); s.start(t); s.stop(t + .34); }
+  if (closing) { const o = c.createOscillator(), g = c.createGain(), t2 = t + .3; o.type = 'sine'; o.frequency.setValueAtTime(190, t2); o.frequency.exponentialRampToValueAtTime(120, t2 + .08);
+    g.gain.setValueAtTime(0, t2); g.gain.linearRampToValueAtTime(.12 * v, t2 + .005); g.gain.exponentialRampToValueAtTime(.0004, t2 + .12); o.connect(g).connect(SND.out); o.start(t2); o.stop(t2 + .14); } }
+
+// ---------- look ----------
+function apply() { document.body.classList.toggle('dark', mode === 'dark'); $('panel').classList.toggle('dark', mode === 'dark');
+  const R = document.documentElement.style; R.setProperty('--dur', String(1 / P.speed)); R.setProperty('--step', stepX() + 'px');
+  document.querySelector('meta[name=theme-color]').content = mode === 'dark' ? '#0e0e10' : '#f3f2ee';
+  document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.m === mode))); }
+document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { mode = b.dataset.m; try { localStorage.setItem(KEY + '.mode', mode); } catch { } apply(); });
+
+// ---------- the panel ----------
+const panel = $('panel'), ctl = {};
+function buildPanel() { panel.innerHTML = '';
+  const head = document.createElement('header'); head.className = 'ph lab-ph'; head.innerHTML = '<div><h2>Variants</h2><p>Two ways to close the bill: pick one, then press the tick.</p></div><button class="pc lab-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  head.querySelector('.pc').onclick = () => openPanel(false); panel.appendChild(head);
+  const gk = LabUI.group(panel, 'Closing', { key: KEY + '.g.close', open: true });   // (a sketch: only the variants to click through)
+  ctl.close = LabUI.seg(gk, { label: 'When the tick is pressed', options: [['send', 'Send to everyone'], ['fold', 'Fold into a receipt']], value: P.close,
+    onChange: v => { openBill(); P.close = v; save(); layout(null, null); } }); }
+function openPanel(on) { document.body.classList.toggle('tuning', on); $('tune').setAttribute('aria-expanded', String(on)); }
+$('tune').onclick = () => openPanel(true);
+addEventListener('keydown', e => { if (e.key === 'Escape') openPanel(false); });
+
+// ---------- start: you and two friends. The board's box: ?thumb=1 the card as it starts (its cover), &clear without the ground;
+// ?demo=1 people keep joining and leaving on their own ----------
+buildPanel(); apply(); LabUI.segThumb($('mode'));
+people = [fresh(), fresh(), YOU]; layout(null, null); paint(false); hideParts();
+if (BARE) { document.body.classList.add('bare');
+  if (q.has('clear')) { document.documentElement.style.background = 'transparent'; document.body.style.background = 'transparent'; $('stage').style.background = 'transparent'; }
+  const fit = () => $('ui').style.setProperty('--k', Math.max(.6, Math.min(1.8, innerWidth / 400, innerHeight / 400)).toFixed(3)); fit(); addEventListener('resize', fit); }
+if (DEMO) { let k = 0; const beat = () => { const r = k % 14, grow = r < 6; if (grow) addP(); else if (r === 6) closeBill(); else if (r === 8) openBill(); else if (r > 8) { const p = people.find(x => !x.you && Math.random() < .5) || people.find(x => !x.you); if (p) removeP(p.id); }
+  k++; setTimeout(beat, r === 6 ? 2600 : grow ? 900 : 750); }; setTimeout(beat, 1200); }
+window.SPLIT = { add: addP, remove: n => removeP(people[n]?.id), close: closeBill, open: openBill, way: v => { openBill(); P.close = v; }, get people() { return people.map(p => p.name); } };
+</script>
+</body>
+</html>

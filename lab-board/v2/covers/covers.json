@@ -395,5 +395,26 @@
    "demo": true
   },
   "from": "pieces/flight-card ?thumb=1&clear=1 (boarding, stub on), 900 x 700, shot see-through (still.mjs CLEAR=1); on hover the live ?demo plays the day on from there (04.12.2026; reshot 04.12 after the card was centred in its stage)"
+ },
+ "split-bill": {
+  "w": 1288,
+  "h": 1288,
+  "fill": 0.848,
+  "v": 1,
+  "weight": 2.2,
+  "inline": {
+   "url": "split-bill/?thumb=1&clear=1",
+   "full": [
+    900,
+    700
+   ],
+   "crop": [
+    128,
+    28,
+    644,
+    644
+   ]
+  },
+  "from": "?thumb=1&clear=1 at 900x700 (dpr 2), shot see-through (still.mjs CLEAR=1); the live tile lays the piece exactly on it, so you can add people and close the bill right on the board (04.12.2026)"
  }
 }
