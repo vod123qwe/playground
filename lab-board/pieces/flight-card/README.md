@@ -41,7 +41,7 @@ Karta nigdy nie jest podmieniana: kody lotnisk i łuk trasy zostają, reszta si�
 
 ## Na środku: następny krok
 
-Pod kartą jest tylko jeden przycisk „Next …” z nazwą kolejnego kroku (Boarding, Gate closes, Take-off, In the air, Landing, Bags, Arrived). Kliknięcie płynnie przewija dzień do tego kroku; po Arrived przycisk zmienia się w „Start again” i wraca do rana. Gdy przy boardingu odcinek da się zerwać ręką, nad przyciskiem pojawia się podpowiedź „Pull the boarding pass to tear it off”, a na odcinku animowany „palec” wciska go i ciągnie w dół, a odcinek lekko ugina się przy wolnym rogu. Pętla trwa, dopóki nie chwycisz odcinka.
+Pod kartą jest tylko jeden przycisk „Next …” z nazwą kolejnego kroku (Boarding, Gate closes, Take-off, Landing, Bags, Arrived). Kliknięcie płynnie przewija dzień do tego kroku; lot (z Take-off do Landing) to jeden ciągły ruch, ok. 3,4 s: samolot rozpędza się, leci równo i dolatuje, bez zatrzymania w połowie; po Arrived przycisk zmienia się w „Start again” i wraca do rana. Gdy przy boardingu odcinek da się zerwać ręką, nad przyciskiem pojawia się podpowiedź „Pull the boarding pass to tear it off”, a na odcinku animowany „palec” wciska go i ciągnie w dół, a odcinek lekko ugina się przy wolnym rogu. Pętla trwa, dopóki nie chwycisz odcinka.
 
 ## Oś dnia (w panelu)
 
