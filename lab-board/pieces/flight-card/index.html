@@ -615,20 +615,21 @@ function paintDay() { const F = plan(); thumb.style.left = X(now) + '%'; $('fill
   thumb.setAttribute('aria-valuenow', Math.round(now)); thumb.setAttribute('aria-valuetext', hm(now) + ' in Warsaw');
   for (const t of ticksEl.children) { t.style.left = X(F[t.dataset.k]) + '%'; t.classList.toggle('past', now >= F[t.dataset.k]); } }
 // (the day's steps, for the one button in the middle: each press glides on to the next; after the last, back to the morning)
-const START = 430, STEPS = F => [['Boarding', F.open + 1], ['Gate closes', F.close + 1], ['Take-off', F.dep + 1], ['In the air', F.dep + 110], ['Landing', F.arr + 1], ['Bags', F.bags + 1], ['Arrived', F.end + 1]];
+const START = 430, STEPS = F => [['Boarding', F.open + 1], ['Gate closes', F.close + 1], ['Take-off', F.dep + 1], ['Landing', F.arr + 1], ['Bags', F.bags + 1], ['Arrived', F.end + 1]];
 function paintNext() { const F = plan(), nx = STEPS(F).find(([, t]) => t > now + .5), b = $('next'), l = nx ? `<em>Next</em> ${nx[0]}` : 'Start again';
   if (b._l !== l) { b._l = l; $('nextL').innerHTML = l; } b.classList.toggle('again', !nx); b.dataset.t = nx ? nx[1] : '';
   // (the tip and the finger: while the pass can be torn by hand, until you try)
   const tk = $('ticket'), hint = tk.classList.contains('boarding') && !hintSeen && !BARE && !reduced && !!THREE3; tk.classList.toggle('hinting', hint); $('tip').classList.toggle('on', hint); }
 let hintSeen = false;
-$('next').addEventListener('click', () => { stopPlay(); const t = $('next').dataset.t; if (t) glideTo(+t); else { boarded = false; setNow(START); } });
+$('next').addEventListener('click', () => { stopPlay(); const t = $('next').dataset.t; if (t) glideTo(+t, now >= plan().dep && +t >= plan().arr); else { boarded = false; setNow(START); } });
 function setNow(m) { now = Math.max(DAY0, Math.min(DAY1, m)); render(); }
 let dragging = false, press = null, glideRaf = 0;
 const atX = e => { const r = track.getBoundingClientRect(); return T((e.clientX - r.left) / r.width); };
 // (a click: "now" glides to the spot along the track, easing out, and the card lives every moment on the way)
-function glideTo(m) { cancelAnimationFrame(glideRaf); const x0 = X(now), x1 = X(Math.max(DAY0, Math.min(DAY1, m))); if (Math.abs(x1 - x0) < .05) return;
-  const dur = (280 + Math.min(1, Math.abs(x1 - x0) / 60) * 520) / P.speed, t0 = performance.now();
-  const step = t => { const u = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - u, 3); setNow(T((x0 + (x1 - x0) * e) / 100)); glideRaf = u < 1 ? requestAnimationFrame(step) : 0; };
+function glideTo(m, fly) { cancelAnimationFrame(glideRaf); const x0 = X(now), x1 = X(Math.max(DAY0, Math.min(DAY1, m))); if (Math.abs(x1 - x0) < .05) return;
+  const dur = (fly ? 3400 : 280 + Math.min(1, Math.abs(x1 - x0) / 60) * 520) / P.speed, t0 = performance.now();
+  // (a flight is one long move: it gathers speed, cruises, and settles in, never a stop half way; any other glide eases out)
+  const step = t => { const u = Math.min(1, (t - t0) / dur), e = fly ? (u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2) * .35 + u * .65 : 1 - Math.pow(1 - u, 3); setNow(T((x0 + (x1 - x0) * e) / 100)); glideRaf = u < 1 ? requestAnimationFrame(step) : 0; };
   glideRaf = requestAnimationFrame(step); }
 const stopGlide = () => { cancelAnimationFrame(glideRaf); glideRaf = 0; };
 track.addEventListener('pointerdown', e => { if (e.button) return; stopPlay(); press = { x: e.clientX }; try { track.setPointerCapture(e.pointerId); } catch { } thumb.focus({ preventScroll: true });
