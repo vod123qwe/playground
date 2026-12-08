@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375, initial-scale=1">
+<title>Trips · screen for Screen Fold</title>
+<!-- The screen the fold is tried on: "Your next planned trips" from Jarek's Playground file (Figma JorYztM09t1pLdwi3W5qxu, node 4199:16771),
+     with "Plan another trip" turned into "Filter trips". Rendered to img/trips.png at 3x by tools/render-trips.mjs; the fold bends that picture. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@600&family=JetBrains+Mono:wght@800&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 375px; height: 812px; overflow: hidden; background: #fff; }
+  /* two renders for the fold (tools/render-trips.mjs): ?part=scroll is the page that moves (1142 pt tall, no bars), ?part=fixed only the bars that stay (status bar, fade, button) on nothing */
+  html.part-scroll, html.part-scroll body { height: 1142px; }
+  html.part-scroll .sb, html.part-scroll .fade, html.part-scroll .cta, html.part-scroll .home { display: none; }
+  html.part-fixed, html.part-fixed body { background: transparent; }
+  html.part-fixed body > :not(.fade):not(.cta):not(.home) { display: none; }   /* (the status bar is drawn live over the fold, as system UI) */
+  html.part-fixed .fade { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  body { position: relative; font-family: 'General Sans', 'Inter', system-ui, sans-serif; color: #282828; -webkit-font-smoothing: antialiased; }
+  .abs { position: absolute; }
+  .mono { font: 800 10px/1.2 'JetBrains Mono', monospace; text-transform: uppercase; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; padding: 2px 10px; border-radius: 50px; white-space: nowrap; }
+
+  /* status bar */
+  .sb { left: 0; top: 0; width: 375px; height: 44px; }
+  .sb .time { position: absolute; left: 39px; top: 15px; width: 45px; text-align: center; font: 600 17px/1 -apple-system, 'SF Pro Text', 'Inter', sans-serif; letter-spacing: -.51px; color: #282828; }
+  .sb .area { position: absolute; right: 25px; top: 18px; height: 14px; display: flex; gap: 4px; align-items: center; }
+  .sim { position: relative; width: 20px; height: 14px; }
+  .sim i { position: absolute; bottom: 1px; width: 3.2px; border-radius: 1px; background: #282828; }
+  .sim i:nth-child(1) { left: 0; height: 4.6px; } .sim i:nth-child(2) { left: 5.3px; height: 7px; } .sim i:nth-child(3) { left: 10.6px; height: 9.6px; } .sim i:nth-child(4) { left: 15.9px; height: 12px; }
+  .wifi { width: 20px; height: 12px; display: grid; place-items: center; } .wifi img { width: 15.675px; height: 11px; display: block; }
+  .bat { width: 28px; height: 14px; display: block; }
+
+  .btn48 { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; }
+  .close { left: 24px; top: 60px; background: #f6f6f6; } .close img { width: 24px; height: 24px; }
+  .guide { right: 24px; top: 60px; background: #c8f04a; } .guide img { width: 24px; height: 24px; }
+  h1 { left: 24px; top: 136px; width: 327px; font: 600 32px/normal 'General Sans', sans-serif; color: #282828; }
+  .mem { left: 284px; top: 148px; font: 600 14px/normal 'Geist', sans-serif; color: #163225; text-decoration: underline; text-underline-position: from-font; }
+
+  /* the trip card */
+  .card { left: 24px; top: 254px; width: 327px; height: 365px; border-radius: 20px; overflow: hidden; background: #f3f3f3; }
+  .card .bg1 { left: calc(50% + 85.5px - 428px); top: calc(50% - 50.5px - 214px); width: 856px; height: 428px; object-fit: cover; }
+  .card .bg2 { left: -88px; bottom: -76px; width: 674px; height: 505px; object-fit: cover; }
+  .card .shade { left: -191.54px; bottom: -264.85px; width: 722.62px; height: 542.98px; display: grid; place-items: center; }
+  .card .shade i { display: block; width: 642.6px; height: 380.5px; transform: scaleY(-1) rotate(16.01deg); background: linear-gradient(to bottom, #1f1f1f 14.7%, rgba(29,29,29,0)); }
+  .card .when { right: 20px; top: 20px; background: #fff; color: #505050; }
+  .card .map { left: 20px; top: 20px; width: 72px; height: 72px; border-radius: 20px; border: 2px solid #fff; background: #272727; overflow: hidden; }
+  .card .map .m { left: calc(50% + 100px - 532px); top: calc(50% + 211.5px - 443.5px); width: 1064px; height: 887px; max-width: none; }
+  .card .map .t1 { left: -114px; top: -153px; width: 320px; height: 597.5px; max-width: none; }
+  .card .map .t2 { left: -114px; top: 32px; width: 343px; height: 463.5px; max-width: none; }
+  .card .wx { left: 28px; top: 163px; display: flex; flex-direction: column; gap: 10px; color: #fff; }
+  .card .wx img { width: 24px; height: 24px; display: block; }
+  .card .wx small { display: block; font: 600 10px/normal 'General Sans'; margin-bottom: -1px; } .card .wx b { font: 600 20px/normal 'General Sans'; }
+  .card .ttl { left: 28px; top: 260px; color: #fff; display: flex; flex-direction: column; gap: 5px; }
+  .card .ttl b { font: 600 25px/normal 'General Sans'; white-space: nowrap; } .card .ttl span { font: 500 14px/normal 'General Sans'; opacity: .7; white-space: nowrap; }
+  .card .go { right: 28px; bottom: 47px; background: #fff; } .card .go img { width: 24px; height: 24px; transform: rotate(180deg); }
+
+  /* the list */
+  .row { left: 24px; display: flex; gap: 28px; align-items: center; }
+  .row .th { position: relative; width: 97px; height: 97px; }
+  .row .th img { width: 97px; height: 97px; border-radius: 20px; object-fit: cover; display: block; }
+  .row .th .pill { position: absolute; left: 10px; top: 10px; background: #c8f04a; color: #163225; }
+  .row .tx { width: 198px; display: flex; flex-direction: column; gap: 34px; }
+  .row .tx b { display: block; font: 600 16px/normal 'General Sans'; color: #1f1e1e; white-space: nowrap; } .row .tx > div > span { display: block; margin-top: 5px; font: 500 14px/normal 'General Sans'; color: #1f1e1e; opacity: .7; }
+  .row .chips { display: flex; gap: 2px; } .row .chips .pill { background: #f3f3f3; color: #505050; }
+
+  /* the bottom bar: fade + the button */
+  .fade { left: 0; bottom: 0; width: 375px; height: 132px; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.8)); backdrop-filter: blur(17px); -webkit-backdrop-filter: blur(17px);
+    -webkit-mask: linear-gradient(to bottom, transparent, #000 45%); mask: linear-gradient(to bottom, transparent, #000 45%); }
+  .cta { left: 50%; top: 731px; transform: translateX(-50%); height: 48px; padding: 12px 22px; border-radius: 190px; background: #163225; color: #c8f04a; display: flex; align-items: center; gap: 8px; font: 600 16px/normal 'General Sans'; white-space: nowrap; }
+  .cta svg { width: 18px; height: 18px; }
+  .home { left: 50%; bottom: 8px; width: 133px; height: 5px; margin-left: -66.5px; border-radius: 100px; background: #282828; }
+</style>
+</head>
+<body>
+<script>{ const q = new URLSearchParams(location.search).get('part'); if (q) document.documentElement.classList.add('part-' + q); }</script>
+<div class="abs sb"><span class="time">11:41</span><div class="area"><span class="sim"><i></i><i></i><i></i><i></i></span><span class="wifi"><img src="../img/trips/wifi.svg" alt=""></span><img class="bat" src="../img/trips/battery.svg" alt=""></div></div>
+<div class="abs btn48 close"><img src="../img/trips/close.svg" alt=""></div>
+<div class="abs btn48 guide"><img src="../img/trips/guide.svg" alt=""></div>
+<h1 class="abs">Your next<br>planned trips</h1>
+<span class="abs mem">Memories</span>
+
+<div class="abs card">
+  <img class="abs bg1" src="../img/trips/photo-hike.jpg" alt="">
+  <img class="abs bg2" src="../img/trips/photo-hike-fg.jpg" alt="">
+  <div class="abs shade"><i></i></div>
+  <span class="abs pill mono when">starts in 2 days</span>
+  <div class="abs map"><img class="abs m" src="../img/trips/map.webp" alt=""><img class="abs t1" src="../img/trips/trail-1.svg" alt=""><img class="abs t2" src="../img/trips/trail-2.svg" alt=""></div>
+  <div class="abs wx"><img src="../img/trips/sun.svg" alt=""><div><small>Expected</small><b>26°C</b></div></div>
+  <div class="abs ttl"><b>Echo Peak</b><span>Hiking • 1 day trip</span></div>
+  <div class="abs btn48 go"><img src="../img/trips/chevron.svg" alt=""></div>
+</div>
+
+<div class="abs row" style="top:651px"><div class="th"><img src="../img/trips/thumb-river.jpg" alt=""><span class="pill mono">2.5h</span></div>
+  <div class="tx"><div><b>River Camp Mara</b><span>Educational trail</span></div><div class="chips"><span class="pill mono">distance 6.2km</span><span class="pill mono">Easy</span></div></div></div>
+<div class="abs row" style="top:788px"><div class="th"><img src="../img/trips/photo-hike.jpg" alt="" style="object-position:22% 60%"><span class="pill mono">2 days</span></div>
+  <div class="tx"><div><b>Nature and Wildlife</b><span>Educational trail</span></div><div class="chips"><span class="pill mono">distance 6.2km</span><span class="pill mono">Easy</span></div></div></div>
+
+<div class="abs row" style="top:925px"><div class="th"><img src="../img/trips/photo-hike-fg.jpg" alt="" style="object-position:70% 40%"><span class="pill mono">3 days</span></div>
+  <div class="tx"><div><b>Valley of Lakes</b><span>Mountain loop</span></div><div class="chips"><span class="pill mono">distance 18km</span><span class="pill mono">Hard</span></div></div></div>
+<div class="abs fade"></div>
+<div class="abs cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filter</div>
+<div class="abs home"></div>
+</body>
+</html>
