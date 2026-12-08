@@ -38,12 +38,12 @@
   .k1 { top: 17.5%; height: 3.8%; } .k2 { top: 24.5%; height: 7%; } .k3 { top: 33%; height: 7%; } .k4 { top: 27%; height: 11%; } .k5 { top: 62%; height: 7%; border-radius: 3px; }
   .island { position: absolute; z-index: 3; left: 50%; top: calc(var(--h) * .0135); width: 32%; height: calc(var(--h) * .043); translate: -50% 0; border-radius: 99px; background: #000; pointer-events: none; }
   /* under the album page: black ink and the page's paper colour; only the side that is open shows, sized to the room its fold leaves (--f-*) */
-  .under { position: absolute; inset: 0; z-index: 0; background: #141312; color: #ebe2d2; font-family: 'Plus Jakarta Sans', var(--font); pointer-events: none; overflow: hidden; --mut: rgba(235,226,210,.55); --ln: rgba(235,226,210,.12); }
+  .under { position: absolute; inset: 0; z-index: 0; background: var(--ground, #141312); color: var(--on, #ebe2d2); font-family: 'Plus Jakarta Sans', var(--font); pointer-events: none; overflow: hidden; --mut: color-mix(in srgb, var(--on, #ebe2d2) 55%, transparent); --ln: color-mix(in srgb, var(--on, #ebe2d2) 13%, transparent); }
   body.open .under { pointer-events: auto; }
   .under section { position: absolute; display: none; box-sizing: border-box; }
   body[data-screen="sideb"][data-side="bottom"] .u-pages, body[data-screen="sideb"][data-side="top"] .u-find { display: flex; }
   body[data-screen="sideb"][data-side="left"] .u-menu, body[data-screen="sideb"][data-side="right"] .u-notes { display: flex; }
-  .under .it { opacity: clamp(0, calc(var(--p, 0) * 2.7 - 1.7 - var(--i, 0) * .08), 1); }   /* (the page under comes in only once the fold has made its room) */
+  .under .it { opacity: clamp(0, calc((var(--p, 0) - .62 - var(--i, 0) * .035) * 6), 1); }   /* (the page under comes in only once the fold has made its room) */
   body[data-side="bottom"] .under .it { translate: 0 calc((1 - var(--p, 0)) * 20px); } body[data-side="top"] .under .it { translate: 0 calc((var(--p, 0) - 1) * 20px); }
   body[data-side="left"] .under .it { translate: calc((var(--p, 0) - 1) * 20px) 0; } body[data-side="right"] .under .it { translate: calc((1 - var(--p, 0)) * 20px) 0; }
   .under button, .under a { font: inherit; color: inherit; cursor: pointer; text-decoration: none; }
@@ -53,13 +53,13 @@
   .u-pages { left: 0; right: 0; bottom: 0; height: var(--f-bottom); padding: 12px 14px calc(16px + env(safe-area-inset-bottom)); display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; align-content: end; }
   body:not([data-side="bottom"]) .u-pages, body:not([data-screen="sideb"]) .u-pages { display: none !important; }
   .u-pages a { min-height: 0; padding: 12px 14px; border: 1px solid var(--ln); border-radius: 16px; display: flex; flex-direction: column; gap: 3px; }
-  .u-pages a.on { background: #ebe2d2; color: #141312; border-color: #ebe2d2; } .u-pages a.on small { color: rgba(20,19,18,.55); }
+  .u-pages a.on { background: var(--on, #ebe2d2); color: var(--ground, #141312); border-color: var(--on, #ebe2d2); } .u-pages a.on small { color: color-mix(in srgb, var(--ground, #141312) 55%, transparent); }
   .u-pages .n { font: 500 10px/1 'Geist Mono', monospace; letter-spacing: .1em; opacity: .6; margin-bottom: auto; padding-bottom: 8px; }
   .u-pages b { font: 800 19px/1.05 'Plus Jakarta Sans'; letter-spacing: -.03em; } .u-pages small { font: 500 11.5px/1.2 'Plus Jakarta Sans'; color: var(--mut); display: flex; align-items: center; }
   /* top: search */
   .u-find { left: 0; right: 0; top: 0; height: var(--f-top); padding: calc(54px + env(safe-area-inset-top)) 18px 10px; flex-direction: column; gap: 12px; }
-  .u-find .f { height: 46px; border-radius: 23px; background: rgba(235,226,210,.08); display: flex; align-items: center; gap: 10px; padding: 0 16px; font: 500 14.5px 'Plus Jakarta Sans'; color: var(--mut); }
-  .u-find .f svg { width: 18px; height: 18px; color: #ebe2d2; }
+  .u-find .f { height: 46px; border-radius: 23px; background: color-mix(in srgb, var(--on, #ebe2d2) 8%, transparent); display: flex; align-items: center; gap: 10px; padding: 0 16px; font: 500 14.5px 'Plus Jakarta Sans'; color: var(--mut); }
+  .u-find .f svg { width: 18px; height: 18px; color: var(--on, #ebe2d2); }
   .u-find .row { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow: hidden; } .u-find .lbl { font: 500 10px 'Geist Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); width: 64px; flex: none; }
   .u-find button { flex: none; height: 30px; padding: 0 12px; border: 1px solid var(--ln); border-radius: 15px; background: none; font: 500 12.5px 'Plus Jakarta Sans'; }
   /* left: the menu, more than a list */
@@ -69,19 +69,19 @@
   .u-menu .fmts { display: flex; flex-direction: column; border-top: 1px solid var(--ln); }
   .u-menu .fmts a { display: flex; align-items: center; gap: 10px; height: 40px; border-bottom: 1px solid var(--ln); font: 600 14px 'Plus Jakarta Sans'; } .u-menu .fmts svg { width: 17px; height: 17px; opacity: .8; }
   .u-menu .fmts small { margin-left: auto; font: 500 10.5px 'Geist Mono', monospace; color: var(--mut); }
-  .u-menu .pick { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 14px; background: rgba(235,226,210,.06); }
+  .u-menu .pick { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--on, #ebe2d2) 6%, transparent); }
   .u-menu .mini { flex: none; width: 46px; height: 46px; border-radius: 6px; background: radial-gradient(circle at 50% 78%, #e4472b 0 30%, transparent 31%), repeating-radial-gradient(circle at 50% 78%, transparent 0 3px, rgba(20,19,18,.35) 3px 4px), #e9e2d4; }
   .u-menu .pick span { display: flex; flex-direction: column; font: 500 12px/1.25 'Plus Jakarta Sans'; color: var(--mut); } .u-menu .pick small { font: 500 9.5px 'Geist Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #e4472b; margin-bottom: 2px; }
-  .u-menu .pick b { font: 700 13.5px 'Plus Jakarta Sans'; color: #ebe2d2; }
+  .u-menu .pick b { font: 700 13.5px 'Plus Jakarta Sans'; color: var(--on, #ebe2d2); }
   .u-menu .event { display: flex; align-items: center; font: 500 12px 'Plus Jakarta Sans'; color: var(--mut); }
   .u-menu .me { margin-top: auto; display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--ln); }
-  .u-menu .av { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #ebe2d2; color: #141312; display: grid; place-items: center; font: 800 12px 'Plus Jakarta Sans'; }
-  .u-menu .me > span:nth-child(2) { display: flex; flex-direction: column; font: 500 11px 'Plus Jakarta Sans'; color: var(--mut); min-width: 0; } .u-menu .me b { font: 700 13.5px 'Plus Jakarta Sans'; color: #ebe2d2; }
+  .u-menu .av { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--on, #ebe2d2); color: var(--ground, #141312); display: grid; place-items: center; font: 800 12px 'Plus Jakarta Sans'; }
+  .u-menu .me > span:nth-child(2) { display: flex; flex-direction: column; font: 500 11px 'Plus Jakarta Sans'; color: var(--mut); min-width: 0; } .u-menu .me b { font: 700 13.5px 'Plus Jakarta Sans'; color: var(--on, #ebe2d2); }
   .u-menu .me button { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--ln); background: none; display: grid; place-items: center; } .u-menu .me svg { width: 17px; height: 17px; }
   /* right: the liner notes, text you can scroll */
   .u-notes { right: 0; top: 0; bottom: 0; width: var(--f-right); padding: calc(60px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom)) 16px; flex-direction: column; gap: 12px; overflow-y: auto; touch-action: pan-y; scrollbar-width: none; }
   .u-notes::-webkit-scrollbar { display: none; }
-  .u-notes h3 { margin: 0; font: 800 19px/1.15 'Plus Jakarta Sans'; letter-spacing: -.025em; } .u-notes p { margin: 0; font: 400 13px/1.55 'Plus Jakarta Sans'; color: rgba(235,226,210,.8); }
+  .u-notes h3 { margin: 0; font: 800 19px/1.15 'Plus Jakarta Sans'; letter-spacing: -.025em; } .u-notes p { margin: 0; font: 400 13px/1.55 'Plus Jakarta Sans'; color: color-mix(in srgb, var(--on, #ebe2d2) 80%, transparent); }
   .u-notes dl { margin: 4px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; padding-top: 12px; border-top: 1px solid var(--ln); font: 500 12px 'Plus Jakarta Sans'; }
   .u-notes dt { font: 500 10px/1.6 'Geist Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); } .u-notes dd { margin: 0; }
   .u-notes ol { margin: 0; padding: 12px 0 0; border-top: 1px solid var(--ln); list-style: none; counter-reset: t; display: flex; flex-direction: column; gap: 9px; font: 600 13px 'Plus Jakarta Sans'; }
@@ -89,7 +89,7 @@
   .u-notes li span { margin-left: auto; font: 500 11px 'Geist Mono', monospace; color: var(--mut); }
   .glare { position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; background: linear-gradient(115deg, rgba(255,255,255,.07), rgba(255,255,255,0) 26%, rgba(255,255,255,0) 72%, rgba(255,255,255,.03)); }
   body.tuning .phone { --h: min(844px, calc(100dvh - 120px)); }
-  .screen { position: relative; width: 100%; height: 100%; border-radius: calc(var(--h) * .072); overflow: hidden; background: #0b0a09; touch-action: none; cursor: grab; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: calc(var(--h) * .072); overflow: hidden; background: var(--ground, #0b0a09); touch-action: none; cursor: grab; }
   .screen.drag { cursor: grabbing; }
   canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; pointer-events: none; }
   .hint { position: absolute; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); font: 500 13px var(--font); color: rgba(255,255,255,.42);
@@ -171,7 +171,7 @@ const $ = id => document.getElementById(id);
 // ---------- settings, kept in the browser ----------
 const KEY = 'lab.screen-fold.v6';
 // (the defaults: Jarek's own tuning on the phone, 08.12)
-const DEF = { sides: { bottom: true, top: true, left: true, right: true }, pat: 'noise', tone: -.2, screen: 'sideb', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 11, reach: 82, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
+const DEF = { ground: '#141312', sides: { bottom: true, top: true, left: true, right: true }, pat: 'noise', tone: -.2, screen: 'sideb', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 11, reach: 82, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
 // (the tear of the blur front: one character each, with the irregularity and drift that suit it)
 const PATS = ['noise', 'liquid', 'ripple', 'smoke', 'frost'];
 const PAT_TUNE = { noise: { irr: .37, flow: .75 }, liquid: { irr: .6, flow: .5 }, ripple: { irr: .55, flow: .7 }, smoke: { irr: .5, flow: .9 }, frost: { irr: .45, flow: .35 } };
@@ -336,6 +336,11 @@ const img = new Image(); img.onload = () => { texW = img.naturalWidth; texH = im
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const ext = gl.getExtension('EXT_texture_filter_anisotropic'); if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   texReady = true; };
+// (the ground under the card: any colour; the text on it turns ink or paper, whichever reads)
+const GROUNDS = [['#141312', 'Ink'], ['#17213a', 'Navy'], ['#2b2c30', 'Graphite'], ['#3b1915', 'Oxblood'], ['#18271f', 'Forest'], ['#f4efe6', 'Paper']];
+function applyGround() { const h = /^#[0-9a-f]{6}$/i.test(P.ground) ? P.ground : DEF.ground, c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
+  const lum = .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; document.body.style.setProperty('--ground', h); document.body.style.setProperty('--on', lum > .35 ? '#151413' : '#ebe2d2'); }
+applyGround();
 const loadScreen = () => { if (!(P.screen in SCREENS)) P.screen = 'sideb'; img.src = SCREENS[P.screen]; document.body.dataset.screen = P.screen; };
 loadScreen();
 
@@ -437,6 +442,9 @@ function build() {
   btns.append(pb, rb); panel.appendChild(btns);
   LabUI.seg(panel, { label: 'Screen', options: [['sideb', 'Side B'], ['light', 'Light'], ['dark', 'Dark']], value: P.screen, onChange: v => { P.screen = v; save(); loadScreen(); } });
   const into = g => g.body || g.gi || (g.sec && g.sec.querySelector('.ui-gi')) || g;
+  const gG = LabUI.group(panel, 'Ground', { open: true, key: 'sf-ground' });
+  const gsw = LabUI.swatches(into(gG), { label: 'Under the card', options: GROUNDS.map(([v, name]) => ({ v, name, css: v })), value: P.ground, onChange: v => { P.ground = v; save(); applyGround(); gcol.set && gcol.set(v); } });
+  const gcol = LabUI.color(into(gG), { label: 'Colour', value: P.ground, onInput: v => { P.ground = v.slice(0, 7); save(); applyGround(); } });
   const gS = LabUI.group(panel, 'Sides', { open: true, key: 'sf-sides' });
   for (const d of DIRS) LabUI.check(into(gS), { label: d.name, value: P.sides[d.key], onChange: v => { P.sides[d.key] = v; save(); } });
   const gF = LabUI.group(panel, 'Fold', { open: true, key: 'sf-fold' });
