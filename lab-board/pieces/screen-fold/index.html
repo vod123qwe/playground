@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Screen Fold">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
 <style>
   /* Screen Fold: a flat screen that closes like a lid. Swipe up and the bottom edge bends away from you into depth while it melts
@@ -37,14 +37,65 @@
   .key.l { left: calc(var(--h) * -.0038); } .key.r { right: calc(var(--h) * -.0038); background: linear-gradient(90deg, #2c2b29, #6d6a66); }
   .k1 { top: 17.5%; height: 3.8%; } .k2 { top: 24.5%; height: 7%; } .k3 { top: 33%; height: 7%; } .k4 { top: 27%; height: 11%; } .k5 { top: 62%; height: 7%; border-radius: 3px; }
   .island { position: absolute; z-index: 3; left: 50%; top: calc(var(--h) * .0135); width: 32%; height: calc(var(--h) * .043); translate: -50% 0; border-radius: 99px; background: #000; pointer-events: none; }
+  /* under the album page: black ink and the page's paper colour; only the side that is open shows, sized to the room its fold leaves (--f-*) */
+  .under { position: absolute; inset: 0; z-index: 0; background: #141312; color: #ebe2d2; font-family: 'Plus Jakarta Sans', var(--font); pointer-events: none; overflow: hidden; --mut: rgba(235,226,210,.55); --ln: rgba(235,226,210,.12); }
+  body.open .under { pointer-events: auto; }
+  .under section { position: absolute; display: none; box-sizing: border-box; }
+  body[data-screen="sideb"][data-side="bottom"] .u-pages, body[data-screen="sideb"][data-side="top"] .u-find { display: flex; }
+  body[data-screen="sideb"][data-side="left"] .u-menu, body[data-screen="sideb"][data-side="right"] .u-notes { display: flex; }
+  .under .it { opacity: clamp(0, calc(var(--p, 0) * 2.7 - 1.7 - var(--i, 0) * .08), 1); }   /* (the page under comes in only once the fold has made its room) */
+  body[data-side="bottom"] .under .it { translate: 0 calc((1 - var(--p, 0)) * 20px); } body[data-side="top"] .under .it { translate: 0 calc((var(--p, 0) - 1) * 20px); }
+  body[data-side="left"] .under .it { translate: calc((var(--p, 0) - 1) * 20px) 0; } body[data-side="right"] .under .it { translate: calc((1 - var(--p, 0)) * 20px) 0; }
+  .under button, .under a { font: inherit; color: inherit; cursor: pointer; text-decoration: none; }
+  .under .live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e4472b; margin-right: 6px; box-shadow: 0 0 0 3px rgba(228,71,43,.2); }
+  .under .eye { font: 500 10px/1 'Geist Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+  /* bottom: the four pages, big type in a 2 × 2 */
+  .u-pages { left: 0; right: 0; bottom: 0; height: var(--f-bottom); padding: 12px 14px calc(16px + env(safe-area-inset-bottom)); display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; align-content: end; }
+  body:not([data-side="bottom"]) .u-pages, body:not([data-screen="sideb"]) .u-pages { display: none !important; }
+  .u-pages a { min-height: 0; padding: 12px 14px; border: 1px solid var(--ln); border-radius: 16px; display: flex; flex-direction: column; gap: 3px; }
+  .u-pages a.on { background: #ebe2d2; color: #141312; border-color: #ebe2d2; } .u-pages a.on small { color: rgba(20,19,18,.55); }
+  .u-pages .n { font: 500 10px/1 'Geist Mono', monospace; letter-spacing: .1em; opacity: .6; margin-bottom: auto; padding-bottom: 8px; }
+  .u-pages b { font: 800 19px/1.05 'Plus Jakarta Sans'; letter-spacing: -.03em; } .u-pages small { font: 500 11.5px/1.2 'Plus Jakarta Sans'; color: var(--mut); display: flex; align-items: center; }
+  /* top: search */
+  .u-find { left: 0; right: 0; top: 0; height: var(--f-top); padding: calc(54px + env(safe-area-inset-top)) 18px 10px; flex-direction: column; gap: 12px; }
+  .u-find .f { height: 46px; border-radius: 23px; background: rgba(235,226,210,.08); display: flex; align-items: center; gap: 10px; padding: 0 16px; font: 500 14.5px 'Plus Jakarta Sans'; color: var(--mut); }
+  .u-find .f svg { width: 18px; height: 18px; color: #ebe2d2; }
+  .u-find .row { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow: hidden; } .u-find .lbl { font: 500 10px 'Geist Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); width: 64px; flex: none; }
+  .u-find button { flex: none; height: 30px; padding: 0 12px; border: 1px solid var(--ln); border-radius: 15px; background: none; font: 500 12.5px 'Plus Jakarta Sans'; }
+  /* left: the menu, more than a list */
+  .u-menu { left: 0; top: 0; bottom: 0; width: var(--f-left); padding: calc(58px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom)) 18px; flex-direction: column; gap: 14px; }
+  .u-menu .genres { display: flex; flex-wrap: wrap; gap: 5px; } .u-menu .genres button { height: 28px; padding: 0 11px; border: 1px solid var(--ln); border-radius: 14px; background: none; font: 600 12px 'Plus Jakarta Sans'; }
+  .u-menu .genres button.on { background: #e4472b; border-color: #e4472b; color: #fff; }
+  .u-menu .fmts { display: flex; flex-direction: column; border-top: 1px solid var(--ln); }
+  .u-menu .fmts a { display: flex; align-items: center; gap: 10px; height: 40px; border-bottom: 1px solid var(--ln); font: 600 14px 'Plus Jakarta Sans'; } .u-menu .fmts svg { width: 17px; height: 17px; opacity: .8; }
+  .u-menu .fmts small { margin-left: auto; font: 500 10.5px 'Geist Mono', monospace; color: var(--mut); }
+  .u-menu .pick { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 14px; background: rgba(235,226,210,.06); }
+  .u-menu .mini { flex: none; width: 46px; height: 46px; border-radius: 6px; background: radial-gradient(circle at 50% 78%, #e4472b 0 30%, transparent 31%), repeating-radial-gradient(circle at 50% 78%, transparent 0 3px, rgba(20,19,18,.35) 3px 4px), #e9e2d4; }
+  .u-menu .pick span { display: flex; flex-direction: column; font: 500 12px/1.25 'Plus Jakarta Sans'; color: var(--mut); } .u-menu .pick small { font: 500 9.5px 'Geist Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #e4472b; margin-bottom: 2px; }
+  .u-menu .pick b { font: 700 13.5px 'Plus Jakarta Sans'; color: #ebe2d2; }
+  .u-menu .event { display: flex; align-items: center; font: 500 12px 'Plus Jakarta Sans'; color: var(--mut); }
+  .u-menu .me { margin-top: auto; display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--ln); }
+  .u-menu .av { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #ebe2d2; color: #141312; display: grid; place-items: center; font: 800 12px 'Plus Jakarta Sans'; }
+  .u-menu .me > span:nth-child(2) { display: flex; flex-direction: column; font: 500 11px 'Plus Jakarta Sans'; color: var(--mut); min-width: 0; } .u-menu .me b { font: 700 13.5px 'Plus Jakarta Sans'; color: #ebe2d2; }
+  .u-menu .me button { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--ln); background: none; display: grid; place-items: center; } .u-menu .me svg { width: 17px; height: 17px; }
+  /* right: the liner notes, text you can scroll */
+  .u-notes { right: 0; top: 0; bottom: 0; width: var(--f-right); padding: calc(60px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom)) 16px; flex-direction: column; gap: 12px; overflow-y: auto; touch-action: pan-y; scrollbar-width: none; }
+  .u-notes::-webkit-scrollbar { display: none; }
+  .u-notes h3 { margin: 0; font: 800 19px/1.15 'Plus Jakarta Sans'; letter-spacing: -.025em; } .u-notes p { margin: 0; font: 400 13px/1.55 'Plus Jakarta Sans'; color: rgba(235,226,210,.8); }
+  .u-notes dl { margin: 4px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; padding-top: 12px; border-top: 1px solid var(--ln); font: 500 12px 'Plus Jakarta Sans'; }
+  .u-notes dt { font: 500 10px/1.6 'Geist Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); } .u-notes dd { margin: 0; }
+  .u-notes ol { margin: 0; padding: 12px 0 0; border-top: 1px solid var(--ln); list-style: none; counter-reset: t; display: flex; flex-direction: column; gap: 9px; font: 600 13px 'Plus Jakarta Sans'; }
+  .u-notes li { counter-increment: t; display: flex; gap: 10px; } .u-notes li::before { content: counter(t, decimal-leading-zero); font: 500 10px/1.9 'Geist Mono', monospace; color: var(--mut); }
+  .u-notes li span { margin-left: auto; font: 500 11px 'Geist Mono', monospace; color: var(--mut); }
   .glare { position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; background: linear-gradient(115deg, rgba(255,255,255,.07), rgba(255,255,255,0) 26%, rgba(255,255,255,0) 72%, rgba(255,255,255,.03)); }
   body.tuning .phone { --h: min(844px, calc(100dvh - 120px)); }
   .screen { position: relative; width: 100%; height: 100%; border-radius: calc(var(--h) * .072); overflow: hidden; background: #0b0a09; touch-action: none; cursor: grab; }
   .screen.drag { cursor: grabbing; }
-  canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; }
+  canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; pointer-events: none; }
   .hint { position: absolute; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); font: 500 13px var(--font); color: rgba(255,255,255,.42);
     white-space: nowrap; pointer-events: none; transition: opacity .6s; }
   .hint.gone { opacity: 0; }
+  body:not(.tuning) .hint { opacity: clamp(0, calc(1 - var(--p, 0) * 5), 1); }   /* (the hint steps away as soon as a fold starts) */
 
   .back, .tune { position: fixed; z-index: 6; top: calc(20px + env(safe-area-inset-top)); }
   .back { left: 20px; } .tune { right: 20px; }
@@ -63,6 +114,7 @@
     .phone { --h: 100dvh; height: 100dvh; width: 100vw; aspect-ratio: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; }
     .bezel { padding: 0; border-radius: 0; background: none; box-shadow: none; } .key, .island, .glare { display: none; }
     .screen { border-radius: 0; }
+    .u-menu, .u-notes, .u-find { padding-top: calc(84px + env(safe-area-inset-top)) !important; }   /* (clear of the lab's back and customise buttons) */
     .hint { bottom: calc(84px + env(safe-area-inset-bottom)); }
     .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); }
     body.tuning .panel { translate: 0 0; } body.tuning .stage { inset: 0 0 calc(56vh + 16px) 0; border-radius: 0 0 22px 22px; } body.tuning .dock { display: none; }
@@ -75,8 +127,41 @@
 <button class="tune lab-tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
 <main class="stage" id="stage">
   <div class="phone"><i class="key l k1"></i><i class="key l k2"></i><i class="key l k3"></i><i class="key r k4"></i><i class="key r k5"></i>
-  <div class="bezel"><div class="screen" id="screen" role="img" aria-label="A phone screen; swipe to fold it away"><canvas id="gl"></canvas><i class="island"></i><i class="glare"></i></div></div></div>
-  <p class="hint" id="hint">Swipe from any side</p>
+  <div class="bezel"><div class="screen" id="screen" role="img" aria-label="A phone screen; swipe to fold it away"><div class="under" id="under">
+      <section class="u-pages" aria-label="Pages">
+        <a class="it on" style="--i:0"><span class="n">01</span><b>New in</b><small>48 records</small></a>
+        <a class="it" style="--i:1"><span class="n">02</span><b>Crates</b><small>1 240 records</small></a>
+        <a class="it" style="--i:2"><span class="n">03</span><b>Listening room</b><small><i class="live"></i>live now</small></a>
+        <a class="it" style="--i:3"><span class="n">04</span><b>Bag</b><small>2 items · €47</small></a>
+      </section>
+      <section class="u-find" aria-label="Search">
+        <div class="f it" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>Artists, labels, sounds</div>
+        <div class="row it" style="--i:1"><span class="lbl">Recent</span><button>Ines Varga</button><button>tape loops</button></div>
+        <div class="row it" style="--i:2"><span class="lbl">Trending</span><button>#dub</button><button>#field rec</button><button>#ambient jazz</button></div>
+      </section>
+      <section class="u-menu" aria-label="Menu">
+        <span class="eye it" style="--i:0">Browse</span>
+        <div class="genres it" style="--i:1"><button class="on">Ambient</button><button>Jazz</button><button>Dub</button><button>Folk</button><button>Electronic</button><button>Soul</button></div>
+        <div class="fmts it" style="--i:2">
+          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>Vinyl<small>812</small></a>
+          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/></svg>Cassette<small>214</small></a>
+          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.2"/></svg>CD<small>430</small></a>
+        </div>
+        <div class="pick it" style="--i:3"><i class="mini"></i><span><small>Staff pick</small><b>Kei Orata</b>Sand Theory</span></div>
+        <div class="event it" style="--i:4"><i class="live"></i>Listening night · Fri 20:00</div>
+        <div class="me it" style="--i:5"><span class="av">OM</span><span><b>Ola M.</b><small>12 in your crate</small></span><button aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button></div>
+      </section>
+      <section class="u-notes" aria-label="Liner notes">
+        <span class="eye it" style="--i:0">Liner notes</span>
+        <h3 class="it" style="--i:1">Recorded at low tide, on a tape deck left running.</h3>
+        <p class="it" style="--i:2">Ines spent a winter on the dunes with two microphones and a loop of tape. The sea sets the tempo; the hiss stays in on purpose.</p>
+        <p class="it" style="--i:3">Side A drifts, side B settles. Play it quiet, the way it was made.</p>
+        <dl class="it" style="--i:4"><dt>Length</dt><dd>9 tracks · 41 min</dd><dt>Label</dt><dd>Side B Editions</dd><dt>Case</dt><dd>Jewel, 12-page booklet</dd></dl>
+        <ol class="it" style="--i:5"><li>Shoreline Drone <span>4:12</span></li><li>Salt Hymn <span>5:40</span></li><li>Low Water <span>3:58</span></li><li>Gull Tape <span>6:02</span></li></ol>
+      </section>
+    </div>
+    <canvas id="gl"></canvas><i class="island"></i><i class="glare"></i></div></div></div>
+  <p class="hint" id="hint">Swipe from any side, or tap the info line</p>
 </main>
 <aside class="panel lab-ui soft dark lab-panel" id="panel" aria-label="Customize the screen fold"></aside>
 
@@ -84,9 +169,9 @@
 <script>
 const $ = id => document.getElementById(id);
 // ---------- settings, kept in the browser ----------
-const KEY = 'lab.screen-fold.v5';
+const KEY = 'lab.screen-fold.v6';
 // (the defaults: Jarek's own tuning on the phone, 08.12)
-const DEF = { sides: { bottom: true, top: true, left: true, right: true }, pat: 'noise', tone: -.2, screen: 'light', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 11, reach: 82, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
+const DEF = { sides: { bottom: true, top: true, left: true, right: true }, pat: 'noise', tone: -.2, screen: 'sideb', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 11, reach: 82, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
 // (the tear of the blur front: one character each, with the irregularity and drift that suit it)
 const PATS = ['noise', 'liquid', 'ripple', 'smoke', 'frost'];
 const PAT_TUNE = { noise: { irr: .37, flow: .75 }, liquid: { irr: .6, flow: .5 }, ripple: { irr: .55, flow: .7 }, smoke: { irr: .5, flow: .9 }, frost: { irr: .45, flow: .35 } };
@@ -244,25 +329,43 @@ const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(
 const loc = gl.getAttribLocation(prog, 'aUv'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
 const tx = gl.createTexture(); let texReady = false, texW = 1170, texH = 2532;
-const SCREENS = { light: 'img/mc-ring-light.png', dark: 'img/mc-ring.png' };
+const SCREENS = { sideb: 'img/sideb.png', light: 'img/mc-ring-light.png', dark: 'img/mc-ring.png' };
 const img = new Image(); img.onload = () => { texW = img.naturalWidth; texH = img.naturalHeight; gl.bindTexture(gl.TEXTURE_2D, tx);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const ext = gl.getExtension('EXT_texture_filter_anisotropic'); if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   texReady = true; };
-const loadScreen = () => { img.src = SCREENS[P.screen] || SCREENS.light; };
+const loadScreen = () => { if (!(P.screen in SCREENS)) P.screen = 'sideb'; img.src = SCREENS[P.screen]; document.body.dataset.screen = P.screen; };
 loadScreen();
 
 // ---------- the motion: progress p follows the finger; let go, a spring takes it home or all the way ----------
 const S = { p: 0, v: 0, target: 0, drag: null, vel: 0, t0: performance.now(), dir: 0 };
+const under = $('under'); under.inert = true;
 const scr = $('screen');
 function size() { const r = scr.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); return r; }
 let box = size(); addEventListener('resize', () => { box = size(); });
 new ResizeObserver(() => { box = size(); }).observe(scr);
 const dirOf = () => DIRS[S.dir] || DIRS[0];
-const span = () => { const sw = dirOf().swipe; return (sw[0] ? box.width : box.height) * (P.reach / 100) * 1.05; };   // (a swipe as long as the fold reaches)
-scr.addEventListener('pointerdown', e => { try { scr.setPointerCapture(e.pointerId); } catch { } scr.classList.add('drag');
+// (Side B: each side folds its own way; the panel's Reach and Bend scale them all, Lift is shared)
+const SIDE_FOLD = { bottom: { reach: .46, bend: 112 }, top: { reach: .4, bend: 112 }, left: { reach: .82, bend: 128 }, right: { reach: .88, bend: 128 } };
+function foldOf(key) { if (P.screen !== 'sideb') return { reach: P.reach / 100, bend: P.bend * Math.PI / 180, lift: P.lift / 100 };
+  const f = SIDE_FOLD[key]; return { reach: Math.min(.97, f.reach * P.reach / DEF.reach), bend: Math.min(170, f.bend * P.bend / DEF.bend) * Math.PI / 180, lift: P.lift / 100 }; }
+// (how much of the screen, from its edge, the open fold leaves free: the bent strip traced in perspective, as the shader draws it)
+function freeFrac(side) { const A = box.width / box.height, L = side.axis[0] ? 2 * A : 2, F = foldOf(side.key), R = F.reach * L, k = F.bend / R, hinge = L / 2 - R - F.lift * L;
+  let mx = hinge; for (let i = 1; i <= 48; i++) { const th = F.bend * i / 48, z = -(1 - Math.cos(th)) / k; mx = Math.max(mx, (hinge + Math.sin(th) / k) * 3.2 / (3.2 - z)); }
+  return Math.max(0, (L / 2 - mx) / L); }
+let freeKey = '';
+function placeUnder() { const k = [box.width, box.height, P.reach, P.bend, P.lift, P.screen].join(); if (k === freeKey) return; freeKey = k;
+  for (const d of DIRS) under.style.setProperty('--f-' + d.key, (freeFrac(d) * (d.axis[0] ? box.width : box.height)).toFixed(1) + 'px'); }
+const span = () => { const sw = dirOf().swipe; return (sw[0] ? box.width : box.height) * foldOf(dirOf().key).reach * 1.05; };   // (a swipe as long as the fold reaches)
+// (where the finger is on the page picture, in its own 375 × 812 points)
+function texPt(e) { const r = scr.getBoundingClientRect(), A = r.width / r.height, ta = 375 / 812; let cx = 1, cy = 1; if (A > ta) cy = ta / A; else cx = A / ta;
+  return [((1 - cx) / 2 + (e.clientX - r.left) / r.width * cx) * 375, ((1 - cy) / 2 + (e.clientY - r.top) / r.height * cy) * 812]; }
+const HOTS = [{ side: 3, x: [20, 262], y: [592, 630] }, { side: 2, x: [18, 132], y: [54, 102] }, { side: 0, x: [306, 356], y: [54, 102] }];
+function hot(e) { if (P.screen !== 'sideb') return -1; const [x, y] = texPt(e); const h = HOTS.find(h => x > h.x[0] && x < h.x[1] && y > h.y[0] && y < h.y[1]); return h && P.sides[DIRS[h.side].key] ? h.side : -1; }
+scr.addEventListener('pointerdown', e => { if (e.target.closest('.under section') && document.body.classList.contains('open')) return;   // (the open page works as a page: its links, its scroll)
+  try { scr.setPointerCapture(e.pointerId); } catch { } scr.classList.add('drag');
   // (closed: the side is not known yet, the first move picks it; open: the drag belongs to the open side)
   S.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, p0: S.p, side: (S.target === 1 || S.p > .02) ? S.dir : null, hist: [[performance.now(), S.p]] }; S.v = 0; $('hint').classList.add('gone'); });
 scr.addEventListener('pointermove', e => { const d = S.drag; if (!d || d.id !== e.pointerId) return;
@@ -279,7 +382,7 @@ const up = e => { const d = S.drag; if (!d || d.id !== e.pointerId) return; S.dr
   const h = d.hist, a = h[0], b = h[h.length - 1], v = b[0] > a[0] ? (b[1] - a[1]) / ((b[0] - a[0]) / 1000) : 0;
   S.v = v; const moved = Math.abs(S.p - d.p0) > .02;
   if (P.release === 'spring') S.target = 0;
-  else if (!moved) S.target = S.p > .5 ? 0 : S.target;   // (a tap on a closed screen opens it again)
+  else if (!moved) { const h = hot(e); S.target = S.p > .5 ? 0 : h >= 0 ? (S.dir = h, S.v = 1.2, 1) : S.target; }   // (a tap: open closes; on the info line, the mark or the bag opens that side)
   else S.target = (S.p + v * .18) > .5 ? 1 : 0; };
 scr.addEventListener('pointerup', up); scr.addEventListener('pointercancel', up);
 let playN = 0;   // (Play once: the next switched-on side each time)
@@ -300,7 +403,7 @@ function frame(now) {
     // (cover: the picture fills the screen whatever its shape, cut evenly)
     let cx = 1, cy = 1; if (A > ta) cy = ta / A; else cx = A / ta;
     gl.uniform1f(U.uA, A); gl.uniform1f(U.uP, p); gl.uniform1f(U.uT, T); gl.uniform1f(U.uRad, P.corner * box.height / 844 * Math.min(1, p * 5)); gl.uniform1f(U.uTone, P.tone); gl.uniform1f(U.uPat, PATS.indexOf(P.pat));
-    gl.uniform1f(U.uReach, P.reach / 100); gl.uniform1f(U.uBend, P.bend * Math.PI / 180); gl.uniform1f(U.uLift, P.lift / 100); gl.uniform1f(U.uIrr, P.irr); gl.uniform1f(U.uFlow, P.flow);
+    const F = foldOf(dir.key); gl.uniform1f(U.uReach, F.reach); gl.uniform1f(U.uBend, F.bend); gl.uniform1f(U.uLift, F.lift); gl.uniform1f(U.uIrr, P.irr); gl.uniform1f(U.uFlow, P.flow);
     gl.uniform1f(U.uD, 3.2); gl.uniform2f(U.uAxis, dir.axis[0], dir.axis[1]); gl.uniform1i(U.uTex, 0);
     gl.uniform2f(U.uRes, box.width, box.height); gl.uniform2f(U.uCov, cx, cy); gl.uniform2f(U.uOff, (1 - cx) / 2, (1 - cy) / 2);
     gl.uniform1f(U.uBlur, P.blur); gl.uniform1f(U.uLead, P.lead / 100); gl.uniform1f(U.uDark, P.dark); gl.uniform1f(U.uVel, S.vel);
@@ -308,13 +411,15 @@ function frame(now) {
     gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_INT, 0); gl.disable(gl.BLEND);
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, ftx); gl.generateMipmap(gl.TEXTURE_2D);
-  { const L = dir.axis[0] ? 2 * A : 2, H = L / 2 - p * (P.reach / 100) * L - (P.lift / 100) * L * p;   // (where the crease sits on screen)
+  { const F = foldOf(dir.key), L = dir.axis[0] ? 2 * A : 2, H = L / 2 - p * F.reach * L - F.lift * L * p;   // (where the crease sits on screen)
     gl.useProgram(prog2); gl.viewport(0, 0, cv.width, cv.height); gl.bindVertexArray(vao2);
     gl.uniform1i(U2.uScene, 0); gl.uniform2f(U2.uSize, cv.width, cv.height); gl.uniform2f(U2.uAxis, dir.axis[0], dir.axis[1]);
-    gl.uniform1f(U2.uA, A); gl.uniform1f(U2.uH, H); gl.uniform1f(U2.uLen, Math.max(.05, (P.reach / 100) * L * .6)); gl.uniform1f(U2.uBlur, P.card);
+    gl.uniform1f(U2.uA, A); gl.uniform1f(U2.uH, H); gl.uniform1f(U2.uLen, Math.max(.05, F.reach * L * .6)); gl.uniform1f(U2.uBlur, P.card);
     gl.uniform1f(U2.uLead, P.lead / 100); gl.uniform1f(U2.uIrr, P.irr); gl.uniform1f(U2.uFlow, P.flow); gl.uniform1f(U2.uT, T);
     gl.uniform1f(U2.uDpr, cv.width / box.width); gl.uniform1f(U2.uP, p); gl.uniform1f(U2.uVel, S.vel); gl.uniform1f(U2.uPat, PATS.indexOf(P.pat));
     gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  placeUnder(); document.body.style.setProperty('--p', Math.min(1, p).toFixed(3)); document.body.dataset.side = dir.key;
+  const isOpen = S.target === 1 && p > .85 && !S.drag; document.body.classList.toggle('open', isOpen); if (under.inert === isOpen) under.inert = !isOpen;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -330,7 +435,7 @@ function build() {
   const pb = document.createElement('button'); pb.type = 'button'; pb.textContent = 'Play once'; pb.onclick = play;
   const rb = document.createElement('button'); rb.type = 'button'; rb.textContent = 'Reset'; rb.onclick = () => { P = { ...DEF, sides: { ...DEF.sides } }; save(); build(); };
   btns.append(pb, rb); panel.appendChild(btns);
-  LabUI.seg(panel, { label: 'Screen', options: [['light', 'Light'], ['dark', 'Dark']], value: P.screen, onChange: v => { P.screen = v; save(); loadScreen(); } });
+  LabUI.seg(panel, { label: 'Screen', options: [['sideb', 'Side B'], ['light', 'Light'], ['dark', 'Dark']], value: P.screen, onChange: v => { P.screen = v; save(); loadScreen(); } });
   const into = g => g.body || g.gi || (g.sec && g.sec.querySelector('.ui-gi')) || g;
   const gS = LabUI.group(panel, 'Sides', { open: true, key: 'sf-sides' });
   for (const d of DIRS) LabUI.check(into(gS), { label: d.name, value: P.sides[d.key], onChange: v => { P.sides[d.key] = v; save(); } });
