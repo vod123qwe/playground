@@ -105,6 +105,7 @@
   body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
   .lab-ui { font-family: var(--font); }
   .btns { display: flex; gap: 6px; padding: 2px 0 8px; }
+  .btns.presets { padding-top: 0; } .btns.presets button.on { background: var(--ui-on, #f2f2f0); color: var(--ui-on-text, #1b1c20); }
   .btns button { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ui-field); font: 500 12.5px var(--font); cursor: pointer; color: var(--ui-ink); transition: background .2s, scale .3s var(--ui-spring); }
   .btns button:hover { background: var(--ui-field-hi); } .btns button:active { scale: .95; }
   @media (min-width: 761px) { body.tuning .stage { inset: 16px 368px 16px 16px; } body.tuning .dock { left: calc(50% - 176px); bottom: calc(34px + env(safe-area-inset-bottom)); } }
@@ -338,6 +339,11 @@ const img = new Image(); img.onload = () => { texW = img.naturalWidth; texH = im
   texReady = true; };
 // (the ground under the card: any colour; the text on it turns ink or paper, whichever reads)
 const GROUNDS = [['#141312', 'Ink'], ['#17213a', 'Navy'], ['#2b2c30', 'Graphite'], ['#3b1915', 'Oxblood'], ['#18271f', 'Forest'], ['#f4efe6', 'Paper']];
+// (ready looks; Ember is Jarek's own tuning of 09.12: the dark ring screen over vermilion, a smoky tear)
+const PRESETS = {
+  Default: { screen: 'sideb', ground: '#141312', bend: 76, lift: 11, reach: 82, dark: .8, corner: 48, tone: -.2, card: 31, blur: 26, lead: 11, pat: 'noise', irr: .37, flow: .75, release: 'commit', stiff: 1.8 },
+  Ember: { screen: 'dark', ground: '#da4a00', bend: 70, lift: 5.5, reach: 74, dark: .72, corner: 64, tone: -.11, card: 51, blur: 26, lead: 11, pat: 'smoke', irr: 1.37, flow: .65, release: 'commit', stiff: 1.85 },
+};
 function applyGround() { const h = /^#[0-9a-f]{6}$/i.test(P.ground) ? P.ground : DEF.ground, c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
   const lum = .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; document.body.style.setProperty('--ground', h); document.body.style.setProperty('--on', lum > .35 ? '#151413' : '#ebe2d2'); }
 applyGround();
@@ -440,11 +446,17 @@ function build() {
   const pb = document.createElement('button'); pb.type = 'button'; pb.textContent = 'Play once'; pb.onclick = play;
   const rb = document.createElement('button'); rb.type = 'button'; rb.textContent = 'Reset'; rb.onclick = () => { P = { ...DEF, sides: { ...DEF.sides } }; save(); build(); };
   btns.append(pb, rb); panel.appendChild(btns);
+  // (ready looks: a press sets every value of the look, the sides stay as they are; the one that matches is marked)
+  const pr = document.createElement('div'); pr.className = 'btns presets'; pr.setAttribute('aria-label', 'Presets');
+  for (const [name, look] of Object.entries(PRESETS)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = name;
+    b.classList.toggle('on', Object.entries(look).every(([k, v]) => String(P[k]).toLowerCase() === String(v).toLowerCase()));
+    b.onclick = () => { Object.assign(P, look); save(); applyGround(); loadScreen(); build(); }; pr.appendChild(b); }
+  panel.appendChild(pr);
   LabUI.seg(panel, { label: 'Screen', options: [['sideb', 'Side B'], ['light', 'Light'], ['dark', 'Dark']], value: P.screen, onChange: v => { P.screen = v; save(); loadScreen(); } });
   const into = g => g.body || g.gi || (g.sec && g.sec.querySelector('.ui-gi')) || g;
   const gG = LabUI.group(panel, 'Ground', { open: true, key: 'sf-ground' });
   const gsw = LabUI.swatches(into(gG), { label: 'Under the card', options: GROUNDS.map(([v, name]) => ({ v, name, css: v })), value: P.ground, onChange: v => { P.ground = v; save(); applyGround(); gcol.set && gcol.set(v); } });
-  const gcol = LabUI.color(into(gG), { label: 'Colour', value: P.ground, onInput: v => { P.ground = v.slice(0, 7); save(); applyGround(); } });
+  const gcol = LabUI.color(into(gG), { label: 'Colour', value: P.ground, onInput: v => { P.ground = v.slice(0, 7); save(); applyGround(); gsw.set && gsw.set(P.ground); } });   // (a colour of its own: no swatch stays marked)
   const gS = LabUI.group(panel, 'Sides', { open: true, key: 'sf-sides' });
   for (const d of DIRS) LabUI.check(into(gS), { label: d.name, value: P.sides[d.key], onChange: v => { P.sides[d.key] = v; save(); } });
   const gF = LabUI.group(panel, 'Fold', { open: true, key: 'sf-fold' });
