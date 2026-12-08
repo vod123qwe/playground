@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
-<link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
 <style>
   /* Screen Fold: a flat screen that closes like a lid. Swipe up and the bottom edge bends away from you into depth while it melts
@@ -24,8 +23,8 @@
   body.tuning .stage { background: var(--box); border-radius: 26px; }
 
   /* the phone: a plain dark slab, the screen inset with round corners (on a phone itself the screen is the whole page) */
-  /* the phone: a slim titanium band, a black bezel, the side keys and the island (drawn here, no brand); the screen inside is 375 × 812 */
-  .phone { --h: min(860px, calc(100dvh - 150px)); position: relative; height: var(--h); aspect-ratio: 391.5 / 828.5; border-radius: calc(var(--h) * .082); padding: calc(var(--h) * .0036);
+  /* the phone: a slim titanium band, a black bezel, the side keys and the island (drawn here, no brand) */
+  .phone { --h: min(860px, calc(100dvh - 150px)); position: relative; height: var(--h); aspect-ratio: 406.5 / 864.5; border-radius: calc(var(--h) * .082); padding: calc(var(--h) * .0036);
     background: linear-gradient(90deg, #5d5b58, #b9b6b0 1.2%, #4a4845 3%, #2b2a28 9%, #232220 50%, #2b2a28 91%, #4a4845 97%, #b9b6b0 98.8%, #5d5b58);
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 40px 90px rgba(0,0,0,.65), 0 10px 26px rgba(0,0,0,.45); }
   .bezel { width: 100%; height: 100%; border-radius: calc(var(--h) * .0785); padding: calc(var(--h) * .0062); background: #050505; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
@@ -33,41 +32,12 @@
   .key.l { left: calc(var(--h) * -.0038); } .key.r { right: calc(var(--h) * -.0038); background: linear-gradient(90deg, #2c2b29, #6d6a66); }
   .k1 { top: 17.5%; height: 3.8%; } .k2 { top: 24.5%; height: 7%; } .k3 { top: 33%; height: 7%; } .k4 { top: 27%; height: 11%; } .k5 { top: 62%; height: 7%; border-radius: 3px; }
   .island { position: absolute; z-index: 3; left: 50%; top: calc(var(--h) * .0135); width: 32%; height: calc(var(--h) * .043); translate: -50% 0; border-radius: 99px; background: #000; pointer-events: none; }
-  .sbar { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: calc(var(--h) * .052); display: none; align-items: center; gap: 4px; padding: 0 7% 0 10.5%; pointer-events: none; }
-  body[data-screen="trips"] .sbar { display: flex; }
-  .sbar b { flex: 1; font: 600 calc(var(--h) * .0198)/1 -apple-system, 'SF Pro Text', 'Inter', sans-serif; letter-spacing: -.03em; color: #282828; }
-  .sbar span { position: relative; width: calc(var(--h) * .023); height: calc(var(--h) * .016); } .sbar span i { position: absolute; bottom: 0; width: 16%; border-radius: 1px; background: #282828; }
-  .sbar span i:nth-child(1) { left: 0; height: 38%; } .sbar span i:nth-child(2) { left: 27%; height: 58%; } .sbar span i:nth-child(3) { left: 54%; height: 80%; } .sbar span i:nth-child(4) { left: 81%; height: 100%; }
-  .sbar img { height: calc(var(--h) * .0128); } .sbar img.bt { height: calc(var(--h) * .0163); }
   .glare { position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; background: linear-gradient(115deg, rgba(255,255,255,.07), rgba(255,255,255,0) 26%, rgba(255,255,255,0) 72%, rgba(255,255,255,.03)); }
-
-  /* under the card: what the fold opens; subtle, only as much as the fold reveals (a filter strip from the bottom, a menu from the left, a search from the top) */
-  .under { position: absolute; inset: 0; z-index: 0; background: #163225; color: #f2f5ea; font-family: 'General Sans', var(--font); pointer-events: none; overflow: hidden; }
-  body.open .under { pointer-events: auto; }
-  .under > section { position: absolute; display: none; }
-  body[data-dir="0"] .u-sheet, body[data-dir="1"] .u-search, body[data-dir="2"] .u-side { display: flex; }
-  .under .it { opacity: clamp(0, calc(var(--p, 0) * 1.8 - .6 - var(--i, 0) * .1), 1); translate: 0 calc((1 - var(--p, 0)) * 22px); }
-  body[data-dir="1"] .under .it { translate: 0 calc((var(--p, 0) - 1) * 22px); } body[data-dir="2"] .under .it { translate: calc((var(--p, 0) - 1) * 22px) 0; }
-  .u-h { display: flex; align-items: center; justify-content: space-between; }
-  .u-h b { font: 600 17px/1 'General Sans', var(--font); } .u-h a { font: 600 13px 'General Sans', var(--font); color: #d9ff00; text-decoration: underline; text-underline-position: from-font; cursor: pointer; }
-  .u-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; } .u-chips::-webkit-scrollbar { display: none; }
-  .u-chips button { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border: 0; border-radius: 100px; background: rgba(255,255,255,.08); color: #f2f5ea; font: 600 13px 'Geist', var(--font); cursor: pointer; transition: background .2s, color .2s; }
-  .u-chips button img { width: 16px; height: 16px; filter: brightness(0) invert(1); }
-  .u-chips button.on { background: #d9ff00; color: #163225; } .u-chips button.on img { filter: brightness(0) invert(13%) sepia(30%) saturate(900%) hue-rotate(95deg); }
-  .u-sheet { left: 0; right: 0; bottom: 0; flex-direction: column; gap: 12px; padding: 0 20px calc(22px + env(safe-area-inset-bottom)); }
-  .u-cta { height: 44px; border: 0; border-radius: 190px; background: #d9ff00; color: #163225; font: 600 15px 'General Sans', var(--font); cursor: pointer; margin-top: 2px; }
-  .u-side { left: 0; top: 0; bottom: 0; width: 46%; flex-direction: column; gap: 4px; padding: calc(70px + env(safe-area-inset-top)) 12px 24px 18px; }
-  .u-side .me { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; } .u-side .me img { width: 38px; height: 38px; border-radius: 12px; object-fit: cover; } .u-side .me b { display: block; font: 600 14px 'General Sans', var(--font); } .u-side .me small { font: 500 11px 'General Sans', var(--font); opacity: .6; }
-  .u-side a { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 12px; font: 600 14px 'General Sans', var(--font); color: #f2f5ea; text-decoration: none; cursor: pointer; } .u-side a.on { background: rgba(217,255,0,.12); color: #d9ff00; }
-  .u-side a i { width: 7px; height: 7px; border-radius: 2px; background: currentColor; opacity: .7; }
-  .u-search { left: 0; right: 0; top: 0; flex-direction: column; gap: 12px; padding: calc(58px + env(safe-area-inset-top)) 20px 0; }
-  .u-search .f { height: 46px; border-radius: 16px; background: rgba(255,255,255,.09); display: flex; align-items: center; gap: 10px; padding: 0 16px; font: 500 14px 'General Sans', var(--font); color: rgba(242,245,234,.6); }
-  .u-search .f svg { width: 18px; height: 18px; }
   body.tuning .phone { --h: min(844px, calc(100dvh - 120px)); }
-  .screen { position: relative; width: 100%; height: 100%; border-radius: calc(var(--h) * .072); overflow: hidden; background: #163225; touch-action: none; cursor: grab; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: calc(var(--h) * .072); overflow: hidden; background: #0b0a09; touch-action: none; cursor: grab; }
   .screen.drag { cursor: grabbing; }
-  canvas { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; pointer-events: none; }
-  .hint { position: absolute; left: 50%; top: calc(34px + env(safe-area-inset-top)); transform: translateX(-50%); font: 500 13px var(--font); color: rgba(255,255,255,.42);
+  canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; }
+  .hint { position: absolute; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); font: 500 13px var(--font); color: rgba(255,255,255,.42);
     white-space: nowrap; pointer-events: none; transition: opacity .6s; }
   .hint.gone { opacity: 0; }
 
@@ -75,7 +45,6 @@
   .back { left: 20px; } .tune { right: 20px; }
   body.tuning .hint { opacity: 0; }
   .dock { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 4; transform: translateX(-50%); transition: left var(--morph), bottom var(--morph); }
-  .dock { opacity: clamp(0, calc(1 - var(--p, 0) * 2.5), 1); } body.open .dock { pointer-events: none; }   /* (the pill steps aside while the strip is open) */
   .panel { z-index: 5; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
   body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
   .lab-ui { font-family: var(--font); }
@@ -87,7 +56,7 @@
   /* on a phone: the screen is the page, no slab, no hint under it (the dock stays, small, at the bottom) */
   @media (max-width: 560px) and (pointer: coarse) {
     .phone { --h: 100dvh; height: 100dvh; width: 100vw; aspect-ratio: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; }
-    .bezel { padding: 0; border-radius: 0; background: none; box-shadow: none; } .key, .island, .glare, body[data-screen] .sbar { display: none; }
+    .bezel { padding: 0; border-radius: 0; background: none; box-shadow: none; } .key, .island, .glare { display: none; }
     .screen { border-radius: 0; }
     .hint { bottom: calc(84px + env(safe-area-inset-bottom)); }
     .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); }
@@ -101,25 +70,8 @@
 <button class="tune lab-tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
 <main class="stage" id="stage">
   <div class="phone"><i class="key l k1"></i><i class="key l k2"></i><i class="key l k3"></i><i class="key r k4"></i><i class="key r k5"></i>
-  <div class="bezel"><div class="screen" id="screen" aria-label="A phone screen: tap Filter or swipe to fold the page away">
-    <div class="under" id="under">
-      <section class="u-sheet" aria-label="Filter">
-        <div class="u-chips it" style="--i:0" data-one><button class="on">Any length</button><button>1 day</button><button>2 days</button><button>Week</button></div>
-        <div class="u-chips it" style="--i:1" data-one><button class="on"><img src="img/trips/signpost.svg" alt="">Adventure</button><button><img src="img/trips/tree.svg" alt="">Nature</button><button><img src="img/trips/microscope.svg" alt="">Explore</button></div>
-        <button class="u-cta it" style="--i:2" data-act="close">Show 8 trips</button>
-      </section>
-      <section class="u-side" aria-label="Menu">
-        <div class="me it" style="--i:0"><img src="img/trips/thumb-river.jpg" alt=""><div><b>Jarek</b><small>12 trips</small></div></div>
-        <a class="on it" style="--i:1"><i></i>Planned</a><a class="it" style="--i:2"><i></i>Memories</a><a class="it" style="--i:3"><i></i>Saved routes</a><a class="it" style="--i:4"><i></i>AI guide</a>
-      </section>
-      <section class="u-search" aria-label="Search">
-        <div class="f it" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search trips, peaks, trails</div>
-        <div class="u-chips it" style="--i:1"><button>Echo Peak</button><button>Lakes</button><button>Easy</button></div>
-      </section>
-    </div>
-    <canvas id="gl"></canvas><div class="sbar" aria-hidden="true"><b>11:41</b><span><i></i><i></i><i></i><i></i></span><img src="img/trips/wifi.svg" alt=""><img class="bt" src="img/trips/battery.svg" alt=""></div><i class="island"></i><i class="glare"></i>
-  </div></div></div>
-  <p class="hint" id="hint">Tap Filter, or swipe up from the bottom</p>
+  <div class="bezel"><div class="screen" id="screen" role="img" aria-label="A phone screen; swipe to fold it away"><canvas id="gl"></canvas><i class="island"></i><i class="glare"></i></div></div></div>
+  <p class="hint" id="hint">Swipe up on the screen</p>
 </main>
 <div class="dock" id="dock"><div class="vars" id="vars" role="group" aria-label="Directions">
   <button id="prev" type="button" aria-label="Previous direction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -132,9 +84,9 @@
 <script>
 const $ = id => document.getElementById(id);
 // ---------- settings, kept in the browser ----------
-const KEY = 'lab.screen-fold.v3';
+const KEY = 'lab.screen-fold.v4';
 // (the defaults: Jarek's own tuning on the phone, 08.12)
-const DEF = { pat: 'noise', tone: -.2, screen: 'trips', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 6, reach: 36, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
+const DEF = { pat: 'noise', tone: -.2, screen: 'light', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 11, reach: 82, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
 // (the tear of the blur front: one character each, with the irregularity and drift that suit it)
 const PATS = ['noise', 'liquid', 'ripple', 'smoke', 'frost'];
 const PAT_TUNE = { noise: { irr: .37, flow: .75 }, liquid: { irr: .6, flow: .5 }, ripple: { irr: .55, flow: .7 }, smoke: { irr: .5, flow: .9 }, frost: { irr: .45, flow: .35 } };
@@ -142,9 +94,9 @@ let P = (() => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch { } };
 // (the three ways in: where the fold comes from, and which way the finger moves to close it)
 const DIRS = [
-  { name: 'Bottom edge', hint: 'Tap Filter, or swipe up from the bottom', axis: [0, -1], swipe: [0, -1] },
-  { name: 'Lid', hint: 'Swipe down from the top', axis: [0, 1], swipe: [0, 1] },
-  { name: 'Fold', hint: 'Swipe right', axis: [-1, 0], swipe: [1, 0] },
+  { name: 'Bottom edge', hint: 'Swipe up on the screen', axis: [0, -1], swipe: [0, -1] },
+  { name: 'Lid', hint: 'Swipe down on the screen', axis: [0, 1], swipe: [0, 1] },
+  { name: 'Fold', hint: 'Swipe right on the screen', axis: [-1, 0], swipe: [1, 0] },
 ];
 
 // ---------- WebGL: a fine grid bent on a cylinder past a hinge line; the fragment blurs along an uneven, drifting front ----------
@@ -179,9 +131,8 @@ void main() {
 const FS = `#version 300 es
 precision highp float;
 in vec2 vUv; in float vS, vTh, vPerp, vZ;
-uniform sampler2D uTex, uFix;
+uniform sampler2D uTex;
 uniform vec2 uRes, uCov, uOff;
-uniform float uScroll, uCH, uHasFix;
 uniform float uP, uT, uBlur, uLead, uIrr, uFlow, uDark, uVel, uRad, uTone, uPat;
 out vec4 o;
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -199,10 +150,7 @@ float tearF(vec2 q, float t) {
   if (uPat < 3.5) return (fbm(vec2(q.x * 7.5, q.y * 1.1 - t * 1.4)) - .5) * .85;                                                                   // Smoke: streaks
   return (cell(q * vec2(5., 7.) + vec2(0., -t * .45)) - .45) * .75;                                                                                 // Frost: cells
 }
-vec3 tex(vec2 uv, float lod) {   // (the page at its scroll, under the bars that stay; both in the screen's 812-point frame)
-  vec2 st = uOff + uv * uCov; vec3 c = textureLod(uTex, vec2(st.x, (st.y * 812. + uScroll) / uCH), lod).rgb;
-  if (uHasFix > .5) { vec4 f = textureLod(uFix, st, lod); c = f.rgb + c * (1. - f.a); }
-  return c; }
+vec3 tex(vec2 uv, float lod) { return textureLod(uTex, uOff + uv * uCov, lod).rgb; }
 void main() {
   float t = uT * uFlow;
   // (the front of the blur: ahead of the bend by uLead, torn by two layers of drifting noise, wilder while the finger moves fast)
@@ -274,7 +222,7 @@ void main() {
 function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
 const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
 if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-const U = {}; for (const n of ['uA', 'uP', 'uT', 'uReach', 'uBend', 'uIrr', 'uFlow', 'uD', 'uAxis', 'uTex', 'uRes', 'uCov', 'uOff', 'uBlur', 'uLead', 'uDark', 'uVel', 'uLift', 'uRad', 'uTone', 'uPat', 'uFix', 'uScroll', 'uCH', 'uHasFix']) U[n] = gl.getUniformLocation(prog, n);
+const U = {}; for (const n of ['uA', 'uP', 'uT', 'uReach', 'uBend', 'uIrr', 'uFlow', 'uD', 'uAxis', 'uTex', 'uRes', 'uCov', 'uOff', 'uBlur', 'uLead', 'uDark', 'uVel', 'uLift', 'uRad', 'uTone', 'uPat']) U[n] = gl.getUniformLocation(prog, n);
 const prog2 = gl.createProgram(); gl.attachShader(prog2, sh(gl.VERTEX_SHADER, VS2)); gl.attachShader(prog2, sh(gl.FRAGMENT_SHADER, FS2)); gl.linkProgram(prog2);
 if (!gl.getProgramParameter(prog2, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog2));
 const U2 = {}; for (const n of ['uScene', 'uSize', 'uAxis', 'uA', 'uH', 'uLen', 'uBlur', 'uLead', 'uIrr', 'uFlow', 'uT', 'uDpr', 'uP', 'uVel', 'uPat']) U2[n] = gl.getUniformLocation(prog2, n);
@@ -294,97 +242,60 @@ const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
 const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
 const loc = gl.getAttribLocation(prog, 'aUv'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
-const tx = gl.createTexture(), fx = gl.createTexture(); let texReady = false, texW = 1125, texH = 2436, fixReady = false;
-// (each screen: the page that moves (h = its height in points) and, for the trips screen, the bars that stay on top of it)
-const SCREENS = { trips: { page: 'img/trips-scroll.png', h: 1142, fix: 'img/trips-fixed.png' }, light: { page: 'img/mc-ring-light.png', h: 812 }, dark: { page: 'img/mc-ring.png', h: 812 } };
-const scrOf = () => SCREENS[P.screen] || SCREENS.trips;
-function upload(t, im, premul) { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!premul);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D);
+const tx = gl.createTexture(); let texReady = false, texW = 1170, texH = 2532;
+const SCREENS = { light: 'img/mc-ring-light.png', dark: 'img/mc-ring.png' };
+const img = new Image(); img.onload = () => { texW = img.naturalWidth; texH = img.naturalHeight; gl.bindTexture(gl.TEXTURE_2D, tx);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  const ext = gl.getExtension('EXT_texture_filter_anisotropic'); if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8); }
-const img = new Image(), fimg = new Image();
-img.onload = () => { texW = img.naturalWidth; texH = img.naturalWidth * 812 / 375; upload(tx, img); texReady = true; };
-fimg.onload = () => { upload(fx, fimg, true); fixReady = true; };
-const loadScreen = () => { const c = scrOf(); texReady = false; fixReady = false; img.src = c.page; if (c.fix) fimg.src = c.fix;
-  document.body.dataset.screen = P.screen in SCREENS ? P.screen : 'trips'; S.scroll = 0; S.sv = 0; };
-
-// ---------- the motion: a drag either folds the screen or scrolls the page; let go, springs take both home ----------
-const S = { p: 0, v: 0, target: 0, drag: null, vel: 0, t0: performance.now(), scroll: 0, sv: 0 };
+  const ext = gl.getExtension('EXT_texture_filter_anisotropic'); if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  texReady = true; };
+const loadScreen = () => { img.src = SCREENS[P.screen] || SCREENS.light; };
 loadScreen();
+
+// ---------- the motion: progress p follows the finger; let go, a spring takes it home or all the way ----------
+const S = { p: 0, v: 0, target: 0, drag: null, vel: 0, t0: performance.now() };
 const scr = $('screen');
 function size() { const r = scr.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); return r; }
 let box = size(); addEventListener('resize', () => { box = size(); });
 new ResizeObserver(() => { box = size(); }).observe(scr);
 const dirOf = () => DIRS[P.dir] || DIRS[0];
 const span = () => { const sw = dirOf().swipe; return (sw[0] ? box.width : box.height) * (P.reach / 100) * 1.05; };   // (a swipe as long as the fold reaches)
-const maxScroll = () => Math.max(0, scrOf().h - 812);
-const ptScale = () => box.height / 812;   // (screen pixels per point of the page)
-// (where the finger is on the screen picture, in its own 375 × 812 points; the Filter button sits at ~132–243 × 731–779)
-function texPt(e) { const r = scr.getBoundingClientRect(), A = r.width / r.height, ta = 375 / 812; let cx = 1, cy = 1; if (A > ta) cy = ta / A; else cx = A / ta;
-  return [((1 - cx) / 2 + (e.clientX - r.left) / r.width * cx) * 375, ((1 - cy) / 2 + (e.clientY - r.top) / r.height * cy) * 812]; }
-const onButton = e => { if (P.screen !== 'trips') return false; const [x, y] = texPt(e); return x > 118 && x < 257 && y > 722 && y < 790; };
-// (a drag that starts at the fold's own edge folds; anywhere else it scrolls; Fold (the left half) folds on any sideways drag)
-function edgeZone(e) { const [x, y] = texPt(e), d = dirOf().axis; return d[1] < 0 ? y > 690 : d[1] > 0 ? y < 130 : x < 60; }
-// (the part of the screen the bent card still covers when open: a tap there closes it)
-function inCard(e) { const r = scr.getBoundingClientRect(), d = dirOf().axis, fx2 = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
-  const keep = 1 - P.reach / 100 - P.lift / 100; return d[1] < 0 ? fy < keep : d[1] > 0 ? fy > 1 - keep : fx2 > 1 - keep; }
-scr.addEventListener('pointerdown', e => { if (e.target.closest('.under') && document.body.classList.contains('open') && !inCard(e)) return;   // (the opened strip works as a page)
-  try { scr.setPointerCapture(e.pointerId); } catch { } scr.classList.add('drag');
-  S.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, p0: S.p, s0: S.scroll, mode: null, edge: edgeZone(e), hist: [[performance.now(), S.p, S.scroll]] }; S.v = 0; S.sv = 0; $('hint').classList.add('gone'); });
+scr.addEventListener('pointerdown', e => { try { scr.setPointerCapture(e.pointerId); } catch { } scr.classList.add('drag');
+  S.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, p0: S.p, hist: [[performance.now(), S.p]] }; S.v = 0; $('hint').classList.add('gone'); });
 scr.addEventListener('pointermove', e => { const d = S.drag; if (!d || d.id !== e.pointerId) return;
-  const dx = e.clientX - d.x, dy = e.clientY - d.y, sw = dirOf().swipe;
-  if (!d.mode) { if (Math.hypot(dx, dy) < 8) return;
-    const along = Math.abs(sw[0] ? dx : dy) > Math.abs(sw[0] ? dy : dx);
-    d.mode = (S.target === 1 || S.p > .05) ? 'fold' : sw[0] ? (along ? 'fold' : 'scroll') : (d.edge && along ? 'fold' : Math.abs(dy) > Math.abs(dx) ? 'scroll' : 'none'); }
-  const now = performance.now();
-  if (d.mode === 'fold') { let p = d.p0 + (dx * sw[0] + dy * sw[1]) / span();
-    if (p > 1) p = 1 + (p - 1) / (1 + (p - 1) * 3) * .35; if (p < 0) p = p / (1 - p * 4) * .25;   // (past either end: a rubber band)
-    S.p = p; }
-  if (d.mode === 'scroll') { let sc = d.s0 - dy / ptScale(), m = maxScroll();
-    if (sc < 0) sc = sc / (1 - sc / 160) * .5; if (sc > m) sc = m + (sc - m) / (1 + (sc - m) / 160) * .5;   // (rubber band at either end)
-    S.scroll = sc; }
-  d.hist.push([now, S.p, S.scroll]); while (d.hist.length > 2 && now - d.hist[0][0] > 90) d.hist.shift(); });
+  const sw = dirOf().swipe, mv = (e.clientX - d.x) * sw[0] + (e.clientY - d.y) * sw[1];
+  let p = d.p0 + mv / span();
+  if (p > 1) p = 1 + (p - 1) / (1 + (p - 1) * 3) * .35; if (p < 0) p = p / (1 - p * 4) * .25;   // (past either end: a rubber band)
+  S.p = p; const now = performance.now(); d.hist.push([now, p]); while (d.hist.length > 2 && now - d.hist[0][0] > 90) d.hist.shift(); });
 const up = e => { const d = S.drag; if (!d || d.id !== e.pointerId) return; S.drag = null; scr.classList.remove('drag');
-  const h = d.hist, a = h[0], b = h[h.length - 1], dt = Math.max(.001, (b[0] - a[0]) / 1000);
-  if (d.mode === 'scroll') { S.sv = (b[2] - a[2]) / dt; return; }
-  const v = (b[1] - a[1]) / dt; S.v = d.mode === 'fold' ? v : 0;
-  if (!d.mode) { S.target = S.p > .5 ? 0 : onButton(e) ? (S.v = 1.2, 1) : S.target; return; }   // (a tap: on an open screen closes it; on Filter opens it)
+  const h = d.hist, a = h[0], b = h[h.length - 1], v = b[0] > a[0] ? (b[1] - a[1]) / ((b[0] - a[0]) / 1000) : 0;
+  S.v = v; const moved = Math.abs(S.p - d.p0) > .02;
   if (P.release === 'spring') S.target = 0;
+  else if (!moved) S.target = S.p > .5 ? 0 : S.target;   // (a tap on a closed screen opens it again)
   else S.target = (S.p + v * .18) > .5 ? 1 : 0; };
 scr.addEventListener('pointerup', up); scr.addEventListener('pointercancel', up);
-// (the strip under the card: one choice per row; Reset; Show closes it)
-const under = $('under'); under.inert = true;
-$('under').addEventListener('click', e => { const b = e.target.closest('button, a'); if (!b) return;
-  const grp = b.parentElement.closest('[data-one]'); if (grp) { grp.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); return; }
-  if (b.dataset.act === 'close') S.target = 0;
-  if (b.dataset.act === 'reset') document.querySelectorAll('#under [data-one]').forEach(g => g.querySelectorAll('button').forEach((x, i) => x.classList.toggle('on', i === 0)));
-  if (b.matches('.u-side a')) { document.querySelectorAll('.u-side a').forEach(x => x.classList.toggle('on', x === b)); setTimeout(() => { S.target = 0; }, 220); } });
 function play() { S.target = 1; S.v = 1.2; setTimeout(() => { S.target = 0; }, 1500); }
 
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (!S.drag) { const k = 120 * P.stiff, c = 2 * Math.sqrt(k) * .78; S.v += (k * (S.target - S.p) - c * S.v) * dt; S.p += S.v * dt; }
-  if (!S.drag || S.drag.mode !== 'scroll') { const m = maxScroll();   // (scroll: momentum that fades, springs back past the ends)
-    if (S.scroll < 0 || S.scroll > m) { const to = S.scroll < 0 ? 0 : m; S.sv += (180 * (to - S.scroll) - 2 * Math.sqrt(180) * S.sv) * dt; }
-    else S.sv *= Math.exp(-dt * 3.2);
-    S.scroll += S.sv * dt; if (Math.abs(S.sv) < 2 && S.scroll >= 0 && S.scroll <= m) S.sv = 0; }
   const vNow = S.drag ? (() => { const h = S.drag.hist; return h.length > 1 ? Math.abs(h[h.length - 1][1] - h[0][1]) / Math.max(.016, (h[h.length - 1][0] - h[0][0]) / 1000) : 0; })() : Math.abs(S.v);
   S.vel += (Math.min(vNow / 3, 1) - S.vel) * Math.min(1, dt * 8);
   fboFit(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
   gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   const A = box.width / box.height, dir = dirOf(), p = Math.max(0, S.p), T = (now - S.t0) / 1000;
   if (texReady) { gl.useProgram(prog); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    const ta = 375 / 812;
+    const ta = texW / texH;
     // (cover: the picture fills the screen whatever its shape, cut evenly)
     let cx = 1, cy = 1; if (A > ta) cy = ta / A; else cx = A / ta;
     gl.uniform1f(U.uA, A); gl.uniform1f(U.uP, p); gl.uniform1f(U.uT, T); gl.uniform1f(U.uRad, P.corner * box.height / 844 * Math.min(1, p * 5)); gl.uniform1f(U.uTone, P.tone); gl.uniform1f(U.uPat, PATS.indexOf(P.pat));
     gl.uniform1f(U.uReach, P.reach / 100); gl.uniform1f(U.uBend, P.bend * Math.PI / 180); gl.uniform1f(U.uLift, P.lift / 100); gl.uniform1f(U.uIrr, P.irr); gl.uniform1f(U.uFlow, P.flow);
-    gl.uniform1f(U.uD, 3.2); gl.uniform2f(U.uAxis, dir.axis[0], dir.axis[1]); gl.uniform1i(U.uTex, 0); gl.uniform1i(U.uFix, 1); gl.uniform1f(U.uScroll, S.scroll); gl.uniform1f(U.uCH, scrOf().h); gl.uniform1f(U.uHasFix, scrOf().fix && fixReady ? 1 : 0);
+    gl.uniform1f(U.uD, 3.2); gl.uniform2f(U.uAxis, dir.axis[0], dir.axis[1]); gl.uniform1i(U.uTex, 0);
     gl.uniform2f(U.uRes, box.width, box.height); gl.uniform2f(U.uCov, cx, cy); gl.uniform2f(U.uOff, (1 - cx) / 2, (1 - cy) / 2);
     gl.uniform1f(U.uBlur, P.blur); gl.uniform1f(U.uLead, P.lead / 100); gl.uniform1f(U.uDark, P.dark); gl.uniform1f(U.uVel, S.vel);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fx); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx); gl.bindVertexArray(vao);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx); gl.bindVertexArray(vao);
     gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_INT, 0); gl.disable(gl.BLEND);
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, ftx); gl.generateMipmap(gl.TEXTURE_2D);
@@ -395,14 +306,13 @@ function frame(now) {
     gl.uniform1f(U2.uLead, P.lead / 100); gl.uniform1f(U2.uIrr, P.irr); gl.uniform1f(U2.uFlow, P.flow); gl.uniform1f(U2.uT, T);
     gl.uniform1f(U2.uDpr, cv.width / box.width); gl.uniform1f(U2.uP, p); gl.uniform1f(U2.uVel, S.vel); gl.uniform1f(U2.uPat, PATS.indexOf(P.pat));
     gl.drawArrays(gl.TRIANGLES, 0, 3); }
-  document.body.style.setProperty('--p', Math.min(1, p).toFixed(3)); const isOpen = S.target === 1 && p > .85 && !S.drag; document.body.classList.toggle('open', isOpen); if (under.inert === isOpen) under.inert = !isOpen;   // (closed: the strip is out of reach of keyboard and screen readers too)
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fold = { S, P, play, set: p => { S.p = S.target = p; S.v = 0; }, scrollTo: v => { S.scroll = v; S.sv = 0; } };   // (for tests)
+window.__fold = { S, P, play, set: p => { S.p = S.target = p; S.v = 0; } };   // (for tests)
 
 // ---------- directions on the pill ----------
-const setDir = i => { P.dir = (i + DIRS.length) % DIRS.length; save(); document.body.dataset.dir = P.dir; $('nm').textContent = dirOf().name; $('hint').textContent = dirOf().hint; S.target = 0; };
+const setDir = i => { P.dir = (i + DIRS.length) % DIRS.length; save(); $('nm').textContent = dirOf().name; $('hint').textContent = dirOf().hint; S.target = 0; };
 setDir(P.dir);
 LabUI.variants($('vars'), { prev: $('prev'), next: $('next'), name: $('nm'), onStep: d => setDir(P.dir + d),
   items: () => DIRS.map(d => d.name), current: () => dirOf().name, onPick: n => setDir(DIRS.findIndex(d => d.name === n)) });
@@ -415,7 +325,7 @@ function build() {
   const pb = document.createElement('button'); pb.type = 'button'; pb.textContent = 'Play once'; pb.onclick = play;
   const rb = document.createElement('button'); rb.type = 'button'; rb.textContent = 'Reset'; rb.onclick = () => { P = { ...DEF, dir: P.dir }; save(); build(); };
   btns.append(pb, rb); panel.appendChild(btns);
-  LabUI.seg(panel, { label: 'Screen', options: [['trips', 'Trips'], ['light', 'Light'], ['dark', 'Dark']], value: P.screen, onChange: v => { P.screen = v; save(); loadScreen(); } });
+  LabUI.seg(panel, { label: 'Screen', options: [['light', 'Light'], ['dark', 'Dark']], value: P.screen, onChange: v => { P.screen = v; save(); loadScreen(); } });
   const gF = LabUI.group(panel, 'Fold', { open: true, key: 'sf-fold' });
   const gB = LabUI.group(panel, 'Blur', { open: true, key: 'sf-blur' });
   const gM = LabUI.group(panel, 'Motion', { open: false, key: 'sf-motion' });
