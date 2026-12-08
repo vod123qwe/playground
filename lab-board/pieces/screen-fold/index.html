@@ -354,6 +354,7 @@ const up = e => { const d = S.drag; if (!d || d.id !== e.pointerId) return; S.dr
   else S.target = (S.p + v * .18) > .5 ? 1 : 0; };
 scr.addEventListener('pointerup', up); scr.addEventListener('pointercancel', up);
 // (the strip under the card: one choice per row; Reset; Show closes it)
+const under = $('under'); under.inert = true;
 $('under').addEventListener('click', e => { const b = e.target.closest('button, a'); if (!b) return;
   const grp = b.parentElement.closest('[data-one]'); if (grp) { grp.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); return; }
   if (b.dataset.act === 'close') S.target = 0;
@@ -394,7 +395,7 @@ function frame(now) {
     gl.uniform1f(U2.uLead, P.lead / 100); gl.uniform1f(U2.uIrr, P.irr); gl.uniform1f(U2.uFlow, P.flow); gl.uniform1f(U2.uT, T);
     gl.uniform1f(U2.uDpr, cv.width / box.width); gl.uniform1f(U2.uP, p); gl.uniform1f(U2.uVel, S.vel); gl.uniform1f(U2.uPat, PATS.indexOf(P.pat));
     gl.drawArrays(gl.TRIANGLES, 0, 3); }
-  document.body.style.setProperty('--p', Math.min(1, p).toFixed(3)); document.body.classList.toggle('open', S.target === 1 && p > .85 && !S.drag);
+  document.body.style.setProperty('--p', Math.min(1, p).toFixed(3)); const isOpen = S.target === 1 && p > .85 && !S.drag; document.body.classList.toggle('open', isOpen); if (under.inert === isOpen) under.inert = !isOpen;   // (closed: the strip is out of reach of keyboard and screen readers too)
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
