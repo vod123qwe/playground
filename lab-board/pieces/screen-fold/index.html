@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Screen Fold · lab</title>
+<meta name="theme-color" content="#0b0a09">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
+<style>
+  /* Screen Fold: a flat screen that closes like a lid. Swipe up and the bottom edge bends away from you into depth while it melts
+     into an uneven, moving blur, the way a display dims as a laptop lid closes or the folding half of a phone turns away.
+     The screen is a picture of a real screen (the Bezcenne Chwile goal screen, light or dark); the bend and the blur are one WebGL pass, so they
+     follow the finger frame by frame. Three ways in on the arrows: Bottom edge, Lid (from the top), Fold (the left half). */
+  :root { --font: var(--lab-font); --bg: #0b0a09; --page: #17181b; --box: #0b0a09; --ink: #f2f0ec; --morph: .55s cubic-bezier(.3,1.12,.4,1); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font); overflow: hidden; overscroll-behavior: none; transition: background .4s; }
+  body.tuning { background: var(--page); }
+  .stage { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); transition: inset var(--morph), border-radius var(--morph); }
+  body.tuning .stage { background: var(--box); border-radius: 26px; }
+
+  /* the phone: a plain dark slab, the screen inset with round corners (on a phone itself the screen is the whole page) */
+  .phone { --h: min(844px, calc(100dvh - 150px)); position: relative; height: var(--h); aspect-ratio: 390 / 844; border-radius: calc(var(--h) * .068); padding: calc(var(--h) * .012);
+    background: linear-gradient(160deg, #2a2826, #121110 40%, #1c1a18); box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 30px 80px rgba(0,0,0,.6); }
+  body.tuning .phone { --h: min(844px, calc(100dvh - 120px)); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: calc(var(--h) * .057); overflow: hidden; background: #0b0a09; touch-action: none; cursor: grab; }
+  .screen.drag { cursor: grabbing; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .hint { position: absolute; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); font: 500 13px var(--font); color: rgba(255,255,255,.42);
+    white-space: nowrap; pointer-events: none; transition: opacity .6s; }
+  .hint.gone { opacity: 0; }
+
+  .back, .tune { position: fixed; z-index: 6; top: calc(20px + env(safe-area-inset-top)); }
+  .back { left: 20px; } .tune { right: 20px; }
+  body.tuning .hint { opacity: 0; }
+  .dock { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 4; transform: translateX(-50%); transition: left var(--morph), bottom var(--morph); }
+  .panel { z-index: 5; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
+  body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
+  .lab-ui { font-family: var(--font); }
+  .btns { display: flex; gap: 6px; padding: 2px 0 8px; }
+  .btns button { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ui-field); font: 500 12.5px var(--font); cursor: pointer; color: var(--ui-ink); transition: background .2s, scale .3s var(--ui-spring); }
+  .btns button:hover { background: var(--ui-field-hi); } .btns button:active { scale: .95; }
+  @media (min-width: 761px) { body.tuning .stage { inset: 16px 368px 16px 16px; } body.tuning .dock { left: calc(50% - 176px); bottom: calc(34px + env(safe-area-inset-bottom)); } }
+
+  /* on a phone: the screen is the page, no slab, no hint under it (the dock stays, small, at the bottom) */
+  @media (max-width: 560px) and (pointer: coarse) {
+    .phone { --h: 100dvh; height: 100dvh; width: 100vw; aspect-ratio: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+    .screen { border-radius: 0; }
+    .hint { bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); }
+    body.tuning .panel { translate: 0 0; } body.tuning .stage { inset: 0 0 calc(56vh + 16px) 0; border-radius: 0 0 22px 22px; } body.tuning .dock { display: none; }
+    body.tuning .phone { --h: calc(44vh - 16px); height: 100%; }
+  }
+</style>
+</head>
+<body>
+<a class="back lab-back" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+<button class="tune lab-tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
+<main class="stage" id="stage">
+  <div class="phone"><div class="screen" id="screen" role="img" aria-label="A phone screen; swipe to fold it away"><canvas id="gl"></canvas></div></div>
+  <p class="hint" id="hint">Swipe up on the screen</p>
+</main>
+<div class="dock" id="dock"><div class="vars" id="vars" role="group" aria-label="Directions">
+  <button id="prev" type="button" aria-label="Previous direction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <span class="vn" id="nm" aria-live="polite">Bottom edge</span>
+  <button id="next" type="button" aria-label="Next direction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</div></div>
+<aside class="panel lab-ui soft dark lab-panel" id="panel" aria-label="Customize the screen fold"></aside>
+
+<script src="../../shared/lab-ui.js?v=38"></script>
+<script>
+const $ = id => document.getElementById(id);
+// ---------- settings, kept in the browser ----------
+const KEY = 'lab.screen-fold.v1';
+const DEF = { tone: 0, screen: 'light', dir: 0, card: 26, corner: 48, blur: 30, bend: 60, lift: 4, reach: 55, lead: 14, irr: .7, flow: .6, dark: .55, release: 'commit', stiff: 1 };
+let P = (() => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEF }; } })();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch { } };
+// (the three ways in: where the fold comes from, and which way the finger moves to close it)
+const DIRS = [
+  { name: 'Bottom edge', hint: 'Swipe up on the screen', axis: [0, -1], swipe: [0, -1] },
+  { name: 'Lid', hint: 'Swipe down on the screen', axis: [0, 1], swipe: [0, 1] },
+  { name: 'Fold', hint: 'Swipe right on the screen', axis: [-1, 0], swipe: [1, 0] },
+];
+
+// ---------- WebGL: a fine grid bent on a cylinder past a hinge line; the fragment blurs along an uneven, drifting front ----------
+const cv = $('gl'), gl = cv.getContext('webgl2', { antialias: true, premultipliedAlpha: false });
+if (!gl) { $('hint').textContent = 'This needs WebGL 2'; throw new Error('no webgl2'); }
+const VS = `#version 300 es
+precision highp float;
+in vec2 aUv;
+uniform float uA, uP, uT, uReach, uBend, uIrr, uFlow, uD, uLift;
+uniform vec2 uAxis;
+out vec2 vUv; out float vS, vTh, vPerp, vZ;
+float h1(float n) { return fract(sin(n) * 43758.5453); }
+float vn1(float x) { float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h1(i), h1(i + 1.), f); }
+void main() {
+  vUv = aUv;
+  vec2 p0 = vec2((aUv.x * 2. - 1.) * uA, 1. - aUv.y * 2.);           // (the screen: height 2, width 2·aspect, centred)
+  vec2 perpAx = vec2(-uAxis.y, uAxis.x);
+  float L = abs(uAxis.x) > .5 ? 2. * uA : 2.;                          // (length of the screen along the fold's way)
+  float edge = L * .5, perp = dot(p0, perpAx);
+  // (the hinge rises with the swipe; uneven along its length and drifting, so the screen never folds on a ruler line)
+  float wob = (vn1(perp * 2.2 + uT * uFlow * .7) - .5) * .9 + (vn1(perp * 5.1 - uT * uFlow * 1.1) - .5) * .35;
+  float hinge = edge - uP * uReach * L + wob * uIrr * .03 * L * uP;
+  float a = dot(p0, uAxis), s = a - hinge;
+  float k = uBend / max(uReach * L, 1e-3);                              // (constant curvature: the bent strip grows as the hinge rises)
+  vec3 pos = vec3(p0, 0.); float th = 0.;
+  if (s > 0. && k > 1e-4) { th = min(s * k, 3.0); float along = hinge + sin(th) / k + max(s * k - 3.0, 0.) / k * cos(3.0);
+    pos.xy = p0 + uAxis * (along - a); pos.z = -(1. - cos(th)) / k; }
+  pos.xy -= uAxis * uLift * L * uP;                                     // (the whole screen rides a little away from the fold, as if lifted)
+  vS = s / (uReach * L); vTh = th; vPerp = perp; vZ = pos.z;
+  gl_Position = vec4(pos.x / uA, pos.y, 0., (uD - pos.z) / uD);
+}`;
+const FS = `#version 300 es
+precision highp float;
+in vec2 vUv; in float vS, vTh, vPerp, vZ;
+uniform sampler2D uTex;
+uniform vec2 uRes, uCov, uOff;
+uniform float uP, uT, uBlur, uLead, uIrr, uFlow, uDark, uVel, uRad, uTone;
+out vec4 o;
+float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p) { float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a * vn(p); p = p * 2.03 + 17.1; a *= .5; } return s; }
+vec3 tex(vec2 uv, float lod) { return textureLod(uTex, uOff + uv * uCov, lod).rgb; }
+void main() {
+  float t = uT * uFlow;
+  // (the front of the blur: ahead of the bend by uLead, torn by two layers of drifting noise, wilder while the finger moves fast)
+  float n = fbm(vec2(vPerp * 1.6, vS * 2.4 - t * .9)) - .5;
+  float n2 = fbm(vec2(vPerp * 4.0 + t * .4, vS * 5.0 + t * 1.3)) - .5;
+  float tear = (n * .5 + n2 * .22) * uIrr * (1. + uVel * .8);
+  float f = clamp((vS + uLead + tear) / (.55 + uLead), 0., 1.);
+  f = f * f * (3. - 2. * f);
+  float on = smoothstep(0., .18, uP);
+  float r = uBlur * on * pow(f, 1.25) * (.75 + .5 * fbm(vec2(vPerp * 3., vS * 3. + t)));   // (radius in screen points, uneven inside too)
+  r += uBlur * .35 * on * clamp(-vZ * 1.4, 0., 1.);                                             // (deeper = softer)
+  vec3 c;
+  if (r < .35) c = tex(vUv, 0.);
+  else {
+    vec2 px = r / uRes; float lod = max(log2(r * 1.5), 0.);
+    c = vec3(0.); float w = 0.;
+    for (int i = 0; i < 18; i++) { float fi = float(i) + .5, rr = sqrt(fi / 18.), an = fi * 2.39996;
+      vec2 d = vec2(cos(an), sin(an)) * rr; float wi = 1. - rr * .5; c += tex(vUv + d * px, lod) * wi; w += wi; }
+    c /= w;
+  }
+  // (turned away from the light: darker as it bends and as the blur takes it; a faint sheen right on the crease)
+  float shade = 1. - uDark * (.55 * sin(min(vTh, 1.57)) + .45 * f * on);
+  c *= shade;
+  c += vec3(1., .96, .9) * .05 * uDark * on * exp(-pow(vS * 9., 2.)) * smoothstep(0., .3, uP);
+  // (the whole screen dims (tone < 0) or brightens (tone > 0) as the fold opens)
+  float tn = uTone * on * clamp(uP, 0., 1.); c = tn < 0. ? c * (1. + tn) : mix(c, vec3(1.), tn);
+  // (the card's round corners, the same as the screen's, carried along as it bends)
+  vec2 q = abs(vUv * uRes - uRes * .5) - (uRes * .5 - uRad);
+  float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uRad, aa = max(fwidth(d), 1e-3);
+  float m = 1. - smoothstep(-aa, aa, d);
+  o = vec4(c * m, m);
+}`;
+// (pass 2: the whole picture, card edges and all, blurred in screen space: nothing ahead of the fold, more and more past it, torn and drifting)
+const VS2 = `#version 300 es
+void main() { vec2 v = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(v * 2. - 1., 0., 1.); }`;
+const FS2 = `#version 300 es
+precision highp float;
+uniform sampler2D uScene;
+uniform vec2 uSize, uAxis;
+uniform float uA, uH, uLen, uBlur, uLead, uIrr, uFlow, uT, uDpr, uP, uVel;
+out vec4 o;
+float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p) { float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a * vn(p); p = p * 2.03 + 17.1; a *= .5; } return s; }
+void main() {
+  vec2 uv = gl_FragCoord.xy / uSize, w = vec2((uv.x * 2. - 1.) * uA, uv.y * 2. - 1.);
+  float a = dot(w, uAxis), perp = dot(w, vec2(-uAxis.y, uAxis.x)), t = uT * uFlow;
+  float s = (a - uH) / uLen;
+  float tear = ((fbm(vec2(perp * 1.3 + 3.7, s * 2. - t * .8)) - .5) * .6 + (fbm(vec2(perp * 3.6 - t * .3, s * 4. + t)) - .5) * .25) * uIrr * (1. + uVel * .8);
+  float f = clamp((s + uLead + tear) / (.9 + uLead), 0., 1.); f = f * f * (3. - 2. * f);
+  float r = uBlur * smoothstep(0., .18, uP) * f;   // (points)
+  if (r < .3) { o = vec4(texture(uScene, uv).rgb, 1.); return; }
+  vec2 px = r / (uSize / uDpr); float lod = max(log2(r * uDpr * .5), 0.);
+  vec3 c = vec3(0.); float wt = 0.;
+  for (int i = 0; i < 20; i++) { float fi = float(i) + .5, rr = sqrt(fi / 20.), an = fi * 2.39996;
+    float wi = 1. - rr * .45; c += textureLod(uScene, uv + vec2(cos(an), sin(an)) * rr * px, lod).rgb * wi; wt += wi; }
+  o = vec4(c / wt, 1.);
+}`;
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+const U = {}; for (const n of ['uA', 'uP', 'uT', 'uReach', 'uBend', 'uIrr', 'uFlow', 'uD', 'uAxis', 'uTex', 'uRes', 'uCov', 'uOff', 'uBlur', 'uLead', 'uDark', 'uVel', 'uLift', 'uRad', 'uTone']) U[n] = gl.getUniformLocation(prog, n);
+const prog2 = gl.createProgram(); gl.attachShader(prog2, sh(gl.VERTEX_SHADER, VS2)); gl.attachShader(prog2, sh(gl.FRAGMENT_SHADER, FS2)); gl.linkProgram(prog2);
+if (!gl.getProgramParameter(prog2, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog2));
+const U2 = {}; for (const n of ['uScene', 'uSize', 'uAxis', 'uA', 'uH', 'uLen', 'uBlur', 'uLead', 'uIrr', 'uFlow', 'uT', 'uDpr', 'uP', 'uVel']) U2[n] = gl.getUniformLocation(prog2, n);
+const vao2 = gl.createVertexArray();
+// (the off-screen picture pass 2 blurs: canvas-sized, with mip levels for the wide radii)
+const fbo = gl.createFramebuffer(), ftx = gl.createTexture(); let fw = 0, fh = 0;
+function fboFit() { if (fw === cv.width && fh === cv.height) return; fw = cv.width; fh = cv.height;
+  gl.bindTexture(gl.TEXTURE_2D, ftx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, fw, fh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ftx, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+// (the grid: 90 × 180 cells, enough for a smooth crease either way)
+const GX = 90, GY = 180, verts = [], idx = [];
+for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) verts.push(i / GX, j / GY);
+for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) { const a = j * (GX + 1) + i, b = a + 1, c = a + GX + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'aUv'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+const tx = gl.createTexture(); let texReady = false, texW = 1170, texH = 2532;
+const SCREENS = { light: 'img/mc-ring-light.png', dark: 'img/mc-ring.png' };
+const img = new Image(); img.onload = () => { texW = img.naturalWidth; texH = img.naturalHeight; gl.bindTexture(gl.TEXTURE_2D, tx);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const ext = gl.getExtension('EXT_texture_filter_anisotropic'); if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  texReady = true; };
+const loadScreen = () => { img.src = SCREENS[P.screen] || SCREENS.light; };
+loadScreen();
+
+// ---------- the motion: progress p follows the finger; let go, a spring takes it home or all the way ----------
+const S = { p: 0, v: 0, target: 0, drag: null, vel: 0, t0: performance.now() };
+const scr = $('screen');
+function size() { const r = scr.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); return r; }
+let box = size(); addEventListener('resize', () => { box = size(); });
+new ResizeObserver(() => { box = size(); }).observe(scr);
+const dirOf = () => DIRS[P.dir] || DIRS[0];
+const span = () => { const sw = dirOf().swipe; return (sw[0] ? box.width : box.height) * (P.reach / 100) * 1.05; };   // (a swipe as long as the fold reaches)
+scr.addEventListener('pointerdown', e => { try { scr.setPointerCapture(e.pointerId); } catch { } scr.classList.add('drag');
+  S.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, p0: S.p, hist: [[performance.now(), S.p]] }; S.v = 0; $('hint').classList.add('gone'); });
+scr.addEventListener('pointermove', e => { const d = S.drag; if (!d || d.id !== e.pointerId) return;
+  const sw = dirOf().swipe, mv = (e.clientX - d.x) * sw[0] + (e.clientY - d.y) * sw[1];
+  let p = d.p0 + mv / span();
+  if (p > 1) p = 1 + (p - 1) / (1 + (p - 1) * 3) * .35; if (p < 0) p = p / (1 - p * 4) * .25;   // (past either end: a rubber band)
+  S.p = p; const now = performance.now(); d.hist.push([now, p]); while (d.hist.length > 2 && now - d.hist[0][0] > 90) d.hist.shift(); });
+const up = e => { const d = S.drag; if (!d || d.id !== e.pointerId) return; S.drag = null; scr.classList.remove('drag');
+  const h = d.hist, a = h[0], b = h[h.length - 1], v = b[0] > a[0] ? (b[1] - a[1]) / ((b[0] - a[0]) / 1000) : 0;
+  S.v = v; const moved = Math.abs(S.p - d.p0) > .02;
+  if (P.release === 'spring') S.target = 0;
+  else if (!moved) S.target = S.p > .5 ? 0 : S.target;   // (a tap on a closed screen opens it again)
+  else S.target = (S.p + v * .18) > .5 ? 1 : 0; };
+scr.addEventListener('pointerup', up); scr.addEventListener('pointercancel', up);
+function play() { S.target = 1; S.v = 1.2; setTimeout(() => { S.target = 0; }, 1500); }
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!S.drag) { const k = 120 * P.stiff, c = 2 * Math.sqrt(k) * .78; S.v += (k * (S.target - S.p) - c * S.v) * dt; S.p += S.v * dt; }
+  const vNow = S.drag ? (() => { const h = S.drag.hist; return h.length > 1 ? Math.abs(h[h.length - 1][1] - h[0][1]) / Math.max(.016, (h[h.length - 1][0] - h[0][0]) / 1000) : 0; })() : Math.abs(S.v);
+  S.vel += (Math.min(vNow / 3, 1) - S.vel) * Math.min(1, dt * 8);
+  fboFit(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(.043, .039, .035, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  const A = box.width / box.height, dir = dirOf(), p = Math.max(0, S.p), T = (now - S.t0) / 1000;
+  if (texReady) { gl.useProgram(prog); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const ta = texW / texH;
+    // (cover: the picture fills the screen whatever its shape, cut evenly)
+    let cx = 1, cy = 1; if (A > ta) cy = ta / A; else cx = A / ta;
+    gl.uniform1f(U.uA, A); gl.uniform1f(U.uP, p); gl.uniform1f(U.uT, T); gl.uniform1f(U.uRad, P.corner * box.height / 844); gl.uniform1f(U.uTone, P.tone);
+    gl.uniform1f(U.uReach, P.reach / 100); gl.uniform1f(U.uBend, P.bend * Math.PI / 180); gl.uniform1f(U.uLift, P.lift / 100); gl.uniform1f(U.uIrr, P.irr); gl.uniform1f(U.uFlow, P.flow);
+    gl.uniform1f(U.uD, 3.2); gl.uniform2f(U.uAxis, dir.axis[0], dir.axis[1]); gl.uniform1i(U.uTex, 0);
+    gl.uniform2f(U.uRes, box.width, box.height); gl.uniform2f(U.uCov, cx, cy); gl.uniform2f(U.uOff, (1 - cx) / 2, (1 - cy) / 2);
+    gl.uniform1f(U.uBlur, P.blur); gl.uniform1f(U.uLead, P.lead / 100); gl.uniform1f(U.uDark, P.dark); gl.uniform1f(U.uVel, S.vel);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx); gl.bindVertexArray(vao);
+    gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_INT, 0); gl.disable(gl.BLEND);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, ftx); gl.generateMipmap(gl.TEXTURE_2D);
+  { const L = dir.axis[0] ? 2 * A : 2, H = L / 2 - p * (P.reach / 100) * L - (P.lift / 100) * L * p;   // (where the crease sits on screen)
+    gl.useProgram(prog2); gl.viewport(0, 0, cv.width, cv.height); gl.bindVertexArray(vao2);
+    gl.uniform1i(U2.uScene, 0); gl.uniform2f(U2.uSize, cv.width, cv.height); gl.uniform2f(U2.uAxis, dir.axis[0], dir.axis[1]);
+    gl.uniform1f(U2.uA, A); gl.uniform1f(U2.uH, H); gl.uniform1f(U2.uLen, Math.max(.05, (P.reach / 100) * L * .6)); gl.uniform1f(U2.uBlur, P.card);
+    gl.uniform1f(U2.uLead, P.lead / 100); gl.uniform1f(U2.uIrr, P.irr); gl.uniform1f(U2.uFlow, P.flow); gl.uniform1f(U2.uT, T);
+    gl.uniform1f(U2.uDpr, cv.width / box.width); gl.uniform1f(U2.uP, p); gl.uniform1f(U2.uVel, S.vel);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__fold = { S, P, play, set: p => { S.p = S.target = p; S.v = 0; } };   // (for tests)
+
+// ---------- directions on the pill ----------
+const setDir = i => { P.dir = (i + DIRS.length) % DIRS.length; save(); $('nm').textContent = dirOf().name; $('hint').textContent = dirOf().hint; S.target = 0; };
+setDir(P.dir);
+LabUI.variants($('vars'), { prev: $('prev'), next: $('next'), name: $('nm'), onStep: d => setDir(P.dir + d),
+  items: () => DIRS.map(d => d.name), current: () => dirOf().name, onPick: n => setDir(DIRS.findIndex(d => d.name === n)) });
+
+// ---------- the panel ----------
+const panel = $('panel');
+function build() {
+  panel.innerHTML = '';
+  const btns = document.createElement('div'); btns.className = 'btns';
+  const pb = document.createElement('button'); pb.type = 'button'; pb.textContent = 'Play once'; pb.onclick = play;
+  const rb = document.createElement('button'); rb.type = 'button'; rb.textContent = 'Reset'; rb.onclick = () => { P = { ...DEF, dir: P.dir }; save(); build(); };
+  btns.append(pb, rb); panel.appendChild(btns);
+  LabUI.seg(panel, { label: 'Screen', options: [['light', 'Light'], ['dark', 'Dark']], value: P.screen, onChange: v => { P.screen = v; save(); loadScreen(); } });
+  const gF = LabUI.group(panel, 'Fold', { open: true, key: 'sf-fold' });
+  const gB = LabUI.group(panel, 'Blur', { open: true, key: 'sf-blur' });
+  const gM = LabUI.group(panel, 'Motion', { open: false, key: 'sf-motion' });
+  const into = g => g.body || g.gi || (g.sec && g.sec.querySelector('.ui-gi')) || g;
+  const sl = (g, label, k, min, max, step, unit) => LabUI.slider(into(g), { label, min, max, step, unit, value: P[k], def: DEF[k], onInput: v => { P[k] = v; save(); } });
+  sl(gF, 'Bend', 'bend', 0, 120, 1, '°'); sl(gF, 'Lift', 'lift', 0, 15, .5, '%'); sl(gF, 'Reach', 'reach', 25, 85, 1, '%'); sl(gF, 'Shade', 'dark', 0, 1, .01, ''); sl(gF, 'Corners', 'corner', 0, 80, 1, 'pt'); sl(gF, 'Tone', 'tone', -.7, .7, .01, '');
+  LabUI.note && LabUI.note(into(gF), 'Tone: left darkens the whole screen as it opens, right brightens it.');
+  sl(gB, 'Whole card', 'card', 0, 60, 1, 'pt'); sl(gB, 'Content', 'blur', 0, 80, 1, 'pt'); sl(gB, 'Lead', 'lead', 0, 40, 1, '%'); sl(gB, 'Irregular', 'irr', 0, 1.5, .01, ''); sl(gB, 'Drift', 'flow', 0, 2, .01, '');
+  LabUI.seg(into(gM), { label: 'Let go', options: [['commit', 'Close past half'], ['spring', 'Spring back']], value: P.release, onChange: v => { P.release = v; save(); S.target = 0; } });
+  sl(gM, 'Spring', 'stiff', .4, 2.5, .05, '×');
+}
+build();
+$('tune').addEventListener('click', () => { const on = !document.body.classList.contains('tuning'); document.body.classList.toggle('tuning', on); $('tune').setAttribute('aria-expanded', String(on)); });
+</script>
+</body>
+</html>
