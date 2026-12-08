@@ -76,32 +76,28 @@
 <main class="stage" id="stage">
   <div class="phone"><i class="key l k1"></i><i class="key l k2"></i><i class="key l k3"></i><i class="key r k4"></i><i class="key r k5"></i>
   <div class="bezel"><div class="screen" id="screen" role="img" aria-label="A phone screen; swipe to fold it away"><canvas id="gl"></canvas><i class="island"></i><i class="glare"></i></div></div></div>
-  <p class="hint" id="hint">Swipe up on the screen</p>
+  <p class="hint" id="hint">Swipe from any side</p>
 </main>
-<div class="dock" id="dock"><div class="vars" id="vars" role="group" aria-label="Directions">
-  <button id="prev" type="button" aria-label="Previous direction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-  <span class="vn" id="nm" aria-live="polite">Bottom edge</span>
-  <button id="next" type="button" aria-label="Next direction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-</div></div>
 <aside class="panel lab-ui soft dark lab-panel" id="panel" aria-label="Customize the screen fold"></aside>
 
 <script src="../../shared/lab-ui.js?v=38"></script>
 <script>
 const $ = id => document.getElementById(id);
 // ---------- settings, kept in the browser ----------
-const KEY = 'lab.screen-fold.v4';
+const KEY = 'lab.screen-fold.v5';
 // (the defaults: Jarek's own tuning on the phone, 08.12)
-const DEF = { pat: 'noise', tone: -.2, screen: 'light', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 11, reach: 82, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
+const DEF = { sides: { bottom: true, top: true, left: true, right: true }, pat: 'noise', tone: -.2, screen: 'light', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 11, reach: 82, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
 // (the tear of the blur front: one character each, with the irregularity and drift that suit it)
 const PATS = ['noise', 'liquid', 'ripple', 'smoke', 'frost'];
 const PAT_TUNE = { noise: { irr: .37, flow: .75 }, liquid: { irr: .6, flow: .5 }, ripple: { irr: .55, flow: .7 }, smoke: { irr: .5, flow: .9 }, frost: { irr: .45, flow: .35 } };
-let P = (() => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEF }; } })();
+let P = (() => { try { const o = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; o.sides = { ...DEF.sides, ...(o.sides || {}) }; return o; } catch { return { ...DEF, sides: { ...DEF.sides } }; } })();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch { } };
 // (the three ways in: where the fold comes from, and which way the finger moves to close it)
 const DIRS = [
-  { name: 'Bottom edge', hint: 'Swipe up on the screen', axis: [0, -1], swipe: [0, -1] },
-  { name: 'Lid', hint: 'Swipe down on the screen', axis: [0, 1], swipe: [0, 1] },
-  { name: 'Fold', hint: 'Swipe right on the screen', axis: [-1, 0], swipe: [1, 0] },
+  { key: 'bottom', name: 'Bottom', axis: [0, -1], swipe: [0, -1] },   // (swipe up: the bottom edge bends away)
+  { key: 'top', name: 'Top', axis: [0, 1], swipe: [0, 1] },            // (swipe down: the top, like a lid)
+  { key: 'left', name: 'Left', axis: [-1, 0], swipe: [1, 0] },          // (swipe right: the left half)
+  { key: 'right', name: 'Right', axis: [1, 0], swipe: [-1, 0] },        // (swipe left: the right half)
 ];
 
 // ---------- WebGL: a fine grid bent on a cylinder past a hinge line; the fragment blurs along an uneven, drifting front ----------
@@ -259,16 +255,22 @@ const loadScreen = () => { img.src = SCREENS[P.screen] || SCREENS.light; };
 loadScreen();
 
 // ---------- the motion: progress p follows the finger; let go, a spring takes it home or all the way ----------
-const S = { p: 0, v: 0, target: 0, drag: null, vel: 0, t0: performance.now() };
+const S = { p: 0, v: 0, target: 0, drag: null, vel: 0, t0: performance.now(), dir: 0 };
 const scr = $('screen');
 function size() { const r = scr.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); return r; }
 let box = size(); addEventListener('resize', () => { box = size(); });
 new ResizeObserver(() => { box = size(); }).observe(scr);
-const dirOf = () => DIRS[P.dir] || DIRS[0];
+const dirOf = () => DIRS[S.dir] || DIRS[0];
 const span = () => { const sw = dirOf().swipe; return (sw[0] ? box.width : box.height) * (P.reach / 100) * 1.05; };   // (a swipe as long as the fold reaches)
 scr.addEventListener('pointerdown', e => { try { scr.setPointerCapture(e.pointerId); } catch { } scr.classList.add('drag');
-  S.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, p0: S.p, hist: [[performance.now(), S.p]] }; S.v = 0; $('hint').classList.add('gone'); });
+  // (closed: the side is not known yet, the first move picks it; open: the drag belongs to the open side)
+  S.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, p0: S.p, side: (S.target === 1 || S.p > .02) ? S.dir : null, hist: [[performance.now(), S.p]] }; S.v = 0; $('hint').classList.add('gone'); });
 scr.addEventListener('pointermove', e => { const d = S.drag; if (!d || d.id !== e.pointerId) return;
+  if (d.side == null) { const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.hypot(dx, dy) < 8) return;
+    const k = Math.abs(dy) >= Math.abs(dx) ? (dy < 0 ? 0 : 1) : (dx > 0 ? 2 : 3);
+    if (!P.sides[DIRS[k].key]) { d.side = -1; return; }   // (that side is switched off: the drag does nothing)
+    d.side = k; S.dir = k; }
+  if (d.side < 0) return;
   const sw = dirOf().swipe, mv = (e.clientX - d.x) * sw[0] + (e.clientY - d.y) * sw[1];
   let p = d.p0 + mv / span();
   if (p > 1) p = 1 + (p - 1) / (1 + (p - 1) * 3) * .35; if (p < 0) p = p / (1 - p * 4) * .25;   // (past either end: a rubber band)
@@ -280,7 +282,9 @@ const up = e => { const d = S.drag; if (!d || d.id !== e.pointerId) return; S.dr
   else if (!moved) S.target = S.p > .5 ? 0 : S.target;   // (a tap on a closed screen opens it again)
   else S.target = (S.p + v * .18) > .5 ? 1 : 0; };
 scr.addEventListener('pointerup', up); scr.addEventListener('pointercancel', up);
-function play() { S.target = 1; S.v = 1.2; setTimeout(() => { S.target = 0; }, 1500); }
+let playN = 0;   // (Play once: the next switched-on side each time)
+function play() { const on = DIRS.map((d, i) => P.sides[d.key] ? i : -1).filter(i => i >= 0); if (!on.length) return;
+  S.dir = on[playN++ % on.length]; S.target = 1; S.v = 1.2; setTimeout(() => { S.target = 0; }, 1500); }
 
 let last = performance.now();
 function frame(now) {
@@ -316,11 +320,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 window.__fold = { S, P, play, set: p => { S.p = S.target = p; S.v = 0; } };   // (for tests)
 
-// ---------- directions on the pill ----------
-const setDir = i => { P.dir = (i + DIRS.length) % DIRS.length; save(); $('nm').textContent = dirOf().name; $('hint').textContent = dirOf().hint; S.target = 0; };
-setDir(P.dir);
-LabUI.variants($('vars'), { prev: $('prev'), next: $('next'), name: $('nm'), onStep: d => setDir(P.dir + d),
-  items: () => DIRS.map(d => d.name), current: () => dirOf().name, onPick: n => setDir(DIRS.findIndex(d => d.name === n)) });
+// (no switcher: all four sides are live at once; which ones, in the panel's Sides)
 
 // ---------- the panel ----------
 const panel = $('panel');
@@ -328,13 +328,15 @@ function build() {
   panel.innerHTML = '';
   const btns = document.createElement('div'); btns.className = 'btns';
   const pb = document.createElement('button'); pb.type = 'button'; pb.textContent = 'Play once'; pb.onclick = play;
-  const rb = document.createElement('button'); rb.type = 'button'; rb.textContent = 'Reset'; rb.onclick = () => { P = { ...DEF, dir: P.dir }; save(); build(); };
+  const rb = document.createElement('button'); rb.type = 'button'; rb.textContent = 'Reset'; rb.onclick = () => { P = { ...DEF, sides: { ...DEF.sides } }; save(); build(); };
   btns.append(pb, rb); panel.appendChild(btns);
   LabUI.seg(panel, { label: 'Screen', options: [['light', 'Light'], ['dark', 'Dark']], value: P.screen, onChange: v => { P.screen = v; save(); loadScreen(); } });
+  const into = g => g.body || g.gi || (g.sec && g.sec.querySelector('.ui-gi')) || g;
+  const gS = LabUI.group(panel, 'Sides', { open: true, key: 'sf-sides' });
+  for (const d of DIRS) LabUI.check(into(gS), { label: d.name, value: P.sides[d.key], onChange: v => { P.sides[d.key] = v; save(); } });
   const gF = LabUI.group(panel, 'Fold', { open: true, key: 'sf-fold' });
   const gB = LabUI.group(panel, 'Blur', { open: true, key: 'sf-blur' });
   const gM = LabUI.group(panel, 'Motion', { open: false, key: 'sf-motion' });
-  const into = g => g.body || g.gi || (g.sec && g.sec.querySelector('.ui-gi')) || g;
   const sl = (g, label, k, min, max, step, unit) => LabUI.slider(into(g), { label, min, max, step, unit, value: P[k], def: DEF[k], onInput: v => { P[k] = v; save(); } });
   sl(gF, 'Bend', 'bend', 0, 120, 1, '°'); sl(gF, 'Lift', 'lift', 0, 15, .5, '%'); sl(gF, 'Reach', 'reach', 25, 85, 1, '%'); sl(gF, 'Shade', 'dark', 0, 1, .01, ''); sl(gF, 'Corners', 'corner', 0, 80, 1, 'pt'); sl(gF, 'Tone', 'tone', -.7, .7, .01, '');
   LabUI.note && LabUI.note(into(gF), 'Tone: left darkens the whole screen as it opens, right brightens it.');
