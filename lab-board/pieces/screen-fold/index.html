@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Screen Fold">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
 <style>
   /* Screen Fold: a flat screen that closes like a lid. Swipe up and the bottom edge bends away from you into depth while it melts
@@ -54,26 +54,33 @@
   body[data-screen="sideb"] .under section.k { display: none !important; }
   body[data-screen="kicks"][data-side="bottom"] .k-size, body[data-screen="kicks"][data-side="top"] .k-find { display: flex; }
   body[data-screen="kicks"][data-side="left"] .k-nav, body[data-screen="kicks"][data-side="right"] .k-spec { display: flex; }
-  .k-size { left: 0; right: 0; bottom: 0; height: var(--f-bottom); padding: 12px 0 calc(16px + env(safe-area-inset-bottom)); flex-direction: column; justify-content: flex-end; gap: 10px; }
+  body[data-screen="kicks"] .under { --acc: #ff5a1f; }
+  .k-size { left: 0; right: 0; bottom: 0; height: var(--f-bottom); padding: 18px 0 calc(22px + env(safe-area-inset-bottom)); flex-direction: column; justify-content: flex-end; gap: 16px; }
+  .k-size > * { flex: none; }
   .k-size .hd { display: flex; justify-content: space-between; align-items: baseline; padding: 0 22px; }
   .k-size .hd b { font: 800 17px/1 'Plus Jakarta Sans'; letter-spacing: -.02em; } .k-size .hd span { font: 500 12px 'Plus Jakarta Sans'; color: var(--mut); text-decoration: underline; text-underline-offset: 3px; }
   .k-size .rail { position: relative; }
-  .k-size .rail::before { content: ''; position: absolute; left: 50%; top: 50%; width: 70px; height: 88px; translate: -50% -50%; border-radius: 22px; border: 1.5px solid var(--on, #ebe2d2); pointer-events: none; }
-  .k-size .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x; scrollbar-width: none; padding: 4px calc(50% - 33px); perspective: 420px; }
+  .k-size .rail::before { content: ''; position: absolute; left: 50%; top: 50%; width: 72px; height: 94px; translate: -50% -50%; border-radius: 22px; border: 1.5px solid var(--on, #ebe2d2); pointer-events: none; }
+  .k-size .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x; scrollbar-width: none; padding: 4px calc(50% - 40px); perspective: 420px; }
   .k-size .track::-webkit-scrollbar { display: none; }
-  .k-size .s { flex: none; width: 66px; height: 92px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; opacity: var(--o, 1); transform: rotateY(var(--r, 0deg)) scale(var(--k, 1)); cursor: pointer; }
+  .k-size .s { flex: none; width: 80px; height: 96px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; opacity: var(--o, 1); transform: rotateY(var(--r, 0deg)) scale(var(--k, 1)); cursor: pointer; }
   .k-size .s b { font: 800 31px/1 'Plus Jakarta Sans'; letter-spacing: -.045em; } .k-size .s small { font: 500 9px/1 'Geist Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+  .k-size .s.on small { color: var(--acc); }
   .k-size .s.out b { opacity: .38; text-decoration: line-through; text-decoration-thickness: 2px; }
-  .k-size .add { margin: 2px 20px 0; height: 52px; border: 0; border-radius: 26px; background: var(--on, #ebe2d2); color: var(--ground, #141312); display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px 'Plus Jakarta Sans'; }
+  .k-size .add { margin: 0 20px; height: 54px; border: 0; border-radius: 27px; background: var(--on, #ebe2d2); color: var(--ground, #141312); display: flex; align-items: center; justify-content: center; gap: 14px; font: 600 15.5px 'Plus Jakarta Sans'; }
+  .k-size .add i { width: 1px; height: 18px; background: currentColor; opacity: .25; } .k-size .add.off i, .k-size .add.off span + i + span { display: none; }
   .k-size .add.off { opacity: .4; }
+  .k-nav .fmts svg, .k-find .f svg { color: var(--acc); opacity: 1; }
   .k-nav .crumb { font: 600 13px/1.3 'Plus Jakarta Sans'; } .k-nav .crumb span { color: var(--mut); font-weight: 500; }
   .k-nav .fam { display: flex; gap: 7px; } .k-nav .fam button { width: 48px; height: 38px; border: 0; border-radius: 9px; background: #f6f6f6 center / 118% auto no-repeat; outline: 1.5px solid transparent; outline-offset: 2px; }
   .k-nav .fam button.on { outline-color: var(--on, #ebe2d2); }
-  .k-spec .shot { flex: none; width: 100%; aspect-ratio: 5 / 4; border-radius: 14px; background: #f6f6f6 center / cover no-repeat; }
-  .k-spec:not(.cream) .shot { display: none; }
-  .k-spec .spec { display: grid; grid-template-columns: 24px 1fr; gap: 3px 12px; padding-top: 12px; border-top: 1px solid var(--ln); }
-  .k-spec .spec svg { width: 22px; height: 22px; grid-row: span 2; color: var(--on, #ebe2d2); }
-  .k-spec .spec b { font: 700 13.5px/1.3 'Plus Jakarta Sans'; } .k-spec .spec p { font-size: 12.5px; }
+  .k-spec { gap: 18px !important; }
+  /* Kerb's body text: Inter, a classic grotesque under the Jakarta headings */
+  .k-spec .spec p, .k-spec dd, .k-nav .crumb, .k-nav .me small, .k-find .f, .k-size .hd span { font-family: 'Inter', system-ui, sans-serif; }
+  .k-spec .spec { display: flex; flex-direction: column; gap: 5px; }
+  .k-spec .ic { width: 44px; height: 44px; margin-bottom: 8px; border-radius: 16px; border: 1px solid var(--ln); background: color-mix(in srgb, var(--on, #ebe2d2) 5%, transparent); display: grid; place-items: center; }
+  .k-spec .ic svg { width: 21px; height: 21px; color: var(--acc); }
+  .k-spec .spec b { font: 700 14px/1.3 'Plus Jakarta Sans'; } .k-spec .spec p { font-size: 12.5px; }
   /* bottom: the four pages, big type in a 2 × 2 */
   .u-pages { left: 0; right: 0; bottom: 0; height: var(--f-bottom); padding: 12px 14px calc(16px + env(safe-area-inset-bottom)); display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; align-content: end; }
   body:not([data-side="bottom"]) .u-pages, body:not([data-screen="sideb"]) .u-pages { display: none !important; }
@@ -188,7 +195,7 @@
       <section class="k k-size" aria-label="Size">
         <div class="hd it" style="--i:0"><b>Size · EU</b><span>Size guide</span></div>
         <div class="rail it" style="--i:1"><div class="track" id="ktrack"></div></div>
-        <button class="add it" id="kadd" style="--i:2" type="button">Add EU 43 to bag</button>
+        <button class="add it" id="kadd" style="--i:2" type="button"><span>Add to bag</span><i></i><span>€149.99</span></button>
       </section>
       <section class="u-find k k-find" aria-label="Search">
         <div class="f it" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>Shoes, brands, styles</div>
@@ -208,16 +215,13 @@
         <div class="fam it" id="kfam" style="--i:4"></div>
         <div class="me it" style="--i:5"><span class="av">OM</span><span><b>Ola M.</b><small>2 in your bag</small></span><button aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button></div>
       </section>
-      <section class="u-notes k k-spec cream" id="kspec" aria-label="Details">
+      <section class="u-notes k k-spec" id="kspec" aria-label="Details">
         <span class="eye it" style="--i:0">Details</span>
-        <h3 class="it" style="--i:1">A runner from 1990, kept for every day.</h3>
-        <i class="shot it" style="--i:2;background-image:url(img/am90/am90-cream-7.webp)"></i>
-        <div class="spec it" style="--i:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg><b>Waffle outsole</b><p>The rubber Waffle sole keeps the running roots of the original.</p></div>
-        <i class="shot it" style="--i:4;background-image:url(img/am90/am90-cream-8.webp)"></i>
-        <div class="spec it" style="--i:5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 8v8M12 8v8M16 8v8"/></svg><b>Visible Max Air</b><p>Cushioning you can see in the heel, made for all-day comfort.</p></div>
-        <div class="spec it" style="--i:6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c4-6 14-6 18 0"/><path d="M3 16c4-6 14-6 18 0" stroke-dasharray="2 2.6"/></svg><b>Stitched overlays</b><p>Stitched overlays and textured accents give it the '90s look.</p></div>
-        <div class="spec it" style="--i:7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10.5" r="1.2"/><circle cx="12" cy="7.8" r="1.2"/><circle cx="15.5" cy="10.5" r="1.2"/></svg><b>Colour</b><p id="kcw">Cream II / Phantom / Light Bone / Medium Ash</p></div>
-        <dl class="it" style="--i:8"><dt>Style</dt><dd id="kstyle">IM5989-236</dd><dt>Sizes</dt><dd>EU 38.5 to 47</dd><dt>Photos</dt><dd>Nike</dd></dl>
+        <div class="spec it" style="--i:1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg></span><b>Waffle outsole</b><p>The rubber Waffle sole keeps the running roots of the original.</p></div>
+        <div class="spec it" style="--i:2"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 8v8M12 8v8M16 8v8"/></svg></span><b>Visible Max Air</b><p>Cushioning you can see in the heel, made for all-day comfort.</p></div>
+        <div class="spec it" style="--i:3"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c4-6 14-6 18 0"/><path d="M3 16c4-6 14-6 18 0" stroke-dasharray="2 2.6"/></svg></span><b>Stitched overlays</b><p>Stitched overlays and textured accents give it the '90s look.</p></div>
+        <div class="spec it" style="--i:4"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10.5" r="1.2"/><circle cx="12" cy="7.8" r="1.2"/><circle cx="15.5" cy="10.5" r="1.2"/></svg></span><b>Colour</b><p id="kcw">Cream II / Phantom / Light Bone / Medium Ash</p></div>
+        <dl class="it" style="--i:5"><dt>Style</dt><dd id="kstyle">IM5989-236</dd><dt>Sizes</dt><dd>EU 38.5 to 47</dd><dt>Photos</dt><dd>Nike</dd></dl>
       </section>
     </div>
     <canvas id="gl"></canvas><i class="island"></i><i class="glare"></i></div></div></div>
@@ -398,7 +402,7 @@ const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(
 const loc = gl.getAttribLocation(prog, 'aUv'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
 const tx = gl.createTexture(); let texReady = false, texW = 1170, texH = 2532;
-const SCREENS = { kicks: 'img/kicks-cream.webp', sideb: 'img/sideb.png', light: 'img/mc-ring-light.png', dark: 'img/mc-ring.png' };
+const SCREENS = { kicks: 'img/kicks-page-cream.webp', sideb: 'img/sideb.png', light: 'img/mc-ring-light.png', dark: 'img/mc-ring.png' };
 function upload(src, w, h) { texW = w; texH = h; gl.bindTexture(gl.TEXTURE_2D, tx);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -415,34 +419,42 @@ const KICKS = {
   red: { full: 'White / Tough Red / White', style: 'IM9616-101', views: ['img/am90/air-max-90-IM9616-101.webp'] },
 };
 const KC = Object.keys(KICKS), FOUR = { sideb: 1, kicks: 1 };
-const K = { col: 'cream', view: 0, target: 0, drag: null, dirty: true, sized: false, cv: document.createElement('canvas') };
+const K = { col: 'cream', view: 0, target: 0, drag: null, pd: null, sy: 0, svel: 0, max: 0, vh: 812, dirty: true, sized: false, cv: document.createElement('canvas') };
+// (where things sit on the page and in the two fixed bars, measured when the page was rendered)
+let KL = null; fetch('img/kicks-layout.json').then(r => r.json()).then(j => { KL = j; K.dirty = true; });
 const pics = {};
 function pic(src) { if (!pics[src]) { const im = new Image(); im.onload = () => { K.dirty = true; }; im.src = src; pics[src] = im; } return pics[src]; }
 const ok = im => im.complete && im.naturalWidth > 0;
 function paintKicks() {
-  const b = pic(`img/kicks-${K.col}.webp`); if (!ok(b)) return false;
-  const c = K.cv; if (c.width !== b.naturalWidth) { c.width = b.naturalWidth; c.height = b.naturalHeight; }
-  const x = c.getContext('2d'), s = c.width / 375, V = KICKS[K.col].views, n = V.length - 1;
-  x.globalAlpha = 1; x.drawImage(b, 0, 0);
-  // (the hero, under the bar and clear of the side ticks: same grey as the photos)
-  x.save(); x.beginPath(); x.rect(10 * s, 102 * s, 355 * s, 364 * s); x.clip(); x.fillStyle = '#f6f6f6'; x.fillRect(0, 0, c.width, c.height);
+  const b = pic(`img/kicks-page-${K.col}.webp`), tp = pic('img/kicks-top.png'), bt = pic('img/kicks-bot.png'); if (!ok(b) || !ok(tp) || !ok(bt) || !KL) return false;
+  // (the picture has the screen's own shape: 375 points wide, as tall as this screen is; the page scrolls through it)
+  const s = 3, VH = Math.round(375 * box.height / box.width), c = K.cv, W = 375 * s, H = VH * s;
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  K.vh = VH; K.max = Math.max(0, b.naturalHeight / s - VH); K.sy = Math.max(0, Math.min(K.max, K.sy));
+  const x = c.getContext('2d'), sy = K.sy, V = KICKS[K.col].views, n = V.length - 1;
+  x.globalAlpha = 1; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(b, 0, -sy * s);
+  // (the hero, clear of the bar: same grey as the photos; the shoe at its angle)
+  x.save(); x.beginPath(); x.rect(10 * s, (102 - sy) * s, 355 * s, 364 * s); x.clip(); x.fillStyle = '#f6f6f6'; x.fillRect(0, 0, W, H);
   const v = Math.max(0, Math.min(n, K.view)), over = K.view - v, i0 = Math.floor(v), f = v - i0, e = f * f * (3 - 2 * f);
   const draw = (i, a, dx) => { const im = pic(V[i]); if (!ok(im) || a <= 0) return; const w = 375 * s, h = w * im.naturalHeight / im.naturalWidth;
-    x.globalAlpha = a; x.drawImage(im, dx * s, 284 * s - h / 2, w, h); };
+    x.globalAlpha = a; x.drawImage(im, dx * s, (284 - sy) * s - h / 2, w, h); };
   draw(i0, 1 - e, -e * 34 - over * 70); if (f > 0 && i0 < n) draw(i0 + 1, e, (1 - e) * 34);
   x.restore(); x.globalAlpha = 1;
   if (n > 0) {
     // (which angle: a row of dashes, and a quiet "drag to turn")
-    const y = 446 * s, w = 12 * s, g = 5 * s; let px = 351 * s - (n + 1) * w - n * g - 8 * s;
+    const y = (446 - sy) * s, w = 12 * s, g = 5 * s; let px = 351 * s - (n + 1) * w - n * g - 8 * s;
     for (let i = 0; i <= n; i++) { const on = Math.max(0, 1 - Math.abs(K.view - i)); x.fillStyle = `rgba(17,17,17,${(.16 + on * .84).toFixed(3)})`;
       const ww = w + on * 8 * s; x.beginPath(); x.roundRect(px, y - 1.5 * s, ww, 3 * s, 1.5 * s); x.fill(); px += ww + g; }
     x.fillStyle = 'rgba(17,17,17,.5)'; x.font = `500 ${11.5 * s}px "Plus Jakarta Sans", sans-serif`; x.textBaseline = 'middle'; x.fillText('Drag to turn', 24 * s, y + .5 * s);
   }
-  upload(c, c.width, c.height); return true;
+  // (the fixed bar: clear over the photo, white once the page runs under it)
+  const a = Math.max(0, Math.min(1, (sy - 330) / 60)); if (a > 0) { x.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; x.fillRect(0, 0, W, KL.top * s); x.fillStyle = `rgba(17,17,17,${(a * .08).toFixed(3)})`; x.fillRect(0, KL.top * s - s, W, s); }
+  x.drawImage(tp, 0, 0); x.drawImage(bt, 0, H - bt.naturalHeight);
+  upload(c, W, H); return true;
 }
 document.fonts && document.fonts.ready.then(() => { K.dirty = true; });
 function setCol(k) { if (!KICKS[k]) return; K.col = k; K.view = K.target = 0; K.dirty = true; KICKS[k].views.forEach(pic);
-  $('kcw').textContent = KICKS[k].full; $('kstyle').textContent = KICKS[k].style; $('kspec').classList.toggle('cream', k === 'cream');
+  $('kcw').textContent = KICKS[k].full; $('kstyle').textContent = KICKS[k].style;
   [...$('kfam').children].forEach(bt => bt.classList.toggle('on', bt.dataset.c === k)); }
 // (left: the four colourways as small photos; a tap puts that one on the page and folds it back)
 $('kfam').innerHTML = KC.map(k => `<button type="button" data-c="${k}" class="${k === K.col ? 'on' : ''}" aria-label="${KICKS[k].full}" style="background-image:url(${KICKS[k].views[0]})"></button>`).join('');
@@ -454,14 +466,21 @@ function sizeFx() { const t = $('ktrack'), r = t.getBoundingClientRect(), mid = 
   for (const el of t.children) { const q = el.getBoundingClientRect(), d = (q.left + q.width / 2 - mid) / 150, a = Math.min(1, Math.abs(d));
     el.style.setProperty('--k', (1 - a * .4).toFixed(3)); el.style.setProperty('--o', (1 - a * .72).toFixed(3)); el.style.setProperty('--r', (Math.max(-1, Math.min(1, d)) * -38).toFixed(1) + 'deg');
     if (Math.abs(d) < bd) { bd = Math.abs(d); best = el; } }
-  if (best) { const out = best.classList.contains('out'), add = $('kadd'); add.textContent = out ? `EU ${best.dataset.s} is sold out` : `Add EU ${best.dataset.s} to bag · €149.99`; add.classList.toggle('off', out); } }
+  for (const el of t.children) el.classList.toggle('on', el === best);
+  if (best) { const out = best.classList.contains('out'), add = $('kadd'); add.firstElementChild.textContent = out ? 'Sold out' : 'Add to bag'; add.classList.toggle('off', out); } }
 $('ktrack').addEventListener('scroll', sizeFx, { passive: true });
 $('ktrack').addEventListener('click', e => { const el = e.target.closest('.s'); if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); });
 function centreSize(z) { const t = $('ktrack'), el = t.querySelector(`[data-s="${z}"]`); if (!el || !t.clientWidth) return false; t.scrollLeft = el.offsetLeft - (t.clientWidth - el.offsetWidth) / 2; sizeFx(); return true; }
-$('kadd').addEventListener('click', () => { const add = $('kadd'); if (add.classList.contains('off')) return; add.textContent = 'In your bag ✓'; setTimeout(() => { S.target = 0; }, 650); });
-// (where a tap on the page lands: a colour swatch swaps the shoe)
-function kickTap(e) { if (P.screen !== 'kicks') return false; const [x, y] = texPt(e); if (y < 588 || y > 650) return false;
-  const i = Math.floor((x - 24) / 82); if (i < 0 || i > 3 || x - 24 - i * 82 > 74) return false; setCol(KC[i]); return true; }
+$('kadd').addEventListener('click', () => { const add = $('kadd'); if (add.classList.contains('off')) return; add.firstElementChild.textContent = 'In your bag ✓'; setTimeout(() => { S.target = 0; sizeFx(); }, 650); });
+// (taps on Kerb, closed: the bar's menu, search and bag, the size button, the info line open their sides; a swatch swaps the shoe)
+const inR = (x, y, r) => r && x > r[0] && x < r[0] + r[2] && y > r[1] && y < r[1] + r[3];
+function kickTap(e) { if (P.screen !== 'kicks' || !KL) return false; const [x, y] = texPt(e), py = y + K.sy;
+  if (y > KL.top && y < K.vh - KL.bot) { const i = KL.sw.findIndex(r => inR(x, py, r)); if (i >= 0) { setCol(KC[i]); return true; } }
+  return false; }
+function kHot(e) { if (!KL) return -1; const [x, y] = texPt(e), py = y + K.sy, bot = [KL.buy[0], K.vh - KL.bot + KL.buy[1], KL.buy[2], KL.buy[3]];
+  const k = y < KL.top ? (inR(x, y, KL.menu) ? 2 : inR(x, y, KL.find) ? 1 : inR(x, y, KL.bag) ? 0 : -1)
+    : inR(x, y, bot) ? 0 : y < K.vh - KL.bot && inR(x, py, KL.info) ? 3 : -1;
+  return k >= 0 && P.sides[DIRS[k].key] ? k : -1; }
 // (the ground under the card: any colour; the text on it turns ink or paper, whichever reads)
 const GROUNDS = [['#141312', 'Ink'], ['#17213a', 'Navy'], ['#2b2c30', 'Graphite'], ['#3b1915', 'Oxblood'], ['#18271f', 'Forest'], ['#f4efe6', 'Paper']];
 // (ready looks; Ember is Jarek's own tuning of 09.12: the dark ring screen over vermilion, a smoky tear)
@@ -472,9 +491,9 @@ const PRESETS = {
   Ember: { mode: 'curl', screen: 'dark', ground: '#da4a00', bend: 70, lift: 5.5, reach: 74, dark: .72, corner: 64, tone: -.11, card: 51, blur: 26, lead: 11, pat: 'smoke', irr: 1.37, flow: .65, release: 'commit', stiff: 1.85 },
 };
 function applyGround() { const h = /^#[0-9a-f]{6}$/i.test(P.ground) ? P.ground : DEF.ground, c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
-  const lum = .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; document.body.style.setProperty('--ground', h); document.body.style.setProperty('--on', lum > .35 ? '#151413' : '#ebe2d2'); }
+  const lum = .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; document.body.style.setProperty('--ground', h); document.body.style.setProperty('--on', lum > .35 ? '#151413' : P.screen === 'kicks' ? '#ffffff' : '#ebe2d2'); }
 applyGround();
-const loadScreen = () => { if (!(P.screen in SCREENS)) P.screen = DEF.screen; document.body.dataset.screen = P.screen;
+const loadScreen = () => { if (!(P.screen in SCREENS)) P.screen = DEF.screen; document.body.dataset.screen = P.screen; applyGround();
   $('hint').textContent = P.screen === 'kicks' ? 'Drag the shoe to turn it, swipe the page to fold' : 'Swipe from any side, or tap the info line';
   if (P.screen === 'kicks') { K.dirty = true; K.sized = false; KICKS[K.col].views.forEach(pic); return; }
   if (ok(img) && img.src.endsWith(SCREENS[P.screen])) upload(img, img.naturalWidth, img.naturalHeight); else img.src = SCREENS[P.screen]; };
@@ -494,7 +513,11 @@ const SIDE_FOLD = { bottom: { reach: .46, bend: 112 }, top: { reach: .4, bend: 1
 const SIDE_HINGE = { bottom: 1, top: 1, left: 1, right: 1 };   // (Tilt on Side B: the whole page turns about the far edge)
 // (Push is a share of the screen's HEIGHT on every side, so left and right move as many points as top and bottom; then the sides x Side push)
 function pushOf(key, v) { const side = key === 'left' || key === 'right'; return side ? v / 100 / (box.width / box.height) * P.sidePush : v / 100; }
-function foldOf(key) {
+// (Kerb: the right side holds only short notes, so it takes a fifth less room than Side B's; the bottom holds the size wheel and the bag button, so it takes more)
+const KROOM = { right: { curl: .8, hinge: .775 }, bottom: { curl: 1.3, hinge: 2.05 } };
+function foldOf(key) { const F = foldBase(key), m = P.screen === 'kicks' && KROOM[key] ? KROOM[key][F.hinge ? 'hinge' : 'curl'] : 1;
+  if (m !== 1) { if (F.hinge) F.lift *= m; else { F.reach *= m; F.lift *= m; } } return F; }
+function foldBase(key) {
   if (P.mode === 'hinge') { const r = FOUR[P.screen] ? SIDE_HINGE[key] * P.hReach / DEF.hReach : P.hReach / 100;
     return { hinge: true, reach: Math.min(1, r), bend: P.hBend * Math.PI / 180, lift: pushOf(key, P.hLift) }; }
   if (!FOUR[P.screen]) return { reach: P.reach / 100, bend: P.bend * Math.PI / 180, lift: pushOf(key, P.lift) };
@@ -510,23 +533,40 @@ let freeKey = '';
 function placeUnder() { const k = [box.width, box.height, P.reach, P.bend, P.lift, P.screen, P.mode, P.hReach, P.hBend, P.hLift, P.gap, P.sidePush, P.soft].join(); if (k === freeKey) return; freeKey = k;
   for (const d of DIRS) under.style.setProperty('--f-' + d.key, Math.max(0, freeFrac(d) * (d.axis[0] ? box.width : box.height) - P.gap * box.height / 844).toFixed(1) + 'px'); }
 const span = () => { const sw = dirOf().swipe; return (sw[0] ? box.width : box.height) * foldOf(dirOf().key).reach * 1.05; };   // (a swipe as long as the fold reaches)
-// (where the finger is on the page picture, in its own 375 × 812 points)
-function texPt(e) { const r = scr.getBoundingClientRect(), A = r.width / r.height, ta = 375 / 812; let cx = 1, cy = 1; if (A > ta) cy = ta / A; else cx = A / ta;
-  return [((1 - cx) / 2 + (e.clientX - r.left) / r.width * cx) * 375, ((1 - cy) / 2 + (e.clientY - r.top) / r.height * cy) * 812]; }
+// (where the finger is on the page picture, in its own points: 375 wide, as tall as the picture's shape makes it (812 for Side B))
+function texPt(e) { const r = scr.getBoundingClientRect(), A = r.width / r.height, ta = texW / texH; let cx = 1, cy = 1; if (A > ta) cy = ta / A; else cx = A / ta;
+  return [((1 - cx) / 2 + (e.clientX - r.left) / r.width * cx) * 375, ((1 - cy) / 2 + (e.clientY - r.top) / r.height * cy) * 375 / ta]; }
 const HOTS = [{ side: 3, x: [20, 262], y: [592, 630] }, { side: 2, x: [18, 132], y: [54, 102] }, { side: 0, x: [306, 356], y: [54, 102] }];
-const HOTS_K = [{ side: 2, x: [18, 64], y: [54, 100] }, { side: 1, x: [249, 295], y: [54, 100] }, { side: 0, x: [299, 345], y: [54, 100] }, { side: 3, x: [22, 252], y: [664, 702] }, { side: 0, x: [20, 355], y: [720, 780] }];
-function hot(e) { if (!FOUR[P.screen]) return -1; const [x, y] = texPt(e); const h = (P.screen === 'kicks' ? HOTS_K : HOTS).find(h => x > h.x[0] && x < h.x[1] && y > h.y[0] && y < h.y[1]); return h && P.sides[DIRS[h.side].key] ? h.side : -1; }
+function hot(e) { if (P.screen !== 'sideb') return -1; const [x, y] = texPt(e); const h = HOTS.find(h => x > h.x[0] && x < h.x[1] && y > h.y[0] && y < h.y[1]); return h && P.sides[DIRS[h.side].key] ? h.side : -1; }
 scr.addEventListener('pointerdown', e => { if (e.target.closest('.under section') && document.body.classList.contains('open')) return;   // (the open page works as a page: its links, its scroll)
-  // (Kerb, closed: a drag that starts on the shoe turns it, nothing folds)
-  if (P.screen === 'kicks' && S.p < .02 && S.target === 0) { const [x, y] = texPt(e);
-    if (x > 14 && x < 361 && y > 104 && y < 466) { try { scr.setPointerCapture(e.pointerId); } catch { } K.drag = { id: e.pointerId, x: e.clientX, v0: K.view }; $('hint').classList.add('gone'); return; } }
+  // (Kerb, closed: the first move decides: across the shoe turns it, up and down scroll the page, across the rest folds the sides,
+  //  down from the top bar folds the top, up from the size button folds the bottom; past the page's top or end, the pull goes on as the fold)
+  if (P.screen === 'kicks' && S.p < .02 && S.target === 0 && KL) { const [x, y] = texPt(e), py = y + K.sy;
+    const zone = y < KL.top ? 'top' : y > K.vh - KL.bot ? 'bot' : (x > 14 && x < 361 && py > 104 && py < 466) ? 'hero' : 'page';
+    try { scr.setPointerCapture(e.pointerId); } catch { } K.svel = 0;
+    K.pd = { id: e.pointerId, x: e.clientX, y: e.clientY, sy0: K.sy, zone, mode: null, hist: [[performance.now(), K.sy]] }; $('hint').classList.add('gone'); return; }
   try { scr.setPointerCapture(e.pointerId); } catch { } scr.classList.add('drag');
   // (closed: the side is not known yet, the first move picks it; open: the drag belongs to the open side)
   S.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, p0: S.p, side: (S.target === 1 || S.p > .02) ? S.dir : null, hist: [[performance.now(), S.p]] }; S.v = 0; $('hint').classList.add('gone'); });
-scr.addEventListener('pointermove', e => { const kd = K.drag;
-  if (kd && kd.id === e.pointerId) { const n = KICKS[K.col].views.length - 1; let v = kd.v0 - (e.clientX - kd.x) / (box.width * .17);
-    if (v < 0) v = -(-v / (1 - v * 2)) * .5; else if (v > n) v = n + (v - n) / (1 + (v - n) * 2) * .5;
-    K.view = v; K.dirty = true; return; }
+function kFold(e, k, x, y) { const pd = K.pd; if (!P.sides[DIRS[k].key]) { pd.mode = 'none'; return; }
+  pd.mode = 'fold'; S.dir = k; scr.classList.add('drag'); S.v = 0; S.drag = { id: e.pointerId, x, y, p0: 0, side: k, hist: [[performance.now(), 0]] }; }
+scr.addEventListener('pointermove', e => { const pd = K.pd;
+  if (pd && pd.id === e.pointerId && pd.mode !== 'fold') {
+    const dx = e.clientX - pd.x, dy = e.clientY - pd.y, pt = 375 / box.width;
+    if (pd.mode == null) { if (Math.hypot(dx, dy) < 8) return;
+      if (Math.abs(dx) > Math.abs(dy)) { if (pd.zone === 'hero') { pd.mode = 'turn'; pd.v0 = K.view; K.drag = pd; } else kFold(e, dx > 0 ? 2 : 3, e.clientX, e.clientY); }
+      else if (pd.zone === 'top' && dy > 0) kFold(e, 1, e.clientX, e.clientY);
+      else if (pd.zone === 'bot' && dy < 0) kFold(e, 0, e.clientX, e.clientY);
+      else pd.mode = 'scroll'; }
+    if (pd.mode === 'turn') { const n = KICKS[K.col].views.length - 1; let v = pd.v0 - dx / (box.width * .17);
+      if (v < 0) v = -(-v / (1 - v * 2)) * .5; else if (v > n) v = n + (v - n) / (1 + (v - n) * 2) * .5;
+      K.view = v; K.dirty = true; return; }
+    if (pd.mode === 'scroll') { const want = pd.sy0 - dy * pt;
+      // (past the top the pull folds the top side down; past the end it folds the bottom side up)
+      if (want < 0 && P.sides.top) { K.sy = 0; K.dirty = true; kFold(e, 1, e.clientX, e.clientY + want / pt); }
+      else if (want > K.max && P.sides.bottom) { K.sy = K.max; K.dirty = true; kFold(e, 0, e.clientX, e.clientY + (want - K.max) / pt); }
+      else { K.sy = Math.max(0, Math.min(K.max, want)); K.dirty = true; const now = performance.now(); pd.hist.push([now, K.sy]); while (pd.hist.length > 2 && now - pd.hist[0][0] > 90) pd.hist.shift(); return; } }
+    if (pd.mode !== 'fold') return; }
   const d = S.drag; if (!d || d.id !== e.pointerId) return;
   if (d.side == null) { const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.hypot(dx, dy) < 8) return;
     const k = Math.abs(dy) >= Math.abs(dx) ? (dy < 0 ? 0 : 1) : (dx > 0 ? 2 : 3);
@@ -537,14 +577,17 @@ scr.addEventListener('pointermove', e => { const kd = K.drag;
   let p = d.p0 + mv / span();
   if (p > 1) p = 1 + (p - 1) / (1 + (p - 1) * 3) * .35; if (p < 0) p = p / (1 - p * 4) * .25;   // (past either end: a rubber band)
   S.p = p; const now = performance.now(); d.hist.push([now, p]); while (d.hist.length > 2 && now - d.hist[0][0] > 90) d.hist.shift(); });
-const up = e => { const kd = K.drag;
-  if (kd && kd.id === e.pointerId) { K.drag = null; const n = KICKS[K.col].views.length - 1, dv = K.view - kd.v0;
-    K.target = Math.max(0, Math.min(n, Math.round(K.view + Math.sign(dv) * .3))); return; }
+const up = e => { const pd = K.pd;
+  if (pd && pd.id === e.pointerId) { K.pd = null;
+    if (pd.mode === 'turn') { K.drag = null; const n = KICKS[K.col].views.length - 1, dv = K.view - pd.v0; K.target = Math.max(0, Math.min(n, Math.round(K.view + Math.sign(dv) * .3))); return; }
+    if (pd.mode === 'scroll') { const h = pd.hist, a = h[0], b = h[h.length - 1]; K.svel = b[0] > a[0] ? (b[1] - a[1]) / ((b[0] - a[0]) / 1000) : 0; return; }
+    if (pd.mode == null) { if (kickTap(e)) return; const k = kHot(e); if (k >= 0) { S.dir = k; S.v = 1.2; S.target = 1; } return; }
+    if (pd.mode !== 'fold') return; }
   const d = S.drag; if (!d || d.id !== e.pointerId) return; S.drag = null; scr.classList.remove('drag');
   const h = d.hist, a = h[0], b = h[h.length - 1], v = b[0] > a[0] ? (b[1] - a[1]) / ((b[0] - a[0]) / 1000) : 0;
   S.v = v; const moved = Math.abs(S.p - d.p0) > .02;
   if (P.release === 'spring') S.target = 0;
-  else if (!moved) { if (S.p < .02 && kickTap(e)) return; const h = hot(e); S.target = S.p > .5 ? 0 : h >= 0 ? (S.dir = h, S.v = 1.2, 1) : S.target; }   // (a tap: open closes; on the info line, the mark or the bag opens that side)
+  else if (!moved) { const h = hot(e); S.target = S.p > .5 ? 0 : h >= 0 ? (S.dir = h, S.v = 1.2, 1) : S.target; }   // (a tap: open closes; on the info line, the mark or the bag opens that side)
   else S.target = (S.p + v * .18) > .5 ? 1 : 0; };
 scr.addEventListener('pointerup', up); scr.addEventListener('pointercancel', up);
 let playN = 0;   // (Play once: the next switched-on side each time)
@@ -559,6 +602,8 @@ function frame(now) {
   S.vel += (Math.min(vNow / 3, 1) - S.vel) * Math.min(1, dt * 8);
   if (P.screen === 'kicks') {
     if (!K.drag && K.view !== K.target) { K.view += (K.target - K.view) * Math.min(1, dt * 13); if (Math.abs(K.view - K.target) < .003) K.view = K.target; K.dirty = true; }
+    if (K.svel && !K.pd) { K.sy += K.svel * dt; K.svel *= Math.exp(-dt * 2.4); if (K.sy <= 0 || K.sy >= K.max || Math.abs(K.svel) < 8) K.svel = 0; K.dirty = true; }
+    if (Math.round(375 * box.height / box.width) !== K.vh) K.dirty = true;
     if (K.dirty && paintKicks()) K.dirty = false;
     if (!K.sized && S.dir === 0 && S.p > .2) K.sized = centreSize('43'); }
   fboFit(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
@@ -589,7 +634,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fold = { S, P, K, setCol, play, screen: v => { P.screen = v; loadScreen(); }, set: p => { S.p = S.target = p; S.v = 0; } };   // (for tests)
+window.__fold = { S, P, K, KROOM, setCol, play, screen: v => { P.screen = v; loadScreen(); }, set: p => { S.p = S.target = p; S.v = 0; } };   // (for tests)
 
 // (no switcher: all four sides are live at once; which ones, in the panel's Sides)
 
