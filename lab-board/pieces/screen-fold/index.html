@@ -55,17 +55,17 @@
   body[data-screen="kicks"][data-side="bottom"] .k-size, body[data-screen="kicks"][data-side="top"] .k-find { display: flex; }
   body[data-screen="kicks"][data-side="left"] .k-nav, body[data-screen="kicks"][data-side="right"] .k-spec { display: flex; }
   body[data-screen="kicks"] .under { --acc: #ff5a1f; }
-  .k-size { left: 0; right: 0; bottom: 0; height: var(--f-bottom); padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); flex-direction: column; justify-content: flex-end; gap: 14px; }
+  .k-size { left: 0; right: 0; bottom: 0; height: var(--f-bottom); padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); flex-direction: column; justify-content: flex-end; gap: 22px; }
   .k-size > * { flex: none; }
   .k-size .hd { display: flex; justify-content: space-between; align-items: baseline; padding: 0 2px; }
   .k-size .hd b { font: 700 16px/1 'Plus Jakarta Sans'; letter-spacing: -.02em; } .k-size .hd b span { margin-left: 6px; font: 500 12px/1 'Inter', sans-serif; color: var(--mut); letter-spacing: 0; }
   .k-size .hd a { font: 500 12px/1 'Inter', sans-serif; color: var(--mut); text-decoration: underline; text-underline-offset: 3px; }
-  /* sizes: plain pills, seven to a row */
-  .k-size .pills { display: flex; flex-wrap: wrap; gap: 8px; }
-  .k-size .s { flex: 0 0 calc((100% - 48px) / 7); height: 38px; padding: 0; border-radius: 19px; border: 1px solid color-mix(in srgb, var(--on, #ebe2d2) 22%, transparent); background: none; display: grid; place-items: center; font: 500 13.5px/1 'Inter', sans-serif; color: var(--on, #ebe2d2); transition: background .18s, color .18s, border-color .18s; }
+  /* sizes: whole sizes only, wide pills, five to a row */
+  .k-size .pills { display: flex; flex-wrap: wrap; gap: 10px; }
+  .k-size .s { flex: 0 0 calc((100% - 40px) / 5); height: 44px; padding: 0; border-radius: 22px; border: 1px solid color-mix(in srgb, var(--on, #ebe2d2) 22%, transparent); background: none; display: grid; place-items: center; font: 500 15px/1 'Inter', sans-serif; color: var(--on, #ebe2d2); transition: background .18s, color .18s, border-color .18s; }
   .k-size .s.on { background: var(--on, #ebe2d2); border-color: var(--on, #ebe2d2); color: var(--ground, #141312); }
   .k-size .s.out { opacity: .3; text-decoration: line-through; cursor: default; }
-  .k-size .add { margin-top: 2px; height: 52px; border: 0; border-radius: 26px; background: var(--on, #ebe2d2); color: var(--ground, #141312); display: flex; align-items: center; justify-content: center; gap: 14px; font: 600 15.5px 'Plus Jakarta Sans'; }
+  .k-size .add { margin-top: 0; height: 54px; border: 0; border-radius: 26px; background: var(--on, #ebe2d2); color: var(--ground, #141312); display: flex; align-items: center; justify-content: center; gap: 14px; font: 600 15.5px 'Plus Jakarta Sans'; }
   .k-size .add i { width: 1px; height: 18px; background: currentColor; opacity: .25; }
   /* search: a calm field with a caret, chips without outlines */
   .k-find { padding-left: 20px !important; padding-right: 20px !important; gap: 14px !important; }
@@ -489,7 +489,7 @@ function setCol(k) { if (!KICKS[k]) return; K.col = k; K.view = K.target = 0; K.
 $('kfam').innerHTML = KC.map(k => `<button type="button" data-c="${k}" class="${k === K.col ? 'on' : ''}" aria-label="${KICKS[k].full}" style="background-image:url(${KICKS[k].views[0]})"></button>`).join('');
 $('kfam').addEventListener('click', e => { const bt = e.target.closest('button'); if (!bt) return; setCol(bt.dataset.c); S.target = 0; });
 // (bottom: sizes on a wheel that turns under the finger; the one in the frame is the pick)
-const SIZES = ['38.5', '39', '40', '40.5', '41', '42', '42.5', '43', '44', '44.5', '45', '45.5', '46', '47'], OUT = ['40.5', '45.5'];
+const SIZES = ['38', '39', '40', '41', '42', '43', '44', '45', '46', '47'], OUT = ['40', '46'];
 let KSZ = '43';
 $('ktrack').innerHTML = SIZES.map(z => `<button type="button" class="s${OUT.includes(z) ? ' out' : ''}" data-s="${z}"${OUT.includes(z) ? ' aria-disabled="true" title="Sold out"' : ''}>${z}</button>`).join('');
 function sizeFx() { for (const el of $('ktrack').children) el.classList.toggle('on', el.dataset.s === KSZ); $('kadd').firstElementChild.textContent = 'Add to bag'; }
@@ -537,7 +537,7 @@ const SIDE_HINGE = { bottom: 1, top: 1, left: 1, right: 1 };   // (Tilt on Side 
 // (Push is a share of the screen's HEIGHT on every side, so left and right move as many points as top and bottom; then the sides x Side push)
 function pushOf(key, v) { const side = key === 'left' || key === 'right'; return side ? v / 100 / (box.width / box.height) * P.sidePush : v / 100; }
 // (Kerb: the right side holds only short notes, so it takes a fifth less room than Side B's; the bottom holds the size wheel and the bag button, so it takes more)
-const KROOM = { left: { curl: .931, hinge: 1.25 }, right: { curl: .745, hinge: .9 }, bottom: { curl: 1.077, hinge: 1.768 } };
+const KROOM = { left: { curl: .931, hinge: 1.25 }, right: { curl: .745, hinge: .9 }, bottom: { curl: 1.333, hinge: 2.543 } };
 // (and the sides bend deeper: a tighter roll for Curl, a steeper turn for Tilt)
 const KBEND = { left: { curl: 1.25, hinge: 1.6 }, right: { curl: 1.25, hinge: 1.6 } };
 function foldOf(key) { const F = foldBase(key); if (P.screen !== 'kicks') return F; const mode = F.hinge ? 'hinge' : 'curl';
