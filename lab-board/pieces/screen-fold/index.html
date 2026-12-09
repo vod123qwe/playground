@@ -52,10 +52,10 @@
   /* bottom: the four pages, big type in a 2 × 2 */
   .u-pages { left: 0; right: 0; bottom: 0; height: var(--f-bottom); padding: 12px 14px calc(16px + env(safe-area-inset-bottom)); display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; align-content: end; }
   body:not([data-side="bottom"]) .u-pages, body:not([data-screen="sideb"]) .u-pages { display: none !important; }
-  .u-pages a { min-height: 0; padding: 12px 14px; border: 1px solid var(--ln); border-radius: 16px; display: flex; flex-direction: column; gap: 3px; }
+  .u-pages a { min-height: 0; padding: 9px 12px; border: 1px solid var(--ln); border-radius: 16px; display: flex; flex-direction: column; gap: 3px; }
   .u-pages a.on { background: var(--on, #ebe2d2); color: var(--ground, #141312); border-color: var(--on, #ebe2d2); } .u-pages a.on small { color: color-mix(in srgb, var(--ground, #141312) 55%, transparent); }
-  .u-pages .n { font: 500 10px/1 'Geist Mono', monospace; letter-spacing: .1em; opacity: .6; margin-bottom: auto; padding-bottom: 8px; }
-  .u-pages b { font: 800 19px/1.05 'Plus Jakarta Sans'; letter-spacing: -.03em; } .u-pages small { font: 500 11.5px/1.2 'Plus Jakarta Sans'; color: var(--mut); display: flex; align-items: center; }
+  .u-pages .n { font: 500 10px/1 'Geist Mono', monospace; letter-spacing: .1em; opacity: .6; margin-bottom: auto; padding-bottom: 4px; }
+  .u-pages b { font: 800 17px/1.05 'Plus Jakarta Sans'; letter-spacing: -.03em; } .u-pages small { font: 500 11.5px/1.2 'Plus Jakarta Sans'; color: var(--mut); display: flex; align-items: center; }
   /* top: search */
   .u-find { left: 0; right: 0; top: 0; height: var(--f-top); padding: calc(54px + env(safe-area-inset-top)) 18px 10px; flex-direction: column; gap: 12px; }
   .u-find .f { height: 46px; border-radius: 23px; background: color-mix(in srgb, var(--on, #ebe2d2) 8%, transparent); display: flex; align-items: center; gap: 10px; padding: 0 16px; font: 500 14.5px 'Plus Jakarta Sans'; color: var(--mut); }
@@ -172,7 +172,7 @@ const $ = id => document.getElementById(id);
 // ---------- settings, kept in the browser ----------
 const KEY = 'lab.screen-fold.v6';
 // (the defaults: Jarek's own tuning on the phone, 08.12)
-const DEF = { gap: 24, mode: 'curl', hBend: 58, hReach: 100, hLift: 6, ground: '#141312', sides: { bottom: true, top: true, left: true, right: true }, pat: 'noise', tone: -.2, screen: 'sideb', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 11, reach: 82, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
+const DEF = { sidePush: 2.2, gap: 24, mode: 'curl', hBend: 58, hReach: 100, hLift: 6, ground: '#141312', sides: { bottom: true, top: true, left: true, right: true }, pat: 'noise', tone: -.2, screen: 'sideb', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 11, reach: 82, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
 // (the tear of the blur front: one character each, with the irregularity and drift that suit it)
 const PATS = ['noise', 'liquid', 'ripple', 'smoke', 'frost'];
 const PAT_TUNE = { noise: { irr: .37, flow: .75 }, liquid: { irr: .6, flow: .5 }, ripple: { irr: .55, flow: .7 }, smoke: { irr: .5, flow: .9 }, frost: { irr: .45, flow: .35 } };
@@ -347,8 +347,8 @@ const img = new Image(); img.onload = () => { texW = img.naturalWidth; texH = im
 const GROUNDS = [['#141312', 'Ink'], ['#17213a', 'Navy'], ['#2b2c30', 'Graphite'], ['#3b1915', 'Oxblood'], ['#18271f', 'Forest'], ['#f4efe6', 'Paper']];
 // (ready looks; Ember is Jarek's own tuning of 09.12: the dark ring screen over vermilion, a smoky tear)
 const PRESETS = {
-  // (Duo: the folding-phone look; flat halves, a fixed crease, the far half falling back into a soft, liquid blur)
-  Duo: { mode: 'hinge', screen: 'sideb', ground: '#141312', hBend: 62, hReach: 100, hLift: 8, dark: .55, corner: 48, tone: -.15, card: 40, blur: 30, lead: 6, pat: 'liquid', irr: .5, flow: .5, release: 'commit', stiff: 1.8 },
+  // (Duo: the folding-phone look; the whole page tilts back flat, a liquid blur, no tear)
+  Duo: { mode: 'hinge', screen: 'sideb', ground: '#141312', hBend: 24, hReach: 100, hLift: 13, gap: 27, sidePush: 2.2, dark: .55, corner: 48, tone: -.15, card: 60, blur: 11, lead: 15, pat: 'liquid', irr: 0, flow: .73, release: 'commit', stiff: 1.8 },   // (Jarek's own tuning, 09.12)
   Default: { mode: 'curl', screen: 'sideb', ground: '#141312', bend: 76, lift: 11, reach: 82, dark: .8, corner: 48, tone: -.2, card: 31, blur: 26, lead: 11, pat: 'noise', irr: .37, flow: .75, release: 'commit', stiff: 1.8 },
   Ember: { mode: 'curl', screen: 'dark', ground: '#da4a00', bend: 70, lift: 5.5, reach: 74, dark: .72, corner: 64, tone: -.11, card: 51, blur: 26, lead: 11, pat: 'smoke', irr: 1.37, flow: .65, release: 'commit', stiff: 1.85 },
 };
@@ -370,11 +370,13 @@ const dirOf = () => DIRS[S.dir] || DIRS[0];
 const SIDE_FOLD = { bottom: { reach: .46, bend: 112 }, top: { reach: .4, bend: 112 }, left: { reach: .82, bend: 128 }, right: { reach: .88, bend: 128 } };
 // (Tilt: the page stays flat and turns away about a line; at 100 % that line is the far edge, so the whole page tilts like a flap)
 const SIDE_HINGE = { bottom: 1, top: 1, left: 1, right: 1 };   // (Tilt on Side B: the whole page turns about the far edge)
+// (Push is a share of the screen's HEIGHT on every side, so left and right move as many points as top and bottom; then the sides x Side push)
+function pushOf(key, v) { const side = key === 'left' || key === 'right'; return side ? v / 100 / (box.width / box.height) * P.sidePush : v / 100; }
 function foldOf(key) {
   if (P.mode === 'hinge') { const r = P.screen === 'sideb' ? SIDE_HINGE[key] * P.hReach / DEF.hReach : P.hReach / 100;
-    return { hinge: true, reach: Math.min(1, r), bend: P.hBend * Math.PI / 180, lift: P.hLift / 100 }; }
-  if (P.screen !== 'sideb') return { reach: P.reach / 100, bend: P.bend * Math.PI / 180, lift: P.lift / 100 };
-  const f = SIDE_FOLD[key]; return { reach: Math.min(.97, f.reach * P.reach / DEF.reach), bend: Math.min(175, f.bend * P.bend / DEF.bend) * Math.PI / 180, lift: P.lift / 100 }; }
+    return { hinge: true, reach: Math.min(1, r), bend: P.hBend * Math.PI / 180, lift: pushOf(key, P.hLift) }; }
+  if (P.screen !== 'sideb') return { reach: P.reach / 100, bend: P.bend * Math.PI / 180, lift: pushOf(key, P.lift) };
+  const f = SIDE_FOLD[key]; return { reach: Math.min(.97, f.reach * P.reach / DEF.reach), bend: Math.min(175, f.bend * P.bend / DEF.bend) * Math.PI / 180, lift: pushOf(key, P.lift) }; }
 // (how much of the screen, from its edge, the open fold leaves free: the bent strip traced in perspective, as the shader draws it)
 function freeFrac(side) { const A = box.width / box.height, L = side.axis[0] ? 2 * A : 2, F = foldOf(side.key), R = F.reach * L, k = F.bend / R, hinge = L / 2 - R - F.lift * L;
   let mx = hinge;
@@ -382,7 +384,7 @@ function freeFrac(side) { const A = box.width / box.height, L = side.axis[0] ? 2
   else for (let i = 1; i <= 48; i++) { const th = F.bend * i / 48, z = -(1 - Math.cos(th)) / k; mx = Math.max(mx, (hinge + Math.sin(th) / k) * 3.2 / (3.2 - z)); }
   return Math.max(0, (L / 2 - mx) / L); }
 let freeKey = '';
-function placeUnder() { const k = [box.width, box.height, P.reach, P.bend, P.lift, P.screen, P.mode, P.hReach, P.hBend, P.hLift, P.gap].join(); if (k === freeKey) return; freeKey = k;
+function placeUnder() { const k = [box.width, box.height, P.reach, P.bend, P.lift, P.screen, P.mode, P.hReach, P.hBend, P.hLift, P.gap, P.sidePush].join(); if (k === freeKey) return; freeKey = k;
   for (const d of DIRS) under.style.setProperty('--f-' + d.key, Math.max(0, freeFrac(d) * (d.axis[0] ? box.width : box.height) - P.gap * box.height / 844).toFixed(1) + 'px'); }
 const span = () => { const sw = dirOf().swipe; return (sw[0] ? box.width : box.height) * foldOf(dirOf().key).reach * 1.05; };   // (a swipe as long as the fold reaches)
 // (where the finger is on the page picture, in its own 375 × 812 points)
@@ -481,7 +483,9 @@ function build() {
   LabUI.seg(into(gF), { label: 'Way', options: [['curl', 'Curl'], ['hinge', 'Tilt']], value: P.mode, onChange: v => { P.mode = v; save(); build(); } });
   if (P.mode === 'hinge') { sl(gF, 'Angle', 'hBend', 10, 89, 1, '°'); sl(gF, 'Pivot at', 'hReach', 30, 100, 1, '%'); sl(gF, 'Push', 'hLift', 0, 40, .5, '%'); }
   else { sl(gF, 'Curl', 'bend', 0, 175, 1, '°'); sl(gF, 'Push', 'lift', 0, 40, .5, '%'); sl(gF, 'Reach', 'reach', 25, 85, 1, '%'); }
-  sl(gF, 'Room', 'gap', 0, 80, 1, 'pt');   // (space kept between the page under and the folded card) sl(gF, 'Shade', 'dark', 0, 1, .01, ''); sl(gF, 'Corners', 'corner', 0, 80, 1, 'pt'); sl(gF, 'Tone', 'tone', -.7, .7, .01, '');
+  // (Room: space kept between the page under and the folded card; Side push: the sides are narrower, so they get pushed further)
+  sl(gF, 'Room', 'gap', 0, 80, 1, 'pt'); sl(gF, 'Side push', 'sidePush', 1, 3, .05, '×');
+  sl(gF, 'Shade', 'dark', 0, 1, .01, ''); sl(gF, 'Corners', 'corner', 0, 80, 1, 'pt'); sl(gF, 'Tone', 'tone', -.7, .7, .01, '');
   LabUI.note && LabUI.note(into(gF), 'Tone: left darkens the whole screen as it opens, right brightens it.');
   sl(gB, 'Whole card', 'card', 0, 60, 1, 'pt'); sl(gB, 'Content', 'blur', 0, 80, 1, 'pt'); sl(gB, 'Lead', 'lead', 0, 40, 1, '%'); LabUI.seg(into(gB), { label: 'Pattern', options: [['noise', 'Noise'], ['liquid', 'Liquid'], ['ripple', 'Ripple'], ['smoke', 'Smoke'], ['frost', 'Frost']], value: P.pat,
     onChange: v => { P.pat = v; Object.assign(P, PAT_TUNE[v]); save(); build(); } });
