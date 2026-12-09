@@ -66,7 +66,8 @@
   .k-size .s.on { background: var(--on, #ebe2d2); border-color: var(--on, #ebe2d2); color: var(--ground, #141312); }
   .k-size .s.out { opacity: .3; text-decoration: line-through; cursor: default; }
   .k-size .add { margin-top: 0; height: 54px; border: 0; border-radius: 26px; background: var(--on, #ebe2d2); color: var(--ground, #141312); display: flex; align-items: center; justify-content: center; gap: 14px; font: 600 15.5px 'Plus Jakarta Sans'; }
-  .k-size .add i { width: 1px; height: 18px; background: currentColor; opacity: .25; }
+  .k-size .add i { width: 1px; height: 18px; background: currentColor; opacity: .25; } .k-size .add.off { opacity: .45; }
+  .k-size .hd b.acc { color: var(--acc); } .k-size .hd b.acc span { display: none; }
   /* search: a calm field with a caret, chips without outlines */
   .k-find { padding-left: 20px !important; padding-right: 20px !important; gap: 14px !important; }
   .k-find .f { height: 50px; border-radius: 16px; padding: 0 14px; gap: 10px; background: color-mix(in srgb, var(--on, #ebe2d2) 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on, #ebe2d2) 12%, transparent); font: 400 15px 'Inter', sans-serif; color: var(--mut); }
@@ -202,8 +203,8 @@
         <dl class="it" style="--i:4"><dt>Length</dt><dd>9 tracks · 41 min</dd><dt>Label</dt><dd>Side B Editions</dd><dt>Case</dt><dd>Jewel, 12-page booklet</dd></dl>
         <ol class="it" style="--i:5"><li>Shoreline Drone <span>4:12</span></li><li>Salt Hymn <span>5:40</span></li><li>Low Water <span>3:58</span></li><li>Gull Tape <span>6:02</span></li></ol>
       </section>
-      <section class="k k-size" aria-label="Size">
-        <div class="hd it" style="--i:0"><b>Size<span>EU</span></b><a>Size guide</a></div>
+      <section class="k k-size" id="ksize" aria-label="Size">
+        <div class="hd it" style="--i:0"><b id="ksizeh">Size<span>EU</span></b><a>Size guide</a></div>
         <div class="pills it" id="ktrack" style="--i:1"></div>
         <button class="add it" id="kadd" style="--i:2" type="button"><span>Add to bag</span><i></i><span>€149.99</span></button>
       </section>
@@ -446,7 +447,10 @@ let KL = null; fetch('img/kicks-layout.json').then(r => r.json()).then(j => { KL
 const pics = {};
 function pic(src) { if (!pics[src]) { const im = new Image(); im.onload = () => { K.dirty = true; }; im.src = src; pics[src] = im; } return pics[src]; }
 const ok = im => im.complete && im.naturalWidth > 0;
-const KT = { page: gl.createTexture(), hero: gl.createTexture(), top: gl.createTexture(), bot: gl.createTexture() }, KS = { page: '', top: false, bot: false, ph: 1513 };
+const KT = { page: gl.createTexture(), hero: gl.createTexture(), top: gl.createTexture(), bot: gl.createTexture() }, KS = { page: '', ph: 1513 };
+// (the bag and the bottom bar: a count, the picked size, "Added")
+const KB = { bag: 2, added: 0, dirty: true, top: document.createElement('canvas'), bot: document.createElement('canvas') };
+const BOT = { size: [20, 38, 104, 56], add: [134, 38, 221, 56] };
 function put(t, src, pre) { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!pre);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -454,13 +458,40 @@ function put(t, src, pre) { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.
   const ext = gl.getExtension('EXT_texture_filter_anisotropic'); if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8); }
 // (each frame: anything new goes up once; the scroll itself costs nothing. K.dirty = the hero needs redrawing)
 function kicksTick() {
-  const b = pic(`img/kicks-page-${K.col}.webp`), tp = pic('img/kicks-top.png'), bt = pic('img/kicks-bot.png'); if (!ok(b) || !ok(tp) || !ok(bt) || !KL) return false;
-  if (!KS.top) { put(KT.top, tp, true); KS.top = true; } if (!KS.bot) { put(KT.bot, bt, true); KS.bot = true; }
+  const b = pic(`img/kicks-page-${K.col}.webp`), tp = pic('img/kicks-top.png'); if (!ok(b) || !ok(tp) || !KL) return false;
+  if (KB.dirty) { paintBars(tp); KB.dirty = false; }
   if (KS.page !== K.col) { put(KT.page, b); KS.page = K.col; KS.ph = b.naturalHeight / 3; K.dirty = true; }
   K.vh = 375 * box.height / box.width; K.max = Math.max(0, KS.ph - K.vh); K.sy = Math.max(0, Math.min(K.max, K.sy));
   texW = 375; texH = K.vh;
   if (K.dirty) { paintHero(b); K.dirty = false; }
   return true; }
+function paintBars(tp) {
+  const s = 3, W = 375 * s;
+  // (top: the bar as rendered, and the bag's count in orange)
+  let c = KB.top; c.width = W; c.height = KL.top * s; let x = c.getContext('2d'); x.drawImage(tp, 0, 0);
+  const [bx, by, bw] = KL.bag, n = String(KB.bag), bwid = Math.max(17, 9 + n.length * 7);
+  x.fillStyle = '#ff5a1f'; x.beginPath(); x.roundRect((bx + bw + 1 - bwid) * s, (by - 1) * s, bwid * s, 17 * s, 8.5 * s); x.fill();
+  x.fillStyle = '#fff'; x.font = `700 ${10 * s}px "Plus Jakarta Sans", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, (bx + bw + 1 - bwid / 2) * s, (by + 7.6) * s);
+  put(KT.top, c, true);
+  // (bottom: a white fade, the size pill, Add to bag, the home line)
+  c = KB.bot; c.width = W; c.height = KL.bot * s; x = c.getContext('2d'); x.clearRect(0, 0, W, c.height);
+  const g = x.createLinearGradient(0, 0, 0, c.height * .3); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, '#fff'); x.fillStyle = g; x.fillRect(0, 0, W, c.height);
+  const [sx, sy, sw, sh] = BOT.size, [ax, ay, aw, ah] = BOT.add;
+  x.fillStyle = '#fff'; x.strokeStyle = 'rgba(17,17,17,.2)'; x.lineWidth = 1.2 * s; x.beginPath(); x.roundRect(sx * s, sy * s, sw * s, sh * s, sh / 2 * s); x.fill(); x.stroke();
+  x.fillStyle = '#111'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = `600 ${15 * s}px "Inter", sans-serif`;
+  const lab = KSZ ? `EU ${KSZ}` : 'Size'; x.fillText(lab, (sx + 20) * s, (sy + sh / 2 + .5) * s);
+  x.strokeStyle = '#111'; x.lineWidth = 1.6 * s; x.lineCap = 'round'; x.lineJoin = 'round'; const cx = sx + sw - 24, cy = sy + sh / 2;
+  x.beginPath(); x.moveTo((cx - 4) * s, (cy + 2) * s); x.lineTo(cx * s, (cy - 2) * s); x.lineTo((cx + 4) * s, (cy + 2) * s); x.stroke();
+  x.fillStyle = '#111'; x.beginPath(); x.roundRect(ax * s, ay * s, aw * s, ah * s, ah / 2 * s); x.fill();
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `600 ${15.5 * s}px "Plus Jakarta Sans", sans-serif`; x.fillText(KB.added ? 'Added to bag ✓' : 'Add to bag', (ax + aw / 2) * s, (ay + ah / 2 + .5) * s);
+  x.fillStyle = '#111'; x.beginPath(); x.roundRect(120.5 * s, 111 * s, 134 * s, 5 * s, 2.5 * s); x.fill();
+  put(KT.bot, c, true);
+}
+document.fonts && document.fonts.ready.then(() => { KB.dirty = true; });
+function addToBag() { KB.bag++; KB.added = 1; KB.dirty = true; const me = document.querySelector('.k-nav .me small'); if (me) me.textContent = `${KB.bag} in your bag`;
+  clearTimeout(addToBag.t); addToBag.t = setTimeout(() => { KB.added = 0; KB.dirty = true; }, 1600); }
+// (the bottom panel; "need" when it opened because Add to bag had no size yet)
+function openSizes(need) { $('ksize').classList.toggle('need', !!need); sizeFx(); S.dir = 0; S.v = 1.2; S.target = 1; }
 function paintHero(b) {
   const s = 3, W = 375 * s, H = 470 * s, c = K.cv; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
   const x = c.getContext('2d'), V = KICKS[K.col].views, n = V.length - 1;
@@ -469,7 +500,7 @@ function paintHero(b) {
   x.save(); x.beginPath(); x.rect(10 * s, 102 * s, 355 * s, 364 * s); x.clip(); x.fillStyle = '#f6f6f6'; x.fillRect(0, 0, W, H);
   const v = Math.max(0, Math.min(n, K.view)), over = K.view - v, i0 = Math.floor(v), f = v - i0, e = f * f * (3 - 2 * f);
   const draw = (i, a, dx) => { const im = pic(V[i]); if (!ok(im) || a <= 0) return; const w = 375 * s, h = w * im.naturalHeight / im.naturalWidth;
-    x.globalAlpha = a; x.drawImage(im, dx * s, 284 * s - h / 2, w, h); };
+    x.globalAlpha = a; x.drawImage(im, dx * s, 262 * s - h / 2, w, h); };
   draw(i0, 1 - e, -e * 34 - over * 70); if (f > 0 && i0 < n) draw(i0 + 1, e, (1 - e) * 34);
   x.restore(); x.globalAlpha = 1;
   if (n > 0) {
@@ -490,20 +521,26 @@ $('kfam').innerHTML = KC.map(k => `<button type="button" data-c="${k}" class="${
 $('kfam').addEventListener('click', e => { const bt = e.target.closest('button'); if (!bt) return; setCol(bt.dataset.c); S.target = 0; });
 // (bottom: sizes on a wheel that turns under the finger; the one in the frame is the pick)
 const SIZES = ['38', '39', '40', '41', '42', '43', '44', '45', '46', '47'], OUT = ['40', '46'];
-let KSZ = '43';
+let KSZ = null;
 $('ktrack').innerHTML = SIZES.map(z => `<button type="button" class="s${OUT.includes(z) ? ' out' : ''}" data-s="${z}"${OUT.includes(z) ? ' aria-disabled="true" title="Sold out"' : ''}>${z}</button>`).join('');
-function sizeFx() { for (const el of $('ktrack').children) el.classList.toggle('on', el.dataset.s === KSZ); $('kadd').firstElementChild.textContent = 'Add to bag'; }
-$('ktrack').addEventListener('click', e => { const el = e.target.closest('.s'); if (!el || el.classList.contains('out')) return; KSZ = el.dataset.s; sizeFx(); });
+function sizeFx() { for (const el of $('ktrack').children) el.classList.toggle('on', el.dataset.s === KSZ);
+  const need = $('ksize').classList.contains('need') && !KSZ; $('ksizeh').firstChild.textContent = need ? 'Pick a size first' : 'Size'; $('ksizeh').classList.toggle('acc', need);
+  $('kadd').firstElementChild.textContent = 'Add to bag'; $('kadd').classList.toggle('off', !KSZ); }
+$('ktrack').addEventListener('click', e => { const el = e.target.closest('.s'); if (!el || el.classList.contains('out')) return; KSZ = el.dataset.s; $('ksize').classList.remove('need'); sizeFx(); KB.dirty = true; });
 function centreSize() { sizeFx(); return true; }
-$('kadd').addEventListener('click', () => { const add = $('kadd'); add.firstElementChild.textContent = 'In your bag ✓'; setTimeout(() => { S.target = 0; sizeFx(); }, 650); });
+$('kadd').addEventListener('click', () => { const add = $('kadd'); if (!KSZ) { $('ksize').classList.add('need'); sizeFx(); return; } addToBag(); add.firstElementChild.textContent = 'In your bag ✓'; setTimeout(() => { S.target = 0; }, 650); setTimeout(sizeFx, 1100); });
 // (taps on Kerb, closed: the bar's menu, search and bag, the size button, the info line open their sides; a swatch swaps the shoe)
 const inR = (x, y, r) => r && x > r[0] && x < r[0] + r[2] && y > r[1] && y < r[1] + r[3];
 function kickTap(e) { if (P.screen !== 'kicks' || !KL) return false; const [x, y] = texPt(e), py = y + K.sy;
   if (y > KL.top && y < K.vh - KL.bot) { const i = KL.sw.findIndex(r => inR(x, py, r)); if (i >= 0) { setCol(KC[i]); return true; } }
   return false; }
-function kHot(e) { if (!KL) return -1; const [x, y] = texPt(e), py = y + K.sy, bot = [KL.buy[0], K.vh - KL.bot + KL.buy[1], KL.buy[2], KL.buy[3]];
-  const k = y < KL.top ? (inR(x, y, KL.menu) ? 2 : inR(x, y, KL.find) ? 1 : inR(x, y, KL.bag) ? 0 : -1)
-    : inR(x, y, bot) ? 0 : y < K.vh - KL.bot && inR(x, py, KL.info) ? 3 : -1;
+// (the bottom bar: the size pill opens the sizes; Add to bag adds, or, with no size yet, opens the sizes asking for one)
+function kBar(e) { if (!KL) return false; const [x, y] = texPt(e), by = y - (K.vh - KL.bot); if (by < 0) return false;
+  if (inR(x, by, BOT.size)) { if (P.sides.bottom) openSizes(false); return true; }
+  if (inR(x, by, BOT.add)) { if (KSZ) addToBag(); else if (P.sides.bottom) openSizes(true); return true; }
+  return false; }
+function kHot(e) { if (!KL) return -1; const [x, y] = texPt(e), py = y + K.sy;
+  const k = y < KL.top ? (inR(x, y, KL.menu) ? 2 : inR(x, y, KL.bag) ? 0 : -1) : y < K.vh - KL.bot && inR(x, py, KL.info) ? 3 : -1;
   return k >= 0 && P.sides[DIRS[k].key] ? k : -1; }
 // (the ground under the card: any colour; the text on it turns ink or paper, whichever reads)
 const GROUNDS = [['#141312', 'Ink'], ['#17213a', 'Navy'], ['#2b2c30', 'Graphite'], ['#3b1915', 'Oxblood'], ['#18271f', 'Forest'], ['#f4efe6', 'Paper']];
@@ -607,7 +644,7 @@ const up = e => { const pd = K.pd;
   if (pd && pd.id === e.pointerId) { K.pd = null;
     if (pd.mode === 'turn') { K.drag = null; const n = KICKS[K.col].views.length - 1, dv = K.view - pd.v0; K.target = Math.max(0, Math.min(n, Math.round(K.view + Math.sign(dv) * .3))); return; }
     if (pd.mode === 'scroll') { const h = pd.hist, a = h[0], b = h[h.length - 1]; K.svel = b[0] > a[0] ? (b[1] - a[1]) / ((b[0] - a[0]) / 1000) : 0; return; }
-    if (pd.mode == null) { if (kickTap(e)) return; const k = kHot(e); if (k >= 0) { S.dir = k; S.v = 1.2; S.target = 1; } return; }
+    if (pd.mode == null) { if (kickTap(e) || kBar(e)) return; const k = kHot(e); if (k === 0) openSizes(false); else if (k >= 0) { S.dir = k; S.v = 1.2; S.target = 1; } return; }
     if (pd.mode !== 'fold') return; }
   const d = S.drag; if (!d || d.id !== e.pointerId) return; S.drag = null; scr.classList.remove('drag');
   const h = d.hist, a = h[0], b = h[h.length - 1], v = b[0] > a[0] ? (b[1] - a[1]) / ((b[0] - a[0]) / 1000) : 0;
@@ -663,7 +700,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fold = { S, P, K, KROOM, KBEND, setCol, play, screen: v => { P.screen = v; loadScreen(); }, set: p => { S.p = S.target = p; S.v = 0; } };   // (for tests)
+window.__fold = { S, P, K, KB, KROOM, KBEND, setCol, size: () => KSZ, play, screen: v => { P.screen = v; loadScreen(); }, set: p => { S.p = S.target = p; S.v = 0; } };   // (for tests)
 
 // (no switcher: all four sides are live at once; which ones, in the panel's Sides)
 
