@@ -172,7 +172,7 @@ const $ = id => document.getElementById(id);
 // ---------- settings, kept in the browser ----------
 const KEY = 'lab.screen-fold.v6';
 // (the defaults: Jarek's own tuning on the phone, 08.12)
-const DEF = { sidePush: 2.2, gap: 24, mode: 'curl', hBend: 58, hReach: 100, hLift: 6, ground: '#141312', sides: { bottom: true, top: true, left: true, right: true }, pat: 'noise', tone: -.2, screen: 'sideb', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 11, reach: 82, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
+const DEF = { soft: .5, sidePush: 2.2, gap: 24, mode: 'curl', hBend: 58, hReach: 100, hLift: 6, ground: '#141312', sides: { bottom: true, top: true, left: true, right: true }, pat: 'noise', tone: -.2, screen: 'sideb', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 11, reach: 82, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
 // (the tear of the blur front: one character each, with the irregularity and drift that suit it)
 const PATS = ['noise', 'liquid', 'ripple', 'smoke', 'frost'];
 const PAT_TUNE = { noise: { irr: .37, flow: .75 }, liquid: { irr: .6, flow: .5 }, ripple: { irr: .55, flow: .7 }, smoke: { irr: .5, flow: .9 }, frost: { irr: .45, flow: .35 } };
@@ -192,7 +192,7 @@ if (!gl) { $('hint').textContent = 'This needs WebGL 2'; throw new Error('no web
 const VS = `#version 300 es
 precision highp float;
 in vec2 aUv;
-uniform float uA, uP, uT, uReach, uBend, uIrr, uFlow, uD, uLift, uMode;
+uniform float uA, uP, uT, uReach, uBend, uIrr, uFlow, uD, uLift, uMode, uSoft;
 uniform vec2 uAxis;
 out vec2 vUv; out float vS, vTh, vPerp, vZ;
 float h1(float n) { return fract(sin(n) * 43758.5453); }
@@ -207,10 +207,13 @@ void main() {
   float wob = (vn1(perp * 2.2 + uT * uFlow * .7) - .5) * .9 + (vn1(perp * 5.1 - uT * uFlow * 1.1) - .5) * .35;
   vec3 pos = vec3(p0, 0.); float th = 0., a = dot(p0, uAxis), s;
   if (uMode < .5) {   // Curl: the crease rises with the swipe, uneven and drifting, the strip past it rolls on a cylinder
-    float hinge = edge - uP * uReach * L + wob * uIrr * .03 * L * uP; s = a - hinge;
-    float k = uBend / max(uReach * L, 1e-3);                            // (constant curvature: the bent strip grows as the hinge rises)
-    if (s > 0. && k > 1e-4) { th = min(s * k, 3.0); float along = hinge + sin(th) / k + max(s * k - 3.0, 0.) / k * cos(3.0);
-      pos.xy = p0 + uAxis * (along - a); pos.z = -(1. - cos(th)) / k; }
+    float hinge = edge - uP * uReach * L + wob * min(uIrr, .45) * .03 * L * uP; s = a - hinge;   // (the line itself only ever wavers a little; Irregular above that tears the blur, not the shape)
+    // (the bend eases in: curvature grows from nothing over the first Soft part of the strip, then holds; the angle walked step by step)
+    float R = uReach * L, S0 = max(uSoft * R, 1e-4), k = uBend / max(R - S0 * .5, 1e-3);
+    if (s > 0. && k > 1e-4) { float ds = s / 28., x = 0., z = 0.;
+      for (int i = 0; i < 28; i++) { float m = (float(i) + .5) * ds, t = min(m < S0 ? k * m * m / (2. * S0) : k * (m - S0 * .5), 3.); x += cos(t) * ds; z += sin(t) * ds; }
+      th = min(s < S0 ? k * s * s / (2. * S0) : k * (s - S0 * .5), 3.);
+      pos.xy = p0 + uAxis * (hinge + x - a); pos.z = -z; }
     vS = s / (uReach * L);
   } else {            // Hinge: the crease stays where it is, straight; the part past it stays flat and turns away about it as the swipe goes on
     float hinge = edge - uReach * L; s = a - hinge; float ph = uP * uBend;
@@ -315,7 +318,7 @@ void main() {
 function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
 const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
 if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-const U = {}; for (const n of ['uA', 'uP', 'uT', 'uReach', 'uBend', 'uIrr', 'uFlow', 'uD', 'uAxis', 'uTex', 'uRes', 'uCov', 'uOff', 'uBlur', 'uLead', 'uDark', 'uVel', 'uLift', 'uRad', 'uTone', 'uPat', 'uMode']) U[n] = gl.getUniformLocation(prog, n);
+const U = {}; for (const n of ['uA', 'uP', 'uT', 'uReach', 'uBend', 'uIrr', 'uFlow', 'uD', 'uAxis', 'uTex', 'uRes', 'uCov', 'uOff', 'uBlur', 'uLead', 'uDark', 'uVel', 'uLift', 'uRad', 'uTone', 'uPat', 'uMode', 'uSoft']) U[n] = gl.getUniformLocation(prog, n);
 const prog2 = gl.createProgram(); gl.attachShader(prog2, sh(gl.VERTEX_SHADER, VS2)); gl.attachShader(prog2, sh(gl.FRAGMENT_SHADER, FS2)); gl.linkProgram(prog2);
 if (!gl.getProgramParameter(prog2, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog2));
 const U2 = {}; for (const n of ['uScene', 'uSize', 'uAxis', 'uA', 'uH', 'uLen', 'uBlur', 'uLead', 'uIrr', 'uFlow', 'uT', 'uDpr', 'uP', 'uVel', 'uPat']) U2[n] = gl.getUniformLocation(prog2, n);
@@ -381,10 +384,11 @@ function foldOf(key) {
 function freeFrac(side) { const A = box.width / box.height, L = side.axis[0] ? 2 * A : 2, F = foldOf(side.key), R = F.reach * L, k = F.bend / R, hinge = L / 2 - R - F.lift * L;
   let mx = hinge;
   if (F.hinge) for (let i = 1; i <= 48; i++) { const d = R * i / 48; mx = Math.max(mx, (hinge + d * Math.cos(F.bend)) * 3.2 / (3.2 + d * Math.sin(F.bend))); }
-  else for (let i = 1; i <= 48; i++) { const th = F.bend * i / 48, z = -(1 - Math.cos(th)) / k; mx = Math.max(mx, (hinge + Math.sin(th) / k) * 3.2 / (3.2 - z)); }
+  else { const S0 = Math.max(P.soft * R, 1e-4), kk = F.bend / Math.max(R - S0 / 2, 1e-3), ds = R / 64; let x = 0, z = 0;   // (the same eased bend as the shader)
+    for (let i = 0; i < 64; i++) { const m = (i + .5) * ds, t = Math.min(m < S0 ? kk * m * m / (2 * S0) : kk * (m - S0 / 2), 3); x += Math.cos(t) * ds; z += Math.sin(t) * ds; mx = Math.max(mx, (hinge + x) * 3.2 / (3.2 + z)); } }
   return Math.max(0, (L / 2 - mx) / L); }
 let freeKey = '';
-function placeUnder() { const k = [box.width, box.height, P.reach, P.bend, P.lift, P.screen, P.mode, P.hReach, P.hBend, P.hLift, P.gap, P.sidePush].join(); if (k === freeKey) return; freeKey = k;
+function placeUnder() { const k = [box.width, box.height, P.reach, P.bend, P.lift, P.screen, P.mode, P.hReach, P.hBend, P.hLift, P.gap, P.sidePush, P.soft].join(); if (k === freeKey) return; freeKey = k;
   for (const d of DIRS) under.style.setProperty('--f-' + d.key, Math.max(0, freeFrac(d) * (d.axis[0] ? box.width : box.height) - P.gap * box.height / 844).toFixed(1) + 'px'); }
 const span = () => { const sw = dirOf().swipe; return (sw[0] ? box.width : box.height) * foldOf(dirOf().key).reach * 1.05; };   // (a swipe as long as the fold reaches)
 // (where the finger is on the page picture, in its own 375 × 812 points)
@@ -431,7 +435,7 @@ function frame(now) {
     // (cover: the picture fills the screen whatever its shape, cut evenly)
     let cx = 1, cy = 1; if (A > ta) cy = ta / A; else cx = A / ta;
     gl.uniform1f(U.uA, A); gl.uniform1f(U.uP, p); gl.uniform1f(U.uT, T); gl.uniform1f(U.uRad, P.corner * box.height / 844 * Math.min(1, p * 5)); gl.uniform1f(U.uTone, P.tone); gl.uniform1f(U.uPat, PATS.indexOf(P.pat));
-    const F = foldOf(dir.key); gl.uniform1f(U.uReach, F.reach); gl.uniform1f(U.uBend, F.bend); gl.uniform1f(U.uLift, F.lift); gl.uniform1f(U.uMode, F.hinge ? 1 : 0); gl.uniform1f(U.uIrr, P.irr); gl.uniform1f(U.uFlow, P.flow);
+    const F = foldOf(dir.key); gl.uniform1f(U.uReach, F.reach); gl.uniform1f(U.uBend, F.bend); gl.uniform1f(U.uLift, F.lift); gl.uniform1f(U.uMode, F.hinge ? 1 : 0); gl.uniform1f(U.uSoft, P.soft); gl.uniform1f(U.uIrr, P.irr); gl.uniform1f(U.uFlow, P.flow);
     gl.uniform1f(U.uD, 3.2); gl.uniform2f(U.uAxis, dir.axis[0], dir.axis[1]); gl.uniform1i(U.uTex, 0);
     gl.uniform2f(U.uRes, box.width, box.height); gl.uniform2f(U.uCov, cx, cy); gl.uniform2f(U.uOff, (1 - cx) / 2, (1 - cy) / 2);
     gl.uniform1f(U.uBlur, P.blur); gl.uniform1f(U.uLead, P.lead / 100); gl.uniform1f(U.uDark, P.dark); gl.uniform1f(U.uVel, S.vel);
@@ -482,7 +486,7 @@ function build() {
   const sl = (g, label, k, min, max, step, unit) => LabUI.slider(into(g), { label, min, max, step, unit, value: P[k], def: DEF[k], onInput: v => { P[k] = v; save(); } });
   LabUI.seg(into(gF), { label: 'Way', options: [['curl', 'Curl'], ['hinge', 'Tilt']], value: P.mode, onChange: v => { P.mode = v; save(); build(); } });
   if (P.mode === 'hinge') { sl(gF, 'Angle', 'hBend', 10, 89, 1, '°'); sl(gF, 'Pivot at', 'hReach', 30, 100, 1, '%'); sl(gF, 'Push', 'hLift', 0, 40, .5, '%'); }
-  else { sl(gF, 'Curl', 'bend', 0, 175, 1, '°'); sl(gF, 'Push', 'lift', 0, 40, .5, '%'); sl(gF, 'Reach', 'reach', 25, 85, 1, '%'); }
+  else { sl(gF, 'Curl', 'bend', 0, 175, 1, '°'); sl(gF, 'Soft', 'soft', 0, 1, .01, ''); sl(gF, 'Push', 'lift', 0, 40, .5, '%'); sl(gF, 'Reach', 'reach', 25, 85, 1, '%'); }
   // (Room: space kept between the page under and the folded card; Side push: the sides are narrower, so they get pushed further)
   sl(gF, 'Room', 'gap', 0, 80, 1, 'pt'); sl(gF, 'Side push', 'sidePush', 1, 3, .05, '×');
   sl(gF, 'Shade', 'dark', 0, 1, .01, ''); sl(gF, 'Corners', 'corner', 0, 80, 1, 'pt'); sl(gF, 'Tone', 'tone', -.7, .7, .01, '');
