@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375, initial-scale=1">
+<title>Kerb · sneaker page for Screen Fold</title>
+<!-- The screen the four folds are tried on: one product page of a made-up sneaker shop, "Kerb", selling a real shoe (Nike Air Max 90).
+     Product photos: Nike (static.nike.com, style IM5989-236 and three more colourways). White page, black ink, the photo grey (#f6f6f6).
+     The hero is left EMPTY here: the piece draws the shoe (any angle, any colour) on top at runtime. ?c=<colour> picks the selected swatch.
+     Rendered to img/kicks-<colour>.webp at 3x by tools/render-kicks.mjs. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root { --page: #ffffff; --photo: #f6f6f6; --ink: #111111; --mute: rgba(17,17,17,.52); --line: rgba(17,17,17,.12); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 375px; height: 812px; overflow: hidden; background: var(--page); }
+  body { position: relative; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .abs { position: absolute; }
+  .mono { font: 500 10.5px/1 'Geist Mono', monospace; letter-spacing: .1em; text-transform: uppercase; }
+
+  .hero { left: 0; top: 0; width: 375px; height: 470px; background: var(--photo); }
+  .sb { left: 0; top: 0; width: 375px; height: 44px; }
+  .sb .time { position: absolute; left: 39px; top: 15px; width: 45px; text-align: center; font: 600 17px/1 -apple-system, 'SF Pro Text', 'Plus Jakarta Sans', sans-serif; letter-spacing: -.5px; }
+  .sb .area { position: absolute; right: 25px; top: 18px; display: flex; gap: 5px; align-items: center; }
+  .sim { position: relative; width: 18px; height: 12px; } .sim i { position: absolute; bottom: 0; width: 3px; border-radius: 1px; background: var(--ink); }
+  .sim i:nth-child(1) { left: 0; height: 4px; } .sim i:nth-child(2) { left: 5px; height: 6.5px; } .sim i:nth-child(3) { left: 10px; height: 9px; } .sim i:nth-child(4) { left: 15px; height: 12px; }
+  .bat { width: 25px; height: 12px; border: 1.2px solid rgba(17,17,17,.45); border-radius: 3.5px; padding: 1.5px; } .bat i { display: block; height: 100%; width: 80%; border-radius: 1.5px; background: var(--ink); }
+
+  .top { left: 20px; right: 20px; top: 56px; height: 42px; display: flex; align-items: center; gap: 8px; }
+  .btn { position: relative; flex: none; width: 42px; height: 42px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .btn svg { width: 19px; height: 19px; }
+  .btn b { position: absolute; right: -1px; top: -1px; min-width: 17px; height: 17px; border-radius: 9px; background: var(--ink); color: #fff; font: 700 10px/17px 'Plus Jakarta Sans'; text-align: center; }
+  .mark { flex: 1; text-align: center; font: 800 17px/1 'Plus Jakarta Sans'; letter-spacing: .34em; padding-left: .34em; }
+
+  .eyebrow { left: 24px; top: 494px; color: var(--mute); }
+  h1 { left: 22px; top: 512px; font: 800 40px/1 'Plus Jakarta Sans', sans-serif; letter-spacing: -.04em; }
+  .price { right: 24px; top: 527px; font: 700 19px/1 'Plus Jakarta Sans'; letter-spacing: -.02em; }
+  .cw { left: 24px; top: 562px; font: 500 14px/1 'Plus Jakarta Sans'; color: var(--mute); }
+  .sw { left: 24px; top: 590px; display: flex; gap: 8px; }
+  .sw span { width: 74px; height: 58px; border-radius: 12px; background: var(--photo); overflow: hidden; outline: 1.5px solid transparent; outline-offset: -1.5px; }
+  .sw span.on { outline-color: var(--ink); }
+  .sw img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); }
+  .sw img.tall { object-position: 50% 50%; transform: scale(1.04); }
+  .info { left: 24px; top: 668px; height: 30px; padding: 0 12px 0 8px; border-radius: 15px; background: rgba(17,17,17,.05); display: flex; align-items: center; gap: 7px; font: 500 12.5px/1 'Plus Jakarta Sans'; }
+  .info i { width: 16px; height: 16px; border-radius: 50%; border: 1.3px solid var(--ink); display: grid; place-items: center; font: 700 10px/1 'Plus Jakarta Sans', sans-serif; font-style: normal; }
+  .info b { font-weight: 500; color: var(--mute); }
+  .buy { left: 20px; right: 20px; top: 722px; height: 56px; border-radius: 28px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 24px; font: 600 15.5px/1 'Plus Jakarta Sans'; }
+  .buy span { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.14); display: grid; place-items: center; }
+  .buy svg { width: 18px; height: 18px; }
+  .home { left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--ink); }
+  /* four quiet ticks, one at each edge: something lives behind every side */
+  .tick { position: absolute; background: rgba(17,17,17,.16); border-radius: 2px; }
+  .tick.t { left: 50%; top: 47px; width: 22px; height: 3px; margin-left: -11px; } .tick.l { left: 4px; top: 50%; width: 3px; height: 22px; margin-top: -11px; }
+  .tick.r { right: 4px; top: 50%; width: 3px; height: 22px; margin-top: -11px; }
+</style>
+</head>
+<body>
+<div class="abs hero"></div>
+<div class="abs sb" style="z-index:2"><span class="time">9:41</span><div class="area"><span class="sim"><i></i><i></i><i></i><i></i></span><span class="bat"><i></i></span></div></div>
+<i class="tick t"></i><i class="tick l"></i><i class="tick r"></i>
+<div class="abs top" style="z-index:2">
+  <span class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 8h16M4 16h10"/></svg></span>
+  <span class="mark">KERB</span>
+  <span class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></span>
+  <span class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><b>2</b></span>
+</div>
+
+<div class="abs mono eyebrow">Nike · Men's shoes</div>
+<h1 class="abs">Air Max 90</h1>
+<div class="abs price">€149.99</div>
+<div class="abs cw" id="cw"></div>
+<div class="abs sw" id="sw"></div>
+<div class="abs info"><i>i</i>Waffle sole, visible Air <b>· details</b></div>
+<div class="abs buy">Choose your size<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></span></div>
+<i class="abs home"></i>
+
+<script>
+// (the four colourways; the same list lives in the piece: COLOURS in index.html)
+const C = [
+  ['cream', 'Cream II / Phantom', '../img/am90/am90-cream-1.webp', 1],
+  ['white', 'White / Wolf Grey', '../img/am90/air-max-90-CN8490-100.webp'],
+  ['iron', 'Iron Grey / Black', '../img/am90/air-max-90-CN8490-002.webp'],
+  ['red', 'White / Tough Red', '../img/am90/air-max-90-IM9616-101.webp'],
+];
+const pick = new URLSearchParams(location.search).get('c') || 'cream';
+document.getElementById('sw').innerHTML = C.map(([k, , src, tall]) => `<span class="${k === pick ? 'on' : ''}"><img class="${tall ? 'tall' : ''}" src="${src}" alt=""></span>`).join('');
+document.getElementById('cw').textContent = (C.find(c => c[0] === pick) || C[0])[1];
+</script>
+</body>
+</html>
