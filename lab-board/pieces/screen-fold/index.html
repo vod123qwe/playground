@@ -55,32 +55,42 @@
   body[data-screen="kicks"][data-side="bottom"] .k-size, body[data-screen="kicks"][data-side="top"] .k-find { display: flex; }
   body[data-screen="kicks"][data-side="left"] .k-nav, body[data-screen="kicks"][data-side="right"] .k-spec { display: flex; }
   body[data-screen="kicks"] .under { --acc: #ff5a1f; }
-  .k-size { left: 0; right: 0; bottom: 0; height: var(--f-bottom); padding: 18px 0 calc(22px + env(safe-area-inset-bottom)); flex-direction: column; justify-content: flex-end; gap: 16px; }
+  .k-size { left: 0; right: 0; bottom: 0; height: var(--f-bottom); padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); flex-direction: column; justify-content: flex-end; gap: 14px; }
   .k-size > * { flex: none; }
-  .k-size .hd { display: flex; justify-content: space-between; align-items: baseline; padding: 0 22px; }
-  .k-size .hd b { font: 800 17px/1 'Plus Jakarta Sans'; letter-spacing: -.02em; } .k-size .hd span { font: 500 12px 'Plus Jakarta Sans'; color: var(--mut); text-decoration: underline; text-underline-offset: 3px; }
-  .k-size .rail { position: relative; }
-  .k-size .rail::before { content: ''; position: absolute; left: 50%; top: 50%; width: 72px; height: 94px; translate: -50% -50%; border-radius: 22px; border: 1.5px solid var(--on, #ebe2d2); pointer-events: none; }
-  .k-size .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x; scrollbar-width: none; padding: 4px calc(50% - 40px); perspective: 420px; }
-  .k-size .track::-webkit-scrollbar { display: none; }
-  .k-size .s { flex: none; width: 80px; height: 96px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; opacity: var(--o, 1); transform: rotateY(var(--r, 0deg)) scale(var(--k, 1)); cursor: pointer; }
-  .k-size .s b { font: 800 31px/1 'Plus Jakarta Sans'; letter-spacing: -.045em; } .k-size .s small { font: 500 9px/1 'Geist Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
-  .k-size .s.on small { color: var(--acc); }
-  .k-size .s.out b { opacity: .38; text-decoration: line-through; text-decoration-thickness: 2px; }
-  .k-size .add { margin: 0 20px; height: 54px; border: 0; border-radius: 27px; background: var(--on, #ebe2d2); color: var(--ground, #141312); display: flex; align-items: center; justify-content: center; gap: 14px; font: 600 15.5px 'Plus Jakarta Sans'; }
-  .k-size .add i { width: 1px; height: 18px; background: currentColor; opacity: .25; } .k-size .add.off i, .k-size .add.off span + i + span { display: none; }
-  .k-size .add.off { opacity: .4; }
-  .k-nav .fmts svg, .k-find .f svg { color: var(--acc); opacity: 1; }
+  .k-size .hd { display: flex; justify-content: space-between; align-items: baseline; padding: 0 2px; }
+  .k-size .hd b { font: 700 16px/1 'Plus Jakarta Sans'; letter-spacing: -.02em; } .k-size .hd b span { margin-left: 6px; font: 500 12px/1 'Inter', sans-serif; color: var(--mut); letter-spacing: 0; }
+  .k-size .hd a { font: 500 12px/1 'Inter', sans-serif; color: var(--mut); text-decoration: underline; text-underline-offset: 3px; }
+  /* sizes: plain pills, seven to a row */
+  .k-size .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .k-size .s { flex: 0 0 calc((100% - 48px) / 7); height: 38px; padding: 0; border-radius: 19px; border: 1px solid color-mix(in srgb, var(--on, #ebe2d2) 22%, transparent); background: none; display: grid; place-items: center; font: 500 13.5px/1 'Inter', sans-serif; color: var(--on, #ebe2d2); transition: background .18s, color .18s, border-color .18s; }
+  .k-size .s.on { background: var(--on, #ebe2d2); border-color: var(--on, #ebe2d2); color: var(--ground, #141312); }
+  .k-size .s.out { opacity: .3; text-decoration: line-through; cursor: default; }
+  .k-size .add { margin-top: 2px; height: 52px; border: 0; border-radius: 26px; background: var(--on, #ebe2d2); color: var(--ground, #141312); display: flex; align-items: center; justify-content: center; gap: 14px; font: 600 15.5px 'Plus Jakarta Sans'; }
+  .k-size .add i { width: 1px; height: 18px; background: currentColor; opacity: .25; }
+  /* search: a calm field with a caret, chips without outlines */
+  .k-find { padding-left: 20px !important; padding-right: 20px !important; gap: 14px !important; }
+  .k-find .f { height: 50px; border-radius: 16px; padding: 0 14px; gap: 10px; background: color-mix(in srgb, var(--on, #ebe2d2) 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on, #ebe2d2) 12%, transparent); font: 400 15px 'Inter', sans-serif; color: var(--mut); }
+  .k-find .f svg { width: 19px; height: 19px; color: var(--acc); }
+  .k-find .f .caret { width: 1.5px; height: 20px; margin-right: -8px; border-radius: 1px; background: var(--acc); animation: k-blink 1.1s steps(1) infinite; }
+  .k-find .f .mic { margin-left: auto; color: var(--mut); }
+  @keyframes k-blink { 50% { opacity: 0; } }
+  .k-find button { height: 30px; padding: 0 12px; border: 0; border-radius: 15px; background: color-mix(in srgb, var(--on, #ebe2d2) 8%, transparent); display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px 'Inter', sans-serif; }
+  .k-find button svg { width: 13px; height: 13px; opacity: .6; }
+  /* left: more air at both sides */
+  .k-nav { padding-left: 26px !important; padding-right: 24px !important; }
+  .k-nav .fmts svg { color: var(--acc); opacity: 1; }
   .k-nav .crumb { font: 600 13px/1.3 'Plus Jakarta Sans'; } .k-nav .crumb span { color: var(--mut); font-weight: 500; }
   .k-nav .fam { display: flex; gap: 7px; } .k-nav .fam button { width: 48px; height: 38px; border: 0; border-radius: 9px; background: #f6f6f6 center / 118% auto no-repeat; outline: 1.5px solid transparent; outline-offset: 2px; }
   .k-nav .fam button.on { outline-color: var(--on, #ebe2d2); }
-  .k-spec { gap: 18px !important; }
-  /* Kerb's body text: Inter, a classic grotesque under the Jakarta headings */
-  .k-spec .spec p, .k-spec dd, .k-nav .crumb, .k-nav .me small, .k-find .f, .k-size .hd span { font-family: 'Inter', system-ui, sans-serif; }
-  .k-spec .spec { display: flex; flex-direction: column; gap: 5px; }
-  .k-spec .ic { width: 44px; height: 44px; margin-bottom: 8px; border-radius: 16px; border: 1px solid var(--ln); background: color-mix(in srgb, var(--on, #ebe2d2) 5%, transparent); display: grid; place-items: center; }
-  .k-spec .ic svg { width: 21px; height: 21px; color: var(--acc); }
-  .k-spec .spec b { font: 700 14px/1.3 'Plus Jakarta Sans'; } .k-spec .spec p { font-size: 12.5px; }
+  .k-nav .crumb, .k-nav .me small { font-family: 'Inter', system-ui, sans-serif; }
+  /* right: light notes, a small orange icon beside each, hairlines between */
+  .k-spec { gap: 0 !important; padding-left: 20px !important; padding-right: 22px !important; }
+  .k-spec .eye { margin-bottom: 16px; }
+  .k-spec .spec { display: grid; grid-template-columns: 20px 1fr; column-gap: 12px; row-gap: 5px; padding: 16px 0; border-top: 1px solid var(--ln); }
+  .k-spec .spec svg { width: 20px; height: 20px; grid-row: span 2; color: var(--acc); }
+  .k-spec .spec b { font: 600 13.5px/1.35 'Plus Jakarta Sans'; }
+  .k-spec .spec p { margin: 0; font: 400 12.5px/1.5 'Inter', sans-serif; color: color-mix(in srgb, var(--on, #ebe2d2) 58%, transparent); }
+  .k-spec .meta { padding-top: 14px; border-top: 1px solid var(--ln); font: 500 9.5px/1.7 'Geist Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
   /* bottom: the four pages, big type in a 2 × 2 */
   .u-pages { left: 0; right: 0; bottom: 0; height: var(--f-bottom); padding: 12px 14px calc(16px + env(safe-area-inset-bottom)); display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; align-content: end; }
   body:not([data-side="bottom"]) .u-pages, body:not([data-screen="sideb"]) .u-pages { display: none !important; }
@@ -193,14 +203,14 @@
         <ol class="it" style="--i:5"><li>Shoreline Drone <span>4:12</span></li><li>Salt Hymn <span>5:40</span></li><li>Low Water <span>3:58</span></li><li>Gull Tape <span>6:02</span></li></ol>
       </section>
       <section class="k k-size" aria-label="Size">
-        <div class="hd it" style="--i:0"><b>Size · EU</b><span>Size guide</span></div>
-        <div class="rail it" style="--i:1"><div class="track" id="ktrack"></div></div>
+        <div class="hd it" style="--i:0"><b>Size<span>EU</span></b><a>Size guide</a></div>
+        <div class="pills it" id="ktrack" style="--i:1"></div>
         <button class="add it" id="kadd" style="--i:2" type="button"><span>Add to bag</span><i></i><span>€149.99</span></button>
       </section>
       <section class="u-find k k-find" aria-label="Search">
-        <div class="f it" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>Shoes, brands, styles</div>
-        <div class="row it" style="--i:1"><span class="lbl">Recent</span><button>Air Max 90</button><button>cream</button><button>EU 43</button></div>
-        <div class="row it" style="--i:2"><span class="lbl">Popular</span><button>Dunk Low</button><button>Pegasus</button></div>
+        <div class="f it" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><i class="caret"></i><span>Search shoes, brands, styles</span><svg class="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div>
+        <div class="row it" style="--i:1"><span class="lbl">Recent</span><button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Air Max 90</button><button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Cream</button></div>
+        <div class="row it" style="--i:2"><span class="lbl">Popular</span><button>Dunk Low</button><button>Pegasus</button><button>AF1</button></div>
       </section>
       <section class="u-menu k k-nav" aria-label="Menu">
         <span class="eye it" style="--i:0">Shop</span>
@@ -217,11 +227,10 @@
       </section>
       <section class="u-notes k k-spec" id="kspec" aria-label="Details">
         <span class="eye it" style="--i:0">Details</span>
-        <div class="spec it" style="--i:1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg></span><b>Waffle outsole</b><p>The rubber Waffle sole keeps the running roots of the original.</p></div>
-        <div class="spec it" style="--i:2"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 8v8M12 8v8M16 8v8"/></svg></span><b>Visible Max Air</b><p>Cushioning you can see in the heel, made for all-day comfort.</p></div>
-        <div class="spec it" style="--i:3"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c4-6 14-6 18 0"/><path d="M3 16c4-6 14-6 18 0" stroke-dasharray="2 2.6"/></svg></span><b>Stitched overlays</b><p>Stitched overlays and textured accents give it the '90s look.</p></div>
-        <div class="spec it" style="--i:4"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10.5" r="1.2"/><circle cx="12" cy="7.8" r="1.2"/><circle cx="15.5" cy="10.5" r="1.2"/></svg></span><b>Colour</b><p id="kcw">Cream II / Phantom / Light Bone / Medium Ash</p></div>
-        <dl class="it" style="--i:5"><dt>Style</dt><dd id="kstyle">IM5989-236</dd><dt>Sizes</dt><dd>EU 38.5 to 47</dd><dt>Photos</dt><dd>Nike</dd></dl>
+        <div class="spec it" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg><b>Waffle outsole</b><p>Rubber Waffle sole, true to the running original.</p></div>
+        <div class="spec it" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 8v8M12 8v8M16 8v8"/></svg><b>Visible Max Air</b><p>Cushioning you can see in the heel, comfortable all day.</p></div>
+        <div class="spec it" style="--i:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c4-6 14-6 18 0"/><path d="M3 16c4-6 14-6 18 0" stroke-dasharray="2 2.6"/></svg><b>Stitched overlays</b><p>Stitching and textured accents, the '90s look.</p></div>
+        <div class="meta it" style="--i:4">Style <span id="kstyle">IM5989-236</span> · Photos Nike</div>
       </section>
     </div>
     <canvas id="gl"></canvas><i class="island"></i><i class="glare"></i></div></div></div>
@@ -233,9 +242,13 @@
 <script>
 const $ = id => document.getElementById(id);
 // ---------- settings, kept in the browser ----------
-const KEY = 'lab.screen-fold.v7';
+const KEY = 'lab.screen-fold.v8';
 // (the defaults: Jarek's own tuning on the phone, 08.12)
-const DEF = { soft: .5, sidePush: 2.2, gap: 24, mode: 'curl', hBend: 58, hReach: 100, hLift: 6, ground: '#141312', sides: { bottom: true, top: true, left: true, right: true }, pat: 'noise', tone: -.2, screen: 'kicks', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 11, reach: 82, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
+// (Jarek's two looks for Kerb, 09.12: Tilt is the default; switching Way loads the other one)
+const LOOK_TILT = { mode: 'hinge', hBend: 24, hReach: 100, hLift: 11, gap: 22, sidePush: 2, dark: .8, corner: 65, tone: -.2, card: 40, blur: 27, lead: 11, pat: 'liquid', irr: .27, flow: .52, release: 'commit', stiff: 1.8 };
+const LOOK_CURL = { mode: 'curl', bend: 96, soft: .55, lift: 12, reach: 62, gap: 24, sidePush: 2.2, dark: .85, corner: 48, tone: -.2, card: 19, blur: 39, lead: 26, pat: 'ripple', irr: 1.19, flow: 1.21, release: 'commit', stiff: 1.8 };
+const DEF0 = { soft: .5, sidePush: 2.2, gap: 24, mode: 'curl', hBend: 58, hReach: 100, hLift: 6, ground: '#141312', sides: { bottom: true, top: true, left: true, right: true }, pat: 'noise', tone: -.2, screen: 'kicks', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 11, reach: 82, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
+const DEF = { ...DEF0, ...LOOK_CURL, ...LOOK_TILT };
 // (the tear of the blur front: one character each, with the irregularity and drift that suit it)
 const PATS = ['noise', 'liquid', 'ripple', 'smoke', 'frost'];
 const PAT_TUNE = { noise: { irr: .37, flow: .75 }, liquid: { irr: .6, flow: .5 }, ripple: { irr: .55, flow: .7 }, smoke: { irr: .5, flow: .9 }, frost: { irr: .45, flow: .35 } };
@@ -470,24 +483,19 @@ function paintHero(b) {
 }
 document.fonts && document.fonts.ready.then(() => { K.dirty = true; });
 function setCol(k) { if (!KICKS[k]) return; K.col = k; K.view = K.target = 0; K.dirty = true; KICKS[k].views.forEach(pic);
-  $('kcw').textContent = KICKS[k].full; $('kstyle').textContent = KICKS[k].style;
+  $('kstyle').textContent = KICKS[k].style;
   [...$('kfam').children].forEach(bt => bt.classList.toggle('on', bt.dataset.c === k)); }
 // (left: the four colourways as small photos; a tap puts that one on the page and folds it back)
 $('kfam').innerHTML = KC.map(k => `<button type="button" data-c="${k}" class="${k === K.col ? 'on' : ''}" aria-label="${KICKS[k].full}" style="background-image:url(${KICKS[k].views[0]})"></button>`).join('');
 $('kfam').addEventListener('click', e => { const bt = e.target.closest('button'); if (!bt) return; setCol(bt.dataset.c); S.target = 0; });
 // (bottom: sizes on a wheel that turns under the finger; the one in the frame is the pick)
 const SIZES = ['38.5', '39', '40', '40.5', '41', '42', '42.5', '43', '44', '44.5', '45', '45.5', '46', '47'], OUT = ['40.5', '45.5'];
-$('ktrack').innerHTML = SIZES.map(z => `<span class="s${OUT.includes(z) ? ' out' : ''}" data-s="${z}"><b>${z}</b><small>${OUT.includes(z) ? 'sold out' : 'EU'}</small></span>`).join('');
-function sizeFx() { const t = $('ktrack'), r = t.getBoundingClientRect(), mid = r.left + r.width / 2; let best = null, bd = 1e9;
-  for (const el of t.children) { const q = el.getBoundingClientRect(), d = (q.left + q.width / 2 - mid) / 150, a = Math.min(1, Math.abs(d));
-    el.style.setProperty('--k', (1 - a * .4).toFixed(3)); el.style.setProperty('--o', (1 - a * .72).toFixed(3)); el.style.setProperty('--r', (Math.max(-1, Math.min(1, d)) * -38).toFixed(1) + 'deg');
-    if (Math.abs(d) < bd) { bd = Math.abs(d); best = el; } }
-  for (const el of t.children) el.classList.toggle('on', el === best);
-  if (best) { const out = best.classList.contains('out'), add = $('kadd'); add.firstElementChild.textContent = out ? 'Sold out' : 'Add to bag'; add.classList.toggle('off', out); } }
-$('ktrack').addEventListener('scroll', sizeFx, { passive: true });
-$('ktrack').addEventListener('click', e => { const el = e.target.closest('.s'); if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); });
-function centreSize(z) { const t = $('ktrack'), el = t.querySelector(`[data-s="${z}"]`); if (!el || !t.clientWidth) return false; t.scrollLeft = el.offsetLeft - (t.clientWidth - el.offsetWidth) / 2; sizeFx(); return true; }
-$('kadd').addEventListener('click', () => { const add = $('kadd'); if (add.classList.contains('off')) return; add.firstElementChild.textContent = 'In your bag ✓'; setTimeout(() => { S.target = 0; sizeFx(); }, 650); });
+let KSZ = '43';
+$('ktrack').innerHTML = SIZES.map(z => `<button type="button" class="s${OUT.includes(z) ? ' out' : ''}" data-s="${z}"${OUT.includes(z) ? ' aria-disabled="true" title="Sold out"' : ''}>${z}</button>`).join('');
+function sizeFx() { for (const el of $('ktrack').children) el.classList.toggle('on', el.dataset.s === KSZ); $('kadd').firstElementChild.textContent = 'Add to bag'; }
+$('ktrack').addEventListener('click', e => { const el = e.target.closest('.s'); if (!el || el.classList.contains('out')) return; KSZ = el.dataset.s; sizeFx(); });
+function centreSize() { sizeFx(); return true; }
+$('kadd').addEventListener('click', () => { const add = $('kadd'); add.firstElementChild.textContent = 'In your bag ✓'; setTimeout(() => { S.target = 0; sizeFx(); }, 650); });
 // (taps on Kerb, closed: the bar's menu, search and bag, the size button, the info line open their sides; a swatch swaps the shoe)
 const inR = (x, y, r) => r && x > r[0] && x < r[0] + r[2] && y > r[1] && y < r[1] + r[3];
 function kickTap(e) { if (P.screen !== 'kicks' || !KL) return false; const [x, y] = texPt(e), py = y + K.sy;
@@ -501,9 +509,8 @@ function kHot(e) { if (!KL) return -1; const [x, y] = texPt(e), py = y + K.sy, b
 const GROUNDS = [['#141312', 'Ink'], ['#17213a', 'Navy'], ['#2b2c30', 'Graphite'], ['#3b1915', 'Oxblood'], ['#18271f', 'Forest'], ['#f4efe6', 'Paper']];
 // (ready looks; Ember is Jarek's own tuning of 09.12: the dark ring screen over vermilion, a smoky tear)
 const PRESETS = {
-  // (Duo: the folding-phone look; the whole page tilts back flat, a liquid blur, no tear)
-  Duo: { mode: 'hinge', screen: 'kicks', ground: '#141312', hBend: 24, hReach: 100, hLift: 13, gap: 27, sidePush: 2.2, dark: .55, corner: 48, tone: -.15, card: 60, blur: 11, lead: 15, pat: 'liquid', irr: 0, flow: .73, release: 'commit', stiff: 1.8 },   // (Jarek's own tuning, 09.12)
-  Default: { mode: 'curl', screen: 'kicks', ground: '#141312', bend: 76, lift: 11, reach: 82, dark: .8, corner: 48, tone: -.2, card: 31, blur: 26, lead: 11, pat: 'noise', irr: .37, flow: .75, release: 'commit', stiff: 1.8 },
+  Tilt: { screen: 'kicks', ground: '#141312', ...LOOK_TILT },
+  Curl: { screen: 'kicks', ground: '#141312', ...LOOK_CURL },
   Ember: { mode: 'curl', screen: 'dark', ground: '#da4a00', bend: 70, lift: 5.5, reach: 74, dark: .72, corner: 64, tone: -.11, card: 51, blur: 26, lead: 11, pat: 'smoke', irr: 1.37, flow: .65, release: 'commit', stiff: 1.85 },
 };
 function applyGround() { const h = /^#[0-9a-f]{6}$/i.test(P.ground) ? P.ground : DEF.ground, c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
@@ -530,7 +537,7 @@ const SIDE_HINGE = { bottom: 1, top: 1, left: 1, right: 1 };   // (Tilt on Side 
 // (Push is a share of the screen's HEIGHT on every side, so left and right move as many points as top and bottom; then the sides x Side push)
 function pushOf(key, v) { const side = key === 'left' || key === 'right'; return side ? v / 100 / (box.width / box.height) * P.sidePush : v / 100; }
 // (Kerb: the right side holds only short notes, so it takes a fifth less room than Side B's; the bottom holds the size wheel and the bag button, so it takes more)
-const KROOM = { left: { curl: .931, hinge: .81 }, right: { curl: .745, hinge: .573 }, bottom: { curl: 1.3, hinge: 2.05 } };
+const KROOM = { left: { curl: .931, hinge: 1.25 }, right: { curl: .745, hinge: .9 }, bottom: { curl: 1.077, hinge: 1.768 } };
 // (and the sides bend deeper: a tighter roll for Curl, a steeper turn for Tilt)
 const KBEND = { left: { curl: 1.25, hinge: 1.6 }, right: { curl: 1.25, hinge: 1.6 } };
 function foldOf(key) { const F = foldBase(key); if (P.screen !== 'kicks') return F; const mode = F.hinge ? 'hinge' : 'curl';
@@ -685,7 +692,7 @@ function build() {
   const gB = LabUI.group(panel, 'Blur', { open: true, key: 'sf-blur' });
   const gM = LabUI.group(panel, 'Motion', { open: false, key: 'sf-motion' });
   const sl = (g, label, k, min, max, step, unit) => LabUI.slider(into(g), { label, min, max, step, unit, value: P[k], def: DEF[k], onInput: v => { P[k] = v; save(); } });
-  LabUI.seg(into(gF), { label: 'Way', options: [['curl', 'Curl'], ['hinge', 'Tilt']], value: P.mode, onChange: v => { P.mode = v; save(); build(); } });
+  LabUI.seg(into(gF), { label: 'Way', options: [['curl', 'Curl'], ['hinge', 'Tilt']], value: P.mode, onChange: v => { Object.assign(P, v === 'hinge' ? LOOK_TILT : LOOK_CURL); save(); build(); } });
   if (P.mode === 'hinge') { sl(gF, 'Angle', 'hBend', 10, 89, 1, '°'); sl(gF, 'Pivot at', 'hReach', 30, 100, 1, '%'); sl(gF, 'Push', 'hLift', 0, 40, .5, '%'); }
   else { sl(gF, 'Curl', 'bend', 0, 175, 1, '°'); sl(gF, 'Soft', 'soft', 0, 1, .01, ''); sl(gF, 'Push', 'lift', 0, 40, .5, '%'); sl(gF, 'Reach', 'reach', 25, 85, 1, '%'); }
   // (Room: space kept between the page under and the folded card; Side push: the sides are narrower, so they get pushed further)
