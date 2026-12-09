@@ -87,6 +87,8 @@
   /* right: light notes, a small orange icon beside each, hairlines between */
   .k-spec { gap: 0 !important; padding-left: 20px !important; padding-right: 22px !important; }
   .k-spec .eye { margin-bottom: 16px; }
+  /* centred in the height (auto margins, so a tall list still scrolls from its top) */
+  .k-spec > :first-child { margin-top: auto; } .k-spec > :last-child { margin-bottom: auto; }
   .k-spec .spec { display: grid; grid-template-columns: 20px 1fr; column-gap: 12px; row-gap: 5px; padding: 16px 0; border-top: 1px solid var(--ln); }
   .k-spec .spec svg { width: 20px; height: 20px; grid-row: span 2; color: var(--acc); }
   .k-spec .spec b { font: 600 13.5px/1.35 'Plus Jakarta Sans'; }
