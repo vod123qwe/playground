@@ -165,7 +165,7 @@ function render3() {
     const hold = o.mesh.parent, sq = o.sq || 0;
     o.mesh.scale.setScalar(pop * life); hold.scale.set(1 + sq * 0.5, 1 - sq, 1 + sq * 0.5);   // squashed for a moment where it lands, and back
     if (o.asm && o.released) { const t = o.asm.root.rb.translation(), q = o.asm.root.rb.rotation(); hold.position.set(t.x * PPM, H / 2 - floorY + t.y * PPM, t.z * PPM); o.mesh.quaternion.set(q.x, q.y, q.z, q.w); }
-    else { hold.position.set(o.x - W / 2, H / 2 - o.y, 0); o.mesh.quaternion.identity(); }
+    else { hold.position.set(o.x - W / 2, H / 2 - o.y, 0); if (o.q) o.mesh.quaternion.copy(o.q); else o.mesh.quaternion.identity(); }
   }
   R3.render(scene, cam3);
 }
@@ -272,6 +272,7 @@ const MORPH = 0.34, FILL = 0.22, HOLD = 0.4;
 function stepBodies(dt) {
   for (const o of bodies) {
     o.t += dt; if (o.dying) o.dying += dt * 2.2;
+    if (o.still) continue;
     if (o.t >= MORPH && !o.mesh) o.mesh = makeMesh(o);
     if (o.mesh && !o.asm && pw) makeRigid(o);
     if (!o.released && o.asm && o.t >= MORPH + HOLD) release(o);
@@ -386,11 +387,25 @@ function drawBody(o) {
   shapePath(o.local, o.sh.closed); ctx.globalAlpha = 1 - f; ctx.strokeStyle = INK; ctx.lineWidth = 5 / o.s; ctx.stroke();
   ctx.restore();
 }
+// the hand: a soft ghost of its flesh round thin bones. The palm and each finger are drawn solid on a canvas aside, then laid on
+// the page only as a blurred shadow (works in every browser, unlike ctx.filter), with the bones faint over it
+const ghostCv = document.createElement('canvas'), gctx = ghostCv.getContext('2d');
+const FINGERS = [[1, 2, 3, 4, 0.3], [5, 6, 7, 8, 0.25], [9, 10, 11, 12, 0.26], [13, 14, 15, 16, 0.24], [17, 18, 19, 20, 0.2]];
 function drawHand() {
   if (!handShow || camOn) return;
-  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(27,28,32,.28)'; ctx.lineWidth = 1.6;
-  ctx.beginPath(); for (const [a, b] of BONES) { ctx.moveTo(handShow[a][0], handShow[a][1]); ctx.lineTo(handShow[b][0], handShow[b][1]); } ctx.stroke();
-  ctx.fillStyle = 'rgba(27,28,32,.38)'; for (const i of [4, 8, 12, 16, 20]) { ctx.beginPath(); ctx.arc(handShow[i][0], handShow[i][1], 2.6, 0, Math.PI * 2); ctx.fill(); }
+  const P = handShow, palm = Math.hypot(P[0][0] - P[9][0], P[0][1] - P[9][1]) || 1, dpr = cv.width / W;
+  if (ghostCv.width !== cv.width || ghostCv.height !== cv.height) { ghostCv.width = cv.width; ghostCv.height = cv.height; }
+  gctx.setTransform(1, 0, 0, 1, 0, 0); gctx.clearRect(0, 0, ghostCv.width, ghostCv.height); gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  gctx.fillStyle = gctx.strokeStyle = '#000'; gctx.lineCap = 'round'; gctx.lineJoin = 'round';
+  gctx.beginPath(); [0, 1, 2, 5, 9, 13, 17].forEach((i, k) => (k ? gctx.lineTo(P[i][0], P[i][1]) : gctx.moveTo(P[i][0], P[i][1]))); gctx.closePath(); gctx.fill();
+  gctx.lineWidth = palm * 0.34; gctx.stroke();
+  for (const [a, b, c, d, w] of FINGERS) for (const [u, v, k] of [[a, b, 1], [b, c, 0.92], [c, d, 0.84]]) { gctx.lineWidth = palm * w * k; gctx.beginPath(); gctx.moveTo(P[u][0], P[u][1]); gctx.lineTo(P[v][0], P[v][1]); gctx.stroke(); }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.shadowOffsetX = cv.width; ctx.shadowColor = 'rgba(27,28,32,.16)'; ctx.shadowBlur = palm * 0.22 * dpr; ctx.drawImage(ghostCv, -cv.width, 0);   // the wide, soft glow
+  ctx.shadowColor = 'rgba(27,28,32,.1)'; ctx.shadowBlur = palm * 0.05 * dpr; ctx.drawImage(ghostCv, -cv.width, 0);                              // and a firmer body inside it
+  ctx.restore();
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(27,28,32,.2)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); for (const [a, b] of BONES) { ctx.moveTo(P[a][0], P[a][1]); ctx.lineTo(P[b][0], P[b][1]); } ctx.stroke();
   ctx.restore();
 }
 function drawPen() {
@@ -441,7 +456,15 @@ function frame(now) {
 }
 function tick(dt) { clock += dt; if (nextAt && clock >= nextAt) { nextAt = 0; nextTarget(); } }
 const THUMB = q.has('thumb');
-if (THUMB) { await worldReady; for (let i = 0; i < 60 * 11; i++) { tick(1 / 60); demoStep(1 / 60); stepBodies(1 / 60); ghost.a = 1; ghost.pa = 0; } }   // ?thumb: one still, a few shapes made and the next half drawn
+if (THUMB) {                                                          // ?thumb: one still for the tile: toys in the air round a hand halfway through a heart
+  ti = 3; target = SHAPES[3]; ghost.a = 1;
+  demo.phase = 'draw'; demo.t = 0; demo.path = demoPath(); pen.x = demo.path[0][0]; pen.y = demo.path[0][1]; penDown('demo');
+  for (let i = 0; i < 64; i++) { tick(1 / 60); demoStep(1 / 60); }
+  const toy = (id, fx, fy, px, rx, ry, rz) => { spawnIdeal(id, W * fx, H * fy, 200); const o = bodies[bodies.length - 1];
+    Object.assign(o, { still: true, t: MORPH + HOLD + 1, goal: px / o.size, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)) }); o.mesh = makeMesh(o); };
+  toy('circle', 0.15, 0.24, 78, 0, 0, 0); toy('square', 0.84, 0.2, 70, 0.5, 0.6, 0.3); toy('triangle', 0.14, 0.7, 76, 0.25, -0.5, -0.35);
+  toy('zigzag', 0.82, 0.74, 92, 0.35, 0.4, 0.25); toy('heart', 0.47, 0.84, 58, 0.15, -0.45, 0.4);
+}
 requestAnimationFrame(frame);
 function spawnIdeal(id, x, y, px = 260) {
   const sh = SHAPES.find((q) => q.id === id), bw = px, bh = px * (RATIO[id] || 1), local = sh.pts.map((p) => [p[0] * bw, p[1] * bh]), to = local.map((p) => [p[0] + x, p[1] + y]);
