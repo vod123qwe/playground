@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Screen Fold · lab</title>
-<meta name="theme-color" content="#0b0a09">
+<meta name="theme-color" content="#000000">
 <!-- (added to the home screen it opens as an app: no browser bars, the fold on the whole phone) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,14 +12,14 @@
 <meta name="apple-mobile-web-app-title" content="Screen Fold">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Inter:wght@400;500;600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
 <style>
   /* Screen Fold: a flat screen that closes like a lid. Swipe up and the bottom edge bends away from you into depth while it melts
      into an uneven, moving blur, the way a display dims as a laptop lid closes or the folding half of a phone turns away.
      The screen is a picture of a real screen (the Bezcenne Chwile goal screen, light or dark); the bend and the blur are one WebGL pass, so they
      follow the finger frame by frame. Three ways in on the arrows: Bottom edge, Lid (from the top), Fold (the left half). */
-  :root { --font: var(--lab-font); --bg: #0b0a09; --page: #17181b; --box: #0b0a09; --ink: #f2f0ec; --morph: .55s cubic-bezier(.3,1.12,.4,1); }
+  :root { --font: var(--lab-font); --bg: #000; --page: #17181b; --box: #000; --ink: #f2f0ec; --morph: .55s cubic-bezier(.3,1.12,.4,1); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
   body { background: var(--bg); color: var(--ink); font-family: var(--font); overflow: hidden; overscroll-behavior: none; transition: background .4s; }
@@ -38,11 +38,9 @@
   .k1 { top: 17.5%; height: 3.8%; } .k2 { top: 24.5%; height: 7%; } .k3 { top: 33%; height: 7%; } .k4 { top: 27%; height: 11%; } .k5 { top: 62%; height: 7%; border-radius: 3px; }
   .island { position: absolute; z-index: 3; left: 50%; top: calc(var(--h) * .0135); width: 32%; height: calc(var(--h) * .043); translate: -50% 0; border-radius: 99px; background: #000; pointer-events: none; }
   /* under the album page: black ink and the page's paper colour; only the side that is open shows, sized to the room its fold leaves (--f-*) */
-  .under { position: absolute; inset: 0; z-index: 0; background: var(--ground, #141312); color: var(--on, #ebe2d2); font-family: 'Plus Jakarta Sans', var(--font); pointer-events: none; overflow: hidden; --mut: color-mix(in srgb, var(--on, #ebe2d2) 55%, transparent); --ln: color-mix(in srgb, var(--on, #ebe2d2) 13%, transparent); }
+  .under { position: absolute; inset: 0; z-index: 0; background: var(--ground, #141312); color: var(--on, #ebe2d2); font-family: 'Inter', var(--font); pointer-events: none; overflow: hidden; --mut: color-mix(in srgb, var(--on, #ebe2d2) 55%, transparent); --ln: color-mix(in srgb, var(--on, #ebe2d2) 13%, transparent); }
   body.open .under { pointer-events: auto; }
   .under section { position: absolute; display: none; box-sizing: border-box; }
-  body[data-screen="sideb"][data-side="bottom"] .u-pages, body[data-screen="sideb"][data-side="top"] .u-find { display: flex; }
-  body[data-screen="sideb"][data-side="left"] .u-menu, body[data-screen="sideb"][data-side="right"] .u-notes { display: flex; }
   .under .it { opacity: clamp(0, calc((var(--p, 0) - .62 - var(--i, 0) * .035) * 6), 1); }   /* (the page under comes in only once the fold has made its room) */
   body[data-side="bottom"] .under .it { translate: 0 calc((1 - var(--p, 0)) * 20px); } body[data-side="top"] .under .it { translate: 0 calc((var(--p, 0) - 1) * 20px); }
   body[data-side="left"] .under .it { translate: calc((var(--p, 0) - 1) * 20px) 0; } body[data-side="right"] .under .it { translate: calc((1 - var(--p, 0)) * 20px) 0; }
@@ -50,22 +48,21 @@
   .under .live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e4472b; margin-right: 6px; box-shadow: 0 0 0 3px rgba(228,71,43,.2); }
   .under .eye { font: 500 10px/1 'Geist Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
 
-  /* Kerb (the sneaker page): the same four rooms; sections marked .k belong to it, the rest to Side B */
-  body[data-screen="sideb"] .under section.k { display: none !important; }
+  /* Kerb (the sneaker page): the four rooms under it */
   body[data-screen="kicks"][data-side="bottom"] .k-size, body[data-screen="kicks"][data-side="top"] .k-find { display: flex; }
   body[data-screen="kicks"][data-side="left"] .k-nav, body[data-screen="kicks"][data-side="right"] .k-spec { display: flex; }
   body[data-screen="kicks"] .under { --acc: #ff5a1f; }
   .k-size { left: 0; right: 0; bottom: 0; height: var(--f-bottom); padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); flex-direction: column; justify-content: flex-end; gap: 22px; }
   .k-size > * { flex: none; }
   .k-size .hd { display: flex; justify-content: space-between; align-items: baseline; padding: 0 2px; }
-  .k-size .hd b { font: 700 16px/1 'Plus Jakarta Sans'; letter-spacing: -.02em; } .k-size .hd b span { margin-left: 6px; font: 500 12px/1 'Inter', sans-serif; color: var(--mut); letter-spacing: 0; }
+  .k-size .hd b { font: 700 16px/1 'Inter'; letter-spacing: -.02em; } .k-size .hd b span { margin-left: 6px; font: 500 12px/1 'Inter', sans-serif; color: var(--mut); letter-spacing: 0; }
   .k-size .hd a { font: 500 12px/1 'Inter', sans-serif; color: var(--mut); text-decoration: underline; text-underline-offset: 3px; }
   /* sizes: whole sizes only, wide pills, five to a row */
   .k-size .pills { display: flex; flex-wrap: wrap; gap: 10px; }
   .k-size .s { flex: 0 0 calc((100% - 40px) / 5); height: 44px; padding: 0; border-radius: 22px; border: 1px solid color-mix(in srgb, var(--on, #ebe2d2) 22%, transparent); background: none; display: grid; place-items: center; font: 500 15px/1 'Inter', sans-serif; color: var(--on, #ebe2d2); transition: background .18s, color .18s, border-color .18s; }
   .k-size .s.on { background: var(--on, #ebe2d2); border-color: var(--on, #ebe2d2); color: var(--ground, #141312); }
   .k-size .s.out { opacity: .3; text-decoration: line-through; cursor: default; }
-  .k-size .add { margin-top: 0; height: 54px; border: 0; border-radius: 26px; background: var(--on, #ebe2d2); color: var(--ground, #141312); display: flex; align-items: center; justify-content: center; gap: 14px; font: 600 15.5px 'Plus Jakarta Sans'; }
+  .k-size .add { margin-top: 0; height: 54px; border: 0; border-radius: 26px; background: var(--on, #ebe2d2); color: var(--ground, #141312); display: flex; align-items: center; justify-content: center; gap: 14px; font: 600 15.5px 'Inter'; }
   .k-size .add i { width: 1px; height: 18px; background: currentColor; opacity: .25; } .k-size .add.off { opacity: .45; }
   .k-size .hd b.acc { color: var(--acc); } .k-size .hd b.acc span { display: none; }
   /* search: a calm field with a caret, chips without outlines */
@@ -80,7 +77,7 @@
   /* left: more air at both sides */
   .k-nav { padding-left: 26px !important; padding-right: 24px !important; }
   .k-nav .fmts svg { color: var(--acc); opacity: 1; }
-  .k-nav .crumb { font: 600 13px/1.3 'Plus Jakarta Sans'; } .k-nav .crumb span { color: var(--mut); font-weight: 500; }
+  .k-nav .crumb { font: 600 13px/1.3 'Inter'; } .k-nav .crumb span { color: var(--mut); font-weight: 500; }
   .k-nav .fam { display: flex; gap: 7px; } .k-nav .fam button { width: 48px; height: 38px; border: 0; border-radius: 9px; background: #f6f6f6 center / 118% auto no-repeat; outline: 1.5px solid transparent; outline-offset: 2px; }
   .k-nav .fam button.on { outline-color: var(--on, #ebe2d2); }
   .k-nav .crumb, .k-nav .me small { font-family: 'Inter', system-ui, sans-serif; }
@@ -91,45 +88,39 @@
   .k-spec > :first-child { margin-top: auto; } .k-spec > :last-child { margin-bottom: auto; }
   .k-spec .spec { display: grid; grid-template-columns: 20px 1fr; column-gap: 12px; row-gap: 5px; padding: 16px 0; border-top: 1px solid var(--ln); }
   .k-spec .spec svg { width: 20px; height: 20px; grid-row: span 2; color: var(--acc); }
-  .k-spec .spec b { font: 600 13.5px/1.35 'Plus Jakarta Sans'; }
+  .k-spec .spec b { font: 600 13.5px/1.35 'Inter'; }
   .k-spec .spec p { margin: 0; font: 400 12.5px/1.5 'Inter', sans-serif; color: color-mix(in srgb, var(--on, #ebe2d2) 58%, transparent); }
   .k-spec .meta { padding-top: 14px; border-top: 1px solid var(--ln); font: 500 9.5px/1.7 'Geist Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
   /* bottom: the four pages, big type in a 2 × 2 */
-  .u-pages { left: 0; right: 0; bottom: 0; height: var(--f-bottom); padding: 12px 14px calc(16px + env(safe-area-inset-bottom)); display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; align-content: end; }
-  body:not([data-side="bottom"]) .u-pages, body:not([data-screen="sideb"]) .u-pages { display: none !important; }
-  .u-pages a { min-height: 0; padding: 9px 12px; border: 1px solid var(--ln); border-radius: 16px; display: flex; flex-direction: column; gap: 3px; }
-  .u-pages a.on { background: var(--on, #ebe2d2); color: var(--ground, #141312); border-color: var(--on, #ebe2d2); } .u-pages a.on small { color: color-mix(in srgb, var(--ground, #141312) 55%, transparent); }
-  .u-pages .n { font: 500 10px/1 'Geist Mono', monospace; letter-spacing: .1em; opacity: .6; margin-bottom: auto; padding-bottom: 4px; }
-  .u-pages b { font: 800 17px/1.05 'Plus Jakarta Sans'; letter-spacing: -.03em; } .u-pages small { font: 500 11.5px/1.2 'Plus Jakarta Sans'; color: var(--mut); display: flex; align-items: center; }
   /* top: search */
   .u-find { left: 0; right: 0; top: 0; height: var(--f-top); padding: calc(54px + env(safe-area-inset-top)) 18px 10px; flex-direction: column; gap: 12px; }
-  .u-find .f { height: 46px; border-radius: 23px; background: color-mix(in srgb, var(--on, #ebe2d2) 8%, transparent); display: flex; align-items: center; gap: 10px; padding: 0 16px; font: 500 14.5px 'Plus Jakarta Sans'; color: var(--mut); }
+  .u-find .f { height: 46px; border-radius: 23px; background: color-mix(in srgb, var(--on, #ebe2d2) 8%, transparent); display: flex; align-items: center; gap: 10px; padding: 0 16px; font: 500 14.5px 'Inter'; color: var(--mut); }
   .u-find .f svg { width: 18px; height: 18px; color: var(--on, #ebe2d2); }
   .u-find .row { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow: hidden; } .u-find .lbl { font: 500 10px 'Geist Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); width: 64px; flex: none; }
-  .u-find button { flex: none; height: 30px; padding: 0 12px; border: 1px solid var(--ln); border-radius: 15px; background: none; font: 500 12.5px 'Plus Jakarta Sans'; }
+  .u-find button { flex: none; height: 30px; padding: 0 12px; border: 1px solid var(--ln); border-radius: 15px; background: none; font: 500 12.5px 'Inter'; }
   /* left: the menu, more than a list */
   .u-menu { left: 0; top: 0; bottom: 0; width: var(--f-left); padding: calc(58px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom)) 18px; flex-direction: column; gap: 14px; }
-  .u-menu .genres { display: flex; flex-wrap: wrap; gap: 5px; } .u-menu .genres button { height: 28px; padding: 0 11px; border: 1px solid var(--ln); border-radius: 14px; background: none; font: 600 12px 'Plus Jakarta Sans'; }
+  .u-menu .genres { display: flex; flex-wrap: wrap; gap: 5px; } .u-menu .genres button { height: 28px; padding: 0 11px; border: 1px solid var(--ln); border-radius: 14px; background: none; font: 600 12px 'Inter'; }
   .u-menu .genres button.on { background: #e4472b; border-color: #e4472b; color: #fff; }
   .u-menu .fmts { display: flex; flex-direction: column; border-top: 1px solid var(--ln); }
-  .u-menu .fmts a { display: flex; align-items: center; gap: 10px; height: 40px; border-bottom: 1px solid var(--ln); font: 600 14px 'Plus Jakarta Sans'; } .u-menu .fmts svg { width: 17px; height: 17px; opacity: .8; }
+  .u-menu .fmts a { display: flex; align-items: center; gap: 10px; height: 40px; border-bottom: 1px solid var(--ln); font: 600 14px 'Inter'; } .u-menu .fmts svg { width: 17px; height: 17px; opacity: .8; }
   .u-menu .fmts small { margin-left: auto; font: 500 10.5px 'Geist Mono', monospace; color: var(--mut); }
   .u-menu .pick { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--on, #ebe2d2) 6%, transparent); }
   .u-menu .mini { flex: none; width: 46px; height: 46px; border-radius: 6px; background: radial-gradient(circle at 50% 78%, #e4472b 0 30%, transparent 31%), repeating-radial-gradient(circle at 50% 78%, transparent 0 3px, rgba(20,19,18,.35) 3px 4px), #e9e2d4; }
-  .u-menu .pick span { display: flex; flex-direction: column; font: 500 12px/1.25 'Plus Jakarta Sans'; color: var(--mut); } .u-menu .pick small { font: 500 9.5px 'Geist Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #e4472b; margin-bottom: 2px; }
-  .u-menu .pick b { font: 700 13.5px 'Plus Jakarta Sans'; color: var(--on, #ebe2d2); }
-  .u-menu .event { display: flex; align-items: center; font: 500 12px 'Plus Jakarta Sans'; color: var(--mut); }
+  .u-menu .pick span { display: flex; flex-direction: column; font: 500 12px/1.25 'Inter'; color: var(--mut); } .u-menu .pick small { font: 500 9.5px 'Geist Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #e4472b; margin-bottom: 2px; }
+  .u-menu .pick b { font: 700 13.5px 'Inter'; color: var(--on, #ebe2d2); }
+  .u-menu .event { display: flex; align-items: center; font: 500 12px 'Inter'; color: var(--mut); }
   .u-menu .me { margin-top: auto; display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--ln); }
-  .u-menu .av { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--on, #ebe2d2); color: var(--ground, #141312); display: grid; place-items: center; font: 800 12px 'Plus Jakarta Sans'; }
-  .u-menu .me > span:nth-child(2) { display: flex; flex-direction: column; font: 500 11px 'Plus Jakarta Sans'; color: var(--mut); min-width: 0; } .u-menu .me b { font: 700 13.5px 'Plus Jakarta Sans'; color: var(--on, #ebe2d2); }
+  .u-menu .av { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--on, #ebe2d2); color: var(--ground, #141312); display: grid; place-items: center; font: 800 12px 'Inter'; }
+  .u-menu .me > span:nth-child(2) { display: flex; flex-direction: column; font: 500 11px 'Inter'; color: var(--mut); min-width: 0; } .u-menu .me b { font: 700 13.5px 'Inter'; color: var(--on, #ebe2d2); }
   .u-menu .me button { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--ln); background: none; display: grid; place-items: center; } .u-menu .me svg { width: 17px; height: 17px; }
   /* right: the liner notes, text you can scroll */
   .u-notes { right: 0; top: 0; bottom: 0; width: var(--f-right); padding: calc(60px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom)) 16px; flex-direction: column; gap: 12px; overflow-y: auto; touch-action: pan-y; scrollbar-width: none; }
   .u-notes::-webkit-scrollbar { display: none; }
-  .u-notes h3 { margin: 0; font: 800 19px/1.15 'Plus Jakarta Sans'; letter-spacing: -.025em; } .u-notes p { margin: 0; font: 400 13px/1.55 'Plus Jakarta Sans'; color: color-mix(in srgb, var(--on, #ebe2d2) 80%, transparent); }
-  .u-notes dl { margin: 4px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; padding-top: 12px; border-top: 1px solid var(--ln); font: 500 12px 'Plus Jakarta Sans'; }
+  .u-notes h3 { margin: 0; font: 800 19px/1.15 'Inter'; letter-spacing: -.025em; } .u-notes p { margin: 0; font: 400 13px/1.55 'Inter'; color: color-mix(in srgb, var(--on, #ebe2d2) 80%, transparent); }
+  .u-notes dl { margin: 4px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; padding-top: 12px; border-top: 1px solid var(--ln); font: 500 12px 'Inter'; }
   .u-notes dt { font: 500 10px/1.6 'Geist Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); } .u-notes dd { margin: 0; }
-  .u-notes ol { margin: 0; padding: 12px 0 0; border-top: 1px solid var(--ln); list-style: none; counter-reset: t; display: flex; flex-direction: column; gap: 9px; font: 600 13px 'Plus Jakarta Sans'; }
+  .u-notes ol { margin: 0; padding: 12px 0 0; border-top: 1px solid var(--ln); list-style: none; counter-reset: t; display: flex; flex-direction: column; gap: 9px; font: 600 13px 'Inter'; }
   .u-notes li { counter-increment: t; display: flex; gap: 10px; } .u-notes li::before { content: counter(t, decimal-leading-zero); font: 500 10px/1.9 'Geist Mono', monospace; color: var(--mut); }
   .u-notes li span { margin-left: auto; font: 500 11px 'Geist Mono', monospace; color: var(--mut); }
   .glare { position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; background: linear-gradient(115deg, rgba(255,255,255,.07), rgba(255,255,255,0) 26%, rgba(255,255,255,0) 72%, rgba(255,255,255,.03)); }
@@ -174,37 +165,6 @@
 <main class="stage" id="stage">
   <div class="phone"><i class="key l k1"></i><i class="key l k2"></i><i class="key l k3"></i><i class="key r k4"></i><i class="key r k5"></i>
   <div class="bezel"><div class="screen" id="screen" role="img" aria-label="A phone screen; swipe to fold it away"><div class="under" id="under">
-      <section class="u-pages" aria-label="Pages">
-        <a class="it on" style="--i:0"><span class="n">01</span><b>New in</b><small>48 records</small></a>
-        <a class="it" style="--i:1"><span class="n">02</span><b>Crates</b><small>1 240 records</small></a>
-        <a class="it" style="--i:2"><span class="n">03</span><b>Listening room</b><small><i class="live"></i>live now</small></a>
-        <a class="it" style="--i:3"><span class="n">04</span><b>Bag</b><small>2 items · €47</small></a>
-      </section>
-      <section class="u-find" aria-label="Search">
-        <div class="f it" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>Artists, labels, sounds</div>
-        <div class="row it" style="--i:1"><span class="lbl">Recent</span><button>Ines Varga</button><button>tape loops</button></div>
-        <div class="row it" style="--i:2"><span class="lbl">Trending</span><button>#dub</button><button>#field rec</button><button>#ambient jazz</button></div>
-      </section>
-      <section class="u-menu" aria-label="Menu">
-        <span class="eye it" style="--i:0">Browse</span>
-        <div class="genres it" style="--i:1"><button class="on">Ambient</button><button>Jazz</button><button>Dub</button><button>Folk</button><button>Electronic</button><button>Soul</button></div>
-        <div class="fmts it" style="--i:2">
-          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>Vinyl<small>812</small></a>
-          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/></svg>Cassette<small>214</small></a>
-          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.2"/></svg>CD<small>430</small></a>
-        </div>
-        <div class="pick it" style="--i:3"><i class="mini"></i><span><small>Staff pick</small><b>Kei Orata</b>Sand Theory</span></div>
-        <div class="event it" style="--i:4"><i class="live"></i>Listening night · Fri 20:00</div>
-        <div class="me it" style="--i:5"><span class="av">OM</span><span><b>Ola M.</b><small>12 in your crate</small></span><button aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button></div>
-      </section>
-      <section class="u-notes" aria-label="Liner notes">
-        <span class="eye it" style="--i:0">Liner notes</span>
-        <h3 class="it" style="--i:1">Recorded at low tide, on a tape deck left running.</h3>
-        <p class="it" style="--i:2">Ines spent a winter on the dunes with two microphones and a loop of tape. The sea sets the tempo; the hiss stays in on purpose.</p>
-        <p class="it" style="--i:3">Side A drifts, side B settles. Play it quiet, the way it was made.</p>
-        <dl class="it" style="--i:4"><dt>Length</dt><dd>9 tracks · 41 min</dd><dt>Label</dt><dd>Side B Editions</dd><dt>Case</dt><dd>Jewel, 12-page booklet</dd></dl>
-        <ol class="it" style="--i:5"><li>Shoreline Drone <span>4:12</span></li><li>Salt Hymn <span>5:40</span></li><li>Low Water <span>3:58</span></li><li>Gull Tape <span>6:02</span></li></ol>
-      </section>
       <section class="k k-size" id="ksize" aria-label="Size">
         <div class="hd it" style="--i:0"><b id="ksizeh">Size<span>EU</span></b><a>Size guide</a></div>
         <div class="pills it" id="ktrack" style="--i:1"></div>
@@ -245,12 +205,12 @@
 <script>
 const $ = id => document.getElementById(id);
 // ---------- settings, kept in the browser ----------
-const KEY = 'lab.screen-fold.v8';
+const KEY = 'lab.screen-fold.v9';   // (10.12: one screen, black ground; earlier saved tunings start fresh)
 // (the defaults: Jarek's own tuning on the phone, 08.12)
 // (Jarek's two looks for Kerb, 09.12: Tilt is the default; switching Way loads the other one)
 const LOOK_TILT = { mode: 'hinge', hBend: 24, hReach: 100, hLift: 11, gap: 22, sidePush: 2, dark: .8, corner: 65, tone: -.2, card: 40, blur: 27, lead: 11, pat: 'liquid', irr: .27, flow: .52, release: 'commit', stiff: 1.8 };
 const LOOK_CURL = { mode: 'curl', bend: 96, soft: .55, lift: 12, reach: 62, gap: 24, sidePush: 2.2, dark: .85, corner: 48, tone: -.2, card: 19, blur: 39, lead: 26, pat: 'ripple', irr: 1.19, flow: 1.21, release: 'commit', stiff: 1.8 };
-const DEF0 = { soft: .5, sidePush: 2.2, gap: 24, mode: 'curl', hBend: 58, hReach: 100, hLift: 6, ground: '#141312', sides: { bottom: true, top: true, left: true, right: true }, pat: 'noise', tone: -.2, screen: 'kicks', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 11, reach: 82, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
+const DEF0 = { soft: .5, sidePush: 2.2, gap: 24, mode: 'curl', hBend: 58, hReach: 100, hLift: 6, ground: '#000000', sides: { bottom: true, top: true, left: true, right: true }, pat: 'noise', tone: -.2, screen: 'kicks', dir: 0, card: 31, corner: 48, blur: 26, bend: 76, lift: 11, reach: 82, lead: 11, irr: .37, flow: .75, dark: .8, release: 'commit', stiff: 1.8 };
 const DEF = { ...DEF0, ...LOOK_CURL, ...LOOK_TILT };
 // (the tear of the blur front: one character each, with the irregularity and drift that suit it)
 const PATS = ['noise', 'liquid', 'ripple', 'smoke', 'frost'];
@@ -426,7 +386,7 @@ const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(
 const loc = gl.getAttribLocation(prog, 'aUv'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
 const tx = gl.createTexture(); let texReady = false, texW = 1170, texH = 2532;
-const SCREENS = { kicks: 'img/kicks-page-cream.webp', sideb: 'img/sideb.png', light: 'img/mc-ring-light.png', dark: 'img/mc-ring.png' };
+const SCREENS = { kicks: 'img/kicks-page-cream.webp' };
 function upload(src, w, h) { texW = w; texH = h; gl.bindTexture(gl.TEXTURE_2D, tx);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -442,7 +402,7 @@ const KICKS = {
   iron: { full: 'Iron Grey / Dark Smoke Grey / Black / White', style: 'CN8490-002', views: ['img/am90/air-max-90-CN8490-002.webp'] },
   red: { full: 'White / Tough Red / White', style: 'IM9616-101', views: ['img/am90/air-max-90-IM9616-101.webp'] },
 };
-const KC = Object.keys(KICKS), FOUR = { sideb: 1, kicks: 1 };
+const KC = Object.keys(KICKS), FOUR = { kicks: 1 };
 const K = { col: 'cream', view: 0, target: 0, drag: null, pd: null, sy: 0, svel: 0, max: 0, vh: 812, dirty: true, sized: false, cv: document.createElement('canvas') };
 // (where things sit on the page and in the two fixed bars, measured when the page was rendered)
 let KL = null; fetch('img/kicks-layout.json').then(r => r.json()).then(j => { KL = j; K.dirty = true; });
@@ -473,7 +433,7 @@ function paintBars(tp) {
   let c = KB.top; c.width = W; c.height = KL.top * s; let x = c.getContext('2d'); x.drawImage(tp, 0, 0);
   const [bx, by, bw] = KL.bag, n = String(KB.bag), bwid = Math.max(17, 9 + n.length * 7);
   x.fillStyle = '#ff5a1f'; x.beginPath(); x.roundRect((bx + bw + 1 - bwid) * s, (by - 1) * s, bwid * s, 17 * s, 8.5 * s); x.fill();
-  x.fillStyle = '#fff'; x.font = `700 ${10 * s}px "Plus Jakarta Sans", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, (bx + bw + 1 - bwid / 2) * s, (by + 7.6) * s);
+  x.fillStyle = '#fff'; x.font = `700 ${10 * s}px "Inter", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, (bx + bw + 1 - bwid / 2) * s, (by + 7.6) * s);
   put(KT.top, c, true);
   // (bottom: a white fade, the size pill, Add to bag, the home line)
   c = KB.bot; c.width = W; c.height = KL.bot * s; x = c.getContext('2d'); x.clearRect(0, 0, W, c.height);
@@ -485,7 +445,7 @@ function paintBars(tp) {
   x.strokeStyle = '#111'; x.lineWidth = 1.6 * s; x.lineCap = 'round'; x.lineJoin = 'round'; const cx = sx + sw - 24, cy = sy + sh / 2;
   x.beginPath(); x.moveTo((cx - 4) * s, (cy + 2) * s); x.lineTo(cx * s, (cy - 2) * s); x.lineTo((cx + 4) * s, (cy + 2) * s); x.stroke();
   x.fillStyle = '#111'; x.beginPath(); x.roundRect(ax * s, ay * s, aw * s, ah * s, ah / 2 * s); x.fill();
-  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `600 ${15.5 * s}px "Plus Jakarta Sans", sans-serif`; x.fillText(KB.added ? 'Added to bag ✓' : 'Add to bag', (ax + aw / 2) * s, (ay + ah / 2 + .5) * s);
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `600 ${15.5 * s}px "Inter", sans-serif`; x.fillText(KB.added ? 'Added to bag ✓' : 'Add to bag', (ax + aw / 2) * s, (ay + ah / 2 + .5) * s);
   x.fillStyle = '#111'; x.beginPath(); x.roundRect(120.5 * s, 111 * s, 134 * s, 5 * s, 2.5 * s); x.fill();
   put(KT.bot, c, true);
 }
@@ -510,7 +470,7 @@ function paintHero(b) {
     const y = 446 * s, w = 12 * s, g = 5 * s; let px = 351 * s - (n + 1) * w - n * g - 8 * s;
     for (let i = 0; i <= n; i++) { const on = Math.max(0, 1 - Math.abs(K.view - i)); x.fillStyle = `rgba(17,17,17,${(.16 + on * .84).toFixed(3)})`;
       const ww = w + on * 8 * s; x.beginPath(); x.roundRect(px, y - 1.5 * s, ww, 3 * s, 1.5 * s); x.fill(); px += ww + g; }
-    x.fillStyle = 'rgba(17,17,17,.5)'; x.font = `500 ${11.5 * s}px "Plus Jakarta Sans", sans-serif`; x.textBaseline = 'middle'; x.fillText('Drag to turn', 24 * s, y + .5 * s);
+    x.fillStyle = 'rgba(17,17,17,.5)'; x.font = `500 ${11.5 * s}px "Inter", sans-serif`; x.textBaseline = 'middle'; x.fillText('Drag to turn', 24 * s, y + .5 * s);
   }
   put(KT.hero, c);
 }
@@ -545,18 +505,12 @@ function kHot(e) { if (!KL) return -1; const [x, y] = texPt(e), py = y + K.sy;
   const k = y < KL.top ? (inR(x, y, KL.menu) ? 2 : inR(x, y, KL.bag) ? 0 : -1) : y < K.vh - KL.bot && inR(x, py, KL.info) ? 3 : -1;
   return k >= 0 && P.sides[DIRS[k].key] ? k : -1; }
 // (the ground under the card: any colour; the text on it turns ink or paper, whichever reads)
-const GROUNDS = [['#141312', 'Ink'], ['#17213a', 'Navy'], ['#2b2c30', 'Graphite'], ['#3b1915', 'Oxblood'], ['#18271f', 'Forest'], ['#f4efe6', 'Paper']];
-// (ready looks; Ember is Jarek's own tuning of 09.12: the dark ring screen over vermilion, a smoky tear)
-const PRESETS = {
-  Tilt: { screen: 'kicks', ground: '#141312', ...LOOK_TILT },
-  Curl: { screen: 'kicks', ground: '#141312', ...LOOK_CURL },
-  Ember: { mode: 'curl', screen: 'dark', ground: '#da4a00', bend: 70, lift: 5.5, reach: 74, dark: .72, corner: 64, tone: -.11, card: 51, blur: 26, lead: 11, pat: 'smoke', irr: 1.37, flow: .65, release: 'commit', stiff: 1.85 },
-};
+const GROUNDS = [['#000000', 'Black'], ['#141312', 'Ink'], ['#17213a', 'Navy'], ['#2b2c30', 'Graphite'], ['#3b1915', 'Oxblood'], ['#18271f', 'Forest'], ['#f4efe6', 'Paper']];
 function applyGround() { const h = /^#[0-9a-f]{6}$/i.test(P.ground) ? P.ground : DEF.ground, c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
   const lum = .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; document.body.style.setProperty('--ground', h); document.body.style.setProperty('--on', lum > .35 ? '#151413' : P.screen === 'kicks' ? '#ffffff' : '#ebe2d2'); }
 applyGround();
 const loadScreen = () => { if (!(P.screen in SCREENS)) P.screen = DEF.screen; document.body.dataset.screen = P.screen; applyGround();
-  $('hint').textContent = P.screen === 'kicks' ? 'Drag the shoe to turn it, swipe the page to fold' : 'Swipe from any side, or tap the info line';
+  $('hint').textContent = 'Drag the shoe to turn it, swipe the page to fold';
   if (P.screen === 'kicks') { K.dirty = true; K.sized = false; texReady = false; KICKS[K.col].views.forEach(pic); return; }
   texReady = false; if (ok(img) && img.src.endsWith(SCREENS[P.screen])) upload(img, img.naturalWidth, img.naturalHeight); else img.src = SCREENS[P.screen]; };
 loadScreen();
@@ -601,8 +555,7 @@ const span = () => { const sw = dirOf().swipe; return (sw[0] ? box.width : box.h
 // (where the finger is on the page picture, in its own points: 375 wide, as tall as the picture's shape makes it (812 for Side B))
 function texPt(e) { const r = scr.getBoundingClientRect(), A = r.width / r.height, ta = texW / texH; let cx = 1, cy = 1; if (A > ta) cy = ta / A; else cx = A / ta;
   return [((1 - cx) / 2 + (e.clientX - r.left) / r.width * cx) * 375, ((1 - cy) / 2 + (e.clientY - r.top) / r.height * cy) * 375 / ta]; }
-const HOTS = [{ side: 3, x: [20, 262], y: [592, 630] }, { side: 2, x: [18, 132], y: [54, 102] }, { side: 0, x: [306, 356], y: [54, 102] }];
-function hot(e) { if (P.screen !== 'sideb') return -1; const [x, y] = texPt(e); const h = HOTS.find(h => x > h.x[0] && x < h.x[1] && y > h.y[0] && y < h.y[1]); return h && P.sides[DIRS[h.side].key] ? h.side : -1; }
+function hot() { return -1; }   // (no tap spots outside Kerb any more)
 scr.addEventListener('pointerdown', e => { if (e.target.closest('.under section') && document.body.classList.contains('open')) return;   // (the open page works as a page: its links, its scroll)
   // (Kerb, closed: the first move decides: across the shoe turns it, up and down scroll the page, across the rest folds the sides,
   //  down from the top bar folds the top, up from the size button folds the bottom; past the page's top or end, the pull goes on as the fold)
@@ -714,13 +667,6 @@ function build() {
   const pb = document.createElement('button'); pb.type = 'button'; pb.textContent = 'Play once'; pb.onclick = play;
   const rb = document.createElement('button'); rb.type = 'button'; rb.textContent = 'Reset'; rb.onclick = () => { P = { ...DEF, sides: { ...DEF.sides } }; save(); build(); };
   btns.append(pb, rb); panel.appendChild(btns);
-  // (ready looks: a press sets every value of the look, the sides stay as they are; the one that matches is marked)
-  const pr = document.createElement('div'); pr.className = 'btns presets'; pr.setAttribute('aria-label', 'Presets');
-  for (const [name, look] of Object.entries(PRESETS)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = name;
-    b.classList.toggle('on', Object.entries(look).every(([k, v]) => String(P[k]).toLowerCase() === String(v).toLowerCase()));
-    b.onclick = () => { Object.assign(P, look); save(); applyGround(); loadScreen(); build(); }; pr.appendChild(b); }
-  panel.appendChild(pr);
-  LabUI.seg(panel, { label: 'Screen', options: [['kicks', 'Sneaker'], ['sideb', 'Side B'], ['light', 'Light'], ['dark', 'Dark']], value: P.screen, onChange: v => { P.screen = v; save(); loadScreen(); } });
   const into = g => g.body || g.gi || (g.sec && g.sec.querySelector('.ui-gi')) || g;
   const gG = LabUI.group(panel, 'Ground', { open: true, key: 'sf-ground' });
   const gsw = LabUI.swatches(into(gG), { label: 'Under the card', options: GROUNDS.map(([v, name]) => ({ v, name, css: v })), value: P.ground, onChange: v => { P.ground = v; save(); applyGround(); gcol.set && gcol.set(v); } });
