@@ -118,5 +118,27 @@
   "play": "../pieces/ai-blob/?demo=1",
   "notice": "The same orb tells what the assistant is doing without a word: each state (listening, thinking, speaking, muted) has its own motion, and it eases from one to the next. One web component, transparent, in three sizes.",
   "loop": "tech/loops/orb-states.mp4"
+ },
+ {
+  "id": "hand-pen",
+  "name": "A hand as a pen",
+  "cat": "Input",
+  "project": "sigil",
+  "line": "The camera follows one hand; a pinch of thumb and finger draws, opening it lifts the pen",
+  "icon": "tech/icons/hand-pen.svg",
+  "thumb": "tech/thumbs/hand-pen.webp",
+  "play": "../pieces/sigil/?demo=1",
+  "notice": "MediaPipe finds the hand in the browser, nothing leaves the device. The pen is the point between the thumb and the index tip, smoothed with a One Euro filter, and the pinch closes below 0.30 of the palm's length and opens above 0.45, so it never flickers. The screen shows the middle 80% of the camera's view, so the hand never has to reach the edge of the picture."
+ },
+ {
+  "id": "stroke-match",
+  "name": "Matching a drawn shape",
+  "cat": "Input",
+  "project": "sigil",
+  "line": "A stroke resampled, turned upright and compared point by point with each shape's ideal",
+  "icon": "tech/icons/stroke-match.svg",
+  "thumb": "tech/thumbs/stroke-match.webp",
+  "play": "../pieces/sigil/?demo=1",
+  "notice": "64 points evenly along the line, in its own box, tried from every start point and both ways round, tilted back by up to 24 degrees. A loop is closed where it comes back nearest its start, and how much of its box it fills tells a rough square from a circle. Right only when the asked shape is the nearest of all: in tests every rough shape passed and none was taken for another."
  }
 ]

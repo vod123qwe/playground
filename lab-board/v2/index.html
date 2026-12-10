@@ -530,6 +530,7 @@ const ITEMS = [
   pj('skate-build', 'Skate Build', 'Put a board together on a workbench, grip tape first'),
   pj('skate-tricks', 'Skate Tricks', 'Draw tricks with a finger, ride a street for points'),
   sk('skate-explode', 'Explode', 'A board that comes apart and back together', 1.25, { old:true }),   // (a full-bleed close-up, cut at the top)
+  sk('sigil', 'Sigil', 'Draw a shape in the air with your hand, it drops as a toy', 1.25, { cover:'covers/sigil.png?v=1' }),   // (2026-12-10: the hand game's lab piece: camera hand tracking, a drawn shape matched, toys on the lab's physics)
   sk('physics-sketch', 'Physics Sketch', 'A physics sandbox: materials, weights, a falling character', 1.25, { old:true }),   // (2026-12-03, the skate thread's Rapier sandbox; full bleed: a character tripping off its board)
 ];
 
@@ -1259,7 +1260,7 @@ async function loadTechs() {
   for (const it of ITEMS.filter(x => x.techniques)) it.techniques.forEach((T, k) =>
     list.push({ id: T.id, name: T.name, cat: TAGCAT[T.tag] || T.tag, line: T.line, project: it, icon: GLYPH[T.id], thumb: `tech/thumbs/${it.slug}-${T.id}.webp`, loop: FC_LOOPS.includes(T.id) ? `tech/loops/${it.slug}-${T.id}.mp4` : null, open: () => openPop(it, k) }));
   let more = [];
-  for (const f of ['tech/skate.json?v=1', 'tech/sketches.json?v=1']) try { more = more.concat(await (await fetch(f)).json()); } catch (e) {}   // (the skate thread's techniques, and one from each sketch: v2/tech/)
+  for (const f of ['tech/skate.json?v=1', 'tech/sketches.json?v=2']) try { more = more.concat(await (await fetch(f)).json()); } catch (e) {}   // (the skate thread's techniques, and one from each sketch: v2/tech/)
   const svgs = await Promise.all(more.map(t => fetch(t.icon).then(r => r.ok ? r.text() : '').catch(() => '')));
   const byProject = {};
   more.forEach((t, i) => {
