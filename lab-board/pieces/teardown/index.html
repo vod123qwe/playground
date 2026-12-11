@@ -191,7 +191,14 @@ function slotAt(x, y) { const e = eff(); if (x < e.x || y < e.y || x > e.x + e.w
 const tileIn = (c, r) => tiles.find((t) => t.state === 'on' && t.c === c && t.r === r) || null;
 
 // ---------- the hand ----------
-const PTR = { id: null, tile: null, mode: null, t0: 0, x0: 0, y0: 0, x: 0, y: 0, hist: [], off: null, sy0: 0 };
+const PTR = { id: null, tile: null, mode: null, t0: 0, x0: 0, y0: 0, x: 0, y: 0, hist: [], off: null, sy0: 0, flip: false };
+// a piece can be turned round (half a turn at a time: a turned piece still fits its place). Turned upside down in the glass, its bit
+// of the app is upside down too, so a scroll runs the other way on it, and a drag on it scrolls the app backwards
+const rotZ = (a) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), a);
+const flipped = (t) => Math.round((t.rot || 0) / Math.PI) % 2 !== 0;
+function turn(t) { t.rot = (t.rot || 0) + Math.PI; if (t.state === 'rest') { t.state = 'down'; t.k = 0; t.from = t.m.position.clone(); t.fromQ = t.m.quaternion.clone(); t.toQ = rotZ(t.rot + (Math.random() - 0.5) * 0.3); } fixBtn(); }
+let tipped = false; function tip() { if (tipped || DEMO) return; tipped = true; const s = $('say'); s.textContent = FULL ? 'Tap with a second finger to turn it' : 'Right-click or press R to turn it'; s.classList.remove('gone'); setTimeout(() => s.classList.add('gone'), 2600); }
+let lastTap = { t: null, at: 0 };
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
 const LIFT = 46;
 function onPlane(x, y, z) { ndc.set((x / W) * 2 - 1, -(y / H) * 2 + 1); ray.setFromCamera(ndc, cam); plane.constant = -z; ray.ray.intersectPlane(plane, hit); return hit.clone(); }
@@ -200,15 +207,17 @@ function looseAt(x, y) {                                              // a piece
   const hits = ray.intersectObjects(tiles.filter((t) => t.state === 'rest').map((t) => t.m), false); return hits.length ? hits[0].object.userData.tile : null;
 }
 const gl = $('gl');
-gl.addEventListener('contextmenu', (e) => e.preventDefault());
+gl.addEventListener('contextmenu', (e) => { e.preventDefault(); if (PTR.tile && PTR.tile.state === 'drag') turn(PTR.tile); });
+addEventListener('keydown', (e) => { if ((e.key === 'r' || e.key === 'R') && PTR.tile && PTR.tile.state === 'drag') turn(PTR.tile); });
 gl.addEventListener('pointerdown', (e) => {
-  if (DEMO || PTR.id !== null) return;
+  if (DEMO) return;
+  if (PTR.id !== null) { if (PTR.tile && PTR.tile.state === 'drag' && e.pointerId !== PTR.id) turn(PTR.tile); return; }   // a second finger turns the piece in the hand
   const x = e.clientX, y = e.clientY; try { gl.setPointerCapture(e.pointerId); } catch (_) { }
   Object.assign(PTR, { id: e.pointerId, t0: performance.now(), x0: x, y0: y, x, y, hist: [[performance.now(), x, y]], tile: null, mode: null });
   const loose = looseAt(x, y);
   if (loose) { PTR.tile = loose; PTR.mode = 'piece'; pickUp(loose); return; }   // a loose piece comes straight up into the hand
   const s = slotAt(x, y), t = s && tileIn(s.c, s.r);
-  if (t) { PTR.tile = t; PTR.mode = 'press'; t.state = 'hold'; t.k = 0; APP.vel = 0; PTR.sy0 = APP.sy; return; }
+  if (t) { PTR.tile = t; PTR.mode = 'press'; t.state = 'hold'; t.k = 0; APP.vel = 0; PTR.sy0 = APP.sy; PTR.flip = flipped(t); return; }
   PTR.mode = 'none';
 });
 gl.addEventListener('pointermove', (e) => {
@@ -219,18 +228,24 @@ gl.addEventListener('pointermove', (e) => {
     if (performance.now() - PTR.t0 >= HOLD * 1000 && t.state === 'hold') t.k = 1;            // held long enough: loose (by the clock, not by frames)
     else if (d > 8 && t.state === 'hold') { t.state = 'settle'; PTR.mode = 'scroll'; }        // it moved first: the app scrolls instead
   }
-  if (PTR.mode === 'scroll') { const e2 = eff(), pts = APP.vh / e2.h; APP.sy = clamp(PTR.sy0 - (e.clientY - PTR.y0) * pts, -40, maxScroll() + 40); APP.dirty = true; }
+  if (PTR.mode === 'scroll') { const e2 = eff(), pts = APP.vh / e2.h; APP.sy = clamp(PTR.sy0 - (e.clientY - PTR.y0) * pts * (PTR.flip ? -1 : 1), -40, maxScroll() + 40); APP.dirty = true; }
 });
 const up = (e) => {
   if (e.pointerId !== PTR.id) return; PTR.id = null; const t = PTR.tile, now = performance.now();
   const h = PTR.hist, old = h.find((p) => now - p[0] < 110) || h[0], dt = old ? Math.max(16, now - old[0]) / 1000 : 1;
   const vx = old ? (e.clientX - old[1]) / dt : 0, vy = old ? -(e.clientY - old[2]) / dt : 0;
-  if (PTR.mode === 'scroll') { APP.vel = vy * APP.vh / eff().h; return; }                  // and keeps going a little after the finger
+  if (PTR.mode === 'scroll') { APP.vel = vy * APP.vh / eff().h * (PTR.flip ? -1 : 1); return; }                  // and keeps going a little after the finger
   if (PTR.mode === 'press' && t && t.state === 'hold') {                                    // a tap: the app gets it, at the piece's own place in the app
-    t.state = 'settle'; const e2 = eff(), cw = e2.w / COLS, ch = e2.h / ROWS, lx = (e.clientX - e2.x - t.c * cw) / cw, ly = (e.clientY - e2.y - t.r * ch) / ch;
+    t.state = 'settle'; const e2 = eff(), cw = e2.w / COLS, ch = e2.h / ROWS; let lx = (e.clientX - e2.x - t.c * cw) / cw, ly = (e.clientY - e2.y - t.r * ch) / ch;
+    if (flipped(t)) { lx = 1 - lx; ly = 1 - ly; }                     // (a piece upside down: its own top is at the bottom)
     appTap((t.c0 + lx) * 375 / COLS, (t.r0 + ly) * APP.vh / ROWS); return;
   }
-  if (t && t.state === 'drag') letGo(t, e.clientX, e.clientY, vx, vy);
+  if (t && t.state === 'drag') {
+    if (PTR.mode === 'piece' && now - PTR.t0 < 260 && Math.hypot(e.clientX - PTR.x0, e.clientY - PTR.y0) < 8) {   // a tap on a piece on the table; two quick ones turn it
+      if (lastTap.t === t && now - lastTap.at < 380) { turn(t); lastTap = { t: null, at: 0 }; } else lastTap = { t, at: now };
+    }
+    letGo(t, e.clientX, e.clientY, vx, vy);
+  }
 };
 gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
 
@@ -239,7 +254,7 @@ function pickUp(t) {
   scene.attach(t.m); t.state = 'drag'; t.k = 0; t.vx = 0; t.vy = 0;
   const p = onPlane(PTR.x, PTR.y, t.m.position.z); PTR.off = new THREE.Vector3(t.m.position.x - p.x, t.m.position.y - p.y, 0);
   try { navigator.vibrate && navigator.vibrate(12); } catch (_) { }
-  if (FULL) shrink(true); say(false);
+  if (FULL) shrink(true); say(false); tip();
 }
 // let go: into an empty place on the glass (a magnet pulls it in), off the screen with a throw, or down on the table
 function letGo(t, x, y, vx, vy) {
@@ -247,7 +262,7 @@ function letGo(t, x, y, vx, vy) {
   if (s && !fast && slotFree(s.c, s.r)) { t.state = 'snap'; t.c = s.c; t.r = s.r; t.k = 0; t.from = t.m.position.clone(); t.fromQ = t.m.quaternion.clone(); return; }
   if (fast) return fly(t, vx, vy);
   t.state = 'down'; t.k = 0; t.from = t.m.position.clone(); t.fromQ = t.m.quaternion.clone();
-  t.toQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, (Math.random() - 0.5) * 0.35)); fixBtn();
+  t.toQ = rotZ((t.rot || 0) + (Math.random() - 0.5) * 0.35); fixBtn();
 }
 
 // ---------- the physics for a throw: the lab's Rapier; 1 CSS pixel = 1 mm, glass 2.5 g/cm3 ----------
@@ -272,12 +287,12 @@ const allHome = () => tiles.every((t) => t.state === 'on');
 // ---------- Repair: every piece back to the place it was cut from ----------
 let fixing = 0;
 function repair() {
-  if (fixing) return; const moving = tiles.filter((t) => !(t.state === 'on' && t.c === t.c0 && t.r === t.r0)); if (!moving.length) return; fixing = moving.length;
+  if (fixing) return; const moving = tiles.filter((t) => !(t.state === 'on' && t.c === t.c0 && t.r === t.r0 && !flipped(t))); if (!moving.length) return; fixing = moving.length;
   moving.forEach((t, i) => {
     if (t.body) { world.removeRigidBody(t.body); t.body = null; }
     const wasGone = t.state === 'gone' || t.state === 'fly';
     if (t.m.parent !== scene) scene.attach(t.m);
-    t.m.visible = true; t.state = 'back'; t.k = 0; t.delay = reduce ? 0 : i * 0.045; t.c = t.c0; t.r = t.r0;
+    t.m.visible = true; t.state = 'back'; t.k = 0; t.delay = reduce ? 0 : i * 0.045; t.c = t.c0; t.r = t.r0; t.rot = 0;
     t.from = wasGone ? new THREE.Vector3((Math.random() - 0.5) * W * 0.6, -H / 2 - 160, 120 + Math.random() * 80) : t.m.position.clone();
     t.fromQ = wasGone ? new THREE.Quaternion().setFromEuler(new THREE.Euler((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2)) : t.m.quaternion.clone();
   });
@@ -288,14 +303,14 @@ let motionAsked = false, lastShake = 0;
 function askMotion() { if (motionAsked) return; motionAsked = true; const D = window.DeviceMotionEvent; if (D && typeof D.requestPermission === 'function') D.requestPermission().catch(() => { }); }
 addEventListener('devicemotion', (e) => { const a = e.acceleration || e.accelerationIncludingGravity; if (!a) return; const m = Math.hypot(a.x || 0, a.y || 0, a.z || 0) - (e.acceleration ? 0 : 9.81);
   const now = performance.now(); if (m > 16 && now - lastShake > 1200) { lastShake = now; repair(); } });
-function fixBtn() { $('fix').classList.toggle('on', !DEMO && !fixing && tiles.some((t) => t.state !== 'on' || t.c !== t.c0 || t.r !== t.r0)); }
+function fixBtn() { $('fix').classList.toggle('on', !DEMO && !fixing && tiles.some((t) => t.state !== 'on' || t.c !== t.c0 || t.r !== t.r0 || flipped(t))); }
 let said = true; function say(on) { if (!on && said) { said = false; $('say').classList.add('gone'); } }
 
 // ---------- the frame ----------
 const Q0 = new THREE.Quaternion(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(), wp = new THREE.Vector3(), wq = new THREE.Quaternion();
 let last = performance.now(), acc = 0;
 function homeWorld(t) { phone.updateMatrixWorld(); const p = slotLocal(t.c, t.r); return phone.localToWorld(p); }
-function seat(t) { phone.attach(t.m); t.m.position.copy(slotLocal(t.c, t.r)); t.m.quaternion.identity(); t.m.scale.setScalar(1); t.state = 'on'; }
+function seat(t) { phone.attach(t.m); t.m.position.copy(slotLocal(t.c, t.r)); t.m.quaternion.copy(rotZ(flipped(t) ? Math.PI : 0)); t.m.scale.setScalar(1); t.state = 'on'; }
 function frame(now) {
   const dt = THUMB ? 0 : Math.min(0.05, (now - last) / 1000); last = now;
   blink(dt);
@@ -314,23 +329,24 @@ function frame(now) {
     if (t.state === 'hold' || t.state === 'settle') {
       t.k = t.state === 'hold' ? Math.min(1, t.k + dt / HOLD) : Math.max(0, t.k - dt / 0.18);
       const e = ease(t.k), shake = t.state === 'hold' && t.k > 0.55 ? Math.sin(now * 0.09) * 0.6 * (t.k - 0.55) : 0;
-      const home = slotLocal(t.c, t.r); m.position.set(home.x + shake, home.y, home.z + e * 7); m.scale.setScalar(1 + e * 0.025); m.quaternion.setFromEuler(tmpE.set(0, 0, shake * 0.004));
-      if (t.state === 'settle' && t.k <= 0) { m.scale.setScalar(1); m.position.copy(home); m.quaternion.identity(); t.state = 'on'; }
+      const home = slotLocal(t.c, t.r); m.position.set(home.x + shake, home.y, home.z + e * 7); m.scale.setScalar(1 + e * 0.025); m.quaternion.copy(rotZ((flipped(t) ? Math.PI : 0) + shake * 0.004));
+      if (t.state === 'settle' && t.k <= 0) { m.scale.setScalar(1); m.position.copy(home); m.quaternion.copy(rotZ(flipped(t) ? Math.PI : 0)); t.state = 'on'; }
       if (t.state === 'hold' && t.k >= 1) pickUp(t);                  // loose: it is in the hand now
     } else if (t.state === 'drag') {
       t.k = Math.min(1, t.k + dt / 0.22); const p = onPlane(PTR.x, PTR.y, lerp(PTR.off ? m.position.z : 7, LIFT, ease(t.k)));
       const goal = p.add(PTR.off.clone().multiplyScalar(1 - ease(t.k) * 0.6));
       const vx = (goal.x - m.position.x) / Math.max(dt, 1e-3), vy = (goal.y - m.position.y) / Math.max(dt, 1e-3);
       t.vx = lerp(t.vx, vx, 0.25); t.vy = lerp(t.vy, vy, 0.25); m.position.copy(goal);
-      m.quaternion.slerp(tmpQ.setFromEuler(tmpE.set(clamp(-t.vy * 0.0006, -0.5, 0.5) - 0.12, clamp(t.vx * 0.0006, -0.5, 0.5) + 0.08, clamp(-t.vx * 0.0002, -0.2, 0.2))), 0.2);
+      m.quaternion.slerp(tmpQ.setFromEuler(tmpE.set(clamp(-t.vy * 0.0006, -0.5, 0.5) - 0.12, clamp(t.vx * 0.0006, -0.5, 0.5) + 0.08, clamp(-t.vx * 0.0002, -0.2, 0.2))).multiply(rotZ(t.rot || 0)), 0.2);   // it leans into the drag, and turns when told
       m.scale.setScalar(k * 1.03);
     } else if (t.state === 'snap' || t.state === 'back') {         // pulled into a place: a short ease, a little overshoot, then it clicks in
       t.k += dt; const dur = t.state === 'snap' ? 0.26 : 0.62, u = clamp((t.k - (t.delay || 0)) / dur, 0, 1), e = back(u), to = homeWorld(t);
-      m.position.lerpVectors(t.from, to, e); phone.getWorldQuaternion(wq); m.quaternion.slerpQuaternions(t.fromQ, wq, ease(u)); m.scale.setScalar(lerp(m.scale.x, k, 0.3));
+      m.position.lerpVectors(t.from, to, e); phone.getWorldQuaternion(wq); wq.multiply(rotZ(flipped(t) ? Math.PI : 0)); m.quaternion.slerpQuaternions(t.fromQ, wq, ease(u)); m.scale.setScalar(lerp(m.scale.x, k, 0.3));
       if (u >= 1) { const wasBack = t.state === 'back'; seat(t); if (wasBack) { fixing--; } fixBtn(); }
     } else if (t.state === 'down') {                                   // laid on the table, a little turned
       t.k = Math.min(1, t.k + dt / 0.3); const e = ease(t.k);
-      m.position.set(t.from.x, t.from.y, lerp(t.from.z, T / 2 + 1, e));   // (just above the glass, so it can lie over the phone too) m.quaternion.slerpQuaternions(t.fromQ, t.toQ, e); m.scale.setScalar(k);
+      // (just above the glass, so it can lie over the phone too)
+      m.position.set(t.from.x, t.from.y, lerp(t.from.z, T / 2 + 1, e)); m.quaternion.slerpQuaternions(t.fromQ, t.toQ, e); m.scale.setScalar(k);
       if (t.k >= 1) t.state = 'rest';
     } else if (t.state === 'rest') m.scale.setScalar(k);
   }
