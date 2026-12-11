@@ -140,5 +140,16 @@
   "thumb": "tech/thumbs/stroke-match.webp",
   "play": "../pieces/sigil/?demo=1",
   "notice": "64 points evenly along the line, in its own box, tried from every start point and both ways round, tilted back by up to 24 degrees. A loop is closed where it comes back nearest its start, and how much of its box it fills tells a rough square from a circle. Right only when the asked shape is the nearest of all: in tests every rough shape passed and none was taken for another."
+ },
+ {
+  "id": "tear-off",
+  "name": "Pulling a piece off",
+  "cat": "Feel",
+  "project": "teardown",
+  "line": "Hold a piece of the screen until it trembles loose, drag it and throw it; under it is the phone",
+  "icon": "tech/icons/tear-off.svg",
+  "thumb": "tech/thumbs/tear-off.webp",
+  "play": "../pieces/teardown/",
+  "notice": "The piece lifts a little and trembles just before it lets go (the hold is timed by the clock, 0.38 s, so a slow phone does not make it longer). In the hand it rides above the glass and leans into the drag; let go and the last tenth of a second of the drag is the throw, in Rapier. The inside is one drawing in code, lit through the hole, with tiny lights that blink now and then. Repair, or a shake, flies every piece back."
  }
 ]
