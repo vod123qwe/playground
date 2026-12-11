@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teardown · lab</title>
+<meta name="theme-color" content="#f3f2ee">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
+<style>
+  /* Teardown: an app's screen cut into a 4 x 6 grid of glass. Press and hold a piece: it cracks loose and lifts; drag it and throw
+     it, and it tumbles away (Rapier, the lab's physics). Under it is the phone: a dark logic board, the battery, flex cables, and
+     now and then a tiny light that blinks. Repair (or a shake) flies every piece back. On a phone it is the whole screen. */
+  :root { --paper: #f3f2ee; --ink: #1b1c20; --ease: cubic-bezier(.22,.8,.24,1); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--lab-font); overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .phone { position: fixed; z-index: 0; background: #0b0b0c; box-shadow: 0 30px 80px rgba(0,0,0,.18), 0 2px 0 rgba(255,255,255,.6) inset; }
+  body.full .phone { display: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; touch-action: none; }
+  .back { position: fixed; top: 16px; left: 16px; z-index: 6; }
+  .say { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 4; translate: -50% 0; font: 500 13.5px/1.3 var(--lab-font); color: rgba(27,28,32,.55);
+    white-space: nowrap; transition: opacity .5s, translate .5s var(--ease); pointer-events: none; }
+  body.full .say { color: #fff; background: rgba(20,20,22,.72); padding: 10px 16px; border-radius: 999px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .say.gone { opacity: 0; translate: -50% 8px; }
+  .fix { position: fixed; left: 50%; bottom: calc(52px + env(safe-area-inset-bottom)); z-index: 5; translate: -50% 12px; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px 0 16px;
+    border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: 600 14px var(--lab-font); cursor: pointer; opacity: 0; pointer-events: none;
+    transition: opacity .35s, translate .45s var(--ease), transform .2s var(--ease); }
+  .fix.on { opacity: 1; translate: -50% 0; pointer-events: auto; }
+  .fix:hover { transform: translateY(-1px); }
+  .fix svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  body.full .fix { bottom: calc(150px + env(safe-area-inset-bottom)); background: rgba(20,20,22,.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .fix:focus-visible { outline: 2px solid rgba(20,20,20,.35); outline-offset: 2px; }
+  body.bare .back, body.bare .say, body.bare .fix { display: none; }
+  @media (prefers-reduced-motion: reduce) { .say, .fix { transition: none; } }
+</style>
+</head>
+<body>
+<a class="back lab-back" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+<div class="phone" id="phone" aria-hidden="true"></div>
+<canvas id="gl" aria-label="A phone screen cut into pieces of glass: press and hold a piece to pull it off, then throw it away to see inside the phone"></canvas>
+<div class="say" id="say">Press and hold a piece of the screen, then throw it</div>
+<button class="fix" id="fix" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>Repair</button>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { loadRapier } from '../../shared/physics/world.js';
+import { drawInterior } from './interior.js?v=1';
+
+const $ = (id) => document.getElementById(id);
+const q = new URLSearchParams(location.search), DEMO = q.has('demo') || q.has('thumb'), THUMB = q.has('thumb');
+if (DEMO) document.body.classList.add('bare');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FULL = !DEMO && matchMedia('(pointer: coarse) and (max-width: 760px)').matches;   // a phone: the page is the screen
+document.body.classList.toggle('full', FULL);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
+const ease = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+const back = (t) => { t = clamp(t, 0, 1); const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const COLS = 4, ROWS = 6, GAP = 0.15, T = 6, DEPTH = 14, HOLD = 0.38, IMG_AR = 892 / 1945;
+
+// ---------- the scene: one CSS pixel is one unit on the glass (z = 0); the inside of the phone sits DEPTH below it ----------
+const R3 = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true });
+R3.setClearColor(0, 0); R3.outputColorSpace = THREE.SRGBColorSpace; R3.toneMapping = THREE.NeutralToneMapping;
+R3.shadowMap.enabled = true; R3.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 10);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.55));
+const sun = new THREE.DirectionalLight(0xffffff, 1.3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; sun.shadow.bias = -0.0004; scene.add(sun, sun.target);
+
+let W = 0, H = 0, sr = null;                                         // sr: the screen's rectangle in CSS pixels, and its corner
+function layout() {
+  W = innerWidth; H = innerHeight;
+  if (FULL) sr = { x: 0, y: 0, w: W, h: H, r: 0 };
+  else { const h = Math.min(DEMO ? H * 0.82 : H - 150, 780), w = h * IMG_AR; sr = { x: (W - w) / 2, y: (H - h) / 2 - (DEMO ? 0 : 14), w, h, r: w * 0.13 }; }
+  const ph = $('phone'), b = sr.w * 0.035; Object.assign(ph.style, { left: sr.x - b + 'px', top: sr.y - b + 'px', width: sr.w + 2 * b + 'px', height: sr.h + 2 * b + 'px', borderRadius: sr.r + b + 'px' });
+  R3.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R3.setSize(W, H, false);
+  const d = (H / 2) / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)); cam.aspect = W / H; cam.position.set(0, 0, d); cam.near = d * 0.1; cam.far = d * 3; cam.updateProjectionMatrix();
+  sun.position.set(-sr.w * 0.5, sr.h * 0.6, d * 0.5); const sc = sun.shadow.camera; sc.left = -W; sc.right = W; sc.top = H; sc.bottom = -H; sc.near = 1; sc.far = d * 2; sc.updateProjectionMatrix();
+}
+const toWorld = (x, y) => [x - W / 2, H / 2 - y];
+
+// ---------- textures: the app's screen (cropped to the screen's shape), its rounded corners, the inside ----------
+const loader = new THREE.TextureLoader();
+const screenTex = loader.load('img/kerb.webp?v=1', () => { buildTiles(); }); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 8;
+function cornerMask() {                                               // white inside the screen's rounded rectangle (alphaMap)
+  const c = document.createElement('canvas'), k = 2; c.width = Math.round(sr.w * k); c.height = Math.round(sr.h * k);
+  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(0, 0, c.width, c.height, sr.r * k); x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t;
+}
+let inside = null, lights = [], mask = null, maskTiles = null;
+function buildInside() {
+  if (inside) { scene.remove(inside); inside.geometry.dispose(); inside.material.map.dispose(); inside.material.dispose(); lights.forEach((l) => scene.remove(l.s)); }
+  const res = Math.min(2400, Math.round(sr.h * 2)), I = drawInterior(Math.round(res * sr.w / sr.h), res);
+  const map = new THREE.CanvasTexture(I.canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  // (the inside glows a little of its own, so it reads in the dark; the shadows of the glass still fall on it)
+  inside = new THREE.Mesh(new THREE.PlaneGeometry(sr.w, sr.h), new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: 0.75, roughness: 0.5, metalness: 0, alphaMap: mask, alphaTest: 0.5 }));
+  const [cx, cy] = toWorld(sr.x + sr.w / 2, sr.y + sr.h / 2); inside.position.set(cx, cy, -DEPTH); inside.receiveShadow = true; scene.add(inside);
+  // the little lights: a soft glow each, on most of the time dark, now and then one blinks (once, or twice)
+  lights = I.lights.map((l) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: l.color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const [x, y] = toWorld(sr.x + l.u * sr.w, sr.y + l.v * sr.h); s.position.set(x, y, -DEPTH + 1); const k = Math.min(sr.w, sr.h) * 0.07; s.scale.set(k, k, 1); scene.add(s);
+    return { s, next: 1 + Math.random() * 5, t: -1, twice: false };
+  });
+}
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.18, 'rgba(255,255,255,.75)'); g.addColorStop(0.45, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c); })();
+function blink(dt) {
+  for (const l of lights) {
+    if (l.t < 0) { l.next -= dt; if (l.next <= 0) { l.t = 0; l.twice = Math.random() < 0.35; } l.s.material.opacity = 0.04; continue; }
+    l.t += dt; const one = (t) => Math.sin(clamp(t / 0.28, 0, 1) * Math.PI) ** 2;          // a soft rise and fall, 0.28 s
+    l.s.material.opacity = 0.04 + 0.9 * Math.max(one(l.t), l.twice ? one(l.t - 0.42) : 0);
+    if (l.t > (l.twice ? 0.75 : 0.3)) { l.t = -1; l.next = 2.5 + Math.random() * 6; }
+  }
+}
+
+// ---------- the pieces of glass ----------
+const glassEdge = new THREE.MeshPhysicalMaterial({ color: 0x1d2228, roughness: 0.15, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.1 });
+const tiles = [];
+function buildTiles() {
+  if (!sr || !screenTex.image) return;
+  for (const t of tiles) { scene.remove(t.m); t.m.geometry.dispose(); t.m.material[4].dispose(); if (t.body && world) world.removeRigidBody(t.body); } tiles.length = 0; fixing = 0;
+  // the picture crops to the screen's shape, as object-fit: cover would
+  const sa = sr.w / sr.h; let u0 = 0, u1 = 1, v0 = 0, v1 = 1;
+  if (sa > IMG_AR) { const k = IMG_AR / sa; v0 = (1 - k) / 2; v1 = 1 - v0; } else { const k = sa / IMG_AR; u0 = (1 - k) / 2; u1 = 1 - u0; }
+  const cw = sr.w / COLS, ch = sr.h / ROWS;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const g = new THREE.BoxGeometry(cw - GAP, ch - GAP, T), uv = g.attributes.uv, pos = g.attributes.position;   // (its 5th face, +z, is the front: material 4)
+    // every vertex of the front takes the picture at its place on the screen (and the corner mask the same way, in uv1)
+    const uv1 = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      const fu = (c * cw + cw / 2 + pos.getX(i)) / sr.w, fv = (r * ch + ch / 2 - pos.getY(i)) / sr.h;
+      uv.setXY(i, lerp(u0, u1, fu), 1 - lerp(v0, v1, fv)); uv1[i * 2] = fu; uv1[i * 2 + 1] = 1 - fv;
+    }
+    g.setAttribute('uv1', new THREE.BufferAttribute(uv1, 2));
+    const front = new THREE.MeshBasicMaterial({ map: screenTex, alphaMap: maskTiles, alphaTest: 0.5, toneMapped: false });   // (the corner mask reads uv1: the whole screen, not the piece's own picture)
+    const mats = [glassEdge, glassEdge, glassEdge, glassEdge, front, glassEdge];
+    const m = new THREE.Mesh(g, mats); m.castShadow = true; m.receiveShadow = false;
+    const [x, y] = toWorld(sr.x + c * cw + cw / 2, sr.y + r * ch + ch / 2); m.position.set(x, y, -T / 2 + 0.5); scene.add(m);
+    tiles.push({ m, c, r, home: new THREE.Vector3(x, y, -T / 2 + 0.5), state: 'on', k: 0, body: null });
+  }
+  fixBtn();
+}
+
+// ---------- pulling a piece off ----------
+const PTR = { id: null, tile: null, t0: 0, x0: 0, y0: 0, hist: [], off: null };
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
+const LIFT = 46;                                                      // a piece in the hand rides this far above the glass
+function onPlane(x, y, z) { ndc.set((x / W) * 2 - 1, -(y / H) * 2 + 1); ray.setFromCamera(ndc, cam); plane.constant = -z; ray.ray.intersectPlane(plane, hit); return hit.clone(); }
+function tileAt(x, y) {
+  if (!sr || x < sr.x || y < sr.y || x > sr.x + sr.w || y > sr.y + sr.h) return null;
+  const c = Math.floor((x - sr.x) / (sr.w / COLS)), r = Math.floor((y - sr.y) / (sr.h / ROWS));
+  return tiles.find((t) => t.c === c && t.r === r && t.state === 'on') || null;
+}
+$('gl').addEventListener('contextmenu', (e) => e.preventDefault());
+$('gl').addEventListener('pointerdown', (e) => {
+  if (DEMO || PTR.id !== null) return; const t = tileAt(e.clientX, e.clientY); if (!t) return;
+  try { $('gl').setPointerCapture(e.pointerId); } catch (_) { }
+  Object.assign(PTR, { id: e.pointerId, tile: t, t0: performance.now(), x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, hist: [] }); t.state = 'hold'; t.k = 0;
+});
+$('gl').addEventListener('pointermove', (e) => {
+  if (e.pointerId !== PTR.id) return; PTR.x = e.clientX; PTR.y = e.clientY; const t = PTR.tile;
+  PTR.hist.push([performance.now(), e.clientX, e.clientY]); while (PTR.hist.length > 8) PTR.hist.shift();
+  if (t.state === 'hold') {
+    if (performance.now() - PTR.t0 >= HOLD * 1000) t.k = 1;                                         // held long enough: loose (by the clock, not by frames)
+    else if (Math.hypot(e.clientX - PTR.x0, e.clientY - PTR.y0) > 10) { t.state = 'settle'; PTR.id = null; }   // moved before it came loose: it stays
+  }
+});
+const up = (e) => {
+  if (e.pointerId !== PTR.id) return; const t = PTR.tile; PTR.id = null;
+  if (t.state === 'hold') { t.state = 'settle'; return; }
+  if (t.state !== 'drag') return;
+  // the throw: the speed of the last tenth of a second of the drag
+  const h = PTR.hist, now = performance.now(); let vx = 0, vy = 0; const old = h.find((p) => now - p[0] < 110) || h[0];
+  if (old) { const dt = Math.max(16, now - old[0]) / 1000; vx = (e.clientX - old[1]) / dt; vy = -(e.clientY - old[2]) / dt; }
+  fly(t, vx, vy);
+};
+$('gl').addEventListener('pointerup', up); $('gl').addEventListener('pointercancel', up);
+
+// ---------- the physics: the lab's Rapier. A loose piece is a thin box of glass (2.5 g/cm3) that tumbles and falls; loose pieces
+// knock into each other; 1 CSS pixel = 1 mm. The screen itself does not collide: a thrown piece flies above it. ----------
+const PPM = 1000; let R = null, world = null; loadRapier().then((r) => { R = r; world = new R.World({ x: 0, y: -9.81, z: 0 }); world.timestep = 1 / 120; });
+function fly(t, vx, vy) {
+  t.state = 'fly'; say(false);
+  if (!world) { t.state = 'gone'; t.m.visible = false; fixBtn(); return; }
+  const p = t.m.position, qq = t.m.quaternion, cw = sr.w / COLS, ch = sr.h / ROWS;
+  const rb = world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(p.x / PPM, p.y / PPM, p.z / PPM).setRotation({ x: qq.x, y: qq.y, z: qq.z, w: qq.w }).setLinearDamping(0.05).setAngularDamping(0.1).setCcdEnabled(true));
+  world.createCollider(R.ColliderDesc.cuboid((cw - GAP) / 2 / PPM, (ch - GAP) / 2 / PPM, T / 2 / PPM).setDensity(2500).setRestitution(0.3).setFriction(0.4), rb);
+  const s = clamp(Math.hypot(vx, vy) / 1000, 0, 6), k = s > 0.01 ? Math.min(1, 4 / s) : 1;
+  rb.setLinvel({ x: vx / PPM * k, y: vy / PPM * k + 0.4, z: 0.9 }, true);                     // and a little toward you, as if pulled off the glass
+  rb.setAngvel({ x: -vy / PPM * 3 * k + (Math.random() - 0.5) * 3, y: vx / PPM * 3 * k + (Math.random() - 0.5) * 3, z: (Math.random() - 0.5) * 6 }, true);
+  t.body = rb;
+}
+let fixing = 0;
+function repair() {
+  if (fixing) return; const out = tiles.filter((t) => t.state !== 'on'); if (!out.length) return; fixing = out.length;
+  out.forEach((t, i) => {
+    if (t.body) { world.removeRigidBody(t.body); t.body = null; }
+    t.m.visible = true; t.state = 'back'; t.k = 0; t.delay = reduce ? 0 : i * 0.045;
+    t.from = new THREE.Vector3(t.home.x + (Math.random() - 0.5) * sr.w * 0.6, -H / 2 - 160, 120 + Math.random() * 80);   // from below the page, toward you
+    t.fromQ = new THREE.Quaternion().setFromEuler(new THREE.Euler((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2));
+  });
+  fixBtn();
+}
+$('fix').onclick = () => { askMotion(); repair(); };
+// a shake repairs too (iOS asks first: the question comes with the first Repair tap)
+let motionAsked = false, lastShake = 0;
+function askMotion() { if (motionAsked) return; motionAsked = true; const D = window.DeviceMotionEvent; if (D && typeof D.requestPermission === 'function') D.requestPermission().catch(() => { }); }
+addEventListener('devicemotion', (e) => { const a = e.acceleration || e.accelerationIncludingGravity; if (!a) return; const m = Math.hypot(a.x || 0, a.y || 0, a.z || 0) - (e.acceleration ? 0 : 9.81);
+  const now = performance.now(); if (m > 16 && now - lastShake > 1200) { lastShake = now; repair(); } });
+
+function fixBtn() { $('fix').classList.toggle('on', !DEMO && tiles.some((t) => t.state === 'gone' || t.state === 'fly') && !fixing); }
+let said = true; function say(on) { if (!on && said) { said = false; $('say').classList.add('gone'); } }
+
+// ---------- the frame ----------
+const Q0 = new THREE.Quaternion(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler();
+let last = performance.now(), acc = 0;
+function frame(now) {
+  const dt = THUMB ? 0 : Math.min(0.05, (now - last) / 1000); last = now;
+  blink(dt);
+  for (const t of tiles) {
+    const m = t.m;
+    if (t.state === 'hold' || t.state === 'settle') {
+      t.k = t.state === 'hold' ? Math.min(1, t.k + dt / HOLD) : Math.max(0, t.k - dt / 0.18);
+      const e = ease(t.k), shake = t.state === 'hold' && t.k > 0.55 ? Math.sin(now * 0.09) * 0.6 * (t.k - 0.55) : 0;   // it trembles just before it comes loose
+      m.position.set(t.home.x + shake, t.home.y, t.home.z + e * 7); m.scale.setScalar(1 + e * 0.025);
+      m.quaternion.setFromEuler(tmpE.set(0, 0, shake * 0.004));
+      if (t.state === 'settle' && t.k <= 0) { t.state = 'on'; m.scale.setScalar(1); m.position.copy(t.home); m.quaternion.identity(); }
+      if (t.state === 'hold' && t.k >= 1) {                            // loose: it is in the hand now
+        t.state = 'drag'; try { navigator.vibrate && navigator.vibrate(12); } catch (_) { }
+        const p = onPlane(PTR.x, PTR.y, LIFT); PTR.off = new THREE.Vector3(t.home.x - p.x, t.home.y - p.y, 0); t.vx = 0; t.vy = 0; t.k = 0;
+      }
+    } else if (t.state === 'drag') {
+      t.k = Math.min(1, t.k + dt / 0.22); const p = onPlane(PTR.x, PTR.y, lerp(7, LIFT, ease(t.k)));
+      const goal = p.add(PTR.off.clone().multiplyScalar(1 - ease(t.k) * 0.6));          // the grab point drifts toward the finger as it lifts
+      const vx = (goal.x - m.position.x) / Math.max(dt, 1e-3), vy = (goal.y - m.position.y) / Math.max(dt, 1e-3);
+      t.vx = lerp(t.vx, vx, 0.25); t.vy = lerp(t.vy, vy, 0.25); m.position.copy(goal);
+      m.quaternion.slerp(tmpQ.setFromEuler(tmpE.set(clamp(-t.vy * 0.0006, -0.5, 0.5) - 0.12, clamp(t.vx * 0.0006, -0.5, 0.5) + 0.08, clamp(-t.vx * 0.0002, -0.2, 0.2))), 0.2);   // it leans into the drag
+      m.scale.setScalar(1.025);
+    } else if (t.state === 'back') {
+      t.k += dt; const k = clamp((t.k - t.delay) / 0.62, 0, 1), e = back(k);
+      m.position.lerpVectors(t.from, t.home, e); m.quaternion.slerpQuaternions(t.fromQ, Q0, ease(k)); m.scale.setScalar(1);
+      if (k >= 1) { t.state = 'on'; m.position.copy(t.home); m.quaternion.identity(); fixing--; if (!fixing) fixBtn(); }
+    }
+  }
+  if (world) {
+    acc += dt; let n = 0; while (acc >= 1 / 120 && n < 8) { world.step(); acc -= 1 / 120; n++; }
+    for (const t of tiles) if (t.state === 'fly' && t.body) {
+      const p = t.body.translation(), r = t.body.rotation(); t.m.position.set(p.x * PPM, p.y * PPM, p.z * PPM); t.m.quaternion.set(r.x, r.y, r.z, r.w);
+      if (p.y * PPM < -H * 0.5 - 400 || Math.abs(p.x * PPM) > W * 0.5 + 500) { world.removeRigidBody(t.body); t.body = null; t.state = 'gone'; t.m.visible = false; fixBtn(); }
+    }
+  }
+  R3.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+
+function rebuild() { layout(); mask = cornerMask(); maskTiles = mask.clone(); maskTiles.channel = 1; maskTiles.needsUpdate = true; buildInside(); buildTiles(); }
+addEventListener('resize', () => { rebuild(); });
+rebuild();
+// the tile and its still: a few pieces already gone, one in the air
+if (DEMO) {
+  const start = () => { if (!tiles.length || !world) return setTimeout(start, 60);
+    for (const [c, r] of [[1, 1], [2, 1], [1, 2], [2, 2], [2, 0]]) { const t = tiles.find((x) => x.c === c && x.r === r); t.state = 'gone'; t.m.visible = false; }
+    const t = tiles.find((x) => x.c === 3 && x.r === 1); t.state = 'drag'; t.k = 1; t.vx = 900; t.vy = 500; PTR.off = new THREE.Vector3();
+    const p = onPlane(sr.x + sr.w * 1.02, sr.y + sr.h * 0.28, LIFT); PTR.x = sr.x + sr.w * 1.02; PTR.y = sr.y + sr.h * 0.28;
+    for (const l of lights.slice(0, 3)) { l.t = 0.14; l.twice = false; }
+    if (q.has('demo') && !THUMB) setInterval(() => repair(), 7000);
+  };
+  start();
+}
+requestAnimationFrame(frame);
+window.__teardown = { tiles, get world() { return world; }, repair, fly, tileAt };
+</script>
+</body>
+</html>
