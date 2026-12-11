@@ -10,20 +10,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
 <style>
-  /* Teardown: an app's screen cut into a 4 x 6 grid of glass. Press and hold a piece: it cracks loose and lifts; drag it and throw
-     it, and it tumbles away (Rapier, the lab's physics). Under it is the phone: a dark logic board, the battery, flex cables, and
-     now and then a tiny light that blinks. Repair (or a shake) flies every piece back. On a phone it is the whole screen. */
+  /* Teardown: a working app (Kerb, a shoe shop) on a screen cut into 4 x 6 pieces of glass. The app still scrolls and its colour
+     swatches still work, and each piece carries its own bit of the app wherever it goes. Press and hold a piece: it trembles loose.
+     Put it down on the table beside the phone, or throw it away (Rapier, the lab's physics), or press it into any empty place, its
+     own or another. Under the glass is the phone: a dark logic board, the battery, flex cables, little lights that blink now and
+     then. Repair (or a shake) puts every piece back where it came from. On a phone the app is the whole screen until a piece comes
+     off; then the phone shrinks onto a table. */
   :root { --paper: #f3f2ee; --ink: #1b1c20; --ease: cubic-bezier(.22,.8,.24,1); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
   body { background: var(--paper); color: var(--ink); font-family: var(--lab-font); overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .phone { position: fixed; z-index: 0; background: #0b0b0c; box-shadow: 0 30px 80px rgba(0,0,0,.18), 0 2px 0 rgba(255,255,255,.6) inset; }
-  body.full .phone { display: none; }
+  .phone.hid { visibility: hidden; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; touch-action: none; }
   .back { position: fixed; top: 16px; left: 16px; z-index: 6; }
   .say { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 4; translate: -50% 0; font: 500 13.5px/1.3 var(--lab-font); color: rgba(27,28,32,.55);
     white-space: nowrap; transition: opacity .5s, translate .5s var(--ease); pointer-events: none; }
-  body.full .say { color: #fff; background: rgba(20,20,22,.72); padding: 10px 16px; border-radius: 999px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); bottom: calc(96px + env(safe-area-inset-bottom)); }
+  body.full .say { color: #fff; background: rgba(20,20,22,.72); padding: 10px 16px; border-radius: 999px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); bottom: calc(150px + env(safe-area-inset-bottom)); }
   .say.gone { opacity: 0; translate: -50% 8px; }
   .fix { position: fixed; left: 50%; bottom: calc(52px + env(safe-area-inset-bottom)); z-index: 5; translate: -50% 12px; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px 0 16px;
     border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: 600 14px var(--lab-font); cursor: pointer; opacity: 0; pointer-events: none;
@@ -31,7 +34,7 @@
   .fix.on { opacity: 1; translate: -50% 0; pointer-events: auto; }
   .fix:hover { transform: translateY(-1px); }
   .fix svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  body.full .fix { bottom: calc(150px + env(safe-area-inset-bottom)); background: rgba(20,20,22,.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  body.full .fix { bottom: calc(18px + env(safe-area-inset-bottom)); }
   .fix:focus-visible { outline: 2px solid rgba(20,20,20,.35); outline-offset: 2px; }
   body.bare .back, body.bare .say, body.bare .fix { display: none; }
   @media (prefers-reduced-motion: reduce) { .say, .fix { transition: none; } }
@@ -40,8 +43,8 @@
 <body>
 <a class="back lab-back" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
 <div class="phone" id="phone" aria-hidden="true"></div>
-<canvas id="gl" aria-label="A phone screen cut into pieces of glass: press and hold a piece to pull it off, then throw it away to see inside the phone"></canvas>
-<div class="say" id="say">Press and hold a piece of the screen, then throw it</div>
+<canvas id="gl" aria-label="A shoe shop app on a phone screen cut into pieces of glass: drag to scroll it, tap a colour, press and hold a piece to pull it off, put it on the table, throw it, or press it back into any empty place"></canvas>
+<div class="say" id="say">Hold a piece to pull it off · drag to scroll</div>
 <button class="fix" id="fix" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>Repair</button>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
@@ -55,196 +58,281 @@ const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search), DEMO = q.has('demo') || q.has('thumb'), THUMB = q.has('thumb');
 if (DEMO) document.body.classList.add('bare');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FULL = !DEMO && matchMedia('(pointer: coarse) and (max-width: 760px)').matches;   // a phone: the page is the screen
+const FULL = !DEMO && matchMedia('(pointer: coarse) and (max-width: 760px)').matches;   // a phone: the app is the whole screen
 document.body.classList.toggle('full', FULL);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const ease = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 const back = (t) => { t = clamp(t, 0, 1); const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
-const COLS = 4, ROWS = 6, GAP = 0.15, T = 6, DEPTH = 14, HOLD = 0.38, IMG_AR = 892 / 1945;
+const COLS = 4, ROWS = 6, GAP = 0.15, T = 6, DEPTH = 14, HOLD = 0.38, IMG_AR = 892 / 1945, TABLE_K = 0.62;
 
-// ---------- the scene: one CSS pixel is one unit on the glass (z = 0); the inside of the phone sits DEPTH below it ----------
+// ---------- the app: Kerb, drawn on one canvas from Screen Fold's layers (the page per colour, the shoe, the two fixed bars) ----------
+// Its own units are points, 375 across; the canvas is 2 pixels a point. Every piece of glass shows a fixed part of this canvas.
+const SF = '../screen-fold/img/';
+const KICKS = {
+  cream: { page: 'kicks-page-cream.webp', shoe: 'am90/am90-cream-1.webp' }, white: { page: 'kicks-page-white.webp', shoe: 'am90/air-max-90-CN8490-100.webp' },
+  iron: { page: 'kicks-page-iron.webp', shoe: 'am90/air-max-90-CN8490-002.webp' }, red: { page: 'kicks-page-red.webp', shoe: 'am90/air-max-90-IM9616-101.webp' },
+};
+const COLORS = ['cream', 'white', 'iron', 'red'];
+const LAYOUT = { page: 1640, sw: [[24, 618.5, 74, 58], [106, 618.5, 74, 58], [188, 618.5, 74, 58], [270, 618.5, 74, 58]], top: 110, bot: 124 };
+const IMG = {}; const pic = (src) => { if (!IMG[src]) { const im = new Image(); im.onload = () => { APP.dirty = true; }; im.src = src; IMG[src] = im; } return IMG[src]; };
+const ok = (im) => im && im.complete && im.naturalWidth > 0;
+const APP = { col: 'cream', sy: 0, vel: 0, dirty: true, vh: 375 / IMG_AR, cv: document.createElement('canvas') };
+COLORS.forEach((c) => { pic(SF + KICKS[c].page); pic(SF + KICKS[c].shoe); }); pic(SF + 'kicks-top.png'); pic('img/kerb.webp?v=1');
+const appTex = new THREE.CanvasTexture(APP.cv); appTex.colorSpace = THREE.SRGBColorSpace; appTex.anisotropy = 8;
+function drawApp() {
+  const s = 2, W = 375 * s, H = Math.round(APP.vh * s), c = APP.cv; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const x = c.getContext('2d'), k = KICKS[APP.col], page = IMG[SF + k.page], shoe = IMG[SF + k.shoe], top = IMG[SF + 'kicks-top.png'], kerb = IMG['img/kerb.webp?v=1'], sy = APP.sy;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  if (ok(page)) x.drawImage(page, 0, sy * 3, 1125, Math.min(page.naturalHeight - sy * 3, APP.vh * 3), 0, 0, W, Math.min(page.naturalHeight / 3 - sy, APP.vh) * s);
+  if (ok(shoe)) {                                                    // the shoe in the hero, clear of the bar, as Screen Fold draws it
+    x.save(); x.beginPath(); x.rect(10 * s, (102 - sy) * s, 355 * s, 364 * s); x.clip(); x.fillStyle = '#f6f6f6'; x.fillRect(0, (102 - sy) * s, W, 364 * s);
+    const w = 375 * s, h = w * shoe.naturalHeight / shoe.naturalWidth; x.drawImage(shoe, 0, (262 - sy) * s - h / 2, w, h); x.restore();
+  }
+  const bar = clamp((sy - 300) / 60, 0, 1); if (bar > 0) { x.fillStyle = `rgba(255,255,255,${bar})`; x.fillRect(0, 0, W, LAYOUT.top * s); }   // the top bar gets its white once the page runs under it
+  if (ok(top)) x.drawImage(top, 0, 0, W, LAYOUT.top * s);
+  if (ok(kerb)) {                                                     // the bottom bar (Size, Add to bag), from the still: only the bar, the page fades out under it
+    const bb = 96, kh = 1945 * bb / (375 * 1945 / 892), g = x.createLinearGradient(0, H - (bb + 26) * s, 0, H - bb * s);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, '#fff'); x.fillStyle = g; x.fillRect(0, H - (bb + 26) * s, W, 26 * s);
+    x.drawImage(kerb, 0, 1945 - kh, 892, kh, 0, H - bb * s, W, bb * s);
+  }
+  appTex.needsUpdate = true; APP.dirty = false;
+}
+const maxScroll = () => Math.max(0, LAYOUT.page - APP.vh);
+// a tap on the app, in its own points: a colour swatch changes the shoe
+function appTap(px, py) {
+  if (py > LAYOUT.top && py < APP.vh - LAYOUT.bot) LAYOUT.sw.forEach(([sx, swy, sw, sh], i) => { const y = swy - APP.sy; if (px > sx && px < sx + sw && py > y && py < y + sh) { APP.col = COLORS[i]; APP.dirty = true; } });
+}
+
+// ---------- the scene: one CSS pixel is one unit on the glass (z = 0); the phone is a group that can shrink onto the table ----------
 const R3 = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true });
 R3.setClearColor(0, 0); R3.outputColorSpace = THREE.SRGBColorSpace; R3.toneMapping = THREE.NeutralToneMapping;
 R3.shadowMap.enabled = true; R3.shadowMap.type = THREE.PCFSoftShadowMap;
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 10);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 10), phone = new THREE.Group(); scene.add(phone);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.55));
 const sun = new THREE.DirectionalLight(0xffffff, 1.3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; sun.shadow.bias = -0.0004; scene.add(sun, sun.target);
+const table = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.16 })); table.receiveShadow = true; scene.add(table);   // the page under it all, catching the loose pieces' shadows
 
-let W = 0, H = 0, sr = null;                                         // sr: the screen's rectangle in CSS pixels, and its corner
+let W = 0, H = 0, sr = null;                                           // sr: the screen at full size, CSS pixels
+const view = { k: 1, dy: 0, kGoal: 1, dyGoal: 0 };                  // the phone's scale and lift (a phone shrinks it onto the table)
 function layout() {
   W = innerWidth; H = innerHeight;
   if (FULL) sr = { x: 0, y: 0, w: W, h: H, r: 0 };
   else { const h = Math.min(DEMO ? H * 0.82 : H - 150, 780), w = h * IMG_AR; sr = { x: (W - w) / 2, y: (H - h) / 2 - (DEMO ? 0 : 14), w, h, r: w * 0.13 }; }
-  const ph = $('phone'), b = sr.w * 0.035; Object.assign(ph.style, { left: sr.x - b + 'px', top: sr.y - b + 'px', width: sr.w + 2 * b + 'px', height: sr.h + 2 * b + 'px', borderRadius: sr.r + b + 'px' });
+  APP.vh = 375 * sr.h / sr.w; APP.sy = clamp(APP.sy, 0, maxScroll()); APP.dirty = true;
   R3.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R3.setSize(W, H, false);
   const d = (H / 2) / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)); cam.aspect = W / H; cam.position.set(0, 0, d); cam.near = d * 0.1; cam.far = d * 3; cam.updateProjectionMatrix();
-  sun.position.set(-sr.w * 0.5, sr.h * 0.6, d * 0.5); const sc = sun.shadow.camera; sc.left = -W; sc.right = W; sc.top = H; sc.bottom = -H; sc.near = 1; sc.far = d * 2; sc.updateProjectionMatrix();
+  sun.position.set(-W * 0.25, H * 0.4, d * 0.5); const sc = sun.shadow.camera; sc.left = -W; sc.right = W; sc.top = H; sc.bottom = -H; sc.near = 1; sc.far = d * 2; sc.updateProjectionMatrix();
+  table.scale.set(W * 2, H * 2, 1); table.position.z = -DEPTH - 1;
 }
 const toWorld = (x, y) => [x - W / 2, H / 2 - y];
+const center = () => toWorld(sr.x + sr.w / 2, sr.y + sr.h / 2);
+// the screen where it is now (shrunk or not), in CSS pixels
+function eff() { const [cx, cy] = center(), k = view.k, w = sr.w * k, h = sr.h * k, X = W / 2 + cx, Y = H / 2 - (cy + view.dy); return { x: X - w / 2, y: Y - h / 2, w, h, r: sr.r * k || (FULL ? 0 : 0) }; }
+function placePhone() {
+  const [cx, cy] = center(); phone.position.set(cx, cy + view.dy, 0); phone.scale.setScalar(view.k);
+  const e = eff(), b = e.w * 0.035, r = FULL ? e.w * 0.13 * Math.min(1, (1 - view.k) * 4) : e.r, ph = $('phone');
+  Object.assign(ph.style, { left: e.x - b + 'px', top: e.y - b + 'px', width: e.w + 2 * b + 'px', height: e.h + 2 * b + 'px', borderRadius: r + b + 'px' });
+  ph.classList.toggle('hid', FULL && view.k > 0.995);
+}
 
-// ---------- textures: the app's screen (cropped to the screen's shape), its rounded corners, the inside ----------
-const loader = new THREE.TextureLoader();
-const screenTex = loader.load('img/kerb.webp?v=1', () => { buildTiles(); }); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 8;
-function cornerMask() {                                               // white inside the screen's rounded rectangle (alphaMap)
+// ---------- the inside of the phone and the corner of the screen ----------
+function cornerMask() {
   const c = document.createElement('canvas'), k = 2; c.width = Math.round(sr.w * k); c.height = Math.round(sr.h * k);
-  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(0, 0, c.width, c.height, sr.r * k); x.fill();
+  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(0, 0, c.width, c.height, (FULL ? sr.w * 0.13 : sr.r) * k); x.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t;
 }
 let inside = null, lights = [], mask = null, maskTiles = null;
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.18, 'rgba(255,255,255,.75)'); g.addColorStop(0.45, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c); })();
 function buildInside() {
-  if (inside) { scene.remove(inside); inside.geometry.dispose(); inside.material.map.dispose(); inside.material.dispose(); lights.forEach((l) => scene.remove(l.s)); }
+  if (inside) { phone.remove(inside); inside.geometry.dispose(); inside.material.map.dispose(); inside.material.dispose(); lights.forEach((l) => phone.remove(l.s)); }
   const res = Math.min(2400, Math.round(sr.h * 2)), I = drawInterior(Math.round(res * sr.w / sr.h), res);
   const map = new THREE.CanvasTexture(I.canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
   // (the inside glows a little of its own, so it reads in the dark; the shadows of the glass still fall on it)
   inside = new THREE.Mesh(new THREE.PlaneGeometry(sr.w, sr.h), new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: 0.75, roughness: 0.5, metalness: 0, alphaMap: mask, alphaTest: 0.5 }));
-  const [cx, cy] = toWorld(sr.x + sr.w / 2, sr.y + sr.h / 2); inside.position.set(cx, cy, -DEPTH); inside.receiveShadow = true; scene.add(inside);
-  // the little lights: a soft glow each, on most of the time dark, now and then one blinks (once, or twice)
+  inside.position.set(0, 0, -DEPTH); inside.receiveShadow = true; phone.add(inside);
   lights = I.lights.map((l) => {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: l.color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
-    const [x, y] = toWorld(sr.x + l.u * sr.w, sr.y + l.v * sr.h); s.position.set(x, y, -DEPTH + 1); const k = Math.min(sr.w, sr.h) * 0.07; s.scale.set(k, k, 1); scene.add(s);
+    s.position.set((l.u - 0.5) * sr.w, (0.5 - l.v) * sr.h, -DEPTH + 1); const k = Math.min(sr.w, sr.h) * 0.07; s.scale.set(k, k, 1); phone.add(s);
     return { s, next: 1 + Math.random() * 5, t: -1, twice: false };
   });
 }
-const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.18, 'rgba(255,255,255,.75)'); g.addColorStop(0.45, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
-  return new THREE.CanvasTexture(c); })();
 function blink(dt) {
   for (const l of lights) {
     if (l.t < 0) { l.next -= dt; if (l.next <= 0) { l.t = 0; l.twice = Math.random() < 0.35; } l.s.material.opacity = 0.04; continue; }
-    l.t += dt; const one = (t) => Math.sin(clamp(t / 0.28, 0, 1) * Math.PI) ** 2;          // a soft rise and fall, 0.28 s
+    l.t += dt; const one = (t) => Math.sin(clamp(t / 0.28, 0, 1) * Math.PI) ** 2;
     l.s.material.opacity = 0.04 + 0.9 * Math.max(one(l.t), l.twice ? one(l.t - 0.42) : 0);
     if (l.t > (l.twice ? 0.75 : 0.3)) { l.t = -1; l.next = 2.5 + Math.random() * 6; }
   }
 }
 
-// ---------- the pieces of glass ----------
+// ---------- the pieces: each carries its own bit of the app (where it was cut from), wherever it is put ----------
 const glassEdge = new THREE.MeshPhysicalMaterial({ color: 0x1d2228, roughness: 0.15, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.1 });
 const tiles = [];
+const slotLocal = (c, r) => new THREE.Vector3((c + 0.5) * sr.w / COLS - sr.w / 2, sr.h / 2 - (r + 0.5) * sr.h / ROWS, -T / 2 + 0.5);
 function buildTiles() {
-  if (!sr || !screenTex.image) return;
-  for (const t of tiles) { scene.remove(t.m); t.m.geometry.dispose(); t.m.material[4].dispose(); if (t.body && world) world.removeRigidBody(t.body); } tiles.length = 0; fixing = 0;
-  // the picture crops to the screen's shape, as object-fit: cover would
-  const sa = sr.w / sr.h; let u0 = 0, u1 = 1, v0 = 0, v1 = 1;
-  if (sa > IMG_AR) { const k = IMG_AR / sa; v0 = (1 - k) / 2; v1 = 1 - v0; } else { const k = sa / IMG_AR; u0 = (1 - k) / 2; u1 = 1 - u0; }
+  for (const t of tiles) { t.m.parent && t.m.parent.remove(t.m); t.m.geometry.dispose(); t.m.material[4].dispose(); if (t.body && world) world.removeRigidBody(t.body); } tiles.length = 0; fixing = 0;
   const cw = sr.w / COLS, ch = sr.h / ROWS;
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    const g = new THREE.BoxGeometry(cw - GAP, ch - GAP, T), uv = g.attributes.uv, pos = g.attributes.position;   // (its 5th face, +z, is the front: material 4)
-    // every vertex of the front takes the picture at its place on the screen (and the corner mask the same way, in uv1)
-    const uv1 = new Float32Array(pos.count * 2);
-    for (let i = 0; i < pos.count; i++) {
-      const fu = (c * cw + cw / 2 + pos.getX(i)) / sr.w, fv = (r * ch + ch / 2 - pos.getY(i)) / sr.h;
-      uv.setXY(i, lerp(u0, u1, fu), 1 - lerp(v0, v1, fv)); uv1[i * 2] = fu; uv1[i * 2 + 1] = 1 - fv;
-    }
+    const g = new THREE.BoxGeometry(cw - GAP, ch - GAP, T), uv = g.attributes.uv, pos = g.attributes.position, uv1 = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) { const fu = (c * cw + cw / 2 + pos.getX(i)) / sr.w, fv = (r * ch + ch / 2 - pos.getY(i)) / sr.h; uv.setXY(i, fu, 1 - fv); uv1[i * 2] = fu; uv1[i * 2 + 1] = 1 - fv; }
     g.setAttribute('uv1', new THREE.BufferAttribute(uv1, 2));
-    const front = new THREE.MeshBasicMaterial({ map: screenTex, alphaMap: maskTiles, alphaTest: 0.5, toneMapped: false });   // (the corner mask reads uv1: the whole screen, not the piece's own picture)
-    const mats = [glassEdge, glassEdge, glassEdge, glassEdge, front, glassEdge];
-    const m = new THREE.Mesh(g, mats); m.castShadow = true; m.receiveShadow = false;
-    const [x, y] = toWorld(sr.x + c * cw + cw / 2, sr.y + r * ch + ch / 2); m.position.set(x, y, -T / 2 + 0.5); scene.add(m);
-    tiles.push({ m, c, r, home: new THREE.Vector3(x, y, -T / 2 + 0.5), state: 'on', k: 0, body: null });
+    // (the corner mask reads uv1, the piece's own place: a corner piece keeps its rounded corner wherever it goes, as cut glass would)
+    const front = new THREE.MeshBasicMaterial({ map: appTex, alphaMap: maskTiles, alphaTest: 0.5, toneMapped: false });
+    const m = new THREE.Mesh(g, [glassEdge, glassEdge, glassEdge, glassEdge, front, glassEdge]); m.castShadow = true;
+    m.position.copy(slotLocal(c, r)); phone.add(m);
+    const t = { m, c0: c, r0: r, c, r, state: 'on', k: 0, body: null }; m.userData.tile = t; tiles.push(t);
   }
   fixBtn();
 }
+const slotFree = (c, r) => !tiles.some((t) => t.state === 'on' && t.c === c && t.r === r) && !tiles.some((t) => (t.state === 'snap' || t.state === 'back') && t.c === c && t.r === r);
+function slotAt(x, y) { const e = eff(); if (x < e.x || y < e.y || x > e.x + e.w || y > e.y + e.h) return null; return { c: Math.floor((x - e.x) / (e.w / COLS)), r: Math.floor((y - e.y) / (e.h / ROWS)) }; }
+const tileIn = (c, r) => tiles.find((t) => t.state === 'on' && t.c === c && t.r === r) || null;
 
-// ---------- pulling a piece off ----------
-const PTR = { id: null, tile: null, t0: 0, x0: 0, y0: 0, hist: [], off: null };
+// ---------- the hand ----------
+const PTR = { id: null, tile: null, mode: null, t0: 0, x0: 0, y0: 0, x: 0, y: 0, hist: [], off: null, sy0: 0 };
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
-const LIFT = 46;                                                      // a piece in the hand rides this far above the glass
+const LIFT = 46;
 function onPlane(x, y, z) { ndc.set((x / W) * 2 - 1, -(y / H) * 2 + 1); ray.setFromCamera(ndc, cam); plane.constant = -z; ray.ray.intersectPlane(plane, hit); return hit.clone(); }
-function tileAt(x, y) {
-  if (!sr || x < sr.x || y < sr.y || x > sr.x + sr.w || y > sr.y + sr.h) return null;
-  const c = Math.floor((x - sr.x) / (sr.w / COLS)), r = Math.floor((y - sr.y) / (sr.h / ROWS));
-  return tiles.find((t) => t.c === c && t.r === r && t.state === 'on') || null;
+function looseAt(x, y) {                                              // a piece lying on the table, the topmost under the finger
+  ndc.set((x / W) * 2 - 1, -(y / H) * 2 + 1); ray.setFromCamera(ndc, cam);
+  const hits = ray.intersectObjects(tiles.filter((t) => t.state === 'rest').map((t) => t.m), false); return hits.length ? hits[0].object.userData.tile : null;
 }
-$('gl').addEventListener('contextmenu', (e) => e.preventDefault());
-$('gl').addEventListener('pointerdown', (e) => {
-  if (DEMO || PTR.id !== null) return; const t = tileAt(e.clientX, e.clientY); if (!t) return;
-  try { $('gl').setPointerCapture(e.pointerId); } catch (_) { }
-  Object.assign(PTR, { id: e.pointerId, tile: t, t0: performance.now(), x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, hist: [] }); t.state = 'hold'; t.k = 0;
+const gl = $('gl');
+gl.addEventListener('contextmenu', (e) => e.preventDefault());
+gl.addEventListener('pointerdown', (e) => {
+  if (DEMO || PTR.id !== null) return;
+  const x = e.clientX, y = e.clientY; try { gl.setPointerCapture(e.pointerId); } catch (_) { }
+  Object.assign(PTR, { id: e.pointerId, t0: performance.now(), x0: x, y0: y, x, y, hist: [[performance.now(), x, y]], tile: null, mode: null });
+  const loose = looseAt(x, y);
+  if (loose) { PTR.tile = loose; PTR.mode = 'piece'; pickUp(loose); return; }   // a loose piece comes straight up into the hand
+  const s = slotAt(x, y), t = s && tileIn(s.c, s.r);
+  if (t) { PTR.tile = t; PTR.mode = 'press'; t.state = 'hold'; t.k = 0; APP.vel = 0; PTR.sy0 = APP.sy; return; }
+  PTR.mode = 'none';
 });
-$('gl').addEventListener('pointermove', (e) => {
-  if (e.pointerId !== PTR.id) return; PTR.x = e.clientX; PTR.y = e.clientY; const t = PTR.tile;
+gl.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== PTR.id) return; PTR.x = e.clientX; PTR.y = e.clientY;
   PTR.hist.push([performance.now(), e.clientX, e.clientY]); while (PTR.hist.length > 8) PTR.hist.shift();
-  if (t.state === 'hold') {
-    if (performance.now() - PTR.t0 >= HOLD * 1000) t.k = 1;                                         // held long enough: loose (by the clock, not by frames)
-    else if (Math.hypot(e.clientX - PTR.x0, e.clientY - PTR.y0) > 10) { t.state = 'settle'; PTR.id = null; }   // moved before it came loose: it stays
+  if (PTR.mode === 'press') {
+    const t = PTR.tile, d = Math.hypot(e.clientX - PTR.x0, e.clientY - PTR.y0);
+    if (performance.now() - PTR.t0 >= HOLD * 1000 && t.state === 'hold') t.k = 1;            // held long enough: loose (by the clock, not by frames)
+    else if (d > 8 && t.state === 'hold') { t.state = 'settle'; PTR.mode = 'scroll'; }        // it moved first: the app scrolls instead
   }
+  if (PTR.mode === 'scroll') { const e2 = eff(), pts = APP.vh / e2.h; APP.sy = clamp(PTR.sy0 - (e.clientY - PTR.y0) * pts, -40, maxScroll() + 40); APP.dirty = true; }
 });
 const up = (e) => {
-  if (e.pointerId !== PTR.id) return; const t = PTR.tile; PTR.id = null;
-  if (t.state === 'hold') { t.state = 'settle'; return; }
-  if (t.state !== 'drag') return;
-  // the throw: the speed of the last tenth of a second of the drag
-  const h = PTR.hist, now = performance.now(); let vx = 0, vy = 0; const old = h.find((p) => now - p[0] < 110) || h[0];
-  if (old) { const dt = Math.max(16, now - old[0]) / 1000; vx = (e.clientX - old[1]) / dt; vy = -(e.clientY - old[2]) / dt; }
-  fly(t, vx, vy);
+  if (e.pointerId !== PTR.id) return; PTR.id = null; const t = PTR.tile, now = performance.now();
+  const h = PTR.hist, old = h.find((p) => now - p[0] < 110) || h[0], dt = old ? Math.max(16, now - old[0]) / 1000 : 1;
+  const vx = old ? (e.clientX - old[1]) / dt : 0, vy = old ? -(e.clientY - old[2]) / dt : 0;
+  if (PTR.mode === 'scroll') { APP.vel = vy * APP.vh / eff().h; return; }                  // and keeps going a little after the finger
+  if (PTR.mode === 'press' && t && t.state === 'hold') {                                    // a tap: the app gets it, at the piece's own place in the app
+    t.state = 'settle'; const e2 = eff(), cw = e2.w / COLS, ch = e2.h / ROWS, lx = (e.clientX - e2.x - t.c * cw) / cw, ly = (e.clientY - e2.y - t.r * ch) / ch;
+    appTap((t.c0 + lx) * 375 / COLS, (t.r0 + ly) * APP.vh / ROWS); return;
+  }
+  if (t && t.state === 'drag') letGo(t, e.clientX, e.clientY, vx, vy);
 };
-$('gl').addEventListener('pointerup', up); $('gl').addEventListener('pointercancel', up);
+gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
 
-// ---------- the physics: the lab's Rapier. A loose piece is a thin box of glass (2.5 g/cm3) that tumbles and falls; loose pieces
-// knock into each other; 1 CSS pixel = 1 mm. The screen itself does not collide: a thrown piece flies above it. ----------
+// out of the phone into the hand (keeping where it is on screen)
+function pickUp(t) {
+  scene.attach(t.m); t.state = 'drag'; t.k = 0; t.vx = 0; t.vy = 0;
+  const p = onPlane(PTR.x, PTR.y, t.m.position.z); PTR.off = new THREE.Vector3(t.m.position.x - p.x, t.m.position.y - p.y, 0);
+  try { navigator.vibrate && navigator.vibrate(12); } catch (_) { }
+  if (FULL) shrink(true); say(false);
+}
+// let go: into an empty place on the glass (a magnet pulls it in), off the screen with a throw, or down on the table
+function letGo(t, x, y, vx, vy) {
+  const s = slotAt(x, y), fast = Math.hypot(vx, vy) > 1400;
+  if (s && !fast && slotFree(s.c, s.r)) { t.state = 'snap'; t.c = s.c; t.r = s.r; t.k = 0; t.from = t.m.position.clone(); t.fromQ = t.m.quaternion.clone(); return; }
+  if (fast) return fly(t, vx, vy);
+  t.state = 'down'; t.k = 0; t.from = t.m.position.clone(); t.fromQ = t.m.quaternion.clone();
+  t.toQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, (Math.random() - 0.5) * 0.35)); fixBtn();
+}
+
+// ---------- the physics for a throw: the lab's Rapier; 1 CSS pixel = 1 mm, glass 2.5 g/cm3 ----------
 const PPM = 1000; let R = null, world = null; loadRapier().then((r) => { R = r; world = new R.World({ x: 0, y: -9.81, z: 0 }); world.timestep = 1 / 120; });
 function fly(t, vx, vy) {
-  t.state = 'fly'; say(false);
+  t.state = 'fly'; say(false); fixBtn();
   if (!world) { t.state = 'gone'; t.m.visible = false; fixBtn(); return; }
-  const p = t.m.position, qq = t.m.quaternion, cw = sr.w / COLS, ch = sr.h / ROWS;
+  const p = t.m.position, qq = t.m.quaternion, sc = t.m.scale.x, cw = sr.w / COLS * sc, ch = sr.h / ROWS * sc;
   const rb = world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(p.x / PPM, p.y / PPM, p.z / PPM).setRotation({ x: qq.x, y: qq.y, z: qq.z, w: qq.w }).setLinearDamping(0.05).setAngularDamping(0.1).setCcdEnabled(true));
-  world.createCollider(R.ColliderDesc.cuboid((cw - GAP) / 2 / PPM, (ch - GAP) / 2 / PPM, T / 2 / PPM).setDensity(2500).setRestitution(0.3).setFriction(0.4), rb);
+  world.createCollider(R.ColliderDesc.cuboid((cw - GAP) / 2 / PPM, (ch - GAP) / 2 / PPM, T * sc / 2 / PPM).setDensity(2500).setRestitution(0.3).setFriction(0.4), rb);
   const s = clamp(Math.hypot(vx, vy) / 1000, 0, 6), k = s > 0.01 ? Math.min(1, 4 / s) : 1;
-  rb.setLinvel({ x: vx / PPM * k, y: vy / PPM * k + 0.4, z: 0.9 }, true);                     // and a little toward you, as if pulled off the glass
+  rb.setLinvel({ x: vx / PPM * k, y: vy / PPM * k + 0.4, z: 0.9 }, true);
   rb.setAngvel({ x: -vy / PPM * 3 * k + (Math.random() - 0.5) * 3, y: vx / PPM * 3 * k + (Math.random() - 0.5) * 3, z: (Math.random() - 0.5) * 6 }, true);
   t.body = rb;
 }
+
+// ---------- the phone on the table (a phone only: on a computer there is room round it already) ----------
+function shrink(on) { if (!FULL) return; view.kGoal = on ? TABLE_K : 1; view.dyGoal = on ? H * 0.07 : 0; }
+const outCount = () => tiles.filter((t) => t.state !== 'on').length;
+const allHome = () => tiles.every((t) => t.state === 'on');
+
+// ---------- Repair: every piece back to the place it was cut from ----------
 let fixing = 0;
 function repair() {
-  if (fixing) return; const out = tiles.filter((t) => t.state !== 'on'); if (!out.length) return; fixing = out.length;
-  out.forEach((t, i) => {
+  if (fixing) return; const moving = tiles.filter((t) => !(t.state === 'on' && t.c === t.c0 && t.r === t.r0)); if (!moving.length) return; fixing = moving.length;
+  moving.forEach((t, i) => {
     if (t.body) { world.removeRigidBody(t.body); t.body = null; }
-    t.m.visible = true; t.state = 'back'; t.k = 0; t.delay = reduce ? 0 : i * 0.045;
-    t.from = new THREE.Vector3(t.home.x + (Math.random() - 0.5) * sr.w * 0.6, -H / 2 - 160, 120 + Math.random() * 80);   // from below the page, toward you
-    t.fromQ = new THREE.Quaternion().setFromEuler(new THREE.Euler((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2));
+    const wasGone = t.state === 'gone' || t.state === 'fly';
+    if (t.m.parent !== scene) scene.attach(t.m);
+    t.m.visible = true; t.state = 'back'; t.k = 0; t.delay = reduce ? 0 : i * 0.045; t.c = t.c0; t.r = t.r0;
+    t.from = wasGone ? new THREE.Vector3((Math.random() - 0.5) * W * 0.6, -H / 2 - 160, 120 + Math.random() * 80) : t.m.position.clone();
+    t.fromQ = wasGone ? new THREE.Quaternion().setFromEuler(new THREE.Euler((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2)) : t.m.quaternion.clone();
   });
   fixBtn();
 }
 $('fix').onclick = () => { askMotion(); repair(); };
-// a shake repairs too (iOS asks first: the question comes with the first Repair tap)
 let motionAsked = false, lastShake = 0;
 function askMotion() { if (motionAsked) return; motionAsked = true; const D = window.DeviceMotionEvent; if (D && typeof D.requestPermission === 'function') D.requestPermission().catch(() => { }); }
 addEventListener('devicemotion', (e) => { const a = e.acceleration || e.accelerationIncludingGravity; if (!a) return; const m = Math.hypot(a.x || 0, a.y || 0, a.z || 0) - (e.acceleration ? 0 : 9.81);
   const now = performance.now(); if (m > 16 && now - lastShake > 1200) { lastShake = now; repair(); } });
-
-function fixBtn() { $('fix').classList.toggle('on', !DEMO && tiles.some((t) => t.state === 'gone' || t.state === 'fly') && !fixing); }
+function fixBtn() { $('fix').classList.toggle('on', !DEMO && !fixing && tiles.some((t) => t.state !== 'on' || t.c !== t.c0 || t.r !== t.r0)); }
 let said = true; function say(on) { if (!on && said) { said = false; $('say').classList.add('gone'); } }
 
 // ---------- the frame ----------
-const Q0 = new THREE.Quaternion(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler();
+const Q0 = new THREE.Quaternion(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(), wp = new THREE.Vector3(), wq = new THREE.Quaternion();
 let last = performance.now(), acc = 0;
+function homeWorld(t) { phone.updateMatrixWorld(); const p = slotLocal(t.c, t.r); return phone.localToWorld(p); }
+function seat(t) { phone.attach(t.m); t.m.position.copy(slotLocal(t.c, t.r)); t.m.quaternion.identity(); t.m.scale.setScalar(1); t.state = 'on'; }
 function frame(now) {
   const dt = THUMB ? 0 : Math.min(0.05, (now - last) / 1000); last = now;
   blink(dt);
+  // the phone shrinks onto the table while pieces are off, and grows back when the glass is whole again
+  if (FULL && view.kGoal === TABLE_K && allHome() && !fixing && PTR.id === null) shrink(false);
+  const kz = 1 - Math.exp(-dt * 7); view.k = lerp(view.k, view.kGoal, kz); view.dy = lerp(view.dy, view.dyGoal, kz); placePhone();
+  // the app's scroll runs on after a flick, and springs back from its ends
+  if (PTR.mode !== 'scroll' || PTR.id === null) {
+    if (Math.abs(APP.vel) > 2) { APP.sy += APP.vel * dt; APP.vel *= Math.exp(-dt * 3.2); APP.dirty = true; } else APP.vel = 0;
+    const lo = 0, hi = maxScroll(); if (APP.sy < lo || APP.sy > hi) { const g = APP.sy < lo ? lo : hi; APP.sy = lerp(APP.sy, g, 1 - Math.exp(-dt * 12)); APP.vel *= 0.5; if (Math.abs(APP.sy - g) < 0.3) APP.sy = g; APP.dirty = true; }
+  }
+  if (APP.dirty) drawApp();
+  const k = view.k;
   for (const t of tiles) {
     const m = t.m;
     if (t.state === 'hold' || t.state === 'settle') {
       t.k = t.state === 'hold' ? Math.min(1, t.k + dt / HOLD) : Math.max(0, t.k - dt / 0.18);
-      const e = ease(t.k), shake = t.state === 'hold' && t.k > 0.55 ? Math.sin(now * 0.09) * 0.6 * (t.k - 0.55) : 0;   // it trembles just before it comes loose
-      m.position.set(t.home.x + shake, t.home.y, t.home.z + e * 7); m.scale.setScalar(1 + e * 0.025);
-      m.quaternion.setFromEuler(tmpE.set(0, 0, shake * 0.004));
-      if (t.state === 'settle' && t.k <= 0) { t.state = 'on'; m.scale.setScalar(1); m.position.copy(t.home); m.quaternion.identity(); }
-      if (t.state === 'hold' && t.k >= 1) {                            // loose: it is in the hand now
-        t.state = 'drag'; try { navigator.vibrate && navigator.vibrate(12); } catch (_) { }
-        const p = onPlane(PTR.x, PTR.y, LIFT); PTR.off = new THREE.Vector3(t.home.x - p.x, t.home.y - p.y, 0); t.vx = 0; t.vy = 0; t.k = 0;
-      }
+      const e = ease(t.k), shake = t.state === 'hold' && t.k > 0.55 ? Math.sin(now * 0.09) * 0.6 * (t.k - 0.55) : 0;
+      const home = slotLocal(t.c, t.r); m.position.set(home.x + shake, home.y, home.z + e * 7); m.scale.setScalar(1 + e * 0.025); m.quaternion.setFromEuler(tmpE.set(0, 0, shake * 0.004));
+      if (t.state === 'settle' && t.k <= 0) { m.scale.setScalar(1); m.position.copy(home); m.quaternion.identity(); t.state = 'on'; }
+      if (t.state === 'hold' && t.k >= 1) pickUp(t);                  // loose: it is in the hand now
     } else if (t.state === 'drag') {
-      t.k = Math.min(1, t.k + dt / 0.22); const p = onPlane(PTR.x, PTR.y, lerp(7, LIFT, ease(t.k)));
-      const goal = p.add(PTR.off.clone().multiplyScalar(1 - ease(t.k) * 0.6));          // the grab point drifts toward the finger as it lifts
+      t.k = Math.min(1, t.k + dt / 0.22); const p = onPlane(PTR.x, PTR.y, lerp(PTR.off ? m.position.z : 7, LIFT, ease(t.k)));
+      const goal = p.add(PTR.off.clone().multiplyScalar(1 - ease(t.k) * 0.6));
       const vx = (goal.x - m.position.x) / Math.max(dt, 1e-3), vy = (goal.y - m.position.y) / Math.max(dt, 1e-3);
       t.vx = lerp(t.vx, vx, 0.25); t.vy = lerp(t.vy, vy, 0.25); m.position.copy(goal);
-      m.quaternion.slerp(tmpQ.setFromEuler(tmpE.set(clamp(-t.vy * 0.0006, -0.5, 0.5) - 0.12, clamp(t.vx * 0.0006, -0.5, 0.5) + 0.08, clamp(-t.vx * 0.0002, -0.2, 0.2))), 0.2);   // it leans into the drag
-      m.scale.setScalar(1.025);
-    } else if (t.state === 'back') {
-      t.k += dt; const k = clamp((t.k - t.delay) / 0.62, 0, 1), e = back(k);
-      m.position.lerpVectors(t.from, t.home, e); m.quaternion.slerpQuaternions(t.fromQ, Q0, ease(k)); m.scale.setScalar(1);
-      if (k >= 1) { t.state = 'on'; m.position.copy(t.home); m.quaternion.identity(); fixing--; if (!fixing) fixBtn(); }
-    }
+      m.quaternion.slerp(tmpQ.setFromEuler(tmpE.set(clamp(-t.vy * 0.0006, -0.5, 0.5) - 0.12, clamp(t.vx * 0.0006, -0.5, 0.5) + 0.08, clamp(-t.vx * 0.0002, -0.2, 0.2))), 0.2);
+      m.scale.setScalar(k * 1.03);
+    } else if (t.state === 'snap' || t.state === 'back') {         // pulled into a place: a short ease, a little overshoot, then it clicks in
+      t.k += dt; const dur = t.state === 'snap' ? 0.26 : 0.62, u = clamp((t.k - (t.delay || 0)) / dur, 0, 1), e = back(u), to = homeWorld(t);
+      m.position.lerpVectors(t.from, to, e); phone.getWorldQuaternion(wq); m.quaternion.slerpQuaternions(t.fromQ, wq, ease(u)); m.scale.setScalar(lerp(m.scale.x, k, 0.3));
+      if (u >= 1) { const wasBack = t.state === 'back'; seat(t); if (wasBack) { fixing--; } fixBtn(); }
+    } else if (t.state === 'down') {                                   // laid on the table, a little turned
+      t.k = Math.min(1, t.k + dt / 0.3); const e = ease(t.k);
+      m.position.set(t.from.x, t.from.y, lerp(t.from.z, T / 2 + 1, e));   // (just above the glass, so it can lie over the phone too) m.quaternion.slerpQuaternions(t.fromQ, t.toQ, e); m.scale.setScalar(k);
+      if (t.k >= 1) t.state = 'rest';
+    } else if (t.state === 'rest') m.scale.setScalar(k);
   }
   if (world) {
     acc += dt; let n = 0; while (acc >= 1 / 120 && n < 8) { world.step(); acc -= 1 / 120; n++; }
@@ -257,22 +345,24 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-function rebuild() { layout(); mask = cornerMask(); maskTiles = mask.clone(); maskTiles.channel = 1; maskTiles.needsUpdate = true; buildInside(); buildTiles(); }
+function rebuild() { layout(); placePhone(); mask = cornerMask(); maskTiles = mask.clone(); maskTiles.channel = 1; maskTiles.needsUpdate = true; buildInside(); buildTiles(); drawApp(); }
 addEventListener('resize', () => { rebuild(); });
 rebuild();
-// the tile and its still: a few pieces already gone, one in the air
+// the tile and its still: a few places empty, one piece on the table, one in the hand
 if (DEMO) {
-  const start = () => { if (!tiles.length || !world) return setTimeout(start, 60);
-    for (const [c, r] of [[1, 1], [2, 1], [1, 2], [2, 2], [2, 0]]) { const t = tiles.find((x) => x.c === c && x.r === r); t.state = 'gone'; t.m.visible = false; }
-    const t = tiles.find((x) => x.c === 3 && x.r === 1); t.state = 'drag'; t.k = 1; t.vx = 900; t.vy = 500; PTR.off = new THREE.Vector3();
-    const p = onPlane(sr.x + sr.w * 1.02, sr.y + sr.h * 0.28, LIFT); PTR.x = sr.x + sr.w * 1.02; PTR.y = sr.y + sr.h * 0.28;
+  const start = () => { if (!tiles.length || !world || !ok(IMG[SF + KICKS.cream.page])) return setTimeout(start, 60);
+    drawApp();
+    for (const [c, r] of [[1, 1], [2, 1], [1, 2], [2, 2], [2, 0]]) { const t = tiles.find((x) => x.c === c && x.r === r); scene.attach(t.m); t.state = 'gone'; t.m.visible = false; }
+    const lay = tiles.find((x) => x.c === 1 && x.r === 1); lay.m.visible = true; const e = eff();
+    lay.m.position.set(...toWorld(e.x - e.w * 0.02, e.y + e.h * 0.74), T / 2 + 1); lay.m.quaternion.setFromEuler(new THREE.Euler(0, 0, 0.12)); lay.state = 'rest';
+    const t = tiles.find((x) => x.c === 3 && x.r === 1); scene.attach(t.m); t.state = 'drag'; t.k = 1; t.vx = 900; t.vy = 500; PTR.off = new THREE.Vector3(); PTR.x = e.x + e.w * 1.02; PTR.y = e.y + e.h * 0.28;
     for (const l of lights.slice(0, 3)) { l.t = 0.14; l.twice = false; }
     if (q.has('demo') && !THUMB) setInterval(() => repair(), 7000);
   };
   start();
 }
 requestAnimationFrame(frame);
-window.__teardown = { tiles, get world() { return world; }, repair, fly, tileAt };
+window.__teardown = { tiles, get world() { return world; }, repair, fly, APP, view, eff, pickUp, letGo, PTR, slotAt };
 </script>
 </body>
 </html>
