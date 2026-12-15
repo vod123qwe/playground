@@ -1,0 +1,7 @@
+{
+  "name": "iskra-pins",
+  "private": true,
+  "type": "module",
+  "description": "Iskra: the small service that keeps pinned sheets for the lab's Notes wall (Netlify Function + Netlify Blobs)",
+  "dependencies": { "@netlify/blobs": "^8.1.0" }
+}

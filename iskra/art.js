@@ -1,0 +1,36 @@
+// Iskra: the small living pictures, one per idea (shared by the pad and the lab's Notes wall). ART[name](ctx, w, h, seconds)
+// ---------- the small living pictures: one per idea; a card names its art, unknown ones fall back to its kind ----------
+window.ART = {
+  // (the shape follows smoothly, its outline catches up only 10 times a second)
+  lowfps(x, w, h, t) { const cx = w / 2 + Math.sin(t * 1.3) * w * .22, cy = h / 2 + Math.cos(t * .9) * h * .12, cw = w * .34, ch = h * .5;
+    x.fillStyle = '#17181a'; x.beginPath(); x.roundRect(cx - cw / 2, cy - ch / 2, cw, ch, 18); x.fill();
+    const ts = Math.floor(t * 10) / 10, ox = w / 2 + Math.sin(ts * 1.3) * w * .22, oy = h / 2 + Math.cos(ts * .9) * h * .12;
+    x.strokeStyle = '#ff5a1f'; x.lineWidth = 3; x.setLineDash([8, 6]); x.beginPath(); x.roundRect(ox - cw / 2 - 10, oy - ch / 2 - 10, cw + 20, ch + 20, 24); x.stroke(); x.setLineDash([]); },
+  // (a pill under a sheet of film, the film's corner lifting and folding back)
+  peel(x, w, h, t) { const bw = w * .5, bh = 58, bx = (w - bw) / 2, by = (h - bh) / 2, u = (Math.sin(t * 1.4) * .5 + .5);
+    x.fillStyle = '#17181a'; x.beginPath(); x.roundRect(bx, by, bw, bh, bh / 2); x.fill(); x.fillStyle = '#fff'; x.font = '600 18px Inter, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(u > .7 ? 'Saved' : 'Save', w / 2, h / 2);
+    const px = bx + bw - u * bw * .85, py = by + bh;   // (the fold line runs from the bottom edge up and left)
+    x.save(); x.beginPath(); x.roundRect(bx - 4, by - 4, bw + 8, bh + 8, bh / 2 + 4); x.clip();
+    x.fillStyle = 'rgba(255,255,255,.38)'; x.beginPath(); x.moveTo(bx - 4, by - 4); x.lineTo(px - 30, by - 4); x.lineTo(px, py + 4); x.lineTo(bx - 4, py + 4); x.fill(); x.restore();
+    x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.moveTo(px - 30, by - 4); x.lineTo(px, py + 4); x.lineTo(px + 26 * u + 10, py - 30 * u); x.closePath(); x.fill(); },
+  // (a row of dots; the chosen one grows and pulls the others toward it)
+  magnet(x, w, h, t) { const n = 7, sel = Math.floor(t / 1.6) % n, ph = (t / 1.6) % 1, k = Math.min(1, ph * 3); const gap = w * .11, x0 = w / 2 - gap * (n - 1) / 2;
+    for (let i = 0; i < n; i++) { const d = i - sel, pull = d === 0 ? 0 : -Math.sign(d) * Math.min(14, 30 / Math.abs(d)) * k, r = d === 0 ? 10 + 12 * k : 9;
+      x.fillStyle = d === 0 ? '#ff5a1f' : '#17181a'; x.beginPath(); x.arc(x0 + i * gap + pull, h / 2, r, 0, 7); x.fill(); } },
+  // (a square on a spring, and the curve it draws: overshoot, settle)
+  spring(x, w, h, t) { const T = (t % 2.2), y = v => 1 - Math.exp(-5 * v) * Math.cos(11 * v), p = y(Math.min(T, 1.6));
+    x.strokeStyle = 'rgba(23,24,26,.35)'; x.lineWidth = 2; x.beginPath(); for (let i = 0; i <= 80; i++) { const v = i / 80 * 1.6, gx = w * .12 + v / 1.6 * w * .76, gy = h * .78 - y(v) * h * .5; i ? x.lineTo(gx, gy) : x.moveTo(gx, gy); } x.stroke();
+    const mx = w * .12 + Math.min(T, 1.6) / 1.6 * w * .76, my = h * .78 - p * h * .5; x.fillStyle = '#2f5bea'; x.beginPath(); x.arc(mx, my, 7, 0, 7); x.fill(); },
+  // (an Archimedean spiral of days; every seventh in one ray, today's dot moving round)
+  spiral(x, w, h, t) { const cx = w / 2, cy = h / 2, N = 70, R = Math.min(w, h) * .45, now = Math.floor(t * 4) % N;
+    x.strokeStyle = 'rgba(23,24,26,.16)'; x.lineWidth = 1.5; x.beginPath(); for (let k = 0; k <= N * 6; k++) { const i = k / 6, a = i / 7 * Math.PI * 2 - Math.PI / 2, r = 14 + i / N * R; k ? x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r) : x.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } x.stroke();   // (the spiral itself, faint)
+    for (let i = 0; i < N; i++) { const a = i / 7 * Math.PI * 2 - Math.PI / 2, r = 14 + i / N * R, week = i % 7 === 4;
+      x.fillStyle = i === now ? '#ff5a1f' : week ? '#17181a' : 'rgba(23,24,26,.3)'; x.beginPath(); x.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, i === now ? 6 : week ? 4.5 : 3.2, 0, 7); x.fill(); } },
+  // (rows of cuts in a sheet; pulled, the cuts open into diamonds and the sheet stretches)
+  kirigami(x, w, h, t) { const s = Math.sin(t * 1.2) * .5 + .5, rows = 6, cols = 5, cw = w * .6 / cols, rh = h * .7 / rows, x0 = w * .2, y0 = h * .15;
+    x.fillStyle = '#fff'; x.fillRect(x0 - 8, y0 - 8, w * .6 + 16, h * .7 + 16); x.fillStyle = '#17181a';
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const off = r % 2 ? cw / 2 : 0, cx = x0 + c * cw + off + cw / 2, cy = y0 + r * rh + rh / 2; if (cx > x0 + w * .6) continue;
+      const open = s * rh * .32; x.beginPath(); x.moveTo(cx - cw * .38, cy); x.lineTo(cx, cy - open); x.lineTo(cx + cw * .38, cy); x.lineTo(cx, cy + open); x.closePath(); x.fill(); } },
+};
+// (fallbacks by kind, for days whose art has no picture of its own)
+window.ART_FALL = { pick: 'magnet', technique: 'spring', view: 'spiral', wild: 'kirigami' };

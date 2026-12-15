@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notes · lab</title>
+<meta name="theme-color" content="#121110">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* The lab's Notes: a wall of post-its pinned from Iskra (the daily pad). Short, one idea each, in its kind's colour, with a pin.
+     Drag them around to group them as you like (the places are kept); press one to read it whole, open its source, or unpin it. */
+  :root { --bg: #121110; --ink: #17181a; --mut: rgba(23,24,26,.55); --spring: cubic-bezier(.3,1.25,.45,1); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg) radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.2px) 0 0 / 22px 22px; color: #f2f0ec; font-family: Inter, system-ui, sans-serif; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  header { position: fixed; z-index: 20; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: calc(14px + env(safe-area-inset-top)) 16px 10px; pointer-events: none; }
+  header > * { pointer-events: auto; }
+  .round { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #232220; color: #f2f0ec; text-decoration: none; } .round svg { width: 18px; height: 18px; }
+  h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; } h1 span { font-weight: 500; color: rgba(242,240,236,.5); margin-left: 6px; }
+  .to { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 17px; background: #232220; color: #f2f0ec; font: 600 13px Inter, sans-serif; text-decoration: none; }
+  .wall { position: absolute; inset: 0; overflow: auto; touch-action: pan-x pan-y; }
+  .board { position: relative; min-width: 100%; min-height: 100%; }
+  /* a post-it: square, its kind's colour, a pin, a slight tilt; a soft shadow, more when lifted */
+  .note { position: absolute; width: var(--w, 168px); min-height: var(--w, 168px); padding: 22px 14px 14px; border-radius: 3px 3px 4px 14px; background: var(--k); color: var(--ink); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+    box-shadow: 0 1px 1px rgba(0,0,0,.25), 0 10px 18px -8px rgba(0,0,0,.55); rotate: var(--r, 0deg); transition: rotate .35s var(--spring), scale .3s var(--spring), box-shadow .3s; }
+  .note::before { content: ''; position: absolute; left: 50%; top: 7px; width: 11px; height: 11px; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8a5c, #d93a0c); box-shadow: 0 2px 3px rgba(0,0,0,.35); }
+  .note.lift { cursor: grabbing; rotate: 0deg; scale: 1.05; box-shadow: 0 2px 2px rgba(0,0,0,.2), 0 24px 34px -12px rgba(0,0,0,.6); z-index: 10; }
+  .note .k { display: block; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); margin-bottom: 7px; }
+  .note b { display: block; font-size: 16px; line-height: 1.15; font-weight: 750; letter-spacing: -.02em; }
+  .note p { margin: 8px 0 0; font-size: 12.5px; line-height: 1.35; color: rgba(23,24,26,.75); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .note small { display: block; margin-top: 10px; font-size: 10.5px; color: var(--mut); }
+  .note:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  /* opened: the post-it grows into a sheet with all of it */
+  .open { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: rgba(10,9,8,.6); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .open.on { opacity: 1; pointer-events: auto; }
+  .big { width: min(100%, 420px); max-height: calc(100dvh - 40px); overflow: auto; border-radius: 4px 4px 6px 20px; background: var(--k); color: var(--ink); padding: 26px 22px 20px; scale: .9; transition: scale .4s var(--spring); }
+  .open.on .big { scale: 1; }
+  .big .art { height: 150px; border-radius: 12px; background: rgba(255,255,255,.45); overflow: hidden; position: relative; margin-bottom: 16px; } .big canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .big .k { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }
+  .big h2 { margin: 6px 0 10px; font-size: 24px; line-height: 1.12; font-weight: 750; letter-spacing: -.025em; }
+  .big .what { margin: 0 0 12px; font-size: 14.5px; line-height: 1.5; } .big .you { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.45); font-size: 13.5px; line-height: 1.45; }
+  .big .row { display: flex; align-items: center; gap: 8px; margin-top: 16px; } .big .row small { flex: 1; font-size: 12px; color: var(--mut); }
+  .big a, .big button { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 18px; font: 600 13px Inter, sans-serif; cursor: pointer; text-decoration: none; }
+  .big a { background: var(--ink); color: #fff; } .big button { border: 1.5px solid rgba(23,24,26,.2); background: transparent; color: var(--ink); }
+  .empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: rgba(242,240,236,.6); font-size: 14px; line-height: 1.6; } .empty a { color: #fff; font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { .note, .big { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="round" href="../v2/" aria-label="Wróć do labu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+  <h1>Notes<span id="n"></span></h1>
+  <a class="to" href="../../iskra/">Iskra dnia</a>
+</header>
+<div class="wall" id="wall"><div class="board" id="board"></div></div>
+<div class="open" id="open" role="dialog" aria-modal="true" aria-label="Notatka"><div class="big" id="big"></div></div>
+<script src="../../iskra/art.js"></script>
+<script src="../../iskra/pins.js"></script>
+<script>
+const $ = id => document.getElementById(id), reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KIND = { pick: ['Znalezisko', '#ffd9c7'], technique: ['Technika', '#cfe0ff'], view: ['Inaczej o danych', '#d9efd3'], wild: ['Spoza UI', '#fff0b8'] };
+// (the pins come from the save service through pins.js, shared with Iskra; the places on the wall stay in this browser)
+const PKEY = 'iskra.pins', LKEY = 'lab.notes.places';
+const pins = () => Pins.read();
+let places = (() => { try { return JSON.parse(localStorage.getItem(LKEY) || '{}'); } catch { return {}; } })();
+const keep = () => { try { localStorage.setItem(LKEY, JSON.stringify(places)); } catch { } };
+const board = $('board'); let W = 168, G = 30;
+// (a new note's first place: the next free cell of a loose grid, a little off, a little tilted; then it stays where you put it)
+const tilt = id => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) | 0; return ((h % 7) - 3) * 1.1; };
+function render() { const list = pins(); board.innerHTML = ''; $('n').textContent = list.length ? String(list.length) : '';
+  if (!list.length) { board.innerHTML = '<div class="empty"><p>Na razie pusto.<br>Przypnij kartkę w <a href="../../iskra/">Iskrze dnia</a>, a pojawi się tutaj.</p></div>'; return; }
+  // (two columns on a phone, as many as fit on a desk)
+  G = innerWidth < 520 ? 18 : 30; W = innerWidth < 520 ? Math.min(168, Math.floor((innerWidth - 32 - G) / 2)) : 168; board.style.setProperty('--w', W + 'px');
+  const cols = innerWidth < 520 ? 2 : Math.max(1, Math.floor((innerWidth - 24) / (W + G))), x0 = Math.max(16, (innerWidth - cols * (W + G) + G) / 2);
+  let free = 0, maxY = 0;
+  list.forEach(p => { if (!places[p.id]) { const c = free % cols, r = Math.floor(free / cols); places[p.id] = { x: x0 + c * (W + G) + tilt(p.id), y: 80 + r * (W + G + 14) }; free++; } });
+  keep();
+  list.forEach(p => { const [label, col] = KIND[p.kind] || KIND.pick, el = document.createElement('div'); el.className = 'note'; el.tabIndex = 0; el.setAttribute('role', 'button');
+    el.style.setProperty('--k', col); el.style.setProperty('--r', tilt(p.id) + 'deg'); const pl = places[p.id]; el.style.left = pl.x + 'px'; el.style.top = pl.y + 'px'; maxY = Math.max(maxY, pl.y);
+    el.innerHTML = `<span class="k"></span><b></b><p></p><small></small>`; el.querySelector('.k').textContent = label; el.querySelector('b').textContent = p.title; el.querySelector('p').textContent = p.you; el.querySelector('small').textContent = new Date(p.date + 'T12:00').toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
+    el.setAttribute('aria-label', `${p.title}. Otwórz notatkę`); wire(el, p); board.appendChild(el); });
+  board.style.height = maxY + W + 120 + 'px'; }
+// (drag a note to move it; a press without moving opens it)
+function wire(el, p) { let d = null;
+  el.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, l: parseFloat(el.style.left), t: parseFloat(el.style.top), on: false }; try { el.setPointerCapture(e.pointerId); } catch { } });
+  el.addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.on && Math.hypot(dx, dy) < 6) return; d.on = true; el.classList.add('lift');
+    el.style.left = d.l + dx + 'px'; el.style.top = d.t + dy + 'px'; });
+  const up = () => { if (!d) return; const moved = d.on; d = null; el.classList.remove('lift'); if (moved) { places[p.id] = { x: parseFloat(el.style.left), y: parseFloat(el.style.top) }; keep(); } else open(p); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { d = null; el.classList.remove('lift'); });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(p); } }); }
+let artFn = null, last = null;
+function open(p) { const [label, col] = KIND[p.kind] || KIND.pick, big = $('big'); big.style.setProperty('--k', col); last = document.activeElement;
+  big.innerHTML = `<div class="art"><canvas></canvas></div><span class="k"></span><h2></h2><p class="what"></p><p class="you"><b>U Ciebie: </b><span></span></p><div class="row"><small></small><button type="button">Odepnij</button><a target="_blank" rel="noopener">Otwórz</a></div>`;
+  big.querySelector('.k').textContent = label; big.querySelector('h2').textContent = p.title; big.querySelector('.what').textContent = p.what; big.querySelector('.you span').textContent = p.you;
+  big.querySelector('small').textContent = `${p.source || ''} · ${new Date(p.date + 'T12:00').toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' })}`;
+  const a = big.querySelector('a'); if (p.link) a.href = p.link; else a.remove();
+  big.querySelector('button').onclick = () => { Pins.unpin(p.id); delete places[p.id]; keep(); close(); render(); };
+  artFn = ART[p.art] || ART[ART_FALL[p.kind]] || ART.magnet; $('open').classList.add('on'); big.querySelector('button').focus(); }
+function close() { $('open').classList.remove('on'); artFn = null; if (last && last.focus) last.focus(); }
+$('open').addEventListener('click', e => { if (e.target.id === 'open') close(); }); addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+function frame(now) { if (artFn) { const cv = $('big').querySelector('canvas'); if (cv) { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+      if (r.width && cv.width !== Math.round(r.width * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }
+      const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, r.width, r.height); artFn(x, r.width, r.height, reduced ? 1.1 : now / 1000); } }
+  requestAnimationFrame(frame); }
+Pins.sync().then(render);
+render(); requestAnimationFrame(frame); addEventListener('storage', e => { if (e.key === PKEY) render(); });
+</script>
+</body>
+</html>

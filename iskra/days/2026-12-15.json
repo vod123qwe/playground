@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-15",
+  "cards": [
+    {
+      "kind": "pick",
+      "art": "lowfps",
+      "title": "Karta w 60 kl./s, obrys w 10",
+      "what": "Low-FPS Drag Carousel: karty jadą za palcem płynnie, ale ich maski i obrysy przerysowują się tylko 8–12 razy na sekundę. Celowe „szarpanie” daje interfejsowi charakter animacji poklatkowej.",
+      "you": "W labie: jedna pętla dla ruchu, druga, przyrzynana, dla dekoracji. Spróbuj tego na kafelkach tablicy albo przy zginaniu Screen Fold, żeby rozmycie „klatkowało”.",
+      "source": "recent.design · Eduard Bodak",
+      "link": "https://recent.design/i/1ilbdh7-low-fps-drag-carousel"
+    },
+    {
+      "kind": "pick",
+      "art": "peel",
+      "title": "Folia na przycisku",
+      "what": "Button Film Peel: zanim klikniesz „Save”, zdzierasz z przycisku ochronną folię. Etykieta zmienia się w „Saved”, a całość ma miękki, trójwymiarowy render.",
+      "you": "Mamy już papier, który się drze (Flight Card). Folia to cieńszy, śliski materiał. Pasuje do akcji „raz na zawsze”: publikuj, wyślij, zapłać.",
+      "source": "recent.design · Özkan Hancıoğlu",
+      "link": "https://recent.design/i/y7fky88-save-button-film-peel"
+    },
+    {
+      "kind": "pick",
+      "art": "magnet",
+      "title": "Zaznaczenie jak magnes",
+      "what": "Magnet select: opcje leżą tak blisko, że sobie przeszkadzają, a wybrana działa jak magnes. Przyciąga uwagę i lekko rozpycha sąsiadów, zamiast tylko zmienić kolor.",
+      "you": "Multiselect albo wybór koloru w Split the Bill: wybrany element ma „masę”, a reszta reaguje na nią sprężyną.",
+      "source": "bencho.dev",
+      "link": "https://bencho.dev/blocks/magnet-select"
+    },
+    {
+      "kind": "technique",
+      "art": "spring",
+      "title": "Sprężyna w czystym CSS",
+      "what": "Funkcja linear() w CSS przyjmuje listę punktów, więc da się w niej zapisać krzywą sprężyny z przestrzeleniem i odbiciem. Działa w Chrome, Safari i Firefox, bez JavaScriptu.",
+      "you": "Dziś liczymy sprężyny w JS. Krótkie animacje (pigułki, tooltipy, karty) mogą dostać linear() wygenerowane raz, a JS zostaje tam, gdzie ruch idzie za palcem.",
+      "source": "MDN · easing-function linear()",
+      "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function/linear"
+    },
+    {
+      "kind": "view",
+      "art": "spiral",
+      "title": "Czas na spirali, nie na osi",
+      "what": "Na spirali każdy obrót to jeden cykl (tydzień, rok), więc te same dni układają się w jednej linii. Rytm i wyjątki widać od razu, czego zwykła oś czasu nie pokaże.",
+      "you": "Godziny z Harvest jako spirala tygodni: piątki zawsze w tym samym miejscu. Albo pogoda i wyjścia w góry jako spirala roku.",
+      "source": "pomysł na sposób pokazania danych",
+      "link": "https://en.wikipedia.org/wiki/Spiral"
+    },
+    {
+      "kind": "wild",
+      "art": "kirigami",
+      "title": "Kirigami: cięcie, które daje objętość",
+      "what": "Kirigami to krewny origami: kartkę się nacina, a nie tylko składa. Rząd prostych nacięć sprawia, że płaski arkusz rozciąga się i wyskakuje w trzeci wymiar.",
+      "you": "Ekran, który po pociągnięciu nie zgina się w całości (Screen Fold), tylko rozkłada w paski albo schodki według wzoru cięć.",
+      "source": "spoza UI · papier i inżynieria",
+      "link": "https://en.wikipedia.org/wiki/Kirigami"
+    }
+  ]
+}
