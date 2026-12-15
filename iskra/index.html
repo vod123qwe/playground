@@ -18,9 +18,9 @@
      be for you ("U Ciebie"). Tear a sheet off to see the next; pin the ones worth keeping: they go to the lab's Notes wall. */
   :root { --bg: #0a0a0b; --paper: #f6f4ef; --ink: #17181a; --mut: rgba(23,24,26,.55); --spring: cubic-bezier(.3,1.25,.45,1); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; }
+  html, body { margin: 0; height: 100%; overflow: clip; }
   body { background: var(--bg); color: #f2f0ec; font-family: Inter, system-ui, sans-serif; overflow: hidden; overscroll-behavior: none; -webkit-font-smoothing: antialiased; }
-  .app { height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+  .app { position: fixed; inset: 0; overflow: clip; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; display: flex; flex-direction: column; align-items: center; padding: calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
   header { width: min(100%, 400px); display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 14px; }
   header b { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
   .notes { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px 0 10px; border-radius: 17px; background: #1c1c1f; color: #f2f0ec; font: 600 13px Inter, sans-serif; text-decoration: none; transition: scale .3s var(--spring); }
@@ -32,7 +32,7 @@
   .back { position: absolute; inset: 0; border-radius: 24px; background: #26241f; box-shadow: 0 30px 60px rgba(0,0,0,.5); }
   .bind { position: absolute; left: 0; right: 0; top: 0; height: 30px; z-index: 50; border-radius: 24px 24px 6px 6px; background: linear-gradient(#34312b, #1d1b18); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
   .bind::after { content: ''; position: absolute; left: 50%; top: 11px; width: 56px; height: 8px; translate: -50% 0; border-radius: 4px; background: #0d0c0b; }
-  .sheets { position: absolute; left: 8px; right: 8px; top: 22px; bottom: 14px; }
+  .sheets { position: absolute; left: 8px; right: 8px; top: 22px; bottom: 14px; touch-action: none; }
   .edge { position: absolute; left: 6px; right: 6px; height: 6px; border-radius: 0 0 8px 8px; background: #e4e1da; }
   .sheet { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); border-radius: 4px 4px 14px 14px; overflow: hidden;
     transform-origin: var(--ox, 0%) 0%; transition: transform .55s var(--spring), opacity .4s; will-change: transform;
@@ -66,7 +66,9 @@
   .nav { width: min(100%, 400px); display: flex; align-items: center; justify-content: space-between; padding: 14px 4px 0; }
   .nav button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #1c1c1f; color: #f2f0ec; display: grid; place-items: center; cursor: pointer; transition: scale .25s var(--spring), opacity .2s; }
   .nav button:active { scale: .92; } .nav button:disabled { opacity: .3; cursor: default; } .nav svg { width: 18px; height: 18px; }
-  .nav span { font-size: 12.5px; color: rgba(242,240,236,.5); }
+  .nav span { font-size: 12.5px; color: rgba(242,240,236,.5); text-align: center; transition: color .3s; } .nav span.tip { color: #f2f0ec; }
+  .nav #prev { width: auto; padding: 0 16px 0 12px; gap: 6px; display: inline-flex; border-radius: 22px; font: 600 13px Inter, sans-serif; } .nav #prev:disabled { visibility: hidden; }
+  .done button { margin-top: 14px; height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: #f2f0ec; color: #17181a; font: 600 13px Inter, sans-serif; cursor: pointer; }
   .fly { position: fixed; z-index: 99; width: 44px; height: 44px; border-radius: 8px; pointer-events: none; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
   @media (prefers-reduced-motion: reduce) { .sheet { transition-duration: .01s; } }
 </style>
@@ -76,12 +78,12 @@
   <header><b>Iskra dnia</b><a class="notes" id="notesBtn" href="../lab-board/notes/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/></svg>Notatki<em id="pinN">0</em></a></header>
   <div class="pad" id="pad" aria-roledescription="zrywany kalendarz" aria-label="Kartki na dziś">
     <div class="back"></div>
-    <div class="done" id="done" hidden><p>Na dziś to wszystko.<br>Przypięte kartki są w <a href="../lab-board/notes/">Notatkach</a>.</p></div>
+    <div class="done" id="done" hidden><div><p>Na dziś to wszystko.<br>Przypięte kartki są w <a href="../lab-board/notes/">Notatkach</a>.</p><button type="button" id="again">Przejrzyj jeszcze raz</button></div></div>
     <div class="sheets" id="sheets"></div>
     <div class="bind" aria-hidden="true"></div>
   </div>
   <div class="nav">
-    <button type="button" id="prev" aria-label="Przywróć poprzednią kartkę"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button type="button" id="prev" aria-label="Wróć do poprzedniej kartki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Wróć</button>
     <span id="hint">Przeciągnij kartkę, żeby ją zerwać</span>
     <button type="button" id="next" aria-label="Zerwij kartkę"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
@@ -127,22 +129,35 @@ function layout() { const el = [...sheets.querySelectorAll('.sheet')];
   sheets.querySelectorAll('.edge').forEach(e => e.remove()); const left = cards.length - at - 1;
   for (let k = 0; k < Math.min(left, 6); k++) { const e = document.createElement('i'); e.className = 'edge'; e.style.bottom = -(k + 1) * 2 + 'px'; e.style.zIndex = String(-k); e.style.background = k % 2 ? '#d9d5cc' : '#e7e4dd'; sheets.appendChild(e); }
   $('prev').disabled = at === 0; $('next').disabled = at >= cards.length; $('done').hidden = at < cards.length;
-  const n = cards.length - at; $('hint').textContent = n <= 0 ? 'Wszystkie kartki zerwane' : `${n} ${n === 1 ? 'kartka' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'kartki' : 'kartek'} na dziś`; }
+  try { localStorage.setItem('iskra.at.' + day, String(at)); } catch { }
+  const n = cards.length - at; if (tipOn) return; $('hint').textContent = n <= 0 ? 'Wszystkie kartki zerwane' : `${n} ${n === 1 ? 'kartka' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'kartki' : 'kartek'} na dziś`; }
 // (tearing: the sheet turns about the top corner it hangs from and falls away; un-tearing brings it back)
-function tear(dir = -1) { const s = sheets.querySelectorAll('.sheet')[at]; if (!s) return; s.style.setProperty('--ox', dir < 0 ? '100%' : '0%');
-  s.style.transform = `translate(${dir * 30}px, 120%) rotate(${dir * 28}deg)`; s.style.opacity = '0'; at++; layout(); $('live').textContent = cards[at] ? `Kartka ${at + 1}: ${cards[at].title}` : 'Na dziś to wszystko'; }
-function untear() { if (at === 0) return; at--; const s = sheets.querySelectorAll('.sheet')[at]; s.classList.remove('gone'); s.style.transform = 'none'; s.style.opacity = '1'; layout(); }
-$('next').onclick = () => tear(-1); $('prev').onclick = untear;
-addEventListener('keydown', e => { if (e.key === 'ArrowRight') tear(-1); if (e.key === 'ArrowLeft') untear(); });
+const GONE = 'translate(-30px, 120%) rotate(-28deg)';
+function tear() { const s = sheets.querySelectorAll('.sheet')[at]; if (!s) return; s.style.setProperty('--ox', '100%');
+  s.style.transform = GONE; s.style.opacity = '0'; at++; layout(); if (at === 1) tip(); $('live').textContent = cards[at] ? `Kartka ${at + 1}: ${cards[at].title}` : 'Na dziś to wszystko'; }
+function untear() { if (at === 0) return; at--; const s = sheets.querySelectorAll('.sheet')[at]; s.classList.remove('gone'); s.style.transform = 'none'; s.style.opacity = '1'; layout(); $('live').textContent = `Wróciła kartka ${at + 1}: ${cards[at].title}`; }
+// (after the first tears, the hint under the pad says once how to get a sheet back)
+let tipOn = false;
+function tip() { let seen = 0; try { seen = +localStorage.getItem('iskra.tip') || 0; } catch { } if (seen >= 2) return; try { localStorage.setItem('iskra.tip', String(seen + 1)); } catch { }
+  tipOn = true; const h = $('hint'); h.textContent = 'Przesuń w prawo albo „Wróć”, żeby oddać kartkę'; h.classList.add('tip'); setTimeout(() => { tipOn = false; h.classList.remove('tip'); layout(); }, 3200); }
+$('again').onclick = () => { while (at > 0) untear(); };
+$('next').onclick = () => tear(); $('prev').onclick = untear;
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') tear(); if (e.key === 'ArrowLeft') untear(); });
 let drag = null;
-sheets.addEventListener('pointerdown', e => { if (e.target.closest('a, button')) return; const s = sheets.querySelectorAll('.sheet')[at]; if (!s) return; drag = { x: e.clientX, y: e.clientY, t: performance.now(), s, on: false }; });
+sheets.addEventListener('pointerdown', e => { if (e.target.closest('a, button')) return; drag = { x: e.clientX, y: e.clientY, t: performance.now(), on: false }; });
 addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (!drag.on) { if (Math.hypot(dx, dy) < 8) return; drag.on = true; drag.s.classList.add('drag'); drag.dir = dx < 0 ? -1 : 1; drag.s.style.setProperty('--ox', drag.dir < 0 ? '100%' : '0%'); try { sheets.setPointerCapture(e.pointerId); } catch { } }
-  // (it hangs from the far top corner: a pull to the side or down turns it about that corner)
-  const pull = Math.max(0, dx * drag.dir + Math.max(0, dy) * .8), ang = Math.min(40, pull / 6) * drag.dir;
-  drag.s.style.transform = `rotate(${ang}deg) translateY(${Math.max(0, dy) * .25}px)`; drag.pull = pull; });
-const up = () => { if (!drag) return; const d = drag; drag = null; if (!d.on) return; d.s.classList.remove('drag');
-  const v = d.pull / Math.max(1, performance.now() - d.t) * 1000; if (d.pull > 110 || v > 700) tear(d.dir); else { d.s.style.transform = 'none'; } };
+  if (!drag.on) { if (Math.hypot(dx, dy) < 8) return; drag.on = true; drag.back = dx > 0 && dx > dy;
+    drag.s = sheets.querySelectorAll('.sheet')[drag.back ? at - 1 : at]; if (!drag.s) { drag = null; return; }
+    drag.s.classList.add('drag'); drag.s.style.setProperty('--ox', '100%'); try { sheets.setPointerCapture(e.pointerId); } catch { } }
+  if (drag.back) { // (the torn sheet comes back from where it fell, following the finger)
+    const p = Math.min(1, Math.max(0, dx / 220)); drag.p = p; drag.s.classList.remove('gone'); drag.s.style.zIndex = '60';
+    drag.s.style.transform = `translate(${-30 * (1 - p)}px, ${120 * (1 - p)}%) rotate(${-28 * (1 - p)}deg)`; drag.s.style.opacity = String(Math.min(1, p * 1.6)); return; }
+  // (it hangs from the top right corner: a pull to the left or down turns it about that corner)
+  const pull = Math.max(0, -dx + Math.max(0, dy) * .8), ang = -Math.min(40, pull / 6), give = dx > 0 ? Math.min(dx, 40) * .25 : 0;
+  drag.s.style.transform = `translateX(${give}px) rotate(${ang}deg) translateY(${Math.max(0, dy) * .25}px)`; drag.pull = pull; });
+const up = () => { if (!drag) return; const d = drag; drag = null; if (!d.on) return; d.s.classList.remove('drag'); const ms = Math.max(1, performance.now() - d.t);
+  if (d.back) { if (d.p > .35 || d.p / ms * 1000 > 3) untear(); else { d.s.style.transform = GONE; d.s.style.opacity = '0'; layout(); } return; }
+  const v = d.pull / ms * 1000; if (d.pull > 110 || v > 700) tear(); else { d.s.style.transform = 'none'; } };
 addEventListener('pointerup', up); addEventListener('pointercancel', up);
 // (the living picture runs only on the sheet in front)
 function frame(now) { const s = sheets.querySelectorAll('.sheet')[at]; if (s) { const cv = s.querySelector('canvas'), r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
@@ -155,6 +170,7 @@ function frame(now) { const s = sheets.querySelectorAll('.sheet')[at]; if (s) { 
     const idx = await (await fetch('days/index.json', { cache: 'no-cache' })).json(); day = new URLSearchParams(location.search).get('day') || idx.latest;
     const set = await (await fetch(`days/${day}.json`, { cache: 'no-cache' })).json(); cards = set.cards || []; day = set.date || day;
     cards.forEach((c, i) => { const el = make(c, i); sheets.appendChild(el); paintPin(i, el); });
+    try { const was = +localStorage.getItem('iskra.at.' + day); if (was > 0 && was <= cards.length) { at = was; sheets.querySelectorAll('.sheet').forEach((el, i) => { if (i < at) { el.style.transition = 'none'; el.style.transform = GONE; el.style.opacity = '0'; requestAnimationFrame(() => el.style.transition = ''); } }); } } catch { }
     badge(); layout(); requestAnimationFrame(frame);
     Pins.sync().then(() => { badge(); sheets.querySelectorAll('.sheet').forEach((el, i) => paintPin(i, el)); });
   } catch (e) { $('done').hidden = false; $('done').innerHTML = '<p>Nie ma jeszcze kartek na dziś.</p>'; } })();
