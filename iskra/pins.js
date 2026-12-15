@@ -15,5 +15,9 @@ window.Pins = (() => {
   function pin(p) { write([...read().filter(q => q.id !== p.id), p]);
     post({ action: 'pin', pin: p }).then(r => { if (r) write(read().map(q => q.id === p.id ? { ...q, s: 1 } : q)); }).catch(() => { }); }
   function unpin(id) { write(read().filter(q => q.id !== id)); post({ action: 'unpin', id }).catch(() => { }); }
-  return { read, sync, pin, unpin, hasKey: () => !!key() };
+  const setKey = k => { try { localStorage.setItem(KK, k.trim()); } catch { } };
+  // (inside the lab, links that lead to the other space ask the lab to switch tabs instead)
+  const inLab = window.top !== window && new URLSearchParams(location.search).get('in') === 'lab';
+  if (inLab) document.addEventListener('click', e => { const a = e.target.closest('a[data-lab]'); if (!a) return; e.preventDefault(); parent.postMessage({ lab: a.dataset.lab }, location.origin); });
+  return { read, sync, pin, unpin, setKey, inLab, hasKey: () => !!key() };
 })();

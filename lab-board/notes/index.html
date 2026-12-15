@@ -50,9 +50,9 @@
 </head>
 <body>
 <header>
-  <a class="round" href="../v2/" aria-label="Wróć do labu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+  <a class="round" id="backLab" href="../v2/" aria-label="Wróć do labu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
   <h1>Notes<span id="n"></span></h1>
-  <a class="to" href="../../iskra/">Iskra dnia</a>
+  <a class="to" data-lab="iskra" href="../../iskra/">Iskra dnia</a>
 </header>
 <div class="wall" id="wall"><div class="board" id="board"></div></div>
 <div class="open" id="open" role="dialog" aria-modal="true" aria-label="Notatka"><div class="big" id="big"></div></div>
@@ -70,7 +70,7 @@ const board = $('board'); let W = 168, G = 30;
 // (a new note's first place: the next free cell of a loose grid, a little off, a little tilted; then it stays where you put it)
 const tilt = id => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) | 0; return ((h % 7) - 3) * 1.1; };
 function render() { const list = pins(); board.innerHTML = ''; $('n').textContent = list.length ? String(list.length) : '';
-  if (!list.length) { board.innerHTML = '<div class="empty"><p>Na razie pusto.<br>Przypnij kartkę w <a href="../../iskra/">Iskrze dnia</a>, a pojawi się tutaj.</p></div>'; return; }
+  if (!list.length) { board.innerHTML = '<div class="empty"><p>Na razie pusto.<br>Przypnij kartkę w <a data-lab="iskra" href="../../iskra/">Iskrze dnia</a>, a pojawi się tutaj.</p></div>'; return; }
   // (two columns on a phone, as many as fit on a desk)
   G = innerWidth < 520 ? 18 : 30; W = innerWidth < 520 ? Math.min(168, Math.floor((innerWidth - 32 - G) / 2)) : 168; board.style.setProperty('--w', W + 'px');
   const cols = innerWidth < 520 ? 2 : Math.max(1, Math.floor((innerWidth - 24) / (W + G))), x0 = Math.max(16, (innerWidth - cols * (W + G) + G) / 2);
@@ -104,6 +104,7 @@ function frame(now) { if (artFn) { const cv = $('big').querySelector('canvas'); 
       if (r.width && cv.width !== Math.round(r.width * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }
       const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, r.width, r.height); artFn(x, r.width, r.height, reduced ? 1.1 : now / 1000); } }
   requestAnimationFrame(frame); }
+if (Pins.inLab) $('backLab').style.display = 'none';   // (in the lab, its own tabs lead back)
 Pins.sync().then(render);
 render(); requestAnimationFrame(frame); addEventListener('storage', e => { if (e.key === PKEY) render(); });
 </script>

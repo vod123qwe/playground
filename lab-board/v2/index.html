@@ -380,6 +380,10 @@
   /* ---------- techniques view: a table of contents by category (two columns when wide), or a grid of cards; both laid out like the board, so a filter moves them ---------- */
   [hidden]{display:none !important}
   .techs{margin:0 var(--side) 96px}
+  /* ---------- spaces: Iskra (the daily pad) and Notes (the pinned wall) live in the lab as pages of their own, framed under the header ---------- */
+  .space{position:fixed; left:var(--side); right:var(--side); bottom:max(var(--side), env(safe-area-inset-bottom)); top:var(--space-top, 76px); border-radius:var(--radius); overflow:hidden; background:#0a0a0b}
+  .space iframe{position:absolute; inset:0; width:100%; height:100%; border:0; display:block}
+  .space.notes{background:#121110}
   .tbar{display:flex; align-items:center; justify-content:space-between; gap:16px}
   .tbar .filters{padding:0; overflow-x:auto; scrollbar-width:none}
   .tbar .filters::-webkit-scrollbar{display:none}
@@ -422,6 +426,7 @@
     .trow{grid-template-columns:40px minmax(0, 1fr); column-gap:18px; padding:24px 0} .ic{width:40px; height:40px} .trow .pj{grid-column:2; margin-top:8px}
     .tcard .big svg{width:56px; height:56px}
     .head{grid-template-columns:1fr auto} .tabs{grid-column:1 / -1; grid-row:2; justify-self:start} .archive{grid-row:1; grid-column:2}
+    #secTabs{grid-column:1 / -1; grid-row:2; justify-self:stretch; overflow-x:auto; scrollbar-width:none} #secTabs::-webkit-scrollbar{display:none} #secTabs *{flex-wrap:nowrap !important; white-space:nowrap}   /* (four sections: a row of their own, sliding if narrow) */
     .filters{padding-bottom:14px; overflow-x:auto} .grid{margin-bottom:96px} :root{--side:16px; --radius:22px; --pad:20px}
     .pop{width:calc(100vw - 16px); height:calc(100dvh - 32px); grid-template-columns:1fr; grid-template-rows:auto 1fr} .side{border-right:0; border-bottom:1px solid var(--line); max-height:34vh}
   }
@@ -436,6 +441,8 @@
 </header>
 <nav class="filters lab-ui soft" id="workFilters" aria-label="Filter"></nav>
 <main class="grid" id="grid"></main>
+<section class="space" id="spaceIskra" aria-label="Iskra" hidden></section>
+<section class="space notes" id="spaceNotes" aria-label="Notes" hidden></section>
 <section class="techs" id="techs" aria-label="Techniques" hidden>
   <div class="tbar">
     <nav class="filters lab-ui soft" id="techFilters" aria-label="Category"></nav>
@@ -1365,19 +1372,29 @@ function thumbOn(b, t) {
 const vt = document.querySelector('.vt'); vt.innerHTML = ''; vt.classList.add('lab-ui', 'soft');
 const vtSeg = LabUI.seg(vt, { label: 'View', bare: true, value: tview, options: [['list', 'List', { icon: 'list' }], ['grid', 'Grid', { icon: 'grid' }]],
   onChange: v => { tview = v; try { localStorage.setItem('lab.techView', tview); } catch (e) {} renderTechs(); } });   // (the kit's Choice with icons)
-const secTabs = LabUI.seg($('secTabs'), { label: 'Sections', bare: true, size: 'lg', value: 'work', options: [['work', 'Projects & Sketches'], ['tech', 'Techniques']], onChange: v => setView(v) });
+const secTabs = LabUI.seg($('secTabs'), { label: 'Sections', bare: true, size: 'lg', value: 'work', options: [['work', 'Projects & Sketches'], ['tech', 'Techniques'], ['iskra', 'Iskra'], ['notes', 'Notes']], onChange: v => setView(v) });
+// (the four sections; the hash names the one open, so the home screen icon or a widget can open Iskra straight away: …/v2/#iskra)
+const HASH = { tech: '#techniques', iskra: '#iskra', notes: '#notes' }, SPACE = { iskra: ['spaceIskra', '../../iskra/'], notes: ['spaceNotes', '../notes/'] };
+function placeSpaces() { document.documentElement.style.setProperty('--space-top', Math.round(document.querySelector('.head').getBoundingClientRect().bottom + 4) + 'px'); }
 function setView(v) {
-  const tech = v === 'tech';
-  secTabs.set(tech ? 'tech' : 'work');
-  nav.hidden = grid.hidden = tech; $('techs').hidden = !tech; thumb.classList.remove('on'); label.classList.remove('on');
-  history.replaceState(null, '', tech ? '#techniques' : location.pathname + location.search);
+  if (!['work', 'tech', 'iskra', 'notes'].includes(v)) v = 'work';
+  const tech = v === 'tech', work = v === 'work';
+  secTabs.set(v);
+  nav.hidden = grid.hidden = !work; $('techs').hidden = !tech; thumb.classList.remove('on'); label.classList.remove('on');
+  for (const [k, [id, src]] of Object.entries(SPACE)) { const el = $(id), on = v === k; el.hidden = !on;
+    if (on && !el.firstChild) { const f = document.createElement('iframe'); f.title = k === 'iskra' ? 'Iskra dnia' : 'Notes'; f.src = src + '?in=lab'; f.allow = 'clipboard-write'; el.appendChild(f); } }
+  document.body.style.overflow = SPACE[v] ? 'hidden' : ''; if (SPACE[v]) placeSpaces();
+  history.replaceState(null, '', HASH[v] || location.pathname + location.search);
   if (tech) loadTechs().then(() => {
     techFilters(); renderTechs(); moveTInd(true);
     vtSeg.set(tview);
   });
-  else { layout(); moveInd(true); }
+  else if (work) { layout(); moveInd(true); }
 }
-if (location.hash === '#techniques') setView('tech');
+// (Iskra and Notes ask the lab to switch, e.g. the Notes button on the pad)
+addEventListener('message', e => { if (e.origin === location.origin && e.data && typeof e.data.lab === 'string') setView(e.data.lab); });
+addEventListener('resize', () => { if (!$('spaceIskra').hidden || !$('spaceNotes').hidden) placeSpaces(); });
+{ const h = Object.entries(HASH).find(([, x]) => x === location.hash); if (h) setView(h[0]); }
 
 softScroll($('opts'));
 addEventListener('resize', () => { if (!grid.hidden) { layout(); moveInd(true); } else { moveTInd(true); tlayout(true); } });
