@@ -8,7 +8,15 @@
       "what": "Low-FPS Drag Carousel: karty jadą za palcem płynnie, ale ich maski i obrysy przerysowują się tylko 8–12 razy na sekundę. Celowe „szarpanie” daje interfejsowi charakter animacji poklatkowej.",
       "you": "W labie: jedna pętla dla ruchu, druga, przyrzynana, dla dekoracji. Spróbuj tego na kafelkach tablicy albo przy zginaniu Screen Fold, żeby rozmycie „klatkowało”.",
       "source": "recent.design · Eduard Bodak",
-      "link": "https://recent.design/i/1ilbdh7-low-fps-drag-carousel"
+      "link": "https://recent.design/i/1ilbdh7-low-fps-drag-carousel",
+      "use": "Wszędzie tam, gdzie ruch ma mieć charakter: karuzele, przeciąganie kart, ilustracje przy pustych stanach. Główny ruch zostaje płynny, a tylko dekoracja „klatkuje”.",
+      "why": "Płynność 60 kl./s jest dziś standardem, więc celowe zwolnienie części rysunku od razu się wyróżnia. Pokazuje też, że ruch i warstwa dekoracyjna mogą mieć osobne zegary.",
+      "ideas": [
+        "Obrys zaznaczonej karty przerysowywany 10 razy na sekundę, jak szkic ołówkiem.",
+        "Loader, który drży poklatkowo, zamiast kręcić się gładko.",
+        "Suwak „ile klatek” w panelu, żeby dobrać charakter na żywo."
+      ],
+      "task": "Weź jedną animację z labu i rozdziel ją na dwie pętle: ruch w 60 kl./s, obrys albo cień w 10 kl./s. Porównaj obie wersje obok siebie."
     },
     {
       "kind": "pick",
@@ -17,7 +25,15 @@
       "what": "Button Film Peel: zanim klikniesz „Save”, zdzierasz z przycisku ochronną folię. Etykieta zmienia się w „Saved”, a całość ma miękki, trójwymiarowy render.",
       "you": "Mamy już papier, który się drze (Flight Card). Folia to cieńszy, śliski materiał. Pasuje do akcji „raz na zawsze”: publikuj, wyślij, zapłać.",
       "source": "recent.design · Özkan Hancıoğlu",
-      "link": "https://recent.design/i/y7fky88-save-button-film-peel"
+      "link": "https://recent.design/i/y7fky88-save-button-film-peel",
+      "use": "Przy akcjach nieodwracalnych albo ważnych: zapis, publikacja, płatność. Gest zdzierania wymaga chwili uwagi, więc chroni przed przypadkowym kliknięciem.",
+      "why": "Potwierdzenie zwykle oznacza okno dialogowe, które wszyscy klikają odruchowo. Tutaj potwierdzeniem jest sam gest, a do tego daje satysfakcję.",
+      "ideas": [
+        "„Wyślij” w formularzu jako folia, którą trzeba zedrzeć do połowy.",
+        "Folia na nowej funkcji: zdzierasz ją raz, przy pierwszym użyciu.",
+        "Różne materiały dla różnych wag akcji: folia, papier, taśma."
+      ],
+      "task": "Zrób w Flight Card wariant przycisku z folią: przeciągnięcie od rogu odkleja warstwę, a po przekroczeniu połowy akcja się wykonuje."
     },
     {
       "kind": "pick",
@@ -26,7 +42,15 @@
       "what": "Magnet select: opcje leżą tak blisko, że sobie przeszkadzają, a wybrana działa jak magnes. Przyciąga uwagę i lekko rozpycha sąsiadów, zamiast tylko zmienić kolor.",
       "you": "Multiselect albo wybór koloru w Split the Bill: wybrany element ma „masę”, a reszta reaguje na nią sprężyną.",
       "source": "bencho.dev",
-      "link": "https://bencho.dev/blocks/magnet-select"
+      "link": "https://bencho.dev/blocks/magnet-select",
+      "use": "W wyborze z wielu opcji ułożonych gęsto: tagi, kolory, rozmiary. Wybrany element zyskuje „masę” i przestrzeń, więc stan jest czytelny bez dodatkowego koloru.",
+      "why": "Zmiana samego koloru bywa słabo widoczna (np. dla osób z zaburzeniami widzenia barw). Zmiana układu i ruch sąsiadów pokazują wybór kształtem.",
+      "ideas": [
+        "Lista członków w Split the Bill: wybrana osoba rozpycha pozostałych.",
+        "Siła magnesu zależna od liczby wybranych elementów.",
+        "Lekkie przyciąganie kursora do opcji przy hoverze."
+      ],
+      "task": "Dodaj do Multiselect tryb „magnes”: wybrana pigułka rośnie o 10%, a sąsiedzi odsuwają się na sprężynie."
     },
     {
       "kind": "technique",
@@ -35,7 +59,15 @@
       "what": "Funkcja linear() w CSS przyjmuje listę punktów, więc da się w niej zapisać krzywą sprężyny z przestrzeleniem i odbiciem. Działa w Chrome, Safari i Firefox, bez JavaScriptu.",
       "you": "Dziś liczymy sprężyny w JS. Krótkie animacje (pigułki, tooltipy, karty) mogą dostać linear() wygenerowane raz, a JS zostaje tam, gdzie ruch idzie za palcem.",
       "source": "MDN · easing-function linear()",
-      "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function/linear"
+      "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function/linear",
+      "use": "W krótkich przejściach stanów: tooltipy, menu, przełączniki, pigułki. Sprężyna zapisana w CSS działa bez biblioteki i bez JavaScriptu.",
+      "why": "Sprężyste przejścia wyglądają naturalniej niż zwykłe ease, a do tej pory wymagały JS. linear() przenosi to do arkusza stylów, więc jest lżej i prościej.",
+      "ideas": [
+        "Zestaw kilku gotowych sprężyn jako zmienne CSS w lab-ui.css.",
+        "Generator linear() w panelu technik: suwaki sztywności i tłumienia.",
+        "Porównanie: ta sama animacja z ease i z linear()."
+      ],
+      "task": "Wygeneruj jedną krzywą sprężyny jako linear(), wstaw ją jako zmienną CSS i podmień nią przejście w Variant Pill."
     },
     {
       "kind": "view",
@@ -44,7 +76,15 @@
       "what": "Na spirali każdy obrót to jeden cykl (tydzień, rok), więc te same dni układają się w jednej linii. Rytm i wyjątki widać od razu, czego zwykła oś czasu nie pokaże.",
       "you": "Godziny z Harvest jako spirala tygodni: piątki zawsze w tym samym miejscu. Albo pogoda i wyjścia w góry jako spirala roku.",
       "source": "pomysł na sposób pokazania danych",
-      "link": "https://en.wikipedia.org/wiki/Spiral"
+      "link": "https://en.wikipedia.org/wiki/Spiral",
+      "use": "W widokach danych, które mają rytm: kalendarze, logi aktywności, statystyki tygodniowe. Spirala zastępuje długą poziomą oś czasu.",
+      "why": "Na zwykłej osi powtarzalne wzorce giną w długości. Na spirali te same dni tygodnia lub miesiące leżą w jednej linii, więc wyjątki widać od razu.",
+      "ideas": [
+        "Godziny pracy z Harvest jako spirala tygodni.",
+        "Treningi albo wyjścia w góry jako spirala roku.",
+        "Spirala w Card Spiral jako oś czasu kart."
+      ],
+      "task": "Narysuj na canvasie spiralę 8 tygodni z losowymi danymi: jeden obrót to tydzień, grubość linii to liczba godzin."
     },
     {
       "kind": "wild",
@@ -53,7 +93,15 @@
       "what": "Kirigami to krewny origami: kartkę się nacina, a nie tylko składa. Rząd prostych nacięć sprawia, że płaski arkusz rozciąga się i wyskakuje w trzeci wymiar.",
       "you": "Ekran, który po pociągnięciu nie zgina się w całości (Screen Fold), tylko rozkłada w paski albo schodki według wzoru cięć.",
       "source": "spoza UI · papier i inżynieria",
-      "link": "https://en.wikipedia.org/wiki/Kirigami"
+      "link": "https://en.wikipedia.org/wiki/Kirigami",
+      "use": "W przejściach między ekranami i w rozkładanych panelach: zamiast jednego zgięcia, wzór nacięć wyznacza, jak powierzchnia się otwiera.",
+      "why": "Fizyczny materiał daje gotowe, zrozumiałe reguły ruchu. Kirigami pokazuje, że płaską powierzchnię da się rozciągnąć w głąb na wiele sposobów.",
+      "ideas": [
+        "Screen Fold, który rozkłada się w schodki.",
+        "Karta, która po pociągnięciu rozciąga się w siatkę jak kirigami.",
+        "Wzór nacięć jako parametr w panelu."
+      ],
+      "task": "Zrób szkic: prostokąt pocięty na 6 pasków, które przy przeciąganiu odchylają się w 3D z małym opóźnieniem względem siebie."
     }
   ]
 }

@@ -4,193 +4,153 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Iskra dnia</title>
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Iskra">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  /* Iskra dnia: a tear-off day pad. Each morning a pad of 5–7 sheets; on each sheet one thing worth knowing: a fresh interaction
-     from recent.design or Bencho, a technique, another way to show information, or something from outside UI, with what it could
-     be for you ("U Ciebie"). Tear a sheet off to see the next; pin the ones worth keeping: they go to the lab's Notes wall. */
-  :root { --bg: #0a0a0b; --paper: #f6f4ef; --ink: #17181a; --mut: rgba(23,24,26,.55); --spring: cubic-bezier(.3,1.25,.45,1); }
+  /* Iskra dnia: plain sheets on a white page. Each morning 5–7 sheets: a fresh interaction, a technique, another way to show
+     information, something from outside UI. Each sheet says what it is; "Analiza" opens the rest: what it is for when building an
+     interface, why it matters, a few ideas, what it could be in the lab ("U Ciebie") and one small task to take on (ticked off here,
+     kept in this browser). The switch in the header opens them all. */
+  :root { --bg: #fff; --ink: #17181a; --mut: rgba(23,24,26,.56); --line: #ebe9e4; --soft: #f6f5f2; --acc: #ff5a1f; --ease: cubic-bezier(.3,1.2,.45,1); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; overflow: clip; }
-  body { background: var(--bg); color: #f2f0ec; font-family: Inter, system-ui, sans-serif; overflow: hidden; overscroll-behavior: none; -webkit-font-smoothing: antialiased; }
-  .app { position: fixed; inset: 0; overflow: clip; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; display: flex; flex-direction: column; align-items: center; padding: calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
-  header { width: min(100%, 400px); display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 14px; }
-  header b { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
-  .notes { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px 0 10px; border-radius: 17px; background: #1c1c1f; color: #f2f0ec; font: 600 13px Inter, sans-serif; text-decoration: none; transition: scale .3s var(--spring); }
-  .notes svg { width: 16px; height: 16px; } .notes em { font-style: normal; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #ff5a1f; color: #fff; font-size: 11px; display: grid; place-items: center; }
-  .notes em[hidden] { display: none; }
-  .notes.bump { scale: 1.12; transition: scale .08s; }
-  /* the pad: a dark backing board, a binding strip on top, the sheets under it; their edges show at the bottom */
-  .pad { position: relative; flex: 1; width: min(100%, 400px); max-height: 720px; }
-  .back { position: absolute; inset: 0; border-radius: 24px; background: #26241f; box-shadow: 0 30px 60px rgba(0,0,0,.5); }
-  .bind { position: absolute; left: 0; right: 0; top: 0; height: 30px; z-index: 50; border-radius: 24px 24px 6px 6px; background: linear-gradient(#34312b, #1d1b18); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
-  .bind::after { content: ''; position: absolute; left: 50%; top: 11px; width: 56px; height: 8px; translate: -50% 0; border-radius: 4px; background: #0d0c0b; }
-  .sheets { position: absolute; left: 8px; right: 8px; top: 22px; bottom: 14px; touch-action: none; }
-  .edge { position: absolute; left: 6px; right: 6px; height: 6px; border-radius: 0 0 8px 8px; background: #e4e1da; }
-  .sheet { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); border-radius: 4px 4px 14px 14px; overflow: hidden;
-    transform-origin: var(--ox, 0%) 0%; transition: transform .55s var(--spring), opacity .4s; will-change: transform;
-    /* (the perforated top edge: small round bites along it) */
-    -webkit-mask: radial-gradient(circle 3.2px at 50% 0, transparent 98%, #000) 0 0 / 11px 100% repeat-x; mask: radial-gradient(circle 3.2px at 50% 0, transparent 98%, #000) 0 0 / 11px 100% repeat-x; }
-  .sheet.drag { transition: none; }
-  .sheet.gone { pointer-events: none; }
-  .top { display: flex; align-items: flex-end; gap: 12px; padding: 18px 20px 10px; }
-  .num { font-size: 72px; line-height: .8; font-weight: 800; letter-spacing: -.05em; }
-  .when { display: flex; flex-direction: column; gap: 3px; padding-bottom: 2px; font-size: 13px; color: var(--mut); } .when b { color: var(--ink); font-weight: 650; }
-  .count { margin-left: auto; padding-bottom: 2px; font: 600 12.5px Inter, sans-serif; color: var(--mut); }
-  .art { position: relative; flex: 0 0 auto; height: 31%; margin: 4px 14px 0; border-radius: 14px; background: var(--k); overflow: hidden; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 22px; }
+  .ttl { display: flex; flex-direction: column; gap: 2px; margin-right: auto; }
+  .ttl b { font-size: 22px; font-weight: 750; letter-spacing: -.02em; }
+  .ttl span { font-size: 13.5px; color: var(--mut); }
+  .days { display: inline-flex; align-items: center; gap: 4px; }
+  .days button, .tool { height: 36px; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 18px; font: 600 13px Inter, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 0 13px; text-decoration: none; }
+  .days button { width: 36px; padding: 0; justify-content: center; } .days button:disabled { opacity: .3; cursor: default; }
+  .days svg, .tool svg { width: 16px; height: 16px; }
+  .tool em { font-style: normal; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--acc); color: #fff; font-size: 11px; display: grid; place-items: center; } .tool em[hidden] { display: none; }
+  .switch { display: inline-flex; align-items: center; gap: 9px; font: 600 13px Inter, sans-serif; cursor: pointer; user-select: none; }
+  .switch input { appearance: none; margin: 0; width: 38px; height: 22px; border-radius: 11px; background: #dcdad5; position: relative; cursor: pointer; transition: background .2s; }
+  .switch input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: translate .3s var(--ease); }
+  .switch input:checked { background: var(--ink); } .switch input:checked::after { translate: 16px 0; }
+  button:focus-visible, a:focus-visible, .switch input:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+  .card { border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; display: flex; flex-direction: column; }
+  .art { position: relative; height: 150px; background: var(--k); }
   .art canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .body { flex: 1; display: flex; flex-direction: column; gap: 9px; padding: 14px 20px 16px; min-height: 0; }
-  .chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 11px; background: var(--k); font-size: 11px; font-weight: 650; }
-  .chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
-  h2 { margin: 0; font-size: 22px; line-height: 1.12; font-weight: 750; letter-spacing: -.025em; }
-  .what { margin: 0; font-size: 14px; line-height: 1.45; color: rgba(23,24,26,.82); }
-  .you { margin: 0; padding: 9px 11px; border-radius: 12px; background: color-mix(in srgb, var(--k) 50%, transparent); font-size: 13px; line-height: 1.42; } .you b { font-weight: 700; }
-  .foot { margin-top: auto; display: flex; align-items: center; gap: 8px; padding-top: 4px; }
-  .foot small { flex: 1; min-width: 0; font-size: 11.5px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pin, .open { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 13px; border-radius: 18px; font: 600 13px Inter, sans-serif; cursor: pointer; text-decoration: none; }
-  .pin { border: 1.5px solid rgba(23,24,26,.18); background: transparent; color: var(--ink); transition: background .25s, color .25s, border-color .25s, scale .25s var(--spring); }
-  .pin svg { width: 15px; height: 15px; transition: rotate .4s var(--spring); } .pin:active { scale: .94; }
-  .pin.on { background: #ff5a1f; border-color: #ff5a1f; color: #fff; } .pin.on svg { rotate: -35deg; }
-  .open { background: var(--ink); color: #fff; }
-  .pin:focus-visible, .open:focus-visible, .nav button:focus-visible, .notes:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 3px; }
-  /* the inside of the backing, when every sheet is torn off */
-  .done { position: absolute; inset: 22px 8px 14px; display: grid; place-items: center; text-align: center; color: rgba(242,240,236,.7); font-size: 14px; line-height: 1.5; }
-  .done a { color: #fff; font-weight: 600; }
-  .nav { width: min(100%, 400px); display: flex; align-items: center; justify-content: space-between; padding: 14px 4px 0; }
-  .nav button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #1c1c1f; color: #f2f0ec; display: grid; place-items: center; cursor: pointer; transition: scale .25s var(--spring), opacity .2s; }
-  .nav button:active { scale: .92; } .nav button:disabled { opacity: .3; cursor: default; } .nav svg { width: 18px; height: 18px; }
-  .nav span { font-size: 12.5px; color: rgba(242,240,236,.5); text-align: center; transition: color .3s; } .nav span.tip { color: #f2f0ec; }
-  .nav #prev { width: auto; padding: 0 16px 0 12px; gap: 6px; display: inline-flex; border-radius: 22px; font: 600 13px Inter, sans-serif; } .nav #prev:disabled { visibility: hidden; }
-  .done button { margin-top: 14px; height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: #f2f0ec; color: #17181a; font: 600 13px Inter, sans-serif; cursor: pointer; }
-  .key { position: fixed; z-index: 98; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); margin: 0 auto; max-width: 400px; padding: 16px; border-radius: 18px; background: #1c1c1f; color: #f2f0ec; box-shadow: 0 20px 40px rgba(0,0,0,.5); font-size: 13px; line-height: 1.45; user-select: text; -webkit-user-select: text; }
-  .key p { margin: 0 0 10px; color: rgba(242,240,236,.75); } .key div { display: flex; gap: 8px; }
-  .key input { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border: 1px solid rgba(242,240,236,.18); border-radius: 12px; background: #0a0a0b; color: #f2f0ec; font: 500 14px Inter, sans-serif; }
-  .key button { height: 38px; padding: 0 14px; border: 0; border-radius: 12px; background: #f2f0ec; color: #17181a; font: 600 13px Inter, sans-serif; cursor: pointer; } .key button.later { background: transparent; color: rgba(242,240,236,.7); }
-  .fly { position: fixed; z-index: 99; width: 44px; height: 44px; border-radius: 8px; pointer-events: none; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
-  @media (prefers-reduced-motion: reduce) { .sheet { transition-duration: .01s; } }
-  /* (shorter screens, e.g. Iskra inside the lab under its header: the same sheet, tighter) */
-  @media (max-height: 780px) { .top { padding: 12px 18px 4px; } .num { font-size: 54px; } .art { height: 23%; margin-top: 2px; } .body { gap: 7px; padding: 10px 18px 12px; } h2 { font-size: 20px; }
-    .what { font-size: 13.5px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; } .you { font-size: 12.5px; padding: 8px 10px; } header { padding-bottom: 10px; } .nav { padding-top: 10px; } }
-  @media (max-height: 640px) { .art { display: none; } }
+  .body { display: flex; flex-direction: column; gap: 9px; padding: 16px 18px 18px; }
+  .meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--mut); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 11px; background: var(--k); color: var(--ink); font-size: 11px; font-weight: 650; }
+  .meta .src { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .meta span:last-child { flex: none; }
+  h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 750; letter-spacing: -.02em; }
+  .what { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(23,24,26,.82); }
+  .foot { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .foot { flex-wrap: wrap; } .foot .more { margin-right: auto; }
+  .btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: 600 12.5px Inter, sans-serif; cursor: pointer; text-decoration: none; transition: background .2s, color .2s, border-color .2s; }
+  .btn svg { width: 14px; height: 14px; transition: rotate .35s var(--ease); }
+  .btn.pin.on { background: var(--acc); border-color: var(--acc); color: #fff; } .btn.pin.on svg { rotate: -35deg; }
+  .btn.more[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: #fff; } .btn.more[aria-expanded="true"] svg { rotate: 180deg; }
+  /* the analysis: folded away until asked for */
+  .an { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+  .an > div { overflow: hidden; }
+  .card.open .an { grid-template-rows: 1fr; }
+  .an section { border-top: 1px solid var(--line); padding: 14px 18px 0; }
+  .an section:last-child { padding-bottom: 18px; }
+  .an h3 { margin: 0 0 5px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }
+  .an p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+  .an ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; } .an li + li { margin-top: 4px; }
+  .an .task label { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.5; cursor: pointer; }
+  .an .task input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--ink); }
+  .an .task input:checked + span { color: var(--mut); text-decoration: line-through; }
+  .an .you { background: color-mix(in srgb, var(--k) 45%, #fff); }
+  .empty { padding: 60px 0; text-align: center; color: var(--mut); }
+  @media (prefers-reduced-motion: reduce) { .an, .switch input::after, .btn svg { transition: none; } }
 </style>
 </head>
 <body>
-<div class="app">
-  <header><b>Iskra dnia</b><a class="notes" id="notesBtn" data-lab="notes" href="../lab-board/notes/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/></svg>Notatki<em id="pinN">0</em></a></header>
-  <div class="pad" id="pad" aria-roledescription="zrywany kalendarz" aria-label="Kartki na dziś">
-    <div class="back"></div>
-    <div class="done" id="done" hidden><div><p>Na dziś to wszystko.<br>Przypięte kartki są w <a data-lab="notes" href="../lab-board/notes/">Notatkach</a>.</p><button type="button" id="again">Przejrzyj jeszcze raz</button></div></div>
-    <div class="sheets" id="sheets"></div>
-    <div class="bind" aria-hidden="true"></div>
-  </div>
-  <div class="nav">
-    <button type="button" id="prev" aria-label="Wróć do poprzedniej kartki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Wróć</button>
-    <span id="hint">Przeciągnij kartkę, żeby ją zerwać</span>
-    <button type="button" id="next" aria-label="Zerwij kartkę"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-  </div>
+<div class="wrap">
+  <header>
+    <div class="ttl"><b>Iskra dnia</b><span id="when">…</span></div>
+    <div class="days"><button type="button" id="prevDay" aria-label="Poprzedni dzień"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" id="nextDay" aria-label="Następny dzień"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <label class="switch"><input type="checkbox" id="all" role="switch">Analiza wszystkich</label>
+    <a class="tool" id="notesBtn" data-lab="notes" href="../lab-board/notes/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/></svg>Notatki<em id="pinN" hidden>0</em></a>
+  </header>
+  <main class="cards" id="cards" aria-live="polite"></main>
   <p id="live" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" aria-live="polite"></p>
 </div>
 <script src="art.js"></script>
 <script src="pins.js"></script>
 <script>
 const $ = id => document.getElementById(id), reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const KIND = { pick: ['Z recent.design / Bencho', '#ffd9c7'], technique: ['Technika', '#cfe0ff'], view: ['Inaczej o danych', '#d9efd3'], wild: ['Spoza UI', '#fff0b8'] };
-let cards = [], at = 0, day = '';
+const KIND = { pick: ['Ciekawa interakcja', '#ffe3d6'], technique: ['Technika', '#dbe7ff'], view: ['Inaczej o danych', '#e0f1db'], wild: ['Spoza UI', '#fff3c4'] };
+const FALL = { pick: 'magnet', technique: 'spring', view: 'spiral', wild: 'kirigami' };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let days = [], day = '', cards = [];
 
 // ---------- pins (pins.js): kept here at once, and in the save service for the Notes wall ----------
-const pins = () => Pins.read();
+const pins = () => Pins.read(), idOf = i => `${day}#${i}`;
 const badge = () => { const n = pins().length; $('pinN').textContent = n; $('pinN').hidden = !n; };
-const idOf = i => `${day}#${i}`;
-
-// ---------- the sheets ----------
-const sheets = $('sheets'), num = d => +d.slice(8, 10);
-function make(c, i) { const [label, col] = KIND[c.kind] || KIND.pick, el = document.createElement('article'); el.className = 'sheet'; el.style.setProperty('--k', col);
-  const dt = new Date(day + 'T12:00'), wd = dt.toLocaleDateString('pl-PL', { weekday: 'long' }), mo = dt.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' }).replace(/^\d+\s/, '');
-  el.innerHTML = `<div class="top"><span class="num">${num(day)}</span><span class="when"><b>${wd}</b>${mo}</span><span class="count">${i + 1} / ${cards.length}</span></div>
-    <div class="art"><canvas></canvas></div>
-    <div class="body"><span class="chip"><i></i>${label}</span><h2></h2><p class="what"></p><p class="you"><b>U Ciebie: </b><span></span></p>
-    <div class="foot"><small></small><button class="pin" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 4 3H6l4-3z"/><path d="M12 13v7"/></svg><span>Przypnij</span></button>
-    <a class="open" target="_blank" rel="noopener">Otwórz</a></div></div>`;
-  el.querySelector('h2').textContent = c.title; el.querySelector('.what').textContent = c.what; el.querySelector('.you span').textContent = c.you; el.querySelector('small').textContent = c.source || '';
-  const a = el.querySelector('.open'); if (c.link) a.href = c.link; else a.remove();
-  el.setAttribute('aria-label', `Kartka ${i + 1} z ${cards.length}: ${c.title}`);
-  el.querySelector('.pin').onclick = e => togglePin(i, el, e);
-  el._art = ART[c.art] || ART[ART_FALL[c.kind]] || ART.magnet; return el; }
 function paintPin(i, el) { const on = pins().some(p => p.id === idOf(i)), b = el.querySelector('.pin'); b.classList.toggle('on', on); b.querySelector('span').textContent = on ? 'Przypięte' : 'Przypnij'; b.setAttribute('aria-pressed', String(on)); }
-// (pinning: a small copy of the sheet flies up to Notes, and the counter there bumps)
-function togglePin(i, el) { const id = idOf(i), had = pins().some(p => p.id === id);
-  if (had) Pins.unpin(id); else { const c = cards[i]; Pins.pin({ id, date: day, kind: c.kind, art: c.art, title: c.title, what: c.what, you: c.you, source: c.source, link: c.link, pinnedAt: Date.now() }); flyToNotes(el); }
-  badge(); paintPin(i, el); $('live').textContent = had ? 'Odpięte' : 'Przypięte do Notatek'; if (!had) askKey(); }
-// (without the key a pin stays on this device only; ask once, quietly, for the key from the private file)
-function askKey() { if (Pins.hasKey() || sessionStorage.getItem('iskra.keyLater') || document.querySelector('.key')) return;
-  const k = document.createElement('div'); k.className = 'key'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-label', 'Klucz do Notatek');
-  k.innerHTML = '<p>Przypięte zostaje na razie tylko na tym urządzeniu. Wklej klucz do Notatek, a piny trafią wszędzie.</p><div><input type="password" autocomplete="off" aria-label="Klucz" placeholder="Klucz"><button type="button">Zapisz</button><button type="button" class="later">Później</button></div>';
-  const [save, later] = k.querySelectorAll('button'), inp = k.querySelector('input');
-  save.onclick = async () => { if (!inp.value.trim()) return; Pins.setKey(inp.value); k.remove(); await Pins.sync(); badge(); };
-  later.onclick = () => { try { sessionStorage.setItem('iskra.keyLater', '1'); } catch { } k.remove(); };
-  document.body.appendChild(k); }
-function flyToNotes(el) { if (reduced) return; const r = el.getBoundingClientRect(), t = $('notesBtn').getBoundingClientRect(), f = document.createElement('div'); f.className = 'fly'; f.style.background = getComputedStyle(el).getPropertyValue('--k');
-  f.style.left = r.left + r.width / 2 - 22 + 'px'; f.style.top = r.top + r.height / 2 - 22 + 'px'; document.body.appendChild(f);
-  f.animate([{ transform: 'scale(2.2) rotate(-6deg)', opacity: 1 }, { transform: `translate(${t.left + t.width / 2 - r.left - r.width / 2}px, ${t.top + t.height / 2 - r.top - r.height / 2}px) scale(.35) rotate(8deg)`, opacity: .9 }], { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => { f.remove(); const n = $('notesBtn'); n.classList.add('bump'); setTimeout(() => n.classList.remove('bump'), 120); }; }
-// (the stack: the sheet in front on top, the torn ones gone, the edges of the rest showing at the bottom)
-function layout() { const el = [...sheets.querySelectorAll('.sheet')];
-  el.forEach((s, i) => { s.style.zIndex = String(40 - i); s.inert = i !== at; if (i < at) { s.classList.add('gone'); } else { s.classList.remove('gone'); if (!s.classList.contains('drag')) { s.style.transform = 'none'; s.style.opacity = '1'; } } });
-  sheets.querySelectorAll('.edge').forEach(e => e.remove()); const left = cards.length - at - 1;
-  for (let k = 0; k < Math.min(left, 6); k++) { const e = document.createElement('i'); e.className = 'edge'; e.style.bottom = -(k + 1) * 2 + 'px'; e.style.zIndex = String(-k); e.style.background = k % 2 ? '#d9d5cc' : '#e7e4dd'; sheets.appendChild(e); }
-  $('prev').disabled = at === 0; $('next').disabled = at >= cards.length; $('done').hidden = at < cards.length;
-  try { localStorage.setItem('iskra.at.' + day, String(at)); } catch { }
-  const n = cards.length - at; if (tipOn) return; $('hint').textContent = n <= 0 ? 'Wszystkie kartki zerwane' : `${n} ${n === 1 ? 'kartka' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'kartki' : 'kartek'} na dziś`; }
-// (tearing: the sheet turns about the top corner it hangs from and falls away; un-tearing brings it back)
-const GONE = 'translate(-30px, 120%) rotate(-28deg)';
-function tear() { const s = sheets.querySelectorAll('.sheet')[at]; if (!s) return; s.style.setProperty('--ox', '100%');
-  s.style.transform = GONE; s.style.opacity = '0'; at++; layout(); if (at === 1) tip(); $('live').textContent = cards[at] ? `Kartka ${at + 1}: ${cards[at].title}` : 'Na dziś to wszystko'; }
-function untear() { if (at === 0) return; at--; const s = sheets.querySelectorAll('.sheet')[at]; s.classList.remove('gone'); s.style.transform = 'none'; s.style.opacity = '1'; layout(); $('live').textContent = `Wróciła kartka ${at + 1}: ${cards[at].title}`; }
-// (after the first tears, the hint under the pad says once how to get a sheet back)
-let tipOn = false;
-function tip() { let seen = 0; try { seen = +localStorage.getItem('iskra.tip') || 0; } catch { } if (seen >= 2) return; try { localStorage.setItem('iskra.tip', String(seen + 1)); } catch { }
-  tipOn = true; const h = $('hint'); h.textContent = 'Przesuń w prawo albo „Wróć”, żeby oddać kartkę'; h.classList.add('tip'); setTimeout(() => { tipOn = false; h.classList.remove('tip'); layout(); }, 3200); }
-$('again').onclick = () => { while (at > 0) untear(); };
-$('next').onclick = () => tear(); $('prev').onclick = untear;
-addEventListener('keydown', e => { if (e.key === 'ArrowRight') tear(); if (e.key === 'ArrowLeft') untear(); });
-let drag = null;
-sheets.addEventListener('pointerdown', e => { if (e.target.closest('a, button')) return; drag = { x: e.clientX, y: e.clientY, t: performance.now(), on: false }; });
-addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (!drag.on) { if (Math.hypot(dx, dy) < 8) return; drag.on = true; drag.back = dx > 0 && dx > dy;
-    drag.s = sheets.querySelectorAll('.sheet')[drag.back ? at - 1 : at]; if (!drag.s) { drag = null; return; }
-    drag.s.classList.add('drag'); drag.s.style.setProperty('--ox', '100%'); try { sheets.setPointerCapture(e.pointerId); } catch { } }
-  if (drag.back) { // (the torn sheet comes back from where it fell, following the finger)
-    const p = Math.min(1, Math.max(0, dx / 220)); drag.p = p; drag.s.classList.remove('gone'); drag.s.style.zIndex = '60';
-    drag.s.style.transform = `translate(${-30 * (1 - p)}px, ${120 * (1 - p)}%) rotate(${-28 * (1 - p)}deg)`; drag.s.style.opacity = String(Math.min(1, p * 1.6)); return; }
-  // (it hangs from the top right corner: a pull to the left or down turns it about that corner)
-  const pull = Math.max(0, -dx + Math.max(0, dy) * .8), ang = -Math.min(40, pull / 6), give = dx > 0 ? Math.min(dx, 40) * .25 : 0;
-  drag.s.style.transform = `translateX(${give}px) rotate(${ang}deg) translateY(${Math.max(0, dy) * .25}px)`; drag.pull = pull; });
-const up = () => { if (!drag) return; const d = drag; drag = null; if (!d.on) return; d.s.classList.remove('drag'); const ms = Math.max(1, performance.now() - d.t);
-  if (d.back) { if (d.p > .35 || d.p / ms * 1000 > 3) untear(); else { d.s.style.transform = GONE; d.s.style.opacity = '0'; layout(); } return; }
-  const v = d.pull / ms * 1000; if (d.pull > 110 || v > 700) tear(); else { d.s.style.transform = 'none'; } };
-addEventListener('pointerup', up); addEventListener('pointercancel', up);
-// (the living picture runs only on the sheet in front)
-function frame(now) { const s = sheets.querySelectorAll('.sheet')[at]; if (s) { const cv = s.querySelector('canvas'), r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
-    if (r.width && cv.width !== Math.round(r.width * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }
-    const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, r.width, r.height); s._art(x, r.width, r.height, reduced ? 1.1 : now / 1000); }
+function togglePin(i, el) { const id = idOf(i), had = pins().some(p => p.id === id), c = cards[i];
+  if (had) Pins.unpin(id); else Pins.pin({ id, date: day, kind: c.kind, art: c.art, title: c.title, what: c.what, you: c.you, source: c.source, link: c.link, pinnedAt: Date.now() });
+  badge(); paintPin(i, el); $('live').textContent = had ? 'Odpięte' : 'Przypięte do Notatek'; }
+
+// ---------- a sheet ----------
+const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 4 3H6l4-3z"/><path d="M12 13v7"/></svg>';
+const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+function sec(h, body) { return body ? `<section><h3>${h}</h3>${body}</section>` : ''; }
+function make(c, i) { const [label, col] = KIND[c.kind] || KIND.pick, el = document.createElement('article'); el.className = 'card'; el.style.setProperty('--k', col);
+  const ideas = Array.isArray(c.ideas) && c.ideas.length ? `<ul>${c.ideas.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  const aid = `an${i}`;
+  el.innerHTML = `<div class="art"><canvas aria-hidden="true"></canvas></div>
+    <div class="body"><div class="meta"><span class="chip">${label}</span><span class="src">${esc(c.source)}</span><span>${i + 1} / ${cards.length}</span></div>
+      <h2>${esc(c.title)}</h2><p class="what">${esc(c.what)}</p>
+      <div class="foot">
+        <button class="btn more" type="button" aria-expanded="false" aria-controls="${aid}">Analiza ${CHEV}</button>
+        <button class="btn pin" type="button">${PIN}<span>Przypnij</span></button>
+        ${c.link ? `<a class="btn" target="_blank" rel="noopener" href="${esc(c.link)}">Otwórz</a>` : ''}</div></div>
+    <div class="an" id="${aid}"><div>
+      ${sec('Zastosowanie w interfejsie', c.use ? `<p>${esc(c.use)}</p>` : '')}
+      ${sec('Dlaczego to ważne', c.why ? `<p>${esc(c.why)}</p>` : '')}
+      ${sec('Pomysły', ideas)}
+      ${c.you ? `<section class="you"><h3>U Ciebie</h3><p>${esc(c.you)}</p></section>` : ''}
+      ${c.task ? `<section class="task"><h3>Zadanie dla Ciebie</h3><label><input type="checkbox"><span>${esc(c.task)}</span></label></section>` : ''}
+    </div></div>`;
+  el.querySelector('.pin').onclick = () => togglePin(i, el);
+  el.querySelector('.more').onclick = () => openCard(el, !el.classList.contains('open'));
+  const tk = el.querySelector('.task input'); if (tk) { const key = 'iskra.task.' + idOf(i); try { tk.checked = localStorage.getItem(key) === '1'; } catch { }
+    tk.onchange = () => { try { localStorage.setItem(key, tk.checked ? '1' : ''); } catch { } }; }
+  el._art = ART[c.art] || ART[FALL[c.kind]] || ART.magnet; return el; }
+function openCard(el, on) { el.classList.toggle('open', on); el.querySelector('.more').setAttribute('aria-expanded', String(on)); el.querySelector('.an').inert = !on; }
+$('all').onchange = e => { document.querySelectorAll('.card').forEach(el => openCard(el, e.target.checked)); try { localStorage.setItem('iskra.all', e.target.checked ? '1' : ''); } catch { } };
+
+// ---------- the living pictures: only the ones on screen move ----------
+const seen = new Set(), io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+function frame(now) { for (const el of seen) { const cv = el.querySelector('canvas'), r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    if (!r.width) continue; if (cv.width !== Math.round(r.width * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }
+    const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, r.width, r.height); x.fillStyle = getComputedStyle(el).getPropertyValue('--k'); x.fillRect(0, 0, r.width, r.height);
+    try { el._art(x, r.width, r.height, reduced ? 1.1 : now / 1000); } catch { } }
   requestAnimationFrame(frame); }
 
-// ---------- today's pad: days/index.json names the latest; ?day=YYYY-MM-DD opens another ----------
-(async () => { try {
-    const idx = await (await fetch('days/index.json', { cache: 'no-cache' })).json(); day = new URLSearchParams(location.search).get('day') || idx.latest;
-    const set = await (await fetch(`days/${day}.json`, { cache: 'no-cache' })).json(); cards = set.cards || []; day = set.date || day;
-    cards.forEach((c, i) => { const el = make(c, i); sheets.appendChild(el); paintPin(i, el); });
-    try { const was = +localStorage.getItem('iskra.at.' + day); if (was > 0 && was <= cards.length) { at = was; sheets.querySelectorAll('.sheet').forEach((el, i) => { if (i < at) { el.style.transition = 'none'; el.style.transform = GONE; el.style.opacity = '0'; requestAnimationFrame(() => el.style.transition = ''); } }); } } catch { }
-    badge(); layout(); requestAnimationFrame(frame);
-    Pins.sync().then(() => { badge(); sheets.querySelectorAll('.sheet').forEach((el, i) => paintPin(i, el)); });
-  } catch (e) { $('done').hidden = false; $('done').innerHTML = '<p>Nie ma jeszcze kartek na dziś.</p>'; } })();
-window.ISKRA = { tear, untear, togglePin: i => togglePin(i, sheets.querySelectorAll('.sheet')[i]), get at() { return at; }, pins };
+// ---------- a day: days/index.json lists them; ?day=YYYY-MM-DD opens another ----------
+async function show(d) { const box = $('cards'); seen.clear(); io.disconnect();
+  try { const set = await (await fetch(`days/${d}.json`, { cache: 'no-cache' })).json(); day = set.date || d; cards = set.cards || []; }
+  catch { day = d; cards = []; }
+  const dt = new Date(day + 'T12:00'); $('when').textContent = isNaN(dt) ? '' : dt.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }) + ` · ${cards.length} ${cards.length >= 2 && cards.length <= 4 ? 'kartki' : 'kartek'}`;
+  box.innerHTML = cards.length ? '' : '<p class="empty">Nie ma jeszcze kartek na ten dzień.</p>';
+  cards.forEach((c, i) => { const el = make(c, i); box.appendChild(el); paintPin(i, el); openCard(el, $('all').checked); io.observe(el); });
+  const k = days.indexOf(day); $('prevDay').disabled = k <= 0; $('nextDay').disabled = k < 0 || k >= days.length - 1;
+  const u = new URL(location); u.searchParams.set('day', day); history.replaceState(null, '', u); }
+$('prevDay').onclick = () => { const k = days.indexOf(day); if (k > 0) show(days[k - 1]); };
+$('nextDay').onclick = () => { const k = days.indexOf(day); if (k < days.length - 1) show(days[k + 1]); };
+
+(async () => { try { $('all').checked = localStorage.getItem('iskra.all') === '1'; } catch { }
+  let latest = ''; try { const idx = await (await fetch('days/index.json', { cache: 'no-cache' })).json(); days = idx.days || []; latest = idx.latest || days[days.length - 1] || ''; } catch { }
+  await show(new URLSearchParams(location.search).get('day') || latest); badge(); requestAnimationFrame(frame);
+  Pins.sync().then(() => { badge(); document.querySelectorAll('.card').forEach((el, i) => paintPin(i, el)); }); })();
+window.ISKRA = { show, togglePin: i => togglePin(i, document.querySelectorAll('.card')[i]), pins };
 </script>
 </body>
 </html>
