@@ -11,6 +11,6 @@ Jeden boks, pięć wykresów z tych samych kresek. Zadanie z Iskry dnia 2026-12-
 
 **Dane:** prawdziwe temperatury dobowe z Krakowa, Open-Meteo (CC BY 4.0, podpis na stronie musi zostać). „Normal” to średnia z tych samych dni w latach 2016–2025.
 
-**Plansza:** `?thumb=1` to nieruchomy kadr, `?demo=1` startuje z tego samego kadru i gra w pętli, bez dźwięku. Do testów jest `window.ONE`.
+**Plansza:** `?thumb=1` to nieruchomy kadr, `?demo=1` startuje z tego samego kadru i gra w pętli, bez dźwięku; `&clear=1` zdejmuje tło. Na tablicy boks działa wprost w kaflu (`?thumb=1&clear=1`), bez dźwięku. Do testów jest `window.ONE`.
 
 Pliki składa skrypt z Twilla (`lab-ds/features/horizon-bars/build.mjs`), nie edytuj ich ręcznie.

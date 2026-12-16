@@ -1,4 +1,4 @@
-/* Złożone skryptem features/horizon-bars/build.mjs z Twilla v118. Nie edytuj ręcznie. */
+/* Złożone skryptem features/horizon-bars/build.mjs z Twilla v120. Nie edytuj ręcznie. */
 /* ---- ../../css/ds.css ---- */
 /* Lab DS · komponenty v0.2 (16.12.2026): wygląd labu. Ciepłe tło, białe karty bez ramek, miękkie szare pola, atrament jako akcja główna,
    pigułki, pastelowe twarze. Ruch: spokojny, sprężyna tylko dla małych rzeczy (kciuk, kropka, twarz, ptaszek).
@@ -894,6 +894,7 @@ body { margin: 0; min-height: 100dvh; display: grid; place-items: center; paddin
 #m { width: 100%; display: grid; justify-items: center; }
 .back { position: fixed; left: 20px; top: 20px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--c-text); transition: background var(--dur-fast) var(--ease-standard); } .back:hover { background: rgb(20 16 10 / .06); } .back:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .src { position: fixed; left: 16px; right: 16px; bottom: 16px; margin: 0; text-align: center; text-wrap: balance; font: 400 11px/16px var(--font-text); color: var(--c-text-muted); } .src a { color: inherit; text-decoration: none; } .src button { all: unset; cursor: pointer; } .src a:hover, .src button:hover { text-decoration: underline; } .src button:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; border-radius: 3px; }
+.clear, .clear body { background: transparent; }
 /* kafel na tablicy: sam boks, wypełnia kadr */
 .bare body { padding: 0; overflow: hidden; } .bare .back, .bare .src { display: none; } .bare #m > .one { width: 420px; zoom: var(--fit, 1); } .bare * { cursor: default !important; }
 #hand { position: fixed; z-index: 40; left: 0; top: 0; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: color-mix(in oklab, var(--c-text) 10%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--c-text) 22%, transparent); pointer-events: none; opacity: 0; transition: opacity 200ms, scale 160ms cubic-bezier(.22,1,.36,1); } #hand.on { opacity: 1; } #hand.down { scale: .78; }

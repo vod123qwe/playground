@@ -1,4 +1,25 @@
 {
+ "twill-horizon-bars": {
+  "w": 1596,
+  "h": 1220,
+  "fill": 0.989,
+  "v": 1,
+  "weight": 2.8,
+  "inline": {
+   "url": "twill-horizon-bars/?thumb=1&clear=1",
+   "full": [
+    900,
+    700
+   ],
+   "crop": [
+    51,
+    45,
+    798,
+    610
+   ]
+  },
+  "from": "lab-ds/features/horizon-bars/shot-cover.mjs: ?thumb=1&clear=1 at 900x700 (dpr 2), transparent; the live tile lays the piece exactly on it (inline.crop)"
+ },
  "code-input": {
   "w": 1128,
   "h": 312,
