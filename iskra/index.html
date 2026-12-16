@@ -78,7 +78,7 @@
   .bar .n { margin-right: auto; padding-left: 6px; font-size: 12.5px; font-weight: 600; color: var(--mut); font-variant-numeric: tabular-nums; }
   .ib { width: 36px; height: 36px; border-radius: 18px; border: 1px solid var(--line); background: #fff; color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
   .ib svg { width: 16px; height: 16px; } .ib:disabled { opacity: .3; cursor: default; }
-  .scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+  .scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; } .scroll:focus { outline: none; }
   .art { padding: 20px 22px calc(32px + env(safe-area-inset-bottom)); }
   .art .media { aspect-ratio: 16 / 9; border-radius: 14px; margin-bottom: 16px; }
   .art .meta { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--mut); margin-bottom: 10px; }
@@ -94,7 +94,7 @@
   .task input:checked + span { color: var(--mut); text-decoration: line-through; }
   .art .lead { margin: 0 0 14px; font-size: 16.5px; line-height: 1.6; }
   .art .text p { margin: 0 0 14px; font-size: 15.5px; line-height: 1.65; color: rgba(23,24,26,.84); }
-  .art h4 { margin-top: 26px; margin-bottom: 10px; }
+  .art > h4 { margin-top: 26px; margin-bottom: 10px; }
   .art > p { margin: 0; font-size: 15.5px; line-height: 1.6; }
   .art ul.ideas { margin: 0; padding-left: 20px; font-size: 15.5px; line-height: 1.6; } .art ul.ideas li + li { margin-top: 6px; }
   .ex { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -131,7 +131,7 @@
     <button class="ib" type="button" id="pNext" aria-label="Następny temat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
     <button class="ib" type="button" id="pClose" aria-label="Zamknij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
-  <div class="scroll" id="pScroll"><article class="art" id="pArt"></article></div>
+  <div class="scroll" id="pScroll" tabindex="-1" autofocus><article class="art" id="pArt"></article></div>
 </dialog>
 <p id="live" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" aria-live="polite"></p>
 <script src="art.js"></script>
@@ -218,8 +218,8 @@ function openTopic(k) { const t = all[k]; if (!t) return; current = k; const c =
     tk.onchange = () => { try { localStorage.setItem(taskKey(t), tk.checked ? '1' : ''); } catch { } tk.closest('.task').classList.toggle('done', tk.checked); paintTile(t); summary(); }; }
   const vis = visible(), pos = vis.indexOf(k); $('pN').textContent = `${fmtDay(t.day)} · ${t.i + 1} / ${t.n}`;
   $('pPrev').disabled = pos <= 0; $('pNext').disabled = pos < 0 || pos >= vis.length - 1;
-  $('pScroll').scrollTop = 0;
-  const p = $('panel'); if (!p.open) { p.classList.remove('closing'); p.showModal(); document.body.classList.add('lock'); }
+  $('pScroll').scrollTop = 0; $('pScroll').focus({ preventScroll: true });
+  const p = $('panel'); if (!p.open) { p.classList.remove('closing'); p.showModal(); document.body.classList.add('lock'); $('pScroll').focus({ preventScroll: true }); }
   history.replaceState(null, '', `#${t.day}/${t.i + 1}`); }
 function closePanel() { const p = $('panel'); if (!p.open) return; const back = all[current]?.el;
   const done = () => { p.classList.remove('closing'); p.close(); document.body.classList.remove('lock'); back?.focus({ preventScroll: true }); };

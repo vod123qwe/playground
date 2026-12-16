@@ -172,7 +172,7 @@
       "art": "spiral",
       "title": "Wykres złożony jak horyzont",
       "tldr": "Wykres pocięty na pasy i złożony jak harmonijka, żeby kilkanaście serii danych zmieściło się jedna pod drugą.",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Horizon-chart_example.svg/1280px-Horizon-chart_example.svg.png",
+      "image": "img/horizon-chart-example.png",
       "what": "Horizon chart to wykres warstwowy pocięty na pasy, które nakłada się na siebie, a wartości ujemne odbija się w górę. Kolor mówi o wielkości, więc dziesiątki serii mieszczą się w małej wysokości. Badanie Heera i współautorów pokazuje, kiedy to działa, a kiedy myli.",
       "body": [
         "Zacznij od zwykłego wykresu warstwowego. Wartości ujemne odbij nad oś, a potem potnij wysokość na równe pasy i nałóż je na siebie, każdy w mocniejszym odcieniu. Wykres zajmuje ułamek dawnej wysokości, a szczyty nadal widać, bo mówią o nich kolor i kształt.",
@@ -183,7 +183,7 @@
           "name": "Horizon chart w Wikipedii",
           "text": "Krótki opis budowy wykresu: odbicie wartości ujemnych, cięcie na pasy, kolor jako wielkość.",
           "link": "https://en.wikipedia.org/wiki/Horizon_chart",
-          "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Horizon-chart_example.svg/1280px-Horizon-chart_example.svg.png"
+          "image": "img/horizon-chart-example.png"
         },
         {
           "name": "Gęste szeregi czasowe (data.europa.eu)",
@@ -214,7 +214,7 @@
       "art": "flap",
       "title": "Tablica Solari, klap po klapie",
       "tldr": "Dworcowa tablica, na której znaki zmieniają się klapka po klapce, z trzaskiem. Zmiana wartości staje się wydarzeniem.",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Gare_du_Nord_Fallblattanzeiger_Departure-board.JPG/960px-Gare_du_Nord_Fallblattanzeiger_Departure-board.JPG",
+      "image": "img/gare-du-nord-fallblattanzeiger-departure-board.jpg",
       "what": "Tablica z klapkami: każda pozycja to wałek z klapkami, które opadają jedna po drugiej, aż pojawi się właściwy znak. Charakterystyczny metaliczny trzask sam ogłasza, że coś się zmieniło na rozkładzie.",
       "body": [
         "Każde okienko tablicy to wałek z cienkimi klapkami. Żeby pokazać nowy znak, mechanizm opuszcza klapki jedna po drugiej, aż dojdzie do właściwej. Przez chwilę widać więc kolejne znaki po drodze, a cała tablica trzeszczy metalicznym dźwiękiem, który na dworcu działa jak powiadomienie: coś się zmieniło, spójrz.",
@@ -225,7 +225,7 @@
           "name": "Zegar z klapkami (Wikipedia)",
           "text": "Silnik obraca dwa pierścienie klapek, 60 na minuty i 48 na godziny. Każda opadająca klapka odsłania nową cyfrę.",
           "link": "https://en.wikipedia.org/wiki/Flip_clock",
-          "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Orologio_Solari_Cifra_3.jpg/960px-Orologio_Solari_Cifra_3.jpg"
+          "image": "img/orologio-solari-cifra-3.jpg"
         },
         {
           "name": "Wyświetlacz z dyskami (Wikipedia)",
@@ -236,7 +236,7 @@
           "name": "Solari di Udine (Wikipedia)",
           "text": "Włoska firma, od której tablice z klapkami nazywa się „tablicami Solari”. Warto zobaczyć, jak wyglądały całe ściany odjazdów.",
           "link": "https://en.wikipedia.org/wiki/Solari_di_Udine",
-          "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Paolo_Monti_-_Servizio_fotografico_-_BEIC_6355497.jpg/960px-Paolo_Monti_-_Servizio_fotografico_-_BEIC_6355497.jpg"
+          "image": "img/paolo-monti-servizio-fotografico-beic-6355497.jpg"
         }
       ],
       "you": "Liczniki w Split Bill albo godziny w Flight Card mogą zmieniać się klapkami zamiast zwykłego przewijania cyfr. Trzask z biblioteki dźwięków Instruments dopełni efekt.",
