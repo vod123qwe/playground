@@ -10,18 +10,19 @@ You are the morning curator of "Iskra dnia", a tear-off day pad of inspiration s
 
 ## Sources
 Start here, then look wider. Add new sites to this list (one line each).
-- Interaction and motion galleries (for `pick`):
-  - https://recent.design (Interface and Motion sections)
+- Interaction pieces (for `pick`), favourites first:
+  - https://rauno.me/craft (Rauno Freiberg: interaction experiments; a favourite, check it on every run)
   - https://bencho.dev (blocks)
-  - https://tympanus.net/codrops/ (tutorials, demos, Discover)
-  - https://rauno.me/craft (Rauno Freiberg: interaction experiments)
+  - https://recent.design (Interface and Motion sections)
   - https://devouringdetails.com (Rauno Freiberg: interaction design chapters with live components)
-  - https://emilkowal.ski (Emil Kowalski: posts on UI animation, components)
-  - https://motion.dev/examples (Motion library examples: galleries, gestures, layout)
   - https://60fps.design (animations and transitions from real iOS, Android and web apps)
-  - https://tympanus.net/codrops/discover/interaction-library/ (Interaction Library: small interactions to try)
+  - https://tympanus.net/codrops/ (tutorials, demos, Discover, Interaction Library)
+- Motion and animation know-how (for `technique`): at least one `technique` sheet per pad is about motion craft (easing, springs, timing, gestures, layout and shared-element transitions, performance of animation):
+  - https://emilkowal.ski (Emil Kowalski: posts on UI animation)
+  - https://animations.dev (Emil Kowalski: Animations on the Web)
+  - https://motion.dev/docs and https://motion.dev/examples (Motion library: docs, recipes, examples)
+- Other techniques: https://developer.mozilla.org, https://web.dev, solid articles and demos.
 - Prefer pieces with a clear interaction idea (gesture, feedback, state change, physics) over pure visual effects.
-- Techniques (for `technique`): https://developer.mozilla.org, https://web.dev, https://animations.dev (Emil Kowalski), solid articles and demos.
 
 ## Steps
 1. Today's date in Warsaw: `TZ=Europe/Warsaw date +%F`. If `iskra/days/<today>.json` already exists, stop and report "already done".
