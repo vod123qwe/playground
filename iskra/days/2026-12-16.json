@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-16",
+  "cards": [
+    {
+      "kind": "pick",
+      "art": "spring",
+      "title": "Kropka jedzie po krzywej",
+      "what": "Graph Slider: przesuwasz kursor nad wykresem, a kropka sunie dokładnie po linii dzięki CSS offset-path. Część wykresu przed kropką podświetla się przez clip-path, a pionowa kreska trzyma się kropki, nie kursora.",
+      "you": "W Line Fan albo Line Pillars możesz dodać czytanie wartości ruchem kursora: kropka na linii plus podświetlona przeszłość. Bez kliknięć, sam ruch ręki.",
+      "use": "Wykresy w dashboardach, historia cen, statystyki w aplikacjach sportowych. Wszędzie, gdzie ktoś chce odczytać wartość w konkretnym punkcie czasu.",
+      "why": "Na krzywej proste mapowanie kursora na pozycję rozjeżdża kropkę i kreskę. Liczenie pozycji z samej ścieżki trzyma wszystko razem, więc odczyt jest pewny.",
+      "ideas": [
+        "Etykieta z wartością, która przykleja się do kropki i zmienia kolor powyżej progu.",
+        "To samo na dotyku: przytrzymaj palec i przesuwaj, z lekką wibracją na pełnych godzinach.",
+        "Dwa wykresy jeden pod drugim, sterowane jednym kursorem."
+      ],
+      "task": "Narysuj w labie jedną krzywą w SVG i puść po niej kropkę przez offset-path i offset-distance sterowane pozycją myszy. Dodaj podświetlenie przeszłości przez clip-path.",
+      "source": "rauno.me · Rauno Freiberg",
+      "link": "https://rauno.me/craft/graph-slider"
+    },
+    {
+      "kind": "pick",
+      "art": "magnet",
+      "title": "Uchwyt, który płynie",
+      "what": "Grip Note: trzy kropki w rogu pola tekstowego zlewają się w jedną kroplę po najechaniu. Przy ciągnięciu kropla wydłuża się za kursorem jak kometa, a za limitem pole stawia opór i sprężynuje z powrotem.",
+      "you": "Pasuje do Split Bill albo Code Input: pole, które rośnie, gdy wpisujesz więcej, z uchwytem żyjącym jak ciecz. Dźwięki z Instruments mogą zagrać przy każdym kroku.",
+      "use": "Zmiana rozmiaru pól tekstowych, paneli i szuflad. Każdy uchwyt, który zwykle jest małym, martwym ikonkiem w rogu.",
+      "why": "Uchwyt zmiany rozmiaru jest prawie niewidoczny i mało kto go używa. Tu sam uchwyt podpowiada, że można go złapać, a opór za limitem mówi, gdzie jest koniec, bez żadnego komunikatu.",
+      "ideas": [
+        "Opór za limitem: pole rusza się o jedną czwartą ruchu ręki i wraca sprężyną.",
+        "Uchwyt panelu bocznego, który przy łapaniu zbiera się w jedną kroplę.",
+        "Cichy klik dźwiękowy na każde 20 px zmiany rozmiaru."
+      ],
+      "task": "Zrób w labie pole tekstowe z własnym uchwytem: trzy kropki, które na hover łączą się w jedną (filtr goo w SVG), i gumowy opór powyżej maksymalnej wysokości.",
+      "source": "bencho.dev · Bencho",
+      "link": "https://bencho.dev/blocks/grip-note"
+    },
+    {
+      "kind": "pick",
+      "art": "peel",
+      "title": "Kłódka na karcie",
+      "what": "Cash App: po stuknięciu w „zablokuj kartę” karta przygasa, na środku pojawia się kłódka, a Dynamic Island rozwija się w kółko postępu zakończone zielonym ptaszkiem. Potwierdzenie dzieje się tam, gdzie patrzy wzrok, a nie w osobnym oknie.",
+      "you": "Flight Card i Card Roll to już karty, więc stan „zablokowana” to naturalny kolejny krok. Możesz dodać przyciemnienie, kłódkę i mały pasek postępu w górnej krawędzi zamiast toastu.",
+      "use": "Akcje bezpieczeństwa i zmiany stanu obiektu: blokada karty, wstrzymanie subskrypcji, archiwizacja. Gdy wynik dotyczy jednego, konkretnego elementu na ekranie.",
+      "why": "Ludzie chcą widzieć, że ważna akcja naprawdę zadziałała. Zmiana wyglądu samego obiektu plus krótki postęp daje pewność bez czytania komunikatu.",
+      "ideas": [
+        "Zablokowana karta z delikatnym szronem albo kratką zamiast zwykłego przyciemnienia.",
+        "Postęp operacji jako obrys karty, który się domyka.",
+        "Odblokowanie przytrzymaniem, z kłódką otwierającą się w trakcie."
+      ],
+      "task": "Dodaj do jednej karty w labie stan „zablokowana”: przygaszenie, kłódka wjeżdżająca sprężyną i obrys, który domyka się jak pasek postępu, a na końcu ptaszek.",
+      "source": "60fps.design · Cash App",
+      "link": "https://60fps.design/shots/cash-app-lock-card-interaction"
+    },
+    {
+      "kind": "technique",
+      "art": "lowfps",
+      "title": "Magia clip-path: inset",
+      "what": "Emil Kowalski pokazuje, ile ruchu da się zrobić samym clip-path: inset(...). Odsłanianie obrazków, suwak porównania, zakładki z przesuwanym podświetleniem i zmiana motywu, wszystko bez przesuwania layoutu i na karcie graficznej.",
+      "you": "W Variant Pill aktywny wariant może być kopią całego rzędu przyciętą do wybranej pozycji, z zaokrągleniem przez round. Kolor tekstu zmienia się wtedy sam, bez osobnej animacji.",
+      "use": "Zakładki, przełączniki segmentowe, suwaki przed i po, wejścia obrazków przy przewijaniu, przełączanie jasnego i ciemnego motywu.",
+      "why": "Animowanie szerokości albo wysokości przesuwa layout i bywa szarpane. Przycinanie nie zmienia rozmiaru elementu, więc ruch jest płynny i tani.",
+      "ideas": [
+        "Zakładki: druga, „aktywna” kopia listy przycięta przez inset z round 17px.",
+        "Wejście zdjęcia od dołu: od inset(0 0 100% 0) do inset(0).",
+        "Pasek postępu czytania jako przycinany div, a nie zmieniana szerokość."
+      ],
+      "task": "Zbuduj w labie przełącznik segmentowy na clip-path: dwie warstwy (zwykła i aktywna), a kliknięcie animuje inset aktywnej warstwy do granic wybranej opcji.",
+      "source": "emilkowal.ski · Emil Kowalski",
+      "link": "https://emilkowal.ski/ui/the-magic-of-clip-path"
+    },
+    {
+      "kind": "view",
+      "art": "spiral",
+      "title": "Wykres złożony jak horyzont",
+      "what": "Horizon chart to wykres warstwowy pocięty na pasy, które nakłada się na siebie, a wartości ujemne odbija się w górę. Kolor mówi o wielkości, więc dziesiątki serii mieszczą się w małej wysokości. Badanie Heera i współautorów pokazuje, kiedy to działa, a kiedy myli.",
+      "you": "Line Pillars albo Line Cranes jako kilkanaście cienkich pasów horyzontu, jeden pod drugim. Suwak liczby pasów pozwoli na żywo zobaczyć, jak wykres się składa.",
+      "use": "Monitoring wielu serwerów, ceny wielu produktów, aktywność wielu osób w czasie. Każdy ekran, gdzie trzeba porównać dużo serii na małej przestrzeni.",
+      "why": "Zwykłe wykresy liniowe przy kilkunastu seriach zamieniają się w plątaninę. Horyzont daje każdej serii własny wąski pas i nadal pokazuje szczyty.",
+      "ideas": [
+        "Animacja „składania”: zwykły wykres warstwowy, który tnie się na pasy i opada.",
+        "Najechanie na pas rozkłada go z powrotem w pełny wykres.",
+        "Dwa kolory: pomarańczowy w górę, niebieski w dół."
+      ],
+      "task": "Narysuj w canvasie jedną serię danych jako horizon chart z 2 pasami i odbiciem wartości ujemnych. Dodaj przełącznik 1, 2, 3 pasy i porównaj czytelność.",
+      "source": "UW Interactive Data Lab · Heer, Kong, Agrawala",
+      "link": "https://idl.uw.edu/papers/horizon"
+    },
+    {
+      "kind": "wild",
+      "art": "flap",
+      "title": "Tablica Solari, klap po klapie",
+      "what": "Tablica z klapkami: każda pozycja to wałek z klapkami, które opadają jedna po drugiej, aż pojawi się właściwy znak. Charakterystyczny metaliczny trzask sam ogłasza, że coś się zmieniło na rozkładzie.",
+      "you": "Liczniki w Split Bill albo godziny w Flight Card mogą zmieniać się klapkami zamiast zwykłego przewijania cyfr. Trzask z biblioteki dźwięków Instruments dopełni efekt.",
+      "use": "Liczniki, zegary, tablice wyników, statusy lotów i zamówień. Wszędzie, gdzie zmiana wartości jest wydarzeniem, które warto zauważyć.",
+      "why": "Zwykła podmiana liczby jest łatwa do przeoczenia. Mechaniczne przejście przez kolejne znaki pokazuje, że wartość się zmieniła i w którą stronę, a dźwięk przyciąga uwagę bez patrzenia.",
+      "ideas": [
+        "Saldo, które przeskakuje klapkami przez kolejne cyfry przy wpływie pieniędzy.",
+        "Klapki o różnym opóźnieniu, żeby rząd falował od lewej do prawej.",
+        "Cichy trzask tylko przy ostatniej klapce, żeby nie męczyć ucha."
+      ],
+      "task": "Zrób w labie jedną klapkę z cyfrą w CSS: górna połowa obraca się przez rotateX wokół środka i odsłania następną cyfrę. Potem złóż z niej czterocyfrowy licznik.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Split-flap_display"
+    }
+  ]
+}

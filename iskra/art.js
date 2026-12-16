@@ -31,6 +31,15 @@ window.ART = {
     x.fillStyle = '#fff'; x.fillRect(x0 - 8, y0 - 8, w * .6 + 16, h * .7 + 16); x.fillStyle = '#17181a';
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const off = r % 2 ? cw / 2 : 0, cx = x0 + c * cw + off + cw / 2, cy = y0 + r * rh + rh / 2; if (cx > x0 + w * .6) continue;
       const open = s * rh * .32; x.beginPath(); x.moveTo(cx - cw * .38, cy); x.lineTo(cx, cy - open); x.lineTo(cx + cw * .38, cy); x.lineTo(cx, cy + open); x.closePath(); x.fill(); } },
+  // (a row of split-flap tiles; each one in turn flips its top half down to the next digit)
+  flap(x, w, h, t) { const n = 4, tw = w * .16, th = h * .46, gap = w * .03, x0 = (w - (n * tw + (n - 1) * gap)) / 2, y0 = (h - th) / 2, my = y0 + th / 2;
+    x.font = '700 ' + Math.round(th * .62) + 'px Inter, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (let i = 0; i < n; i++) { const T = t * .6 + i * .37, d = Math.floor(T) % 10, ph = Math.min(1, (T % 1) * 2.5), cx = x0 + i * tw + i * gap + tw / 2, bx = cx - tw / 2;
+      const half = (top, digit) => { x.save(); x.beginPath(); x.rect(bx, top ? y0 : my, tw, th / 2); x.clip(); x.fillStyle = '#17181a'; x.beginPath(); x.roundRect(bx, y0, tw, th, 10); x.fill(); x.fillStyle = '#fff'; x.fillText(String(digit), cx, my + 2); x.restore(); };
+      const nx = (d + 1) % 10; half(true, nx); half(false, ph < .5 ? d : nx);
+      if (ph < 1) { const k = Math.cos(ph * Math.PI); x.save(); x.translate(0, my); x.scale(1, Math.abs(k) || .001); x.translate(0, -my);   // (the falling flap, squashed as it turns)
+        x.beginPath(); x.rect(bx, k > 0 ? y0 : my, tw, th / 2); x.clip(); x.fillStyle = '#17181a'; x.beginPath(); x.roundRect(bx, y0, tw, th, 10); x.fill(); x.fillStyle = '#fff'; x.fillText(String(k > 0 ? d : nx), cx, my + 2); x.restore(); }
+      x.fillStyle = i === n - 1 ? '#ff5a1f' : '#f3f2ee'; x.fillRect(bx, my - 1, tw, 2); } },
 };
 // (fallbacks by kind, for days whose art has no picture of its own)
 window.ART_FALL = { pick: 'magnet', technique: 'spring', view: 'spiral', wild: 'kirigami' };
