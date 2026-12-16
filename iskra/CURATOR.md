@@ -14,7 +14,14 @@ Start here, then look wider. Add new sites to this list (one line each).
   - https://recent.design (Interface and Motion sections)
   - https://bencho.dev (blocks)
   - https://tympanus.net/codrops/ (tutorials, demos, Discover)
-- Techniques (for `technique`): https://developer.mozilla.org, https://web.dev, solid articles and demos.
+  - https://rauno.me/craft (Rauno Freiberg: interaction experiments)
+  - https://devouringdetails.com (Rauno Freiberg: interaction design chapters with live components)
+  - https://emilkowal.ski (Emil Kowalski: posts on UI animation, components)
+  - https://motion.dev/examples (Motion library examples: galleries, gestures, layout)
+  - https://60fps.design (animations and transitions from real iOS, Android and web apps)
+  - https://tympanus.net/codrops/discover/interaction-library/ (Interaction Library: small interactions to try)
+- Prefer pieces with a clear interaction idea (gesture, feedback, state change, physics) over pure visual effects.
+- Techniques (for `technique`): https://developer.mozilla.org, https://web.dev, https://animations.dev (Emil Kowalski), solid articles and demos.
 
 ## Steps
 1. Today's date in Warsaw: `TZ=Europe/Warsaw date +%F`. If `iskra/days/<today>.json` already exists, stop and report "already done".
