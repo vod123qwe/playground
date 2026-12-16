@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="pl">
+<script>if (new URLSearchParams(location.search).get('panel') === '1') document.documentElement.className = 'only';</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -20,6 +21,8 @@
   html, body { margin: 0; }
   body { background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   body.lock { overflow: hidden; }
+  /* inside the lab, the article panel is a separate full-window layer (?panel=1): only the panel shows, over a see-through page */
+  html.only, html.only body { background: transparent; } html.only .wrap { display: none; }
   .wrap { max-width: 1180px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom)); }
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 18px; }
   .ttl { display: flex; flex-direction: column; gap: 2px; margin-right: auto; }
@@ -146,6 +149,7 @@ const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } ca
 const kindOf = c => KIND[c.kind] ? c.kind : 'pick';
 const fmtDay = (d, long) => { const dt = new Date(d + 'T12:00'); return isNaN(dt) ? d : dt.toLocaleDateString('pl-PL', long ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long' }); };
 const plural = (n, one, few, many) => n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many;
+const panelOnly = document.documentElement.classList.contains('only'), inLab = Pins.inLab && !panelOnly;   // (in the lab the panel opens over the whole window)
 let all = [], filter = 'all', current = -1;   // all: every topic of every day, newest day first: { c, day, i, n }
 
 // ---------- pins (pins.js) and tasks (this browser) ----------
@@ -174,7 +178,7 @@ function tile(t, k) { const c = t.c, el = document.createElement('button'); el.t
   el.innerHTML = `<div class="media"></div><div class="tbody"><h3>${esc(c.title)}</h3><p>${esc(c.tldr || c.what)}</p>
     <div class="tfoot">${c.task ? '<span class="st"><i></i><span></span></span>' : ''}<span class="pinned">Przypięte</span></div></div>`;
   if (!c.task) el.querySelector('.tfoot').insertAdjacentHTML('afterbegin', '<span class="st" hidden><i></i><span></span></span>');
-  media(el.querySelector('.media'), c, true); el.onclick = () => openTopic(k); t.el = el; paintTile(t); return el; }
+  media(el.querySelector('.media'), c, true); el.onclick = () => inLab ? parent.postMessage({ iskra: 'open', hash: `#${t.day}/${t.i + 1}` }, location.origin) : openTopic(k); t.el = el; paintTile(t); return el; }
 function renderWall(byDay) { const wall = $('wall'); wall.innerHTML = '';
   if (!all.length) { wall.innerHTML = '<p class="empty">Nie ma jeszcze żadnych tematów.</p>'; return; }
   for (const [day, items] of byDay) { const sec = document.createElement('section'); sec.className = 'day'; sec.dataset.day = day;
@@ -222,7 +226,7 @@ function openTopic(k) { const t = all[k]; if (!t) return; current = k; const c =
   const p = $('panel'); if (!p.open) { p.classList.remove('closing'); p.showModal(); document.body.classList.add('lock'); $('pScroll').focus({ preventScroll: true }); }
   history.replaceState(null, '', `#${t.day}/${t.i + 1}`); }
 function closePanel() { const p = $('panel'); if (!p.open) return; const back = all[current]?.el;
-  const done = () => { p.classList.remove('closing'); p.close(); document.body.classList.remove('lock'); back?.focus({ preventScroll: true }); };
+  const done = () => { p.classList.remove('closing'); p.close(); document.body.classList.remove('lock'); if (panelOnly) parent.postMessage({ iskra: 'close' }, location.origin); else back?.focus({ preventScroll: true }); };
   history.replaceState(null, '', location.pathname + location.search);
   if (reduced) done(); else { p.classList.add('closing'); setTimeout(done, 240); } }
 $('pClose').onclick = closePanel;
@@ -251,6 +255,8 @@ function frame(now) { for (const el of seen) { const cv = el.querySelector('canv
   if (m) { const k = all.findIndex(t => t.day === m[1] && t.i === +m[2] - 1); if (k >= 0) openTopic(k); }
   else if (q) document.querySelector(`.day[data-day="${q}"]`)?.scrollIntoView();
   Pins.sync().then(() => { badge(); all.forEach(paintTile); paintPanelPin(); }); })();
+// (tasks and pins changed in another window, e.g. the lab's panel layer: repaint the tiles)
+addEventListener('storage', e => { if (!e.key || /^iskra\.(task|pins)/.test(e.key)) { all.forEach(paintTile); summary(); badge(); paintPanelPin(); } });
 window.ISKRA = { open: openTopic, close: closePanel, pins };
 </script>
 </body>

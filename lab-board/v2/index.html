@@ -1393,6 +1393,13 @@ function setView(v) {
 }
 // (Iskra and Notes ask the lab to switch, e.g. the Notes button on the pad)
 addEventListener('message', e => { if (e.origin === location.origin && e.data && typeof e.data.lab === 'string') setView(e.data.lab); });
+// (Iskra's article panel: the Iskra iframe asks for it, and it opens over the whole window in a layer of its own; that layer asks to be closed)
+addEventListener('message', e => { if (e.origin !== location.origin || !e.data || typeof e.data.iskra !== 'string') return;
+  let f = $('iskraPanel');
+  if (e.data.iskra === 'open') { if (!f) { f = document.createElement('iframe'); f.id = 'iskraPanel'; f.title = 'Iskra: artykuł'; f.allow = 'clipboard-write';
+      f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:transparent;color-scheme:normal'; document.body.appendChild(f); }
+    f.src = '../../iskra/?in=lab&panel=1' + (String(e.data.hash || '').match(/^#\d{4}-\d\d-\d\d\/\d+$/) || [''])[0]; f.focus(); }
+  if (e.data.iskra === 'close' && f) { f.remove(); $('spaceIskra').querySelector('iframe')?.focus(); } });
 addEventListener('resize', () => { if (!$('spaceIskra').hidden || !$('spaceNotes').hidden) placeSpaces(); });
 { const h = Object.entries(HASH).find(([, x]) => x === location.hash); if (h) setView(h[0]); }
 
