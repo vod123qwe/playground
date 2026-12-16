@@ -6,6 +6,27 @@
       "art": "spring",
       "title": "Kropka jedzie po krzywej",
       "what": "Graph Slider: przesuwasz kursor nad wykresem, a kropka sunie dokładnie po linii dzięki CSS offset-path. Część wykresu przed kropką podświetla się przez clip-path, a pionowa kreska trzyma się kropki, nie kursora.",
+      "body": [
+        "Cały trik to dwie właściwości CSS. offset-path przyjmuje tę samą ścieżkę SVG, którą rysujesz wykres, a offset-distance mówi, jak daleko po niej ma stać element (w procentach długości). Kropka nie musi znać współrzędnych krzywej, po prostu jedzie po torze.",
+        "Rauno dodaje do tego dwa szczegóły. Pionową kreskę ustawia według tego, gdzie kropka naprawdę stoi, a nie według kursora, bo na stromej krzywej te dwie rzeczy się rozjeżdżają. Wykres ma też dwie warstwy (szarą i niebieską), a niebieska jest odsłaniana przez clip-path tylko do pozycji kropki, więc przeszłość świeci, a przyszłość jest wyciszona."
+      ],
+      "examples": [
+        {
+          "name": "offset-path w MDN",
+          "text": "Dokumentacja właściwości, z przykładami ścieżek path(), ray() i kształtów. Dobry punkt startu do własnego toru.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/offset-path"
+        },
+        {
+          "name": "offset-distance w MDN",
+          "text": "Jak ustawić element w danym miejscu ścieżki i jak to animować. Tę wartość podpinasz pod pozycję myszy.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/offset-distance"
+        },
+        {
+          "name": "Chapter scrubber (Bencho)",
+          "text": "Oś czasu jako linijka z kreskami: najechanie podnosi pobliskie kreski falą lupy, a karta nad kursorem pokazuje czas i rozdział. To samo czytanie wartości ruchem ręki, tylko na osi wideo.",
+          "link": "https://bencho.dev/blocks/scrubber"
+        }
+      ],
       "you": "W Line Fan albo Line Pillars możesz dodać czytanie wartości ruchem kursora: kropka na linii plus podświetlona przeszłość. Bez kliknięć, sam ruch ręki.",
       "use": "Wykresy w dashboardach, historia cen, statystyki w aplikacjach sportowych. Wszędzie, gdzie ktoś chce odczytać wartość w konkretnym punkcie czasu.",
       "why": "Na krzywej proste mapowanie kursora na pozycję rozjeżdża kropkę i kreskę. Liczenie pozycji z samej ścieżki trzyma wszystko razem, więc odczyt jest pewny.",
@@ -23,6 +44,27 @@
       "art": "magnet",
       "title": "Uchwyt, który płynie",
       "what": "Grip Note: trzy kropki w rogu pola tekstowego zlewają się w jedną kroplę po najechaniu. Przy ciągnięciu kropla wydłuża się za kursorem jak kometa, a za limitem pole stawia opór i sprężynuje z powrotem.",
+      "body": [
+        "Uchwyt zmiany rozmiaru to jeden z najbardziej zapomnianych elementów interfejsu: trzy kreski w rogu, które mało kto zauważa. Bencho robi z niego mały żywy obiekt. Kropki zbierają się w kroplę, gdy się do nich zbliżysz, więc od razu widać, że można je złapać.",
+        "Najciekawsza jest granica. Zamiast twardego stopu pole za limitem rusza się tylko o jedną czwartą ruchu ręki i wraca sprężyną. To ten sam „gumowy” opór, który znasz z przewijania w iOS: interfejs nie mówi „nie”, tylko pokazuje, że dalej się nie da. Do tego dźwięki przy złapaniu, każdym kroku i puszczeniu oraz obsługa strzałkami z klawiatury."
+      ],
+      "examples": [
+        {
+          "name": "Elastic slider (Bencho)",
+          "text": "Suwak, który za końcem skali rozciąga się jak guma i wraca z lekkim przestrzeleniem. Osobne ustawienia dla siły rozciągania i sprężystości powrotu.",
+          "link": "https://bencho.dev/blocks/elastic-slider"
+        },
+        {
+          "name": "Drip slider (Bencho)",
+          "text": "Linia wypełnia się tuszem do gałki, a nad nią wyrasta etykieta z wartością, która podąża za gałką na miększej sprężynie, z lekkim opóźnieniem.",
+          "link": "https://bencho.dev/blocks/drip-slider"
+        },
+        {
+          "name": "resize w MDN",
+          "text": "Wbudowana zmiana rozmiaru pól i bloków w CSS. Warto znać punkt wyjścia, zanim zastąpisz go własnym uchwytem.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/resize"
+        }
+      ],
       "you": "Pasuje do Split Bill albo Code Input: pole, które rośnie, gdy wpisujesz więcej, z uchwytem żyjącym jak ciecz. Dźwięki z Instruments mogą zagrać przy każdym kroku.",
       "use": "Zmiana rozmiaru pól tekstowych, paneli i szuflad. Każdy uchwyt, który zwykle jest małym, martwym ikonkiem w rogu.",
       "why": "Uchwyt zmiany rozmiaru jest prawie niewidoczny i mało kto go używa. Tu sam uchwyt podpowiada, że można go złapać, a opór za limitem mówi, gdzie jest koniec, bez żadnego komunikatu.",
@@ -40,6 +82,29 @@
       "art": "peel",
       "title": "Kłódka na karcie",
       "what": "Cash App: po stuknięciu w „zablokuj kartę” karta przygasa, na środku pojawia się kłódka, a Dynamic Island rozwija się w kółko postępu zakończone zielonym ptaszkiem. Potwierdzenie dzieje się tam, gdzie patrzy wzrok, a nie w osobnym oknie.",
+      "body": [
+        "Blokada karty to akcja, przy której ludzie chcą mieć pewność. Cash App nie pokazuje okna z napisem „Gotowe”. Zmienia się sama karta (przygasa, dostaje kłódkę), a postęp operacji pokazuje Dynamic Island, czyli miejsce, na które i tak patrzy się w trakcie czekania.",
+        "Wzór jest prosty do przeniesienia: stan obiektu widać na obiekcie, a krótki postęp z wyraźnym końcem (zielony ptaszek) zamyka sprawę. Ten sam pomysł działa przy błędach i przy wysyłaniu pieniędzy, co dobrze widać na przykładach poniżej."
+      ],
+      "examples": [
+        {
+          "name": "Plasma: przycisk, który ostrzega kolorem",
+          "text": "Gdy wpiszesz kwotę większą niż saldo, przycisk zamienia się w powoli płynący, czerwono pomarańczowy gradient. Błąd jest komunikowany ruchem i kolorem, bez czerwonego tekstu.",
+          "link": "https://60fps.design/shots/plasma-button-color-error-animation",
+          "source": "60fps.design · Plasma"
+        },
+        {
+          "name": "Confirm send (Bencho)",
+          "text": "Karta przelewu pokazuje kwotę, odbiorcę i opłatę. Po wysłaniu gra świetlista animacja, a potem karta obraca się w potwierdzenie z godziną dotarcia środków.",
+          "link": "https://bencho.dev/blocks/confirm-send"
+        },
+        {
+          "name": "Plasma: pole kodu polecającego",
+          "text": "Pole na kod, które animuje się przy wpisywaniu. Dobry przykład stanu zapisanego na samym elemencie, a nie w komunikacie obok.",
+          "link": "https://60fps.design/shots/plasma-referral-code-input-box-animation",
+          "source": "60fps.design · Plasma"
+        }
+      ],
       "you": "Flight Card i Card Roll to już karty, więc stan „zablokowana” to naturalny kolejny krok. Możesz dodać przyciemnienie, kłódkę i mały pasek postępu w górnej krawędzi zamiast toastu.",
       "use": "Akcje bezpieczeństwa i zmiany stanu obiektu: blokada karty, wstrzymanie subskrypcji, archiwizacja. Gdy wynik dotyczy jednego, konkretnego elementu na ekranie.",
       "why": "Ludzie chcą widzieć, że ważna akcja naprawdę zadziałała. Zmiana wyglądu samego obiektu plus krótki postęp daje pewność bez czytania komunikatu.",
@@ -57,6 +122,27 @@
       "art": "lowfps",
       "title": "Magia clip-path: inset",
       "what": "Emil Kowalski pokazuje, ile ruchu da się zrobić samym clip-path: inset(...). Odsłanianie obrazków, suwak porównania, zakładki z przesuwanym podświetleniem i zmiana motywu, wszystko bez przesuwania layoutu i na karcie graficznej.",
+      "body": [
+        "clip-path przycina element do kształtu. Najprostszy kształt to inset(góra prawo dół lewo), czyli prostokąt odsunięty od krawędzi. inset(0 50% 0 0) chowa prawą połowę, inset(100%) chowa wszystko. Animując te liczby, dostajesz odsłanianie i chowanie bez zmiany rozmiaru elementu.",
+        "Emil pokazuje kilka gotowych wzorów. Suwak przed i po: dwa obrazki jeden na drugim, górny przycinany od prawej według pozycji palca. Zakładki: druga, „aktywna” kopia listy, przycięta do granic wybranej zakładki z zaokrągleniem round, więc kolor tekstu zmienia się sam. Zmiana motywu: kopia strony w drugim motywie odsłaniana przez clip-path (albo bez kopii, przez View Transitions). Wszystko z jedną krzywą, np. cubic-bezier(0.77, 0, 0.175, 1)."
+      ],
+      "examples": [
+        {
+          "name": "inset() w MDN",
+          "text": "Składnia kształtu inset, z zaokrągleniem round. To jedyna funkcja, której potrzebujesz do większości efektów z artykułu.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/basic-shape/inset"
+        },
+        {
+          "name": "View Transition API w MDN",
+          "text": "Przejście między dwoma stanami strony bez ręcznego duplikowania elementów. Dobra alternatywa dla zmiany motywu przez kopię strony.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API"
+        },
+        {
+          "name": "Graph Slider (Rauno Freiberg)",
+          "text": "Podświetlenie przeszłości na wykresie to też clip-path: niebieska warstwa odsłaniana do pozycji kropki. Ten sam trik w zupełnie innym miejscu.",
+          "link": "https://rauno.me/craft/graph-slider"
+        }
+      ],
       "you": "W Variant Pill aktywny wariant może być kopią całego rzędu przyciętą do wybranej pozycji, z zaokrągleniem przez round. Kolor tekstu zmienia się wtedy sam, bez osobnej animacji.",
       "use": "Zakładki, przełączniki segmentowe, suwaki przed i po, wejścia obrazków przy przewijaniu, przełączanie jasnego i ciemnego motywu.",
       "why": "Animowanie szerokości albo wysokości przesuwa layout i bywa szarpane. Przycinanie nie zmienia rozmiaru elementu, więc ruch jest płynny i tani.",
@@ -74,6 +160,27 @@
       "art": "spiral",
       "title": "Wykres złożony jak horyzont",
       "what": "Horizon chart to wykres warstwowy pocięty na pasy, które nakłada się na siebie, a wartości ujemne odbija się w górę. Kolor mówi o wielkości, więc dziesiątki serii mieszczą się w małej wysokości. Badanie Heera i współautorów pokazuje, kiedy to działa, a kiedy myli.",
+      "body": [
+        "Zacznij od zwykłego wykresu warstwowego. Wartości ujemne odbij nad oś, a potem potnij wysokość na równe pasy i nałóż je na siebie, każdy w mocniejszym odcieniu. Wykres zajmuje ułamek dawnej wysokości, a szczyty nadal widać, bo mówią o nich kolor i kształt.",
+        "Praca „Sizing the Horizon” (Heer, Kong, Agrawala) sprawdziła, kiedy to działa. Przy bardzo niskich wykresach (poniżej około 24 px) dwa odbite pasy dają lepsze odczyty niż zwykły wykres. Przy większej wysokości lepiej zostać przy jednym pasie, bo każdy dodatkowy wydłuża czytanie i zwiększa błędy. Czyli: horyzont to narzędzie na ciasne miejsce i dużo serii, nie zamiennik każdego wykresu."
+      ],
+      "examples": [
+        {
+          "name": "Horizon chart w Wikipedii",
+          "text": "Krótki opis budowy wykresu: odbicie wartości ujemnych, cięcie na pasy, kolor jako wielkość.",
+          "link": "https://en.wikipedia.org/wiki/Horizon_chart"
+        },
+        {
+          "name": "Gęste szeregi czasowe (data.europa.eu)",
+          "text": "Przewodnik porównuje mapę ciepła i horyzont dla wielu szeregów: mapa ciepła jest zwarta, ale trudniej z niej odczytać dokładne wartości, horyzont łączy obie zalety.",
+          "link": "https://data.europa.eu/apps/data-visualisation-guide/data-dense-time-series"
+        },
+        {
+          "name": "Uptime bars (Bencho)",
+          "text": "Inny sposób na wiele serii w małej przestrzeni: rząd słupków dostępności, gdzie kolor mówi o stanie. Dobre porównanie, kiedy wystarczy stan, a kiedy potrzebny jest kształt.",
+          "link": "https://bencho.dev/blocks/uptime-bars"
+        }
+      ],
       "you": "Line Pillars albo Line Cranes jako kilkanaście cienkich pasów horyzontu, jeden pod drugim. Suwak liczby pasów pozwoli na żywo zobaczyć, jak wykres się składa.",
       "use": "Monitoring wielu serwerów, ceny wielu produktów, aktywność wielu osób w czasie. Każdy ekran, gdzie trzeba porównać dużo serii na małej przestrzeni.",
       "why": "Zwykłe wykresy liniowe przy kilkunastu seriach zamieniają się w plątaninę. Horyzont daje każdej serii własny wąski pas i nadal pokazuje szczyty.",
@@ -91,6 +198,27 @@
       "art": "flap",
       "title": "Tablica Solari, klap po klapie",
       "what": "Tablica z klapkami: każda pozycja to wałek z klapkami, które opadają jedna po drugiej, aż pojawi się właściwy znak. Charakterystyczny metaliczny trzask sam ogłasza, że coś się zmieniło na rozkładzie.",
+      "body": [
+        "Każde okienko tablicy to wałek z cienkimi klapkami. Żeby pokazać nowy znak, mechanizm opuszcza klapki jedna po drugiej, aż dojdzie do właściwej. Przez chwilę widać więc kolejne znaki po drodze, a cała tablica trzeszczy metalicznym dźwiękiem, który na dworcu działa jak powiadomienie: coś się zmieniło, spójrz.",
+        "Ta sama idea żyje w zegarach z klapkami (wynalezionych pod koniec XIX wieku) i w tablicach z obracanymi dyskami na przystankach. Dla interfejsu najważniejsze są trzy rzeczy: zmiana zajmuje czas, przechodzi przez stany pośrednie i ma dźwięk. To dokładne przeciwieństwo cichej, natychmiastowej podmiany liczby."
+      ],
+      "examples": [
+        {
+          "name": "Zegar z klapkami (Wikipedia)",
+          "text": "Silnik obraca dwa pierścienie klapek, 60 na minuty i 48 na godziny. Każda opadająca klapka odsłania nową cyfrę.",
+          "link": "https://en.wikipedia.org/wiki/Flip_clock"
+        },
+        {
+          "name": "Wyświetlacz z dyskami (Wikipedia)",
+          "text": "Małe dyski, z jednej strony czarne, z drugiej jasne, obracane impulsem magnesu. Zostają na miejscu bez prądu, a przy zmianie przewracają się rząd po rzędzie, z charakterystycznym szelestem.",
+          "link": "https://en.wikipedia.org/wiki/Flip-disc_display"
+        },
+        {
+          "name": "Solari di Udine (Wikipedia)",
+          "text": "Włoska firma, od której tablice z klapkami nazywa się „tablicami Solari”. Warto zobaczyć, jak wyglądały całe ściany odjazdów.",
+          "link": "https://en.wikipedia.org/wiki/Solari_di_Udine"
+        }
+      ],
       "you": "Liczniki w Split Bill albo godziny w Flight Card mogą zmieniać się klapkami zamiast zwykłego przewijania cyfr. Trzask z biblioteki dźwięków Instruments dopełni efekt.",
       "use": "Liczniki, zegary, tablice wyników, statusy lotów i zamówień. Wszędzie, gdzie zmiana wartości jest wydarzeniem, które warto zauważyć.",
       "why": "Zwykła podmiana liczby jest łatwa do przeoczenia. Mechaniczne przejście przez kolejne znaki pokazuje, że wartość się zmieniła i w którą stronę, a dźwięk przyciąga uwagę bez patrzenia.",
