@@ -5,6 +5,8 @@
       "kind": "pick",
       "art": "spring",
       "title": "Kropka jedzie po krzywej",
+      "tldr": "Ruszasz myszą nad wykresem, a kropka jedzie dokładnie po linii i podświetla to, co już minęło.",
+      "image": "https://rauno.me/static/craft/og-graph-slider.png",
       "what": "Graph Slider: przesuwasz kursor nad wykresem, a kropka sunie dokładnie po linii dzięki CSS offset-path. Część wykresu przed kropką podświetla się przez clip-path, a pionowa kreska trzyma się kropki, nie kursora.",
       "body": [
         "Cały trik to dwie właściwości CSS. offset-path przyjmuje tę samą ścieżkę SVG, którą rysujesz wykres, a offset-distance mówi, jak daleko po niej ma stać element (w procentach długości). Kropka nie musi znać współrzędnych krzywej, po prostu jedzie po torze.",
@@ -24,7 +26,8 @@
         {
           "name": "Chapter scrubber (Bencho)",
           "text": "Oś czasu jako linijka z kreskami: najechanie podnosi pobliskie kreski falą lupy, a karta nad kursorem pokazuje czas i rozdział. To samo czytanie wartości ruchem ręki, tylko na osi wideo.",
-          "link": "https://bencho.dev/blocks/scrubber"
+          "link": "https://bencho.dev/blocks/scrubber",
+          "image": "https://bencho.dev/covers/scrubber.jpg"
         }
       ],
       "you": "W Line Fan albo Line Pillars możesz dodać czytanie wartości ruchem kursora: kropka na linii plus podświetlona przeszłość. Bez kliknięć, sam ruch ręki.",
@@ -43,6 +46,8 @@
       "kind": "pick",
       "art": "magnet",
       "title": "Uchwyt, który płynie",
+      "tldr": "Mały uchwyt w rogu pola tekstowego zachowuje się jak kropla cieczy, a za limitem pole stawia gumowy opór.",
+      "image": "https://bencho.dev/covers/grip-note.jpg",
       "what": "Grip Note: trzy kropki w rogu pola tekstowego zlewają się w jedną kroplę po najechaniu. Przy ciągnięciu kropla wydłuża się za kursorem jak kometa, a za limitem pole stawia opór i sprężynuje z powrotem.",
       "body": [
         "Uchwyt zmiany rozmiaru to jeden z najbardziej zapomnianych elementów interfejsu: trzy kreski w rogu, które mało kto zauważa. Bencho robi z niego mały żywy obiekt. Kropki zbierają się w kroplę, gdy się do nich zbliżysz, więc od razu widać, że można je złapać.",
@@ -52,12 +57,14 @@
         {
           "name": "Elastic slider (Bencho)",
           "text": "Suwak, który za końcem skali rozciąga się jak guma i wraca z lekkim przestrzeleniem. Osobne ustawienia dla siły rozciągania i sprężystości powrotu.",
-          "link": "https://bencho.dev/blocks/elastic-slider"
+          "link": "https://bencho.dev/blocks/elastic-slider",
+          "image": "https://bencho.dev/covers/elastic-slider.jpg"
         },
         {
           "name": "Drip slider (Bencho)",
           "text": "Linia wypełnia się tuszem do gałki, a nad nią wyrasta etykieta z wartością, która podąża za gałką na miększej sprężynie, z lekkim opóźnieniem.",
-          "link": "https://bencho.dev/blocks/drip-slider"
+          "link": "https://bencho.dev/blocks/drip-slider",
+          "image": "https://bencho.dev/covers/drip-slider.jpg"
         },
         {
           "name": "resize w MDN",
@@ -81,6 +88,7 @@
       "kind": "pick",
       "art": "peel",
       "title": "Kłódka na karcie",
+      "tldr": "Po zablokowaniu karty zmienia się sama karta (przygasa, dostaje kłódkę), a postęp widać u góry ekranu, bez osobnego okna.",
       "what": "Cash App: po stuknięciu w „zablokuj kartę” karta przygasa, na środku pojawia się kłódka, a Dynamic Island rozwija się w kółko postępu zakończone zielonym ptaszkiem. Potwierdzenie dzieje się tam, gdzie patrzy wzrok, a nie w osobnym oknie.",
       "body": [
         "Blokada karty to akcja, przy której ludzie chcą mieć pewność. Cash App nie pokazuje okna z napisem „Gotowe”. Zmienia się sama karta (przygasa, dostaje kłódkę), a postęp operacji pokazuje Dynamic Island, czyli miejsce, na które i tak patrzy się w trakcie czekania.",
@@ -96,7 +104,8 @@
         {
           "name": "Confirm send (Bencho)",
           "text": "Karta przelewu pokazuje kwotę, odbiorcę i opłatę. Po wysłaniu gra świetlista animacja, a potem karta obraca się w potwierdzenie z godziną dotarcia środków.",
-          "link": "https://bencho.dev/blocks/confirm-send"
+          "link": "https://bencho.dev/blocks/confirm-send",
+          "image": "https://bencho.dev/covers/confirm-send.jpg"
         },
         {
           "name": "Plasma: pole kodu polecającego",
@@ -121,6 +130,8 @@
       "kind": "technique",
       "art": "lowfps",
       "title": "Magia clip-path: inset",
+      "tldr": "Jedna właściwość CSS, clip-path, wystarczy do zakładek, suwaków przed i po oraz odsłaniania obrazków, bez skakania layoutu.",
+      "image": "https://emilkowal.ski/ui/the-magic-of-clip-path/opengraph-image.png?b7dadc6dec82eb1f",
       "what": "Emil Kowalski pokazuje, ile ruchu da się zrobić samym clip-path: inset(...). Odsłanianie obrazków, suwak porównania, zakładki z przesuwanym podświetleniem i zmiana motywu, wszystko bez przesuwania layoutu i na karcie graficznej.",
       "body": [
         "clip-path przycina element do kształtu. Najprostszy kształt to inset(góra prawo dół lewo), czyli prostokąt odsunięty od krawędzi. inset(0 50% 0 0) chowa prawą połowę, inset(100%) chowa wszystko. Animując te liczby, dostajesz odsłanianie i chowanie bez zmiany rozmiaru elementu.",
@@ -140,7 +151,8 @@
         {
           "name": "Graph Slider (Rauno Freiberg)",
           "text": "Podświetlenie przeszłości na wykresie to też clip-path: niebieska warstwa odsłaniana do pozycji kropki. Ten sam trik w zupełnie innym miejscu.",
-          "link": "https://rauno.me/craft/graph-slider"
+          "link": "https://rauno.me/craft/graph-slider",
+          "image": "https://rauno.me/static/craft/og-graph-slider.png"
         }
       ],
       "you": "W Variant Pill aktywny wariant może być kopią całego rzędu przyciętą do wybranej pozycji, z zaokrągleniem przez round. Kolor tekstu zmienia się wtedy sam, bez osobnej animacji.",
@@ -159,6 +171,8 @@
       "kind": "view",
       "art": "spiral",
       "title": "Wykres złożony jak horyzont",
+      "tldr": "Wykres pocięty na pasy i złożony jak harmonijka, żeby kilkanaście serii danych zmieściło się jedna pod drugą.",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Horizon-chart_example.svg/1280px-Horizon-chart_example.svg.png",
       "what": "Horizon chart to wykres warstwowy pocięty na pasy, które nakłada się na siebie, a wartości ujemne odbija się w górę. Kolor mówi o wielkości, więc dziesiątki serii mieszczą się w małej wysokości. Badanie Heera i współautorów pokazuje, kiedy to działa, a kiedy myli.",
       "body": [
         "Zacznij od zwykłego wykresu warstwowego. Wartości ujemne odbij nad oś, a potem potnij wysokość na równe pasy i nałóż je na siebie, każdy w mocniejszym odcieniu. Wykres zajmuje ułamek dawnej wysokości, a szczyty nadal widać, bo mówią o nich kolor i kształt.",
@@ -168,7 +182,8 @@
         {
           "name": "Horizon chart w Wikipedii",
           "text": "Krótki opis budowy wykresu: odbicie wartości ujemnych, cięcie na pasy, kolor jako wielkość.",
-          "link": "https://en.wikipedia.org/wiki/Horizon_chart"
+          "link": "https://en.wikipedia.org/wiki/Horizon_chart",
+          "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Horizon-chart_example.svg/1280px-Horizon-chart_example.svg.png"
         },
         {
           "name": "Gęste szeregi czasowe (data.europa.eu)",
@@ -178,7 +193,8 @@
         {
           "name": "Uptime bars (Bencho)",
           "text": "Inny sposób na wiele serii w małej przestrzeni: rząd słupków dostępności, gdzie kolor mówi o stanie. Dobre porównanie, kiedy wystarczy stan, a kiedy potrzebny jest kształt.",
-          "link": "https://bencho.dev/blocks/uptime-bars"
+          "link": "https://bencho.dev/blocks/uptime-bars",
+          "image": "https://bencho.dev/covers/uptime-bars.jpg"
         }
       ],
       "you": "Line Pillars albo Line Cranes jako kilkanaście cienkich pasów horyzontu, jeden pod drugim. Suwak liczby pasów pozwoli na żywo zobaczyć, jak wykres się składa.",
@@ -197,6 +213,8 @@
       "kind": "wild",
       "art": "flap",
       "title": "Tablica Solari, klap po klapie",
+      "tldr": "Dworcowa tablica, na której znaki zmieniają się klapka po klapce, z trzaskiem. Zmiana wartości staje się wydarzeniem.",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Gare_du_Nord_Fallblattanzeiger_Departure-board.JPG/960px-Gare_du_Nord_Fallblattanzeiger_Departure-board.JPG",
       "what": "Tablica z klapkami: każda pozycja to wałek z klapkami, które opadają jedna po drugiej, aż pojawi się właściwy znak. Charakterystyczny metaliczny trzask sam ogłasza, że coś się zmieniło na rozkładzie.",
       "body": [
         "Każde okienko tablicy to wałek z cienkimi klapkami. Żeby pokazać nowy znak, mechanizm opuszcza klapki jedna po drugiej, aż dojdzie do właściwej. Przez chwilę widać więc kolejne znaki po drodze, a cała tablica trzeszczy metalicznym dźwiękiem, który na dworcu działa jak powiadomienie: coś się zmieniło, spójrz.",
@@ -206,7 +224,8 @@
         {
           "name": "Zegar z klapkami (Wikipedia)",
           "text": "Silnik obraca dwa pierścienie klapek, 60 na minuty i 48 na godziny. Każda opadająca klapka odsłania nową cyfrę.",
-          "link": "https://en.wikipedia.org/wiki/Flip_clock"
+          "link": "https://en.wikipedia.org/wiki/Flip_clock",
+          "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Orologio_Solari_Cifra_3.jpg/960px-Orologio_Solari_Cifra_3.jpg"
         },
         {
           "name": "Wyświetlacz z dyskami (Wikipedia)",
@@ -216,7 +235,8 @@
         {
           "name": "Solari di Udine (Wikipedia)",
           "text": "Włoska firma, od której tablice z klapkami nazywa się „tablicami Solari”. Warto zobaczyć, jak wyglądały całe ściany odjazdów.",
-          "link": "https://en.wikipedia.org/wiki/Solari_di_Udine"
+          "link": "https://en.wikipedia.org/wiki/Solari_di_Udine",
+          "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Paolo_Monti_-_Servizio_fotografico_-_BEIC_6355497.jpg/960px-Paolo_Monti_-_Servizio_fotografico_-_BEIC_6355497.jpg"
         }
       ],
       "you": "Liczniki w Split Bill albo godziny w Flight Card mogą zmieniać się klapkami zamiast zwykłego przewijania cyfr. Trzask z biblioteki dźwięków Instruments dopełni efekt.",
