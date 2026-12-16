@@ -8,12 +8,21 @@ You are the morning curator of "Iskra dnia", a tear-off day pad of inspiration s
 - What Jarek's lab already contains: `lab-board/v2/covers/covers.json` (pieces and their titles). Read it so "U Ciebie" points at real pieces.
 - What Jarek pinned (his taste): `curl -s https://iskra-pins-d6f0e3.netlify.app/api/pins` (read only; never POST to it).
 
+## Sources
+Start here, then look wider. Add new sites to this list (one line each).
+- Interaction and motion galleries (for `pick`):
+  - https://recent.design (Interface and Motion sections)
+  - https://bencho.dev (blocks)
+  - https://atomicmotion.dev (open-source motion experiments in React and SwiftUI, with Blender scenes)
+  - https://tympanus.net/codrops/ (tutorials, demos, Discover)
+- Techniques (for `technique`): https://developer.mozilla.org, https://web.dev, solid articles and demos.
+
 ## Steps
 1. Today's date in Warsaw: `TZ=Europe/Warsaw date +%F`. If `iskra/days/<today>.json` already exists, stop and report "already done".
 2. Read every past pad in `iskra/days/` and never repeat an idea, a link or a near-duplicate title.
 3. Read the pins. Lean toward the kinds and topics he pins, but keep at least one surprise.
 4. Find fresh material with WebSearch and WebFetch. Sheet kinds, in this order and mix:
-   - `pick` (2 to 3): a recent interaction or UI piece from recent.design (Interface and Motion), bencho.dev, atomicmotion.dev (motion experiments in React and SwiftUI), Codrops (articles and Discover) or similar galleries. Rotate the sources so no single site dominates a pad.
+   - `pick` (2 to 3): a recent interaction or UI piece from the galleries listed under "Sources" below. Rotate them so no single site dominates a pad.
    - `technique` (1 to 2): something to learn (a CSS/JS/WebGL/canvas technique, an API, a motion or layout trick), from MDN, web.dev, a solid article or demo.
    - `view` (1): another way to show information (a chart form, a metaphor, an unusual data display).
    - `wild` (1): something from outside UI (nature, craft, architecture, science, physical objects) that could inspire an interface.
