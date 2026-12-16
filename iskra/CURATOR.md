@@ -13,7 +13,6 @@ Start here, then look wider. Add new sites to this list (one line each).
 - Interaction and motion galleries (for `pick`):
   - https://recent.design (Interface and Motion sections)
   - https://bencho.dev (blocks)
-  - https://atomicmotion.dev (open-source motion experiments in React and SwiftUI, with Blender scenes)
   - https://tympanus.net/codrops/ (tutorials, demos, Discover)
 - Techniques (for `technique`): https://developer.mozilla.org, https://web.dev, solid articles and demos.
 
