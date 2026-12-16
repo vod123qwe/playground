@@ -47,5 +47,18 @@ Start here, then look wider. Add new sites to this list (one line each).
    - The analysis (shown under each article): `use`: 1 to 2 sentences, where this fits when building an interface (which components, screens or situations). `why`: 1 to 2 sentences, why it matters (the problem it solves, what users gain). `ideas`: 2 to 3 short ideas, each one sentence. `task`: one small, concrete task Jarek could take on in an hour or two (an exercise or a sketch in his lab, naming the piece when it fits); it is ticked off on the page.
    - `art`: pick the existing picture that fits best. You MAY add at most one new picture to `iskra/art.js` when no existing one fits: a small canvas-2D function in the same style (paper background is already painted; draw in #17181a with one accent #ff5a1f or #2f5bea; calm motion; nothing outside w×h). Then run `node --check iskra/art.js` and `node -e "global.window={};require('./iskra/art.js');const c={};['beginPath','moveTo','lineTo','arc','fill','stroke','roundRect','fillRect','closePath','save','restore','clip','setLineDash','fillText','rect','quadraticCurveTo','bezierCurveTo','ellipse','translate','rotate','scale','setTransform','clearRect','strokeRect'].forEach(k=>c[k]=()=>{});for(const t of [0,0.5,1.7,9]) window.ART['<name>'](c,360,260,t);console.log('ok')"`; if either fails, remove your function and use an existing picture.
 7. Update `iskra/days/index.json` (add today to `days`, set `latest`). Validate both JSON files with `node -e "JSON.parse(require('fs').readFileSync(process.argv[1]))" <file>`.
-8. Commit only these files (plus any new files in `iskra/img/`) with the message `Iskra: kartki na <today>` and push: `git push origin HEAD:claude/peaceful-cannon-zdfwm9`. If the push is rejected, fetch, rebase onto the branch and push again once.
-9. Final report (short, Polish): the titles of today's articles, which kinds, whether a new picture was added, any link you dropped.
+8. Update the status feed `iskra/status.md` (Jarek's Twill channel reads it every day from https://vod123qwe.github.io/playground/iskra/status.md and posts the newest entry there). Add a new entry right under the intro (newest on top), short, in Polish, bullets only, no long dashes:
+   ```
+   ## <weekday, day month year in Polish, e.g. czwartek, 17 grudnia 2026>
+
+   Nowe w Iskrze (<n>): https://vod123qwe.github.io/playground/iskra/?day=<today>
+   - <title>: <the tldr shortened to a few words> (<site>) · https://vod123qwe.github.io/playground/iskra/#<today>/<n>
+   ...
+
+   Warsztat Twill:
+   - <one line per workshop feature, see below>
+   ```
+   Workshop features are Iskra tasks built on Twill (Jarek's design system) in a separate channel; each one lives on a branch `twill/<name>` in this repo. Read them only, never commit to them: run `git ls-remote --heads origin 'twill/*'` and, for each branch, `git log -1 --format='%cs %s' origin/twill/<name>` (fetch it by name first). State per feature: "zlecone" (listed in the previous entry, no branch yet), "w toku" (branch exists, last commit date), "w labie" (its folder `lab-board/pieces/<name>/` is on this branch). Carry forward every feature from the previous entry until it is "w labie" (then report it once more and drop it). If there are none, write "- nic w toku".
+   If anything else changed in Iskra or the lab today (a new picture, a fix), add a "Zmiany w Iskrze:" list with one line each; otherwise leave that list out.
+9. Commit only these files (plus any new files in `iskra/img/` and `iskra/status.md`) with the message `Iskra: kartki na <today>` and push: `git push origin HEAD:claude/peaceful-cannon-zdfwm9`. If the push is rejected, fetch, rebase onto the branch and push again once.
+10. Final report (short, Polish): the titles of today's articles, which kinds, whether a new picture was added, any link you dropped.
