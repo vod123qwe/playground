@@ -3,6 +3,23 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## czwartek, 17 grudnia 2026
+
+Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-17
+- Dokładność zależna od tempa: szybko duże kroki, wolno co kwadrans (rauno.me) · https://vod123qwe.github.io/playground/iskra/#2026-12-17/1
+- Zamek, moneta, gumka: przyciski do przesuwania jak prawdziwe rzeczy (recent.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-17/2
+- Zgnieć paragon i rzuć: paragon w kulkę i do kosza (bencho.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-17/3
+- Szuflada, która czuje palec: panel od dołu z machnięciem i oporem (emilkowal.ski) · https://vod123qwe.github.io/playground/iskra/#2026-12-17/4
+- Dwie kolumny i kreski: przed i po jako nachylenie linii (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-17/5
+- Noniusz: dwie linijki zamiast lupy: dokładny odczyt z drugiej skali (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-17/6
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+- Wykres złożony jak horyzont → Daily temperature (`twill/horizon-bars`): w toku, ostatni commit 2026-12-16.
+
+Zmiany w Iskrze:
+- Nowy żywy obrazek „vernier” (noniusz: dwie skale, zgodna kreska na pomarańczowo).
+
 ## środa, 16 grudnia 2026
 
 Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-16

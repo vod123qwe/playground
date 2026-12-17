@@ -40,6 +40,12 @@ window.ART = {
       if (ph < 1) { const k = Math.cos(ph * Math.PI); x.save(); x.translate(0, my); x.scale(1, Math.abs(k) || .001); x.translate(0, -my);   // (the falling flap, squashed as it turns)
         x.beginPath(); x.rect(bx, k > 0 ? y0 : my, tw, th / 2); x.clip(); x.fillStyle = '#17181a'; x.beginPath(); x.roundRect(bx, y0, tw, th, 10); x.fill(); x.fillStyle = '#fff'; x.fillText(String(k > 0 ? d : nx), cx, my + 2); x.restore(); }
       x.fillStyle = i === n - 1 ? '#ff5a1f' : '#f3f2ee'; x.fillRect(bx, my - 1, tw, 2); } },
+  vernier(x, w, h, t) { const L = w * .76, x0 = (w - L) / 2, my = h / 2, step = L / 20, off = (Math.sin(t * .5) * .5 + .5) * step * 8;   // (main scale on top, the vernier below slides slowly)
+    x.strokeStyle = '#17181a'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(x0, my); x.lineTo(x0 + L, my); x.stroke();
+    for (let i = 0; i <= 20; i++) { const px = x0 + i * step, tall = i % 5 === 0 ? 26 : 14; x.beginPath(); x.moveTo(px, my); x.lineTo(px, my - tall); x.stroke(); }
+    const vs = step * .9, vx = x0 + off; let best = 0, bd = 1e9;
+    for (let j = 0; j <= 10; j++) { const px = vx + j * vs; let d = 1e9; for (let i = 0; i <= 20; i++) d = Math.min(d, Math.abs(x0 + i * step - px)); if (d < bd) { bd = d; best = j; } }
+    for (let j = 0; j <= 10; j++) { const px = vx + j * vs; if (px > x0 + L) break; x.strokeStyle = j === best ? '#ff5a1f' : '#17181a'; x.lineWidth = j === best ? 2.5 : 1.5; x.beginPath(); x.moveTo(px, my + 3); x.lineTo(px, my + (j % 5 === 0 ? 26 : 16)); x.stroke(); } },
 };
 // (fallbacks by kind, for days whose art has no picture of its own)
 window.ART_FALL = { pick: 'magnet', technique: 'spring', view: 'spiral', wild: 'kirigami' };

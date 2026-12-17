@@ -1,0 +1,274 @@
+{
+  "date": "2026-12-17",
+  "cards": [
+    {
+      "kind": "pick",
+      "art": "magnet",
+      "title": "Dokładność zależna od tempa",
+      "tldr": "Gdy ciągniesz szybko, wydarzenie w kalendarzu skacze o duże kroki, a gdy zwalniasz, daje się ustawić co do kwadransa.",
+      "image": "https://rauno.me/static/craft/og-adaptive-precision.png",
+      "what": "Adaptive Precision to szkic Rauno Freiberga: zmieniasz długość wydarzenia w widoku dnia, ciągnąc jego dolną krawędź. Siatka, do której przyciąga się krawędź, nie jest stała, tylko zależy od tego, jak szybko ruszasz ręką.",
+      "body": [
+        "Zwykle wybierasz jedną siatkę: co godzinę (szybko, ale zgrubnie) albo co 5 minut (dokładnie, ale krawędź trzęsie się przy każdym ruchu). Tu siatka zmienia się w trakcie gestu. Duży, szybki ruch oznacza, że chcesz dojechać daleko, więc krok jest większy. Wolny ruch blisko celu oznacza dopieszczanie, więc krok maleje, na przykład do 15 minut.",
+        "W kodzie to kilka linijek: z kolejnych zdarzeń pointermove liczysz prędkość (różnica pozycji przez różnicę czasu z event.timeStamp, najlepiej uśrednioną z kilku klatek), a potem wybierasz krok siatki z małej tabeli progów. Wartość zaokrąglasz do wybranego kroku i dopiero wtedy przesuwasz krawędź.",
+        "Uważaj na przeskok w chwili zmiany kroku: jeśli siatka zmienia się nagle, krawędź potrafi odskoczyć. Pomaga histereza (inny próg przy przyspieszaniu, inny przy zwalnianiu) i krótka animacja do nowej pozycji. Etykieta z godziną przy krawędzi powinna zmieniać się na bieżąco, żeby było widać, że dokładność rośnie."
+      ],
+      "examples": [
+        {
+          "name": "Precision Slider (Rauno)",
+          "text": "Suwak głośności, którym steruje się trzymając i przeciągając w dowolnym miejscu. Ta sama myśl: gest sam decyduje, jak precyzyjnie zmienia się wartość.",
+          "link": "https://rauno.me/craft/precision-slider",
+          "source": "rauno.me · Rauno Freiberg",
+          "image": "https://rauno.me/static/craft/og-precision-slider.png"
+        },
+        {
+          "name": "Time scrubber (Bencho)",
+          "text": "Godzina nad linijką: przeciągasz linijkę pod znacznikiem albo rzucasz ją, a ona sunie i zatrzymuje się na najbliższym kroku. Tempo ruchu i przyciąganie do siatki w jednym.",
+          "link": "https://bencho.dev/blocks/time-scrubber",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/time-scrubber.jpg"
+        },
+        {
+          "name": "Date reel (Bencho)",
+          "text": "Wybór daty i godziny jako bębny, które się rzuca. Bęben jedzie z rozpędu i dopiero na końcu wskakuje na pełną wartość.",
+          "link": "https://bencho.dev/blocks/date-reel",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/date-reel.jpg"
+        }
+      ],
+      "you": "W Flight Card albo Split Bill możesz dodać przeciąganie wartości (godzina, kwota), które przy szybkim ruchu skacze o pełne jednostki, a przy wolnym o drobne. Nowy szkic do labu: mini kalendarz dnia z jednym wydarzeniem i licznikiem bieżącego kroku.",
+      "use": "Kalendarze, edytory osi czasu, przycinanie nagrań, suwaki kwot i każde pole, w którym wartość ustawia się przeciąganiem.",
+      "why": "Jedna stała siatka zawsze jest albo za gruba, albo za drobna. Gdy krok dopasowuje się do ruchu, ten sam gest wystarcza i na dojazd, i na dopieszczenie, bez osobnych przycisków.",
+      "ideas": [
+        "Pokaż siatkę na tle tylko w chwili, gdy krok się zmienia, a potem ją wygaś.",
+        "Dodaj delikatny klik (dźwięk lub wibracja) przy każdym kroku, cichszy przy drobnych krokach.",
+        "Trzymany Shift na stałe włącza najdrobniejszy krok dla tych, którzy wolą klawiaturę."
+      ],
+      "task": "Zrób szkic: pasek dnia od 8 do 18 i jedno wydarzenie, którego dolną krawędź ciągniesz; krok 60, 30 albo 15 minut zależny od prędkości pointermove.",
+      "source": "rauno.me · Rauno Freiberg",
+      "link": "https://rauno.me/craft/adaptive-precision"
+    },
+    {
+      "kind": "pick",
+      "art": "peel",
+      "title": "Zamek, moneta, gumka",
+      "tldr": "Trzy przyciski do przesuwania palcem, z których każdy udaje prawdziwą rzecz: zamek błyskawiczny, monetę i gumkę do mazania.",
+      "image": "https://cdn.recent.design/posts/vtyp8xl/og/405e8c9e45d0119d4cb4cc9d51745642e59e9ccb57f322cedfb9b5c995a74666.png",
+      "what": "Swipe Button Interactions to zestaw trzech przycisków „przesuń, żeby…”. Uchwyt każdego z nich ma fizyczną metaforę: zamek zapina potwierdzenie, moneta płaci, gumka kasuje.",
+      "body": [
+        "Przesuwany przycisk istnieje po to, żeby ważnej akcji nie wywołać przypadkiem. Zwykle wygląda jak kółko na torze i niczego nie mówi o tym, co się stanie. Tutaj sam uchwyt podpowiada skutek: zamek, który zostawia za sobą zapięte ząbki, nie da się pomylić z gumką, która zostawia czysty, wymazany tor.",
+        "Ważne jest to, co dzieje się za uchwytem. Ślad (zapięte ząbki, wymazany pasek) rysuje się dokładnie do pozycji palca, więc postęp widać w samym materiale, a nie w osobnym pasku. Dobrze działa to samo co w każdym suwaku: uchwyt idzie za palcem jeden do jednego, a po puszczeniu przed progiem wraca na sprężynie.",
+        "Uważaj, żeby metafora nie zjadła czytelności: napis na torze musi zostać widoczny do końca, a dla czytników ekranu i klawiatury potrzebny jest zwykły przycisk z potwierdzeniem jako alternatywa."
+      ],
+      "examples": [
+        {
+          "name": "Slide confirm (Bencho)",
+          "text": "Uchwyt pchany po torze idzie dokładnie za palcem, a za znacznikiem przejmuje ruch i sam kończy drogę. Wzorcowy szkielet, na który można nałożyć metaforę.",
+          "link": "https://bencho.dev/blocks/slide-confirm",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/slide-confirm.jpg"
+        },
+        {
+          "name": "Hold delete (Bencho)",
+          "text": "Inna droga do tego samego celu: zamiast przesuwania trzeba przytrzymać, pastylka się wypełnia, a kosz zaczyna drżeć tuż przed usunięciem.",
+          "link": "https://bencho.dev/blocks/hold-delete",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/hold-delete.jpg"
+        }
+      ],
+      "you": "Split Bill prosi o taki przycisk przy „Zapłać swoją część”: moneta, która toczy się po torze i wpada do skarbonki. Pasuje też do Gazeciarz Express jako potwierdzenie dostawy.",
+      "use": "Potwierdzenia płatności, usuwanie danych, wysyłka, odblokowanie: akcje, których nie da się łatwo cofnąć.",
+      "why": "Przesunięcie chroni przed przypadkowym tapnięciem, a metafora mówi, co się stanie, zanim palec dojedzie do końca. Użytkownik rozumie skutek bez czytania.",
+      "ideas": [
+        "Dźwięk zamka, który zmienia wysokość w miarę zapinania.",
+        "Gumka, która ściera napis „Usuń” litera po literze.",
+        "Moneta, która przy zbyt wolnym ruchu przewraca się i wraca na start."
+      ],
+      "task": "Zbuduj w labie jeden przycisk „przesuń, żeby zapłacić” z monetą jako uchwytem: moneta toczy się (obrót zależny od drogi), a przed progiem wraca na sprężynie.",
+      "source": "recent.design · Adi",
+      "link": "https://recent.design/i/vtyp8xl-swipe-button-interactions"
+    },
+    {
+      "kind": "pick",
+      "art": "kirigami",
+      "title": "Zgnieć paragon i rzuć",
+      "tldr": "Naciskasz paragon, a on zgniata się w kulkę papieru, którą potem wrzucasz do kosza w rogu.",
+      "image": "https://bencho.dev/covers/crumple.jpg",
+      "what": "Crumple to efekt zgniatanego papieru zrobiony w Three.js. Wciśnięty paragon zwija się w kulkę, kulkę rzucasz do kosza, a w miejsce starego drukuje się nowy.",
+      "body": [
+        "To zamiana nudnego „Zamknij” na mały rytuał. Siatka paragonu w Three.js ma dużo wierzchołków, a zgniatanie to ich przesuwanie w stronę środka z losowymi fałdami, sterowane czasem nacisku. Im dłużej trzymasz, tym ciaśniejsza kulka.",
+        "Rzut to druga połowa pomysłu. Prędkość puszczenia (z ostatnich zdarzeń pointermove) staje się prędkością kulki, która leci po łuku z grawitacją. Ustawienia pozwalają dobrać, jak mocno paragon się przechyla i jak silny jest rzut, czyli ile fizyki zostawić, a ile kontroli.",
+        "Uważaj na koszt: 3D z deformacją siatki na słabszym telefonie potrafi zgubić klatki. Dobrze jest wczytywać scenę dopiero przy pierwszej interakcji i mieć prosty zapasowy wariant (kartka maleje i odlatuje) dla prefers-reduced-motion."
+      ],
+      "examples": [
+        {
+          "name": "Folding bill (Bencho)",
+          "text": "Banknot z fizyką tkaniny: chwytasz, składasz, a po puszczeniu wygładza się i wraca. Ten sam pomysł miękkiego materiału, ale bez wyrzucania.",
+          "link": "https://bencho.dev/blocks/folding-bill",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/folding-bill.jpg"
+        },
+        {
+          "name": "Dust delete (Bencho)",
+          "text": "Usunięte zdjęcie rozsypuje się w pył, który wiatr zdmuchuje. Inny materiał, ta sama myśl: kasowanie jako widoczne wydarzenie.",
+          "link": "https://bencho.dev/blocks/dust-delete",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/dust-delete.jpg"
+        }
+      ],
+      "you": "Split Bill kończy się rachunkiem: po rozliczeniu paragon może zgnieść się i polecieć do kosza. W Physics Sketch zgnieciona kulka to gotowy obiekt do rzucania.",
+      "use": "Potwierdzenia zamówień, zamykanie rachunku, czyszczenie listy, puste stany po usunięciu ostatniego elementu.",
+      "why": "Koniec zadania dostaje wyraźny, fizyczny moment, który daje satysfakcję i mówi „to już za tobą”. Zwykłe zniknięcie elementu łatwo przeoczyć.",
+      "ideas": [
+        "Chybiony rzut: kulka odbija się od brzegu kosza i turla po ekranie.",
+        "Licznik zgniecionych paragonów nad koszem jako mała gra.",
+        "Wersja 2D: kartka zgniata się przez clip-path i skalę, bez Three.js."
+      ],
+      "task": "W Physics Sketch zrób kulkę papieru, którą rzucasz do kosza w rogu: prędkość rzutu z ostatnich 3 zdarzeń pointermove, łuk z grawitacją, trafienie liczone w koszu.",
+      "source": "bencho.dev",
+      "link": "https://bencho.dev/blocks/crumple"
+    },
+    {
+      "kind": "technique",
+      "art": "spring",
+      "title": "Szuflada, która czuje palec",
+      "tldr": "Jak zrobić wysuwany panel, który zamyka się szybkim machnięciem, opiera się przy ciągnięciu w górę i nie zamyka się sam, gdy przewijasz.",
+      "image": "https://emilkowal.ski/ui/building-a-drawer-component/opengraph-image.png?008a3c01c77b4d05",
+      "what": "Emil Kowalski opisuje, jak budował Vaul, szufladę na wzór arkusza z iOS. Artykuł to zbiór małych decyzji o ruchu, które razem dają wrażenie naturalności.",
+      "body": [
+        "Ruch idzie przez transform: translateY ustawiany wprost na elemencie. Emil zaczynał od zmiennej CSS, ale przy około 20 elementach listy pojawiało się szarpanie, bo zmiana dziedziczonej zmiennej przelicza style wszystkich dzieci. Ustawienie stylu bezpośrednio na szufladzie rozwiązało problem. Animacja domknięcia to transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1), krzywa wzięta z Ionic, bliska tej z iOS.",
+        "Zamykanie zależy od prędkości, nie tylko od odległości: szybkie machnięcie zamyka szufladę, nawet jeśli przejechała kawałek. Ciągnięcie w górę, gdy szuflada jest już na szczycie, jest tłumione, więc im dalej ciągniesz, tym mniej się rusza. Tło pod spodem (opcja scaleBackground) zmniejsza się i zaokrągla rogi proporcjonalnie do postępu przeciągania.",
+        "Najciekawszy szczegół dotyczy przewijania: szuflada daje się ciągnąć tylko wtedy, gdy treść jest przewinięta do góry, a po dojechaniu do góry jest jeszcze 100 ms przerwy. Bez tego szybkie przewijanie przechodzi w przeciąganie i zamyka szufladę przez przypadek."
+      ],
+      "examples": [
+        {
+          "name": "Vaul",
+          "text": "Gotowa biblioteka z tego artykułu, z przykładami do pomacania: punkty zatrzymania, skalowane tło, przewijana treść.",
+          "link": "https://vaul.emilkowal.ski",
+          "source": "vaul.emilkowal.ski · Emil Kowalski",
+          "image": "https://vaul.emilkowal.ski/opengraph-image.png?47825169375546cf"
+        },
+        {
+          "name": "Drag w Motion",
+          "text": "Dokumentacja przeciągania w Motion: ograniczenia, elastyczność na krawędziach (dragElastic) i rozpęd po puszczeniu. Te same elementy co w szufladzie, gotowe do użycia.",
+          "link": "https://motion.dev/docs/react-drag",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/docs-react-drag-1d2ixdiqbgl4s.png"
+        },
+        {
+          "name": "cubic-bezier() w MDN",
+          "text": "Jak działają cztery liczby krzywej i dlaczego 0.32, 0.72, 0, 1 daje szybki start i długie, miękkie hamowanie.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function/cubic-bezier",
+          "source": "MDN"
+        }
+      ],
+      "you": "Flight Card i Seat Map w labie aż proszą o arkusz ze szczegółami wysuwany od dołu. To dobre miejsce, żeby sprawdzić próg prędkości i tłumienie w górę.",
+      "use": "Arkusze od dołu na telefonie, panele filtrów, szczegóły elementu listy, menu akcji.",
+      "why": "Szuflada jest dotykana palcem bez przerwy, więc każde szarpnięcie i każde przypadkowe zamknięcie od razu wychodzi. Prędkość, tłumienie i ochrona przewijania sprawiają, że panel zachowuje się jak przedmiot, a nie jak okno.",
+      "ideas": [
+        "Pokaż w trybie podglądu wektor prędkości przy puszczeniu, żeby dostroić próg.",
+        "Tłumienie w górę policz jako logarytm odległości i porównaj z liniowym.",
+        "Dodaj punkty zatrzymania (pół ekranu, cały ekran) wybierane po prędkości."
+      ],
+      "task": "W Flight Card zrób arkusz szczegółów od dołu: translateY ustawiany wprost, zamykanie po szybkim machnięciu, tłumienie ciągnięcia w górę i krzywa cubic-bezier(0.32, 0.72, 0, 1).",
+      "source": "emilkowal.ski · Emil Kowalski",
+      "link": "https://emilkowal.ski/ui/building-a-drawer-component"
+    },
+    {
+      "kind": "view",
+      "art": "spiral",
+      "title": "Dwie kolumny i kreski",
+      "tldr": "Wartości „przed” po lewej, „po” po prawej i kreska między nimi: od razu widać, kto urósł, a kto spadł.",
+      "image": "https://flourish.studio/images/meta/slope-charts-meta-tag.png",
+      "what": "Wykres nachylenia (slope chart) porównuje dokładnie dwa momenty. Zamiast dwóch słupków obok siebie rysuje jedną kreskę na element, a jej nachylenie samo pokazuje zmianę.",
+      "body": [
+        "Lewa oś to stan na początku, prawa na końcu, każda pozycja to linia. Oko czyta kąt szybciej niż różnicę dwóch słupków, a przecinające się linie od razu mówią, że kolejność się zmieniła. Najlepiej działa przy kilku do kilkunastu pozycjach, bo przy większej liczbie linie zlewają się w gąszcz.",
+        "Siła tej formy to minimalizm: bez siatki, bez legendy, etykiety z nazwą i wartością przy końcach linii. Kolor może nieść kierunek (wzrost, spadek) albo wyróżniać jedną linię, a resztę zostawić szarą.",
+        "Pułapka: nachylenie pokazuje zmianę bezwzględną. Element, który urósł z 2 do 4, wygląda skromnie obok takiego, który urósł z 100 do 110, choć podwoił się. Gdy pozycje bardzo różnią się wielkością, dopisz procent zmiany albo użyj skali logarytmicznej."
+      ],
+      "examples": [
+        {
+          "name": "Slope charts w Flourish",
+          "text": "Krótki opis formy z przykładami i szablonem: kiedy wybrać nachylenie zamiast słupków.",
+          "link": "https://flourish.studio/visualisations/slope-charts/",
+          "source": "flourish.studio"
+        },
+        {
+          "name": "Jak zrobić slope chart (Datawrapper)",
+          "text": "Instrukcja krok po kroku: układ danych, etykiety przy końcach linii, wyróżnienie jednej serii.",
+          "link": "https://www.datawrapper.de/docs/how-to-create-a-slope-chart",
+          "source": "datawrapper.de"
+        },
+        {
+          "name": "Kłopot ze slope chartami",
+          "text": "Tekst o tym, jak nachylenie potrafi wprowadzić w błąd, gdy zmiana względna i bezwzględna mówią co innego, i co z tym zrobić.",
+          "link": "https://practical-reporting.squarespace.com/blog/2020/10/17/the-problem-with-slope-charts",
+          "source": "Practical Reporting"
+        },
+        {
+          "name": "Slope chart w Wikipedii",
+          "text": "Definicja i krótka historia formy, spopularyzowanej przez Edwarda Tuftego pod nazwą slopegraph.",
+          "link": "https://en.wikipedia.org/wiki/Slope_chart",
+          "source": "Wikipedia"
+        }
+      ],
+      "you": "Line Pillars i Line Fan to rysowanie linii, więc wariant „przed i po” pasuje tam naturalnie. Ciekawy szkic: slope chart, w którym przeciągasz prawą kolumnę w czasie i linie płynnie zmieniają nachylenie.",
+      "use": "Raporty „rok do roku”, porównanie cen przed i po, wyniki testu A/B, zmiana rankingu w dwóch momentach.",
+      "why": "Dwa słupki obok siebie każą liczyć różnicę w głowie. Linia pokazuje kierunek i siłę zmiany jednym spojrzeniem, a przecięcia od razu zdradzają zmianę kolejności.",
+      "ideas": [
+        "Najechanie na linię wycisza wszystkie inne do szarości.",
+        "Animacja wejścia: linie startują poziomo i dopiero potem przechylają się do prawdziwych wartości.",
+        "Przełącznik wartość / procent, który przelicza nachylenie na zmianę względną."
+      ],
+      "task": "Narysuj w labie slope chart dla 8 pozycji z etykietami przy końcach, wyróżnieniem po najechaniu i przełącznikiem między zmianą bezwzględną a procentową.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Slope_chart"
+    },
+    {
+      "kind": "wild",
+      "art": "vernier",
+      "title": "Noniusz: dwie linijki zamiast lupy",
+      "tldr": "Druga, przesuwana podziałka z trochę gęstszymi kreskami pozwala odczytać dziesiąte części milimetra gołym okiem.",
+      "image": "img/vernier-scale.jpg",
+      "what": "Noniusz (vernier) to pomocnicza skala na suwmiarce i dawnych przyrządach. Jej kreski są rozstawione odrobinę gęściej niż na skali głównej, więc ta kreska, która pokrywa się z kreską główną, mówi, jaki ułamek działki trzeba dodać.",
+      "body": [
+        "Na typowym noniuszu 10 działek zajmuje tyle, co 9 działek skali głównej, czyli każda jest krótsza o jedną dziesiątą. Gdy przesuniesz go o ułamek działki, tylko jedna para kresek wypada równo, a jej numer to właśnie ten ułamek. Zamiast oceniać na oko „mniej więcej w połowie”, szukasz jednej zgodnej kreski, a to oko robi bardzo pewnie.",
+        "To piękny przykład zamiany trudnego zadania (ocena odległości) na łatwe (wykrycie zgodności). Ta sama sztuczka stoi za suwakiem logarytmicznym i za śrubą mikrometryczną, gdzie obrót bębna rozkłada milimetr na 50 lub 100 kresek.",
+        "Dla interfejsu wniosek jest prosty: dokładność można dać nie przez powiększanie, ale przez drugą warstwę informacji, która pojawia się obok i pokazuje „resztę” wartości."
+      ],
+      "examples": [
+        {
+          "name": "Suwmiarka",
+          "text": "Najczęstsze miejsce noniusza: główna linijka w milimetrach i przesuwna szczęka z podziałką do dziesiątych lub dwudziestych części.",
+          "link": "https://en.wikipedia.org/wiki/Calipers",
+          "source": "Wikipedia",
+          "image": "img/caliper-detail.jpg"
+        },
+        {
+          "name": "Suwak logarytmiczny",
+          "text": "Dwie przesuwane względem siebie skale, które zamieniają mnożenie na dodawanie długości. Liczenie przez wyrównywanie kresek.",
+          "link": "https://en.wikipedia.org/wiki/Slide_rule",
+          "source": "Wikipedia",
+          "image": "img/slide-rule.jpg"
+        },
+        {
+          "name": "Śruba mikrometryczna",
+          "text": "Obrót bębna przesuwa wrzeciono o pół milimetra, a podziałka na bębnie dzieli ten ruch na drobne części. Precyzja przez przełożenie, nie przez powiększenie.",
+          "link": "https://en.wikipedia.org/wiki/Micrometer_(device)",
+          "source": "Wikipedia"
+        }
+      ],
+      "you": "Instruments i Control Studio mają pokrętła i skale: noniusz pod suwakiem dałby dokładny odczyt bez wpisywania liczby. Pasuje też jako druga warstwa do dzisiejszego szkicu z dokładnością zależną od tempa.",
+      "use": "Suwaki do precyzyjnych wartości (kolor, czas, dźwięk), edytory z linijkami, narzędzia pomiarowe i wszędzie, gdzie mała zmiana ma znaczenie.",
+      "why": "Ekran ma ograniczoną liczbę pikseli, a palec jest gruby. Druga skala pokazuje dokładność bez powiększania i bez pola tekstowego.",
+      "ideas": [
+        "Suwak, pod którym w trakcie przeciągania wysuwa się noniusz z podświetloną zgodną kreską.",
+        "Zegar, w którym sekundy czyta się z noniusza pod minutami.",
+        "Mała gra: wyrównaj dwie skale tak, żeby zgodna kreska wskazała podaną liczbę."
+      ],
+      "task": "W Control Studio dodaj do jednego suwaka noniusz: 10 kresek krótszych o 1/10 działki, zgodna kreska podświetlona na pomarańczowo, odczyt z dokładnością do 0,1.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Vernier_scale"
+    }
+  ]
+}
