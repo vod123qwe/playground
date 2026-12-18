@@ -1,0 +1,266 @@
+{
+  "date": "2026-12-18",
+  "cards": [
+    {
+      "kind": "pick",
+      "art": "magnet",
+      "title": "Menu, które wybiera kierunek",
+      "tldr": "Menu otwiera się wokół kursora jak tort, a wybierasz opcję samym ruchem ręki w jej stronę.",
+      "image": "https://rauno.me/static/craft/og-radial-menu.png",
+      "what": "Rauno Freiberg zbudował menu kołowe: sześć kawałków dookoła środka, w którym pojawia się nazwa wskazanej akcji. Ciekawe jest to, że nie trzeba celować w przycisk, wystarczy ruszyć się w odpowiednim kierunku.",
+      "body": [
+        "Menu pojawia się dokładnie tam, gdzie jest kursor, więc każda opcja leży w tej samej odległości od ręki. Wybór liczy się z kąta, a nie z trafienia w kształt: Math.atan2(dy, dx) daje kierunek, dzielisz pełny obrót przez liczbę kawałków i od razu wiesz, który jest aktywny. Środek pokazuje podpis (na przykład \"Previous\"), a pierścień na zewnątrz podświetla wybrany łuk.",
+        "Kluczowa sztuczka to martwa strefa w środku: dopóki kursor jest blisko centrum, nic nie jest wybrane i można się rozmyślić. Dopiero po wyjściu poza mały promień (rzędu 20 do 30 px) kierunek zaczyna działać, a dalej odległość nie ma już znaczenia. Dzięki temu menu wybacza drżenie ręki, a wprawny użytkownik zapamiętuje ruchy i klika \"na ślepo\".",
+        "Uważaj na liczbę opcji: przy sześciu do ośmiu kawałkach kierunki są łatwe do zapamiętania, przy dwunastu robi się loteria. Ustaw rzeczy przeciwne naprzeciw siebie (wstecz po lewej, dalej po prawej), tak jak u Rauno, wtedy układ sam się tłumaczy. Pamiętaj też o klawiaturze: strzałki albo Tab powinny obracać zaznaczenie."
+      ],
+      "examples": [
+        {
+          "name": "Pie menu",
+          "text": "Hasło o menu kołowych: skąd się wzięły, dlaczego są szybsze od list i czym są marking menus, czyli wybór samym gestem bez patrzenia.",
+          "link": "https://en.wikipedia.org/wiki/Pie_menu",
+          "source": "Wikipedia",
+          "image": "img/pie-menu.png"
+        },
+        {
+          "name": "Prawo Fittsa",
+          "text": "Wzór, który mówi, ile trwa trafienie w cel w zależności od odległości i rozmiaru. Menu kołowe wygrywa, bo każda opcja jest blisko i ma szeroki kąt.",
+          "link": "https://en.wikipedia.org/wiki/Fitts%27s_law",
+          "source": "Wikipedia",
+          "image": "img/fitts-law.png"
+        }
+      ],
+      "you": "W control-studio przytrzymanie na płótnie mogłoby otwierać takie koło z narzędziami zamiast paska, ruch w lewo cofa, w prawo ponawia.",
+      "use": "Edytory, płótna i gry, gdzie ręka jest już na myszce lub palcu, a akcji jest kilka i powtarzają się często: narzędzia, szybkie reakcje, nawigacja wstecz i dalej.",
+      "why": "Skraca drogę do akcji do jednego krótkiego ruchu i pozwala wyrobić pamięć mięśniową, więc stali użytkownicy działają szybciej niż z listą.",
+      "ideas": [
+        "Pokazuj koło dopiero po 150 ms przytrzymania, a szybki ruch wybiera akcję bez rysowania menu.",
+        "Dodaj lekką wibrację lub klik dźwiękowy przy przejściu między kawałkami.",
+        "Zrób drugi pierścień na zewnątrz dla opcji pobocznych, który rozwija się z wybranego kawałka."
+      ],
+      "task": "Narysuj w labie menu kołowe na 6 opcji: kąt z Math.atan2, martwa strefa 24 px, podpis w środku i podświetlony łuk na zewnątrz.",
+      "source": "rauno.me · Rauno Freiberg",
+      "link": "https://rauno.me/craft/radial-menu"
+    },
+    {
+      "kind": "pick",
+      "art": "flap",
+      "title": "Saldo, które się przewija",
+      "tldr": "Gdy przychodzą pieniądze, liczba na koncie nie podmienia się, tylko cyfry rozmyte przewijają się do nowej kwoty.",
+      "what": "W aplikacji Plasma (nagranie na 60fps.design) baner o wpłacie płynnie przechodzi w saldo, a cyfry kręcą się jak bębenki z lekkim rozmyciem. Zmiana liczby staje się wydarzeniem, które widać i rozumie się bez czytania.",
+      "body": [
+        "Każda cyfra to osobna kolumna z cyframi od 0 do 9 ułożonymi pionowo, a widać tylko jedno okienko. Zmiana wartości to przesunięcie kolumny przez transform: translateY o wielokrotność wysokości cyfry, więc przeglądarka animuje tylko transformację i nie przelicza układu. Rozmycie (filter: blur na 2 do 4 px w trakcie ruchu) udaje smugę i ukrywa to, że cyfry przelatują bardzo szybko.",
+        "Najważniejszy szczegół to kolejność: jedności kręcą się najdłużej, a wyższe pozycje ruszają tylko wtedy, gdy naprawdę się zmieniają. Cyfry, które zostają takie same, stoją w miejscu, dzięki temu oko od razu widzi, ile przybyło. Szerokość liczby też się zmienia (99 na 100), więc użyj cyfr o stałej szerokości: font-variant-numeric: tabular-nums.",
+        "Formatowanie zostaw maszynie: Intl.NumberFormat z formatToParts daje osobno cyfry, separator tysięcy i walutę, więc animujesz tylko cyfry, a spacje i \"zł\" stoją. Dla czytników ekranu podaj gotową kwotę w aria-label, a kręcące się kolumny schowaj przez aria-hidden. Przy prefers-reduced-motion po prostu podmień liczbę."
+      ],
+      "examples": [
+        {
+          "name": "Rolling counter",
+          "text": "Licznik jak w drogomierzu, między minusem a plusem. Cyfry przenoszą się kolumna po kolumnie, a przytrzymanie przyspiesza zmianę.",
+          "link": "https://bencho.dev/blocks/rolling-counter",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/rolling-counter.jpg"
+        },
+        {
+          "name": "AnimateNumber w Motion",
+          "text": "Gotowy komponent do liczników i odliczań: formatuje liczby przez Intl i przewija tylko te cyfry, które się zmieniły.",
+          "link": "https://motion.dev/docs/react-animate-number",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/docs-react-animate-number-0ugr9kq1rs48i.png"
+        },
+        {
+          "name": "NumberFlow",
+          "text": "Mała biblioteka bez zależności, która animuje liczby i dba o dostępność. Dobra do podejrzenia, jak rozwiązano zmianę szerokości liczby.",
+          "link": "https://number-flow.barvian.me",
+          "source": "number-flow.barvian.me · Maxwell Barvian",
+          "image": "https://number-flow.barvian.me/_astro/preview.BEmN6myI_Z1D6JPw.png"
+        }
+      ],
+      "you": "W split-bill kwota na osobę mogłaby przewijać się przy każdej zmianie liczby osób lub napiwku, wtedy od razu widać, o ile spadła.",
+      "use": "Salda, koszyki, liczniki polubień, wyniki, statystyki na pulpicie: wszędzie, gdzie liczba zmienia się na oczach użytkownika i ta zmiana coś znaczy.",
+      "why": "Nagła podmiana liczby łatwo umyka, a przewijanie pokazuje kierunek i skalę zmiany, więc użytkownik zauważa ją i ufa, że się odświeżyła.",
+      "ideas": [
+        "Koloruj na chwilę kolumny, które się zmieniły: zielony przy wzroście, czerwony przy spadku.",
+        "Gdy przyrost jest mały, kręć tylko jednościami, przy dużym niech ruszą wszystkie kolumny z opóźnieniem 30 ms.",
+        "Dodaj tyknięcie dźwiękowe przy każdym przejściu cyfry jedności."
+      ],
+      "task": "Zrób w labie licznik z kolumn cyfr: translateY na każdą cyfrę, blur w ruchu, tabular-nums i Intl.NumberFormat dla kwoty w złotych.",
+      "source": "60fps.design · Plasma",
+      "link": "https://60fps.design/shots/plasma-deposit-received-balance-count-up-animation"
+    },
+    {
+      "kind": "technique",
+      "art": "spring",
+      "title": "Stos tostów jak u Sonnera",
+      "tldr": "Powiadomienia układają się w stosik, starsze chowają się za nowymi, a zrzuca się je szybkim machnięciem.",
+      "image": "https://emilkowal.ski/ui/building-a-toast-component/opengraph-image.png?7c4ec38342a7708e",
+      "what": "Emil Kowalski opisuje, jak zbudował Sonner, bibliotekę powiadomień pobieraną dziesiątki milionów razy w tygodniu. Sukces przyniosła głównie jedna animacja: stos tostów, który rozkłada się po najechaniu.",
+      "body": [
+        "Każdy tost ma position: absolute, a jego miejsce w stosie wynika z indeksu: przesunięcie w górę o odstęp razy indeks i zmniejszenie o 0.05 na każdy tost przed nim (pierwszy scale(1), drugi 0.95, trzeci 0.9). Tak powstaje głębia bez żadnego 3D. Gdy tosty mają różne wysokości, w stanie złożonym wszystkie dostają wysokość tego z przodu, inaczej wystają nierówno.",
+        "Emil zaczął od keyframes, ale przy szybkim dodawaniu tostów starsze skakały na nowe miejsce, bo animacji keyframes nie da się przekierować w trakcie. Przejście na transition (transform 400ms ease) to naprawiło: przejścia można przerwać i wycelować gdzie indziej, zanim skończą. Wejście robił przez atrybut data-mounted przestawiany po pierwszym renderze, dziś to samo daje @starting-style.",
+        "Zrzucanie działa na pędzie, nie tylko na odległości: prędkość to przesunięcie podzielone przez czas od początku przeciągania i jeśli przekroczy 0.11 px/ms, tost znika nawet po krótkim machnięciu. Po najechaniu stos się rozkłada: pozycja każdego tostu to suma wysokości tostów przed nim plus odstępy."
+      ],
+      "examples": [
+        {
+          "name": "Sonner",
+          "text": "Strona biblioteki z przyciskami, które dodają tosty różnych typów, można na żywo sprawdzić stos, rozkładanie i machnięcie.",
+          "link": "https://sonner.emilkowal.ski",
+          "source": "sonner.emilkowal.ski · Emil Kowalski",
+          "image": "https://sonner.emilkowal.ski/opengraph-image.png?d5e368c2f1b9b507"
+        },
+        {
+          "name": "Toast stack",
+          "text": "Trzy tosty przy krawędzi, dwa tylne zerkają zza przedniego, a po najechaniu rozkładają się w wachlarz. Ten sam pomysł w innym wykonaniu.",
+          "link": "https://bencho.dev/blocks/toast-stack",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/toast-stack.jpg"
+        }
+      ],
+      "you": "Przy like-button każde polubienie mogłoby wypuszczać mały tost z avatarem, a kilka szybkich kliknięć składałoby się w stosik zamiast zalewać ekran.",
+      "use": "Potwierdzenia zapisu, błędy w tle, powiadomienia o akcjach innych osób: wszystko, co ma się pokazać na chwilę i nie blokować pracy.",
+      "why": "Kilka komunikatów naraz nie zasłania ekranu, a i tak widać, że jest ich więcej. Przerywalne przejścia sprawiają, że nawet przy szybkich akcjach nic nie skacze.",
+      "ideas": [
+        "Wstrzymuj licznik znikania, gdy kursor jest nad stosem albo karta jest w tle.",
+        "Przy machnięciu w górę daj opór (przesunięcie dzielone przez 3), bo w tę stronę zrzucić się nie da.",
+        "Pokaż liczbę ukrytych tostów jako małą plakietkę na tylnym tostcie."
+      ],
+      "task": "Zbuduj w labie stos trzech tostów: translateY i scale zależne od indeksu, transition zamiast keyframes, zrzucanie przy prędkości powyżej 0.11 px/ms.",
+      "source": "emilkowal.ski · Emil Kowalski",
+      "link": "https://emilkowal.ski/ui/building-a-toast-component"
+    },
+    {
+      "kind": "technique",
+      "art": "peel",
+      "title": "Wejście i wyjście w czystym CSS",
+      "tldr": "Elementy, które dopiero się pojawiają albo znikają, mogą teraz płynnie wjechać i odjechać bez ani jednej linijki JavaScriptu.",
+      "what": "Reguła @starting-style mówi przeglądarce, od jakiego stylu zacząć przejście, gdy element pierwszy raz się pokazuje. Razem z transition-behavior: allow-discrete rozwiązuje stary problem: animowanie elementu, który przechodzi z display: none.",
+      "body": [
+        "Zwykłe transition nie działa przy pierwszym wyświetleniu, bo element nie ma stylu \"przed\", z którego mógłby wyjść. W @starting-style podajesz ten styl, na przykład opacity: 0 i transform: translateY(8px), a przeglądarka przy pierwszym renderze przejdzie od niego do docelowego. Reguła działa tylko na wejście, więc styl wyjścia (stan zamknięty) opisujesz osobno, zwykłym selektorem.",
+        "Przy wyjściu problemem jest display: none, który wyłącza element natychmiast. Wpisanie display do listy przejść z transition-behavior: allow-discrete (albo skrót transition: display 300ms allow-discrete) każe przeglądarce przełączyć display dopiero na końcu animacji. Dla popoverów i dialogów dodaj też overlay do przejść, inaczej element spadnie z warstwy górnej, zanim skończy znikać.",
+        "To idealne do Popover API i elementu dialog: [popover]:popover-open dla stanu otwartego, @starting-style w środku dla wejścia, stan bazowy dla wyjścia. Działa w aktualnych przeglądarkach, a tam, gdzie nie działa, element po prostu pojawia się bez animacji, więc nic się nie psuje."
+      ],
+      "examples": [
+        {
+          "name": "transition-behavior",
+          "text": "Właściwość, która pozwala animować wartości skokowe, takie jak display i content-visibility. Bez niej wyjście z display: none jest natychmiastowe.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/transition-behavior",
+          "source": "MDN"
+        },
+        {
+          "name": "Popover API",
+          "text": "Wbudowane wyskakujące okienka z atrybutem popover. To najlepsze miejsce, żeby wypróbować @starting-style, bo element sam przełącza się z ukrytego na widoczny.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/API/Popover_API",
+          "source": "MDN"
+        },
+        {
+          "name": "Cztery nowe funkcje CSS",
+          "text": "Artykuł zespołu Chrome z działającymi przykładami: @starting-style, allow-discrete, overlay i display w keyframes, wszystko na wejście i wyjście.",
+          "link": "https://developer.chrome.com/blog/entry-exit-animations",
+          "source": "developer.chrome.com"
+        }
+      ],
+      "you": "W multiselect lista opcji mogłaby być popoverem, który wjeżdża i znika przez @starting-style, bez stanu \"mounted\" w JavaScripcie.",
+      "use": "Menu rozwijane, podpowiedzi, dialogi, tosty i nowe elementy dodawane do listy: wszystko, co pojawia się i znika w odpowiedzi na akcję.",
+      "why": "Upraszcza kod (koniec z setTimeout przed usunięciem elementu) i daje płynne wejście nawet tam, gdzie wcześniej element po prostu wyskakiwał.",
+      "ideas": [
+        "Nowy wiersz listy wchodzi z @starting-style, wysokość rośnie przez interpolate-size: allow-keywords.",
+        "Wejście szybsze (200 ms), wyjście jeszcze szybsze (150 ms), bo zamykanie nie powinno kazać czekać.",
+        "Inny kierunek wjazdu dla popovera zależnie od tego, z której strony przycisku się otwiera."
+      ],
+      "task": "Zrób w labie popover z atrybutem popover, który wjeżdża z dołu przez @starting-style i znika z transition: display allow-discrete i overlay.",
+      "source": "MDN",
+      "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/@starting-style"
+    },
+    {
+      "kind": "view",
+      "art": "spiral",
+      "title": "Grzbiety gór z danych",
+      "tldr": "Wiele rozkładów rysuje się jeden pod drugim, lekko na siebie zachodząc, i razem wyglądają jak pasmo górskie.",
+      "image": "img/ridgeline-plot.png",
+      "what": "Wykres grzbietowy (ridgeline, nazywany też joyplot) układa kilka krzywych rozkładu w rzędach, każdą trochę wyżej od poprzedniej. Dzięki zachodzeniu mieści dużo serii na małej wysokości i od razu widać, jak kształt zmienia się z rzędu na rząd.",
+      "body": [
+        "Każdy rząd to wygładzony rozkład (gęstość) jednej grupy, na przykład temperatur w danym miesiącu. Rzędy mają wspólną oś poziomą, a w pionie są przesunięte o mniej niż wysokość szczytu, więc górki zachodzą na rzędy wyżej. Wypełnienie w kolorze tła i cienka linia na wierzchu sprawiają, że przednie grzbiety zasłaniają tylne i całość czyta się jak krajobraz.",
+        "Siła tego wykresu to porównanie kształtów, nie dokładnych wartości: przesunięcie szczytu, rozszerzenie, druga górka. Najlepiej działa, gdy rzędy mają naturalną kolejność (miesiące, godziny, lata), bo wtedy oko śledzi wędrówkę szczytu. Kolor może dodatkowo kodować średnią, na przykład od zimnego do ciepłego.",
+        "Uważaj na zachodzenie: za dużo i wysokie szczyty zasłaniają sąsiadów, za mało i tracisz zwartość. Wygładzanie też kłamie, gdy danych jest mało, wtedy lepszy jest histogram w rzędach. Słynną okładkę płyty Unknown Pleasures zrobiono właśnie w ten sposób, z kolejnych impulsów pulsara."
+      ],
+      "examples": [
+        {
+          "name": "Ridgeline w Data to Viz",
+          "text": "Opis, kiedy ten wykres ma sens, a kiedy lepiej wybrać coś innego, z typowymi błędami i przykładami.",
+          "link": "https://www.data-to-viz.com/graph/ridgeline.html",
+          "source": "data-to-viz.com · Yan Holtz",
+          "image": "https://www.data-to-viz.com/img/section/Joyplot150.png"
+        },
+        {
+          "name": "Ridgeline w D3",
+          "text": "Kilka przykładów z kodem w D3: od podstawowych rzędów po wersję z kolorem zależnym od wartości.",
+          "link": "https://d3-graph-gallery.com/ridgeline.html",
+          "source": "d3-graph-gallery.com"
+        },
+        {
+          "name": "Unknown Pleasures",
+          "text": "Okładka płyty Joy Division z 1979 roku: kolejne sygnały pulsara narysowane jako białe grzbiety na czarnym tle, najsłynniejszy wykres tego typu.",
+          "link": "https://en.wikipedia.org/wiki/Unknown_Pleasures",
+          "source": "Wikipedia"
+        }
+      ],
+      "you": "Obok Daily temperature (twill-horizon-bars) mógłby stanąć widok grzbietowy: każdy miesiąc jako jeden grzbiet temperatur, przełączany z tych samych danych.",
+      "use": "Porównanie rozkładów w czasie lub między grupami: czasy odpowiedzi serwera w godzinach, temperatury w miesiącach, oceny w kolejnych wersjach produktu.",
+      "why": "Pokazuje kształt danych, a nie tylko średnią, i mieści kilkanaście serii tam, gdzie zwykły wykres zrobiłby się nieczytelny.",
+      "ideas": [
+        "Najechanie na rząd unosi go na wierzch i wygasza resztę.",
+        "Suwak zachodzenia, który rozsuwa grzbiety od zwartego krajobrazu do osobnych wykresów.",
+        "Animowane przejście z grzbietów na wykres horyzontowy z tych samych danych."
+      ],
+      "task": "Narysuj w canvasie 12 grzbietów z losowych rozkładów, z przesunięciem 60 procent wysokości szczytu i wypełnieniem kolorem tła.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Ridgeline_plot"
+    },
+    {
+      "kind": "wild",
+      "art": "vernier",
+      "title": "Bimetal: blaszka, która czuje ciepło",
+      "tldr": "Dwa metale sklejone razem wyginają się przy grzaniu, bo jeden rośnie szybciej od drugiego, i tak stary termostat sam wie, kiedy wyłączyć grzanie.",
+      "image": "img/bimetal-coil.gif",
+      "what": "Pasek bimetaliczny to dwie warstwy metalu (na przykład stal i mosiądz) połączone na całej długości. Ciepło zmienia go w ruch: pasek się wygina, a zwinięty w spiralę obraca wskazówkę lub przełącza styk.",
+      "body": [
+        "Każdy metal rozszerza się z ciepłem inaczej, mosiądz mniej więcej półtora raza bardziej niż stal. Skoro warstwy są sklejone, ta, która rośnie szybciej, musi się znaleźć po zewnętrznej stronie łuku, więc cały pasek wygina się w jej przeciwną stronę. Ochłodzenie odwraca ruch, bez silnika, prądu i oprogramowania.",
+        "Zwinięcie paska w spiralę zmienia małe wygięcie w wyraźny obrót, dlatego tarczowe termometry i stare termostaty mają w środku taką sprężynkę. W termostacie spirala przechyla styk lub ampułkę z rtęcią i włącza albo wyłącza piec. Ten sam pomysł, tylko odwrotnie, działa w wahadle rusztowym zegarów: pręty z dwóch metali kompensują się nawzajem, żeby długość wahadła się nie zmieniała.",
+        "Dla projektanta to piękny przykład stanu pokazanego kształtem: nie ma liczby, a i tak widać, czy jest ciepło. Do tego ruch jest ciągły i proporcjonalny, a nie skokowy, więc odczytuje się go kątem oka, tak jak położenie wskazówki."
+      ],
+      "examples": [
+        {
+          "name": "Termostat",
+          "text": "Hasło o termostatach, w tym starych modelach z bimetaliczną spiralą, która obraca się z temperaturą i sama przełącza ogrzewanie.",
+          "link": "https://en.wikipedia.org/wiki/Thermostat",
+          "source": "Wikipedia",
+          "image": "img/thermostat.png"
+        },
+        {
+          "name": "Wahadło rusztowe",
+          "text": "Wahadło z prętów stalowych i mosiężnych ułożonych tak, że ich rozszerzanie się znosi, a zegar chodzi równo latem i zimą.",
+          "link": "https://en.wikipedia.org/wiki/Gridiron_pendulum",
+          "source": "Wikipedia",
+          "image": "img/gridiron-pendulum.jpg"
+        },
+        {
+          "name": "Rozszerzalność cieplna",
+          "text": "Podstawa całego zjawiska: dlaczego rzeczy rosną z ciepłem i dlaczego mosty i tory mają szczeliny dylatacyjne.",
+          "link": "https://en.wikipedia.org/wiki/Thermal_expansion",
+          "source": "Wikipedia",
+          "image": "img/expansion-joint.jpg"
+        }
+      ],
+      "you": "W thermostat z labu wskaźnik mógłby być narysowaną spiralą bimetalu, która zwija się i rozwija przy zmianie temperatury zamiast cyfr.",
+      "use": "Wskaźniki stanu, które mają być czytelne kątem oka: temperatura, obciążenie, poziom baterii, postęp, przedstawione kształtem zamiast liczby.",
+      "why": "Ciągła zmiana kształtu daje poczucie, że interfejs reaguje fizycznie i proporcjonalnie, a użytkownik widzi trend, zanim przeczyta jakąkolwiek wartość.",
+      "ideas": [
+        "Pasek postępu jako blaszka, która wygina się coraz mocniej, aż przy 100 procentach dotyka styku i klika.",
+        "Ikona ładowania jako spirala, która powoli się zwija w miarę napełniania baterii.",
+        "Suwak temperatury, w którym uchwyt jest małą spiralą obracającą się razem z wartością."
+      ],
+      "task": "Narysuj w canvasie spiralę Archimedesa z dwóch kolorowych warstw, której zwinięcie zależy od suwaka temperatury od 0 do 40 stopni.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Bimetallic_strip"
+    }
+  ]
+}

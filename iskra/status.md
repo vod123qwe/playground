@@ -3,6 +3,20 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## piątek, 18 grudnia 2026
+
+Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-18
+- Menu, które wybiera kierunek: menu kołowe, wybór ruchem ręki (rauno.me) · https://vod123qwe.github.io/playground/iskra/#2026-12-18/1
+- Saldo, które się przewija: cyfry kwoty kręcą się do nowej wartości (60fps.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-18/2
+- Stos tostów jak u Sonnera: powiadomienia w stosiku, zrzucane machnięciem (emilkowal.ski) · https://vod123qwe.github.io/playground/iskra/#2026-12-18/3
+- Wejście i wyjście w czystym CSS: płynne pojawianie się i znikanie bez JS (MDN) · https://vod123qwe.github.io/playground/iskra/#2026-12-18/4
+- Grzbiety gór z danych: wiele rozkładów jak pasmo górskie (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-18/5
+- Bimetal: blaszka, która czuje ciepło: dwa metale wyginają się od ciepła (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-18/6
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+- Wykres złożony jak horyzont → Daily temperature (`twill/horizon-bars`): w labie (`lab-board/pieces/twill-horizon-bars/`), ostatni commit 2026-12-17.
+
 ## czwartek, 17 grudnia 2026
 
 Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-17
