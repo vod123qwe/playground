@@ -46,6 +46,13 @@ window.ART = {
     const vs = step * .9, vx = x0 + off; let best = 0, bd = 1e9;
     for (let j = 0; j <= 10; j++) { const px = vx + j * vs; let d = 1e9; for (let i = 0; i <= 20; i++) d = Math.min(d, Math.abs(x0 + i * step - px)); if (d < bd) { bd = d; best = j; } }
     for (let j = 0; j <= 10; j++) { const px = vx + j * vs; if (px > x0 + L) break; x.strokeStyle = j === best ? '#ff5a1f' : '#17181a'; x.lineWidth = j === best ? 2.5 : 1.5; x.beginPath(); x.moveTo(px, my + 3); x.lineTo(px, my + (j % 5 === 0 ? 26 : 16)); x.stroke(); } },
+  detent(x, w, h, t) { const cx = w / 2, cy = h / 2, R = Math.min(w, h) * .3, n = 12, st = Math.PI * 2 / n;   // (a knob that moves in clicks: quick turn, then rest on the next notch)
+    const k = Math.floor(t / 1.2), f = Math.min(1, (t / 1.2 - k) * 4), e = 1 - Math.pow(1 - f, 3), a = (k + e) * st - Math.PI / 2, cur = (k + (f >= 1 ? 1 : 0)) % n;
+    x.strokeStyle = '#17181a'; x.lineWidth = 1.5;
+    for (let i = 0; i < n; i++) { const g = i * st - Math.PI / 2, on = i === cur; x.strokeStyle = on ? '#ff5a1f' : '#17181a'; x.lineWidth = on ? 2.5 : 1.5; x.beginPath(); x.moveTo(cx + Math.cos(g) * (R + 10), cy + Math.sin(g) * (R + 10)); x.lineTo(cx + Math.cos(g) * (R + (on ? 26 : 20)), cy + Math.sin(g) * (R + (on ? 26 : 20))); x.stroke(); }
+    x.strokeStyle = '#17181a'; x.lineWidth = 1.5; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.stroke();
+    x.beginPath(); x.moveTo(cx + Math.cos(a) * R * .35, cy + Math.sin(a) * R * .35); x.lineTo(cx + Math.cos(a) * R * .8, cy + Math.sin(a) * R * .8); x.lineWidth = 3; x.stroke();
+    x.fillStyle = '#17181a'; x.beginPath(); x.arc(cx, cy, 3, 0, Math.PI * 2); x.fill(); },
 };
 // (fallbacks by kind, for days whose art has no picture of its own)
 window.ART_FALL = { pick: 'magnet', technique: 'spring', view: 'spiral', wild: 'kirigami' };

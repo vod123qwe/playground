@@ -1,0 +1,305 @@
+{
+  "date": "2026-12-19",
+  "cards": [
+    {
+      "kind": "pick",
+      "art": "kirigami",
+      "title": "Tekst, który się rozsypuje",
+      "tldr": "Wpisujesz wiadomość, wciskasz Enter, a tekst rozsypuje się w pył i odlatuje, zamiast po prostu zniknąć.",
+      "image": "https://rauno.me/static/craft/og-vanish-input.png",
+      "what": "Vanish Input Rauno Freiberga to zwykłe pole tekstowe z jednym detalem: po wysłaniu litery nie gasną, tylko rozpadają się na drobinki, które odpływają w bok. Wysłanie przestaje być suchym wyczyszczeniem pola i zamienia się w mały, satysfakcjonujący gest.",
+      "body": [
+        "Trik polega na tym, że w chwili wysłania pole tekstowe chowa się, a w jego miejscu pojawia się canvas z tym samym napisem. Napis rysuje się przez fillText tą samą czcionką i w tym samym miejscu, potem getImageData odczytuje piksele i każdy zamalowany piksel (albo co drugi, dla wydajności) staje się cząstką z pozycją x, y i kolorem.",
+        "Cząstki nie lecą wszystkie naraz. Najlepiej wygląda fala, która idzie od prawej do lewej: cząstki dalej w tekście ruszają pierwsze, każda dostaje losowy, mały wektor prędkości i stopniowo traci przezroczystość. Całość trwa około pół sekundy, dłużej zaczyna nudzić przy pisaniu wielu wiadomości.",
+        "Uważaj na dwie rzeczy. Canvas musi znać devicePixelRatio, inaczej na ekranach retina napis z pyłu będzie rozmyty i przesunięty względem prawdziwego tekstu. I efekt nie może blokować pisania: pole wraca do życia od razu, a pył dogrywa się pod spodem."
+      ],
+      "examples": [
+        {
+          "name": "Placeholders and Vanish Input",
+          "text": "Gotowy komponent React z tym samym efektem, plus placeholdery, które same się zmieniają. Dobry do podejrzenia kodu z getImageData.",
+          "link": "https://ui.aceternity.com/components/placeholders-and-vanish-input",
+          "source": "ui.aceternity.com · Aceternity UI",
+          "image": "https://assets.aceternity.com/placeholders-and-vanish-input.webp"
+        },
+        {
+          "name": "Dune Summon Button",
+          "text": "Przycisk na piaskowej stronie, który przy najechaniu i kliknięciu sypie ziarnami piasku i puszcza zmarszczki po powierzchni. Ten sam pomysł cząstek, ale jako odpowiedź na klik.",
+          "link": "https://recent.design/i/f1kx8g8-dune-summon-button",
+          "source": "recent.design",
+          "image": "https://cdn.recent.design/posts/f1kx8g8/og/302c59de5db8a6f18c065524adbc4075db9ad6a14039b13a601e3662145f3ad5.png"
+        },
+        {
+          "name": "Interactive Particles",
+          "text": "Kształt z kropek, które uciekają przed kursorem i sprężynują z powrotem na miejsce. Pokazuje drugą połowę tematu: jak cząstki wracają i składają się w kształt.",
+          "link": "https://bencho.dev/blocks/particles",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/particles.jpg"
+        },
+        {
+          "name": "getImageData",
+          "text": "Dokumentacja metody, która zamienia narysowany napis w tablicę pikseli. To od niej zaczyna się każdy efekt rozsypywania tekstu.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/getImageData",
+          "source": "MDN"
+        }
+      ],
+      "you": "W code-input wpisany kod mógłby po błędzie rozsypać się w pył zamiast mrugać na czerwono. A w multiselect usunięty chip może zamieniać się w drobinki, które odlatują w stronę krzyżyka.",
+      "use": "Pola wysyłania wiadomości, czaty z AI, wyszukiwarki i wszędzie tam, gdzie coś zostaje wysłane albo usunięte i warto to podkreślić.",
+      "why": "Wysłanie zwykle kończy się pustym polem i niepewnością, czy coś się stało. Ruch tekstu, który odchodzi, mówi jasno: poszło.",
+      "ideas": [
+        "Pył leci w kierunku, w którym idzie wiadomość, na przykład w górę do listy czatu.",
+        "Przy usuwaniu pył spada w dół jak okruchy, przy wysyłaniu odlatuje w górę.",
+        "Kolor cząstek bierze się z koloru tekstu, więc efekt działa w jasnym i ciemnym motywie bez zmian."
+      ],
+      "task": "Zrób w labie szkic: input, który po Enterze rysuje tekst na canvasie, zamienia piksele w cząstki i rozwiewa je w 500 ms falą od prawej do lewej.",
+      "source": "rauno.me · Rauno Freiberg",
+      "link": "https://rauno.me/craft/vanish-input"
+    },
+    {
+      "kind": "pick",
+      "art": "lowfps",
+      "title": "Pasek postępu z fakturą",
+      "tldr": "Paski postępu, które napełniają się czymś, co ma charakter: ziarnem, kroplami pikseli, falą albo kafelkami.",
+      "image": "https://cdn.recent.design/posts/nfyesaf/og/1100261dbdd6b4f43a9dcfcdd9a8a71507014826004bd64bed1d30c8ce08b418.png",
+      "what": "Sześć kart z paskami postępu, każdy wypełnia się inną animowaną fakturą: spadającymi pikselami, ziarnem, płynną falą, romboidalnymi kafelkami. Ten sam liczbowy postęp od 0 do 100 procent, a każdy pasek ma inny nastrój.",
+      "body": [
+        "Zwykły pasek postępu to prostokąt, który rośnie wszerz. Tutaj rośnie maska, a w środku cały czas żyje faktura. W CSS najprościej zrobić to dwoma warstwami: wypełnienie z width albo clip-path: inset(0 calc(100% - var(--p)) 0 0) oraz tło z gradientem lub wzorem, które przesuwa się animacją background-position.",
+        "Faktura daje coś, czego sam kolor nie daje: poczucie, że proces trwa, nawet gdy liczba stoi w miejscu. Płynąca fala przy zapisie pliku czy ziarno przy renderowaniu obrazu mówią, że system pracuje. Przy bogatszych fakturach (kropelki, cząstki) lepiej sięgnąć po canvas albo shader, bo dziesiątki elementów DOM szybko zaczną gubić klatki.",
+        "Ważne, by faktura pasowała do treści: płyn do ładowania baterii albo wody, piksele do pobierania pliku, ziarno do obrazu. Krawędź wypełnienia warto zmiękczyć (mask-image z krótkim gradientem), bo twarda krawędź przy fakturze wygląda jak błąd."
+      ],
+      "examples": [
+        {
+          "name": "Progress Tracker",
+          "text": "Lista zadań na start, gdzie pasek skacze sprężyście do przodu po odhaczeniu zadania. Pokazuje, jak postęp może odpowiadać na akcję, a nie tylko rosnąć.",
+          "link": "https://bencho.dev/blocks/progress-tracker",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/progress-tracker.jpg"
+        },
+        {
+          "name": "Tape",
+          "text": "Suwak prędkości odtwarzania, w którym wypełniona część to przesuwająca się taśma. Ruch faktury pokazuje wartość, tak jak w paskach z recent.design.",
+          "link": "https://bencho.dev/blocks/tape",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/tape.jpg"
+        },
+        {
+          "name": "Element progress",
+          "text": "Natywny pasek postępu z HTML. Dobra baza pod dostępność: zostaw progress dla czytników ekranu, a fakturę narysuj obok jako dekorację.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/progress",
+          "source": "MDN"
+        }
+      ],
+      "you": "Nowy kawałek do labu: zestaw trzech pasków dla różnych treści (plik, bateria, obraz), każdy z własną fakturą, sterowany jednym suwakiem. Pasuje też do split-bill jako pasek, ile rachunku już zapłacono.",
+      "use": "Ładowanie plików, eksport, generowanie obrazów przez AI, poziom baterii, cele oszczędnościowe i każdy dłuższy proces, który trzeba przeczekać.",
+      "why": "Czekanie dłuży się mniej, gdy coś się dzieje. Faktura pokazuje, że proces żyje, i nadaje produktowi charakter w miejscu, które zwykle jest nudne.",
+      "ideas": [
+        "Faktura zwalnia, gdy postęp stoi, i przyspiesza, gdy rośnie szybko.",
+        "Przy 100 procentach faktura zastyga i zamienia się w gładki kolor sukcesu.",
+        "Pasek ładowania baterii z falą, która przechyla się razem z telefonem (DeviceOrientation)."
+      ],
+      "task": "Zbuduj w labie pasek postępu z płynącą fakturą: maska przez clip-path: inset sterowana zmienną --p i tło z animowanym background-position. Dodaj miękką krawędź przez mask-image.",
+      "source": "recent.design",
+      "link": "https://recent.design/i/nfyesaf-texture-progress-animations"
+    },
+    {
+      "kind": "technique",
+      "art": "spring",
+      "title": "Siedem drobnych poprawek ruchu",
+      "tldr": "Kilka prostych zasad, dzięki którym animacje w interfejsie od razu wydają się szybsze i bardziej naturalne.",
+      "image": "https://emilkowal.ski/ui/7-practical-animation-tips/opengraph-image.png?910911cbec986125",
+      "what": "Emil Kowalski zebrał siedem praktycznych wskazówek do animacji w UI. Żadna nie wymaga talentu, każdą można wdrożyć w kilka minut, a razem robią ogromną różnicę w odbiorze.",
+      "body": [
+        "Najprostsza: przycisk przy wciśnięciu lekko się kurczy, transform: scale(0.97) na :active. Interfejs od razu wydaje się słuchać. Druga: nic nie powinno wyrastać ze scale(0), bo wygląda, jakby pojawiło się znikąd. Lepiej startować od około 0.93, jak balon, który nawet pusty ma kształt.",
+        "Najważniejsza jest krzywa. Wszystko, co wchodzi lub wychodzi z ekranu, powinno mieć ease-out, bo rusza szybko i daje poczucie reakcji. Ten sam dropdown w 300 ms z ease-in wydaje się wolniejszy, bo zwalnia na starcie. Wbudowane krzywe CSS są zwykle za słabe, więc Emil używa własnych cubic-bezier, mocniejszych na początku.",
+        "Do tego dwie rzeczy od strony zachowania. Popover powinien rosnąć od przycisku, który go otworzył, czyli transform-origin ustawione na wyzwalacz, a nie domyślne center. A podpowiedzi (tooltipy) mają opóźnienie tylko przy pierwszym najechaniu: gdy jedna jest już otwarta, kolejne pokazują się od razu i bez animacji."
+      ],
+      "examples": [
+        {
+          "name": "easings.co",
+          "text": "Zbiór gotowych, mocniejszych krzywych do skopiowania. Emil poleca go jako źródło własnych ease-out.",
+          "link": "https://easings.co",
+          "source": "easings.co",
+          "image": "https://easings.co/images/social/easings.jpg"
+        },
+        {
+          "name": "transform-origin",
+          "text": "Właściwość, która decyduje, z którego punktu element rośnie. Klucz do popoverów, które wychodzą z przycisku.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/transform-origin",
+          "source": "MDN"
+        },
+        {
+          "name": "Radix Tooltip",
+          "text": "Komponent tooltipa z opcją skipDelayDuration, czyli dokładnie tym pominięciem opóźnienia przy przechodzeniu między podpowiedziami.",
+          "link": "https://www.radix-ui.com/primitives/docs/components/tooltip",
+          "source": "radix-ui.com · WorkOS"
+        },
+        {
+          "name": "Animations on the Web",
+          "text": "Pełny kurs Emila o animacjach w UI, gdzie te zasady są rozwinięte na wielu przykładach.",
+          "link": "https://animations.dev",
+          "source": "animations.dev · Emil Kowalski",
+          "image": "https://animations.dev/opengraph-image-pwu6ef.png?opengraph-image.8dc3bdbf.png"
+        }
+      ],
+      "you": "Przejdź przez like-button i multiselect z tą listą w ręku: scale(0.97) przy wciśnięciu, start od 0.93 zamiast 0, a lista multiselect powinna rosnąć od pola, z którego się otwiera.",
+      "use": "Przyciski, dropdowny, popovery, tooltipy, modale: wszystkie małe elementy, które pojawiają się i znikają dziesiątki razy dziennie.",
+      "why": "Te elementy widzi się najczęściej, więc drobna różnica w krzywej czy punkcie startu sumuje się w wrażenie, że cały produkt jest szybki i dopracowany.",
+      "ideas": [
+        "Zrób w labie jedną stronę z parami: zła i dobra wersja każdej zasady obok siebie.",
+        "Zapisz własne trzy krzywe (wejście, wyjście, przesunięcie) jako zmienne CSS i używaj tylko ich.",
+        "Dodaj klawisz, który spowalnia wszystkie animacje dziesięć razy, żeby łatwiej je oceniać."
+      ],
+      "task": "Weź like-button z labu i popraw go według trzech zasad: scale(0.97) na :active, wejście ikony od 0.93 zamiast 0 i własna krzywa ease-out. Nagraj krótkie porównanie przed i po.",
+      "source": "emilkowal.ski · Emil Kowalski",
+      "link": "https://emilkowal.ski/ui/7-practical-animation-tips"
+    },
+    {
+      "kind": "technique",
+      "art": "peel",
+      "title": "Animacja na smyczy scrolla",
+      "tldr": "Animacja, która nie biegnie w czasie, tylko posłusznie idzie za tym, jak daleko przewinąłeś stronę.",
+      "image": "https://scroll-driven-animations.style/social.jpg",
+      "what": "Scroll-driven animations to zwykłe animacje CSS z @keyframes, które zamiast zegara dostają pozycję przewinięcia. Bez JavaScriptu, bez nasłuchiwania scrolla i bez szarpania, bo przeglądarka liczy je poza głównym wątkiem.",
+      "body": [
+        "Wszystko zaczyna się od właściwości animation-timeline. Wartość scroll() wiąże animację z przewinięciem całego kontenera (na przykład pasek postępu czytania u góry strony), a view() z tym, jak dany element wjeżdża w widok i z niego wyjeżdża. Do tego animation-duration ustawiasz na auto, a czas przestaje mieć znaczenie.",
+        "Drugi klucz to animation-range, który mówi, w którym fragmencie drogi animacja ma się wydarzyć. Na przykład animation-range: entry 0% cover 40% sprawi, że karta zdąży się pojawić, zanim dojedzie do jednej trzeciej ekranu. Bez tego animacja rozciąga się na całą drogę przez widok i zwykle wydaje się leniwa.",
+        "Najlepiej animować transform i opacity, bo tylko wtedy efekt działa naprawdę płynnie. Wsparcie przeglądarek wciąż nie jest pełne, więc owiń reguły w @supports (animation-timeline: view()) i zadbaj, by strona bez efektu wyglądała dobrze. Szanuj też prefers-reduced-motion."
+      ],
+      "examples": [
+        {
+          "name": "Scroll-driven Animations demos",
+          "text": "Zbiór dem Bramusa Van Dammego: paski postępu, galerie, okładki, które się układają przy przewijaniu. Każde demo z kodem i debugerem zakresów.",
+          "link": "https://scroll-driven-animations.style",
+          "source": "scroll-driven-animations.style · Bramus Van Damme",
+          "image": "https://scroll-driven-animations.style/social.jpg"
+        },
+        {
+          "name": "Animate elements on scroll",
+          "text": "Przewodnik Chrome dla programistów: osie scroll i view, zakresy i typowe wzorce krok po kroku.",
+          "link": "https://developer.chrome.com/docs/css-ui/scroll-driven-animations",
+          "source": "developer.chrome.com"
+        },
+        {
+          "name": "view-timeline",
+          "text": "Nazwana oś widoku, gdy animować ma się inny element niż ten, który wjeżdża w ekran. Przydaje się przy efektach rodzic i dziecko.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/view-timeline",
+          "source": "MDN"
+        },
+        {
+          "name": "Motion: scroll()",
+          "text": "Funkcja scroll() z biblioteki Motion, która tam, gdzie się da, korzysta z natywnego ScrollTimeline, a gdzie indziej robi to samo w JS.",
+          "link": "https://motion.dev/docs/scroll",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/docs-scroll-0mto1pty26u6n.png"
+        }
+      ],
+      "you": "skate-explode aż się prosi o tę technikę: deskorolka rozkłada się na części dokładnie w tempie przewijania, a cofnięcie scrolla ją składa. Bez linijki JS do obsługi scrolla.",
+      "use": "Strony produktowe i case study, paski postępu czytania, nagłówki, które się zwijają, galerie i wszystkie efekty pojawiania się treści przy przewijaniu.",
+      "why": "Efekty przy scrollu w JS łatwo szarpią i obciążają stronę. Wersja w CSS jest płynna, krótsza i daje użytkownikowi pełną kontrolę: animacja idzie dokładnie tak szybko, jak on przewija.",
+      "ideas": [
+        "Pasek postępu czytania w Iskrze w panelu artykułu, przez animation-timeline: scroll().",
+        "Kafle w lab-board, które lekko rosną od 0.95 do 1 przy wjeździe w widok.",
+        "Wykres, który rysuje linię w miarę przewijania przez sekcję z danymi."
+      ],
+      "task": "Zrób w labie szkic skate-explode sterowany scrollem: każda część deski dostaje własne @keyframes z przesunięciem, a całość animation-timeline: view() i animation-range dobrane tak, by rozkład kończył się w połowie ekranu.",
+      "source": "MDN",
+      "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timeline"
+    },
+    {
+      "kind": "view",
+      "art": "spiral",
+      "title": "Wykres wielkości słowa",
+      "tldr": "Malutki wykres, wielkości słowa, wstawiony prosto w tekst albo tabelę, żeby od razu było widać trend.",
+      "what": "Sparkline to pomysł Edwarda Tufte: mały, gęsty, prosty wykres bez osi i podpisów, który mieści się w linijce tekstu. Nie służy do odczytywania dokładnych wartości, tylko do złapania kształtu: rośnie, spada, skacze.",
+      "body": [
+        "Siła sparkline leży w kontekście. Obok liczby „1 240 zł” stoi kreska z ostatnich 30 dni i od razu wiadomo, czy to dużo, czy mało. W tabeli z dziesiątkami wierszy każdy wiersz dostaje swój mini wykres i porównanie kształtów robi się w sekundę, czego nie da się zrobić z samych liczb.",
+        "Typowa sparkline ma wysokość wiersza tekstu, szerokość kilku słów i jeden akcent: kropkę na ostatniej wartości albo zaznaczone minimum i maksimum. Czasem pod linią leży szara wstęga z normalnym zakresem. Są też wersje słupkowe, na przykład wygrana i przegrana jako kreski w górę i w dół.",
+        "Pułapka to skala. Każda sparkline zwykle ma własną oś Y, więc dwie identycznie wyglądające linie mogą znaczyć zupełnie co innego. Jeśli wiersze mają być porównywane między sobą, daj im wspólną skalę albo napisz to wprost."
+      ],
+      "examples": [
+        {
+          "name": "Heart Rate",
+          "text": "Widżet tętna z wykresem całego dnia, po którym można przesuwać palcem. Pokazuje, że mały wykres może też być kontrolką, nie tylko obrazkiem.",
+          "link": "https://bencho.dev/blocks/heart-rate",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/heart-rate.jpg"
+        },
+        {
+          "name": "Range over a Histogram",
+          "text": "Suwak zakresu cen narysowany nad histogramem cen. Mały wykres w tle podpowiada, gdzie jest najwięcej ofert, zanim przesuniesz uchwyt.",
+          "link": "https://bencho.dev/blocks/range",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/range.jpg"
+        },
+        {
+          "name": "Small multiple",
+          "text": "Kuzyn sparkline: ta sama mała grafika powtórzona wiele razy w siatce, ze wspólną skalą, żeby porównywać kształty.",
+          "link": "https://en.wikipedia.org/wiki/Small_multiple",
+          "source": "Wikipedia"
+        }
+      ],
+      "you": "flight-card mogłaby mieć obok ceny kreskę zmian ceny z ostatnich dni, z kropką na dzisiejszej wartości. A w twill-horizon-bars przyda się sparkline w nagłówku jako podgląd całego okresu.",
+      "use": "Tabele z danymi, dashboardy, karty produktów z ceną, listy kont i portfeli, nagłówki statystyk, a nawet zwykły tekst raportu.",
+      "why": "Liczba bez historii nic nie mówi o trendzie. Sparkline daje ten kontekst w miejscu mniejszym niż przycisk i nie zmusza do przechodzenia do osobnego wykresu.",
+      "ideas": [
+        "Sparkline, która po najechaniu rozrasta się w pełny wykres z osiami.",
+        "Kolumna sparkline w tabeli, sortowana po kształcie trendu, nie po wartości.",
+        "Tekst z wbudowanymi mini wykresami w zdaniach, jak w raporcie Tufte."
+      ],
+      "task": "Napisz w labie mały komponent sparkline w SVG (jedna ścieżka, kropka na końcu, opcjonalnie min i max) i wstaw go do flight-card obok ceny.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Sparkline"
+    },
+    {
+      "kind": "wild",
+      "art": "detent",
+      "title": "Zapadka: klik, który czuć",
+      "tldr": "Mały mechanizm w pokrętłach i przełącznikach, który sprawia, że czujesz pod palcami każdy krok i wiesz, że trafiłeś w pozycję.",
+      "what": "Detent (po polsku zapadka albo ustalacz) to sposób, w jaki mechanizm opiera się ruchowi w określonych miejscach. Dzięki niemu gałka głośności przeskakuje klik po kliku, a dźwignia zmiany biegów wpada w swoją pozycję.",
+      "body": [
+        "Najprostsza wersja to kulka dociskana sprężyną do zębatej lub karbowanej powierzchni. Między zębami kulka musi pokonać opór, więc ręka czuje próg, a w dolinie kulka sama dociąga element na miejsce. Ten sam układ siedzi w pokrętłach, przełącznikach obrotowych, zawiasach okularów czy kółku myszy.",
+        "Ciekawe jest to, że zapadka działa w dwie strony. Daje informację zwrotną (czujesz i słyszysz klik) i zarazem pomaga: małe drgnięcie ręki nie zmieni ustawienia, bo trzeba pokonać próg. Precyzja bierze się z mechaniki, a nie z uwagi użytkownika.",
+        "Bliski krewny to zapadka zębata (ratchet): koło z zębami i zapadką, która pozwala obracać tylko w jedną stronę. Razem pokazują dwa sposoby myślenia o ruchu: przyciąganie do pozycji i blokowanie kierunku. Oba da się przenieść do interfejsu."
+      ],
+      "examples": [
+        {
+          "name": "Ratchet (device)",
+          "text": "Koło zębate z zapadką, które obraca się tylko w jedną stronę. Mechaniczny wzór na akcje, których nie da się cofnąć ruchem wstecz.",
+          "link": "https://en.wikipedia.org/wiki/Ratchet_(device)",
+          "source": "Wikipedia",
+          "image": "img/ratchet-gear-and-pawl.gif"
+        },
+        {
+          "name": "Rotary encoder",
+          "text": "Enkoder obrotowy zamienia obrót gałki na kroki, często z wyczuwalnymi zapadkami. To on siedzi w kółkach myszy i pokrętłach syntezatorów.",
+          "link": "https://en.wikipedia.org/wiki/Rotary_encoder",
+          "source": "Wikipedia",
+          "image": "img/rotary-encoder.jpg"
+        },
+        {
+          "name": "Picker Wheel",
+          "text": "Bęben wyboru, który po przeciągnięciu lub rzucie zawsze dojeżdża i zatrzymuje się na jednej opcji. Zapadka przeniesiona na ekran.",
+          "link": "https://bencho.dev/blocks/picker-wheel",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/picker-wheel.jpg"
+        },
+        {
+          "name": "Vibration API",
+          "text": "Na telefonach z Androidem navigator.vibrate(10) daje krótkie stuknięcie, którym można zaznaczyć każdy krok na ekranie.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/API/Vibration_API",
+          "source": "MDN"
+        }
+      ],
+      "you": "W control-studio pokrętła mogą mieć cyfrowe zapadki: między krokami lekki opór (wolniejszy ruch przy krawędzi), w dolinie przyciąganie, a na każdym kroku tick dźwiękiem i wibracją.",
+      "use": "Pokrętła i suwaki z krokami, wybór daty i godziny, kontrolki głośności, wybór rozmiaru czy ilości, każda kontrolka, gdzie liczą się konkretne pozycje.",
+      "why": "Bez zapadek ciągły suwak zmusza do celowania co do piksela. Wyczuwalne kroki dają pewność i precyzję bez patrzenia, a próg chroni przed przypadkową zmianą.",
+      "ideas": [
+        "Suwak, który między krokami stawia opór jak guma, a w kroku lekko dociąga uchwyt.",
+        "Pokrętło z mocniejszą zapadką na wartościach domyślnych, na przykład na 0 i 100 procentach.",
+        "Kontrolka typu ratchet: przeciąganie w jedną stronę zwiększa, cofnięcie ręki niczego nie cofa."
+      ],
+      "task": "Zbuduj w labie pokrętło z 12 zapadkami: kąt z pointera przyciągany do najbliższego kroku krzywą z oporem, przy każdym przeskoku krótki dźwięk i navigator.vibrate(10). Spróbuj podpiąć je do control-studio.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Detent"
+    }
+  ]
+}

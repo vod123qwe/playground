@@ -3,6 +3,22 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## sobota, 19 grudnia 2026
+
+Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-19
+- Tekst, który się rozsypuje: wysłany tekst rozsypuje się w pył (rauno.me) · https://vod123qwe.github.io/playground/iskra/#2026-12-19/1
+- Pasek postępu z fakturą: paski wypełniane ziarnem, falą, pikselami (recent.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-19/2
+- Siedem drobnych poprawek ruchu: proste zasady szybszych animacji (emilkowal.ski) · https://vod123qwe.github.io/playground/iskra/#2026-12-19/3
+- Animacja na smyczy scrolla: animacja idzie za przewijaniem (MDN) · https://vod123qwe.github.io/playground/iskra/#2026-12-19/4
+- Wykres wielkości słowa: mini wykres trendu w tekście (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-19/5
+- Zapadka: klik, który czuć: pokrętło, które czujesz krok po kroku (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-19/6
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+
+Zmiany w Iskrze:
+- Nowy żywy obrazek „detent” (pokrętło, które przeskakuje klik po kliku, aktywna kreska na pomarańczowo).
+
 ## piątek, 18 grudnia 2026
 
 Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-18
