@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Słuchawki · widok rozstrzelony</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #16171a; --mut: #6d6f74; --line: #16171a; --bg1: #f1efeb; --bg2: #d9d6d0; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: radial-gradient(120% 90% at 50% 38%, var(--bg1) 0%, #e6e3de 55%, var(--bg2) 100%); color: var(--ink); font: 400 14px/1.4 system-ui, sans-serif; }
+  canvas { display: block; outline: 0; touch-action: none; }
+  /* kontrolki i podpisy w manierze labu (jak Skate explode): biel, włoskowate linie, mono wersalikami */
+  :root { --ui: #fff; --ui-ink: #1d1d1b; --ui-2: #6c6b66; --ui-3: #a6a59f; --ui-fill: #f4f3f0; --ui-line: #e7e6e1; --paper: #f4f3ef; --mono: "JetBrains Mono", ui-monospace, Menlo, monospace; }
+  .labback { position: fixed; top: 18px; left: 18px; z-index: 20; display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--ui-line); border-radius: 10px; background: var(--ui); color: var(--ui-ink); transition: border-color .2s, background .2s; }
+  .labback:hover { border-color: #cfcec8; background: var(--ui-fill); } .labback svg { width: 16px; height: 16px; }
+  .labback:focus-visible { outline: 2px solid var(--ui-ink); outline-offset: 2px; }
+  /* podpis tylko pod kursorem: numer w ramce + nazwa; linia odniesienia rysuje się od części, łamie się i biegnie do nazwy */
+  svg.leaders { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+  svg.leaders polyline { stroke: var(--ui-ink); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; } svg.leaders circle { fill: var(--ui-ink); }
+  #labels { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+  .lab { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 7px; padding: 4px 7px 4px 4px; font: 500 9.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; background: var(--ui-ink); color: #fff; opacity: 0; }
+  .lab.r { flex-direction: row-reverse; padding: 4px 4px 4px 7px; }
+  .lab i { font-style: normal; font-size: 8.5px; min-width: 19px; height: 15px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, #fff 45%, transparent); letter-spacing: .04em; }
+  /* podziałka na dole: kreski z jednej linii bazowej, garb tam, gdzie jesteś; licznik przewija cyfry */
+  .tml { position: fixed; z-index: 6; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; transition: opacity .3s; }
+  .tml-back { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 16px 0 2px; margin-right: 18px; border: 0; border-right: 1px solid var(--ui-line); background: none; color: var(--ui-2); font: 500 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; white-space: nowrap; transition: color .2s, opacity .3s; }
+  .tml-back:hover { color: var(--ui-ink); } .tml-back svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: translate .25s cubic-bezier(.22,.8,.24,1); } .tml-back:hover svg { translate: -2px 0; }
+  .tml-back.off { opacity: 0; pointer-events: none; }
+  .tml-back:focus-visible, .tml-rail:focus-visible { outline: 2px solid var(--ui-ink); outline-offset: 3px; }
+  .tml-rail { position: relative; width: 168px; height: 30px; cursor: pointer; touch-action: none; outline: none; }
+  .tml-rail::after { content: ""; position: absolute; inset: -10px -14px; }
+  .tml-dots i { position: absolute; left: calc(var(--k) * 100%); bottom: 7px; width: 1.5px; margin-left: -.75px; height: 5px; border-radius: 1px; background: #cfccc5; transition: background .2s; }
+  .tml-dots i.step { background: #b9b6ae; } .tml-dots i.past { background: #6f6c66; }
+  .tml-rail:hover .tml-dots i:not(.past) { background: #9c998f; }
+  .tml-tip { position: absolute; left: calc(var(--tk, 0) * 100%); bottom: 38px; translate: -50% 0; white-space: nowrap; padding: 7px 10px; border-radius: 7px; background: var(--ui-ink); color: #fff; font: 500 9.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: 0; pointer-events: none; transition: opacity .15s, left .2s cubic-bezier(.22,.8,.24,1); }
+  .tml-tip.on { opacity: 1; }
+  .tml-count { display: inline-flex; align-items: center; height: 30px; margin-left: 18px; padding-left: 16px; border-left: 1px solid var(--ui-line); font: 500 10.5px/1 var(--mono); letter-spacing: .06em; color: var(--ui-ink); }
+  .tml-count em { margin-left: 6px; font-style: normal; color: var(--ui-3); }
+  .tml-dg { position: relative; display: inline-block; width: 1ch; height: 1.1em; overflow: hidden; }
+  .tml-dg i { position: absolute; left: 0; top: 0; font-style: normal; line-height: 1.1em; }
+  .tml-dg i.in { animation: dgIn .38s cubic-bezier(.22,.8,.24,1) both; } .tml-dg i.out { animation: dgOut .38s cubic-bezier(.22,.8,.24,1) forwards; }
+  @keyframes dgIn { from { transform: translateY(calc(var(--d, 1) * 100%)); opacity: 0; } }
+  @keyframes dgOut { to { transform: translateY(calc(var(--d, 1) * -100%)); opacity: 0; } }
+  /* celownik ostrości: cienki okrąg przy kursorze, zaciska się przy przytrzymaniu prawego przycisku */
+  .focus { position: fixed; left: -13px; top: -13px; width: 26px; height: 26px; border: 1px solid var(--ui-ink); border-radius: 50%; pointer-events: none; opacity: 0; scale: 1.6; transition: opacity .2s, scale .35s cubic-bezier(.2,.8,.2,1); z-index: 5; }
+  .focus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; background: var(--ui-ink); border-radius: 50%; }
+  .focus.on { opacity: .9; scale: 1; }
+  .load { position: fixed; inset: 0; display: grid; place-items: center; font: 500 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ui-3); transition: opacity .4s; pointer-events: none; }
+  .ready .load { opacity: 0; }
+  body.bare .labback, body.bare .tml, body.bare .load, body.bare #labels, body.bare #leaders, body.bare .focus { display: none !important; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body>
+<p class="load">Składam słuchawki…</p>
+<a class="labback" href="../../" aria-label="Wróć do labu" title="Wróć do labu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+<div class="focus" aria-hidden="true"></div>
+<svg class="leaders" id="leaders" aria-hidden="true"></svg>
+<div id="labels"></div>
+<div class="tml">
+  <button type="button" class="tml-back off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span>Złóż</span></button>
+  <div class="tml-rail" role="slider" aria-label="Rozkładanie na części" aria-valuemin="0" aria-valuemax="1" tabindex="0"><div class="tml-dots"></div><span class="tml-tip"></span></div>
+  <span class="tml-count" aria-hidden="true"><span class="tml-dg"><i>0</i></span><span class="tml-dg"><i>0</i></span><em>/ 01</em></span>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
