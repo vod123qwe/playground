@@ -29,7 +29,7 @@
 <script>
 /* miejsce z adresu: #kamionna albo ?place=kamionna (lokalnie); bez niczego okolica mieszkania w Skawinie. Zmiana miejsca przeładowuje stronę, bo scena buduje się raz */
 { const h = location.hash.slice(1), q = new URLSearchParams(location.search).get('place') || '', p = (h === 'skawina' ? '' : h || q).replace(/[^a-z0-9-]/g, '');
-  window.PLACE = p; document.write('<script src="data/scene' + (p ? '-' + p : '') + '.js"><\/script>');
+  window.PLACE = p; document.write('<script src="data/scene' + (p ? '-' + p : '') + '.js"><\/script><script src="data/dem' + (p ? '-' + p : '') + '.js"><\/script>');
   for (const a of document.querySelectorAll('.places a')) if (a.dataset.p === p) a.setAttribute('aria-current', 'page');
   addEventListener('hashchange', () => location.reload()); }
 </script>
