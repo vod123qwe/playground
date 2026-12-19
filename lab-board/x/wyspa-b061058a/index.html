@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Okolica 3D</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="Interaktywna wyspa 3D w klimacie gry Townscaper zbudowana z danych OpenStreetMap: pastelowe domy z oknami i dachówką, drogi, potoki, lasy i pola na wysepce otoczonej morzem. Można obracać i przybliżać scenę palcem albo myszą i przełączać między dwoma miejscami. Przypomina makietę miasteczka albo grę city builder.">
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3e6; }
+  canvas { display: block; outline: 0; touch-action: none; }
+  .src { position: fixed; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); margin: 0; font: 400 11px/1.4 system-ui, sans-serif; color: rgb(40 60 70 / .6); }
+  .src a { color: inherit; }
+  /* przełącznik miejsc: dwa przyciski w pigułce, na telefonie łatwe do trafienia palcem */
+  .places { position: fixed; left: 12px; top: max(12px, env(safe-area-inset-top)); display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgb(255 255 255 / .72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 4px 18px rgb(20 40 50 / .12); }
+  .places a { min-height: 40px; padding: 0 16px; display: grid; place-items: center; border-radius: 999px; font: 600 14px/1 system-ui, sans-serif; color: #24343a; text-decoration: none; }
+  .places a[aria-current="page"] { background: #24343a; color: #fff; }
+  .places a:focus-visible { outline: 2px solid #24343a; outline-offset: 2px; }
+  .load { position: fixed; inset: 0; display: grid; place-items: center; font: 500 15px/1.4 system-ui, sans-serif; color: #355057; pointer-events: none; transition: opacity .4s; }
+  .ready .load { opacity: 0; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body>
+<p class="load">Buduję wyspę…</p>
+<nav class="places" aria-label="Miejsce"><a href="#skawina" data-p="">Skawina</a><a href="#kamionna" data-p="kamionna">Kamionna</a></nav>
+<p class="src">Dane: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p>
+<script>
+/* miejsce z adresu: #kamionna albo ?place=kamionna (lokalnie); bez niczego okolica mieszkania w Skawinie. Zmiana miejsca przeładowuje stronę, bo scena buduje się raz */
+{ const h = location.hash.slice(1), q = new URLSearchParams(location.search).get('place') || '', p = (h === 'skawina' ? '' : h || q).replace(/[^a-z0-9-]/g, '');
+  window.PLACE = p; document.write('<script src="data/scene' + (p ? '-' + p : '') + '.js"><\/script>');
+  for (const a of document.querySelectorAll('.places a')) if (a.dataset.p === p) a.setAttribute('aria-current', 'page');
+  addEventListener('hashchange', () => location.reload()); }
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
