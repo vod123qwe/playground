@@ -25,13 +25,13 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 5, 40000);
 const home = S.buildings[S.home], hc = home ? centroid(home.p) : [0, 0];
 const SC = Math.max(1, R / 320), RURAL = S.buildings.length / (Math.PI * (R / 1000) ** 2) < 250;   // większa wyspa: kamera, mgła i zasięgi rosną razem z nią; wieś = mało budynków na km²
-const FIT = Math.max(1, 1.9 / Math.max(.45, innerWidth / innerHeight));   // pionowy ekran: odsuń kamerę, żeby wyspa mieściła się w szerokości
+const AR = innerWidth / innerHeight, FIT = AR < 1.2 ? Math.max(1, 1.9 / Math.max(.45, AR)) : 1;   // pionowy ekran: odsuń kamerę, żeby wyspa mieściła się w szerokości
 camera.position.set(-520 * SC * FIT, 520 * SC * FIT, 720 * SC * FIT);
-const controls = new OrbitControls(camera, renderer.domElement); controls.target.set(0, -10, 0); controls.enableDamping = true; controls.maxPolarAngle = 1.32; controls.minDistance = 40; controls.maxDistance = 1800 * SC; controls.update();
+const controls = new OrbitControls(camera, renderer.domElement); controls.target.set(0, -10, 0); controls.enableDamping = true; controls.maxPolarAngle = 1.32; controls.minDistance = 40; controls.maxDistance = 1800 * SC * FIT;   // limit oddalenia rośnie z FIT, inaczej na telefonie kamera nie odsunie się na tyle, żeby zmieścić wyspę controls.update();
 
 // ---------- niebo: gradient w tle, HDRI tylko jako światło otoczenia i odbicia ----------
 const skyTex = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 512; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#86bfe4'); gr.addColorStop(.5, '#bcdde8'); gr.addColorStop(.62, '#cfe3e6'); gr.addColorStop(1, '#cfe3e6'); g.fillStyle = gr; g.fillRect(0, 0, 4, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-scene.background = skyTex; scene.fog = new THREE.Fog('#cfe3e6', 1600 * SC, 5200 * SC);   // mgła w kolorze nieba przy horyzoncie: morze rozpływa się w niebo bez pasa
+scene.background = skyTex; scene.fog = new THREE.Fog('#cfe3e6', 1600 * SC * FIT, 5200 * SC * FIT);   // mgła w kolorze nieba przy horyzoncie: morze rozpływa się w niebo bez pasa
 // zapas, gdy pliku nieba nie ma (np. w artefakcie Claude, który nie serwuje .hdr): wbudowane, miękkie światło otoczenia z three.js
 const roomEnv = () => { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .35; pm.dispose(); window.ENV_READY = 'room'; };
 new RGBELoader().load('assets/sky-1k.hdr', (hdr) => { hdr.mapping = THREE.EquirectangularReflectionMapping; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(hdr).texture; scene.environmentIntensity = .55; hdr.dispose(); pm.dispose(); window.ENV_READY = true; }, undefined, roomEnv);
