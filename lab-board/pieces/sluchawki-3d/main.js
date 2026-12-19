@@ -57,13 +57,14 @@ const WEAVE = (() => { const n = 512, k = 16, p = n / k, fib = noise(n, 0).getCo
   return { n: normalFrom(field(n, (x, y, i) => h[i]), 4), a: field(n, (x, y, i) => (h[i] > .12 ? 1 : 0)) }; })();
 const WEAVE_N = tex(WEAVE.n, [6, 6]), MESH_N = tex(WEAVE.n, [26, 26]), MESH_A = tex(WEAVE.a, [26, 26]);
 // szczotkowane aluminium w wysokiej rozdzielczości: tysiące rys o różnej jasności i grubości wzdłuż jednej osi
-const brushedR = (vertical) => tex(canvas(vertical ? 2048 : 32, vertical ? 32 : 2048, (g, w, h) => { g.fillStyle = '#6a6a6a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 26000; i++) { const p = rnd() * (vertical ? w : h), v = 40 + rnd() * 140; g.fillStyle = `rgba(${v},${v},${v},${.05 + rnd() * .16})`; vertical ? g.fillRect(p, 0, .3 + rnd() * .7, h) : g.fillRect(0, p, w, .3 + rnd() * .7); } }));
-const BRUSH_RINGS = brushedR(false), BRUSH_LINE = brushedR(true);
+const brushedC = (vertical) => (canvas(vertical ? 2048 : 32, vertical ? 32 : 2048, (g, w, h) => { g.fillStyle = '#6a6a6a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 26000; i++) { const p = rnd() * (vertical ? w : h), v = 40 + rnd() * 140; g.fillStyle = `rgba(${v},${v},${v},${.05 + rnd() * .16})`; vertical ? g.fillRect(p, 0, .3 + rnd() * .7, h) : g.fillRect(0, p, w, .3 + rnd() * .7); } }));
+// rysy jako mapa normalnych (gładka przy zbliżeniu), nie mapa wypukłości: ta liczy nachylenie z sąsiednich tekseli i po zbliżeniu rozpada się na kwadraciki
+const RINGS_C = brushedC(false), LINE_C = brushedC(true), BRUSH_RINGS = tex(RINGS_C), BRUSH_LINE = tex(LINE_C), RINGS_N = tex(normalFrom(RINGS_C, 1.4)), LINE_N = tex(normalFrom(LINE_C, 1.4));
 // pianka z otwartymi komórkami: cienkie ścianki na granicach komórek, ciemne wnętrza (głębia przez mapę cieni)
 const FOAM = (() => { const n = 1024, A = worley(n, 58), B = worley(n, 130); const h = (i) => Math.max(1 - sst(0, .14, A.f2[i] - A.f1[i]), Math.min(1, A.f1[i] * 1.5) * .7, (1 - sst(0, .1, B.f2[i] - B.f1[i])) * .45 * A.f1[i] * 2); return { n: normalFrom(field(n, (x, y, i) => h(i)), 6), ao: field(n, (x, y, i) => .08 + h(i) * .92) }; })();
 const FOAM_N = tex(FOAM.n, [10, 3]), FOAM_AO = tex(FOAM.ao, [10, 3]);
 // tworzywo soft-touch: drobne, równomierne ziarno (jak matowa faktura formy wtryskowej)
-const GRAIN = noise(512, .8), GRAIN_B = tex(GRAIN, [26, 3]), GRAIN_R = tex(field(512, (() => { const d = GRAIN.getContext('2d').getImageData(0, 0, 512, 512).data; return (x, y, i) => .72 + (d[i * 4] / 255 - .5) * .25; })()), [26, 3]);
+const GRAIN = noise(512, .8), GRAIN_N = tex(normalFrom(GRAIN, 1.6), [26, 3]), GRAIN_R = tex(field(512, (() => { const d = GRAIN.getContext('2d').getImageData(0, 0, 512, 512).data; return (x, y, i) => .72 + (d[i * 4] / 255 - .5) * .25; })()), [26, 3]);
 // uzwojenie cewki: kolejne zwoje drutu w emalii
 const coilC = canvas(64, 512, (g, w, h) => { for (let y = 0; y < h; y += 4) { const gr = g.createLinearGradient(0, y, 0, y + 4); gr.addColorStop(0, '#202020'); gr.addColorStop(.5, '#f0f0f0'); gr.addColorStop(1, '#202020'); g.fillStyle = gr; g.fillRect(0, y, w, 4); } });
 // nić szwu: skręcone włókna (ukośne prążki wokół nici)
@@ -170,15 +171,15 @@ const BAT_MAP = tex(batC, [1, 1], true);
 
 // ---------- materiały ----------
 const M = {
-  alu: new THREE.MeshPhysicalMaterial({ color: '#bfc2c6', metalness: 1, roughness: .48, roughnessMap: BRUSH_RINGS, bumpMap: BRUSH_RINGS, bumpScale: .005, anisotropy: .28, anisotropyRotation: 0 }),
-  aluLine: new THREE.MeshPhysicalMaterial({ color: '#c9cbce', metalness: 1, roughness: .3, roughnessMap: BRUSH_LINE }),
+  alu: new THREE.MeshPhysicalMaterial({ color: '#bfc2c6', metalness: 1, roughness: .48, roughnessMap: BRUSH_RINGS, normalMap: RINGS_N, normalScale: new THREE.Vector2(.25, .25), anisotropy: .28, anisotropyRotation: 0 }),
+  aluLine: new THREE.MeshPhysicalMaterial({ color: '#c9cbce', metalness: 1, roughness: .3, roughnessMap: BRUSH_LINE, normalMap: LINE_N, normalScale: new THREE.Vector2(.2, .2) }),
   aluDark: new THREE.MeshPhysicalMaterial({ color: '#3c3f44', metalness: .9, roughness: .36, roughnessMap: BRUSH_LINE }),
   steel: new THREE.MeshPhysicalMaterial({ color: '#d4d6d9', metalness: 1, roughness: .18 }),
   screw: new THREE.MeshPhysicalMaterial({ color: '#8f9297', metalness: 1, roughness: .28 }),
   leather: new THREE.MeshPhysicalMaterial({ color: '#23211f', roughness: 1, roughnessMap: LEATHER_R, normalMap: LEATHER_N, normalScale: new THREE.Vector2(.55, .55), sheen: .55, sheenColor: '#5c524b', sheenRoughness: .6, specularIntensity: .6 }),
   stitch: new THREE.MeshPhysicalMaterial({ color: '#3f3a35', roughness: .85, normalMap: THREAD_N, normalScale: new THREE.Vector2(.8, .8), sheen: .4, sheenColor: '#6e665e' }),
   fabric: new THREE.MeshPhysicalMaterial({ color: '#303235', roughness: .95, normalMap: WEAVE_N, normalScale: new THREE.Vector2(.8, .8), sheen: 1, sheenColor: '#7d8188', sheenRoughness: .7 }),
-  plastic: new THREE.MeshPhysicalMaterial({ color: '#2c2d30', roughness: 1, roughnessMap: GRAIN_R, bumpMap: GRAIN_B, bumpScale: .6, metalness: 0, specularIntensity: .7 }),
+  plastic: new THREE.MeshPhysicalMaterial({ color: '#2c2d30', roughness: 1, roughnessMap: GRAIN_R, normalMap: GRAIN_N, normalScale: new THREE.Vector2(.35, .35), metalness: 0, specularIntensity: .7 }),
   plasticBlack: new THREE.MeshPhysicalMaterial({ color: '#17181a', roughness: .45 }),
   pcb: new THREE.MeshPhysicalMaterial({ map: PCB_MAP, metalnessMap: PCB_METAL, metalness: 1, roughnessMap: PCB_ROUGH, roughness: 1, normalMap: PCB_N, normalScale: new THREE.Vector2(.8, .8) }),
   fr4: new THREE.MeshPhysicalMaterial({ map: FR4_MAP, roughness: .7 }), tin: new THREE.MeshPhysicalMaterial({ color: '#c8cbcd', metalness: 1, roughness: .3 }), canLid: new THREE.MeshPhysicalMaterial({ map: CAN_MAP, metalness: 1, roughness: .34 }),
@@ -205,8 +206,9 @@ function lathe(profile, segs = 128, oval = OVAL) { const g = new THREE.LatheGeom
 // zamknięty przekrój (superelipsa) obrócony wokół osi X: poduszki, wałki
 function ringProfile(rc, xc, a, b, n = 2.6, steps = 64) { const p = []; for (let i = 0; i <= steps; i++) { const t = (i / steps) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); p.push([rc + a * Math.sign(c) * Math.abs(c) ** (2 / n), xc + b * Math.sign(s) * Math.abs(s) ** (2 / n)]); } return p; }
 // przeciągnięcie przekroju po krzywej (pałąk, widły): przekrój w płaszczyźnie (wzdłuż normalnej krzywej, wzdłuż osi Z)
-function sweep(curve, section, steps = 160, up = new THREE.Vector3(0, 0, 1)) { const P = [], UV = [], idx = [], n = section.length, L = curve.getLength();
-  for (let i = 0; i <= steps; i++) { const t = i / steps, p = curve.getPointAt(t), tg = curve.getTangentAt(t), nr = new THREE.Vector3().crossVectors(up, tg).normalize(); for (let k = 0; k <= n; k++) { const [u, v] = section[k % n], q = p.clone().addScaledVector(nr, u).addScaledVector(up, v); P.push(q.x, q.y, q.z); UV.push((k / n) * 2, t * L / 4); } }
+// scaleAt(t) → [skala szerokości, skala grubości]: przekrój może się zwężać wzdłuż krzywej (np. końce poduszki)
+function sweep(curve, section, steps = 160, up = new THREE.Vector3(0, 0, 1), scaleAt = null) { const P = [], UV = [], idx = [], n = section.length, L = curve.getLength();
+  for (let i = 0; i <= steps; i++) { const t = i / steps, p = curve.getPointAt(t), tg = curve.getTangentAt(t), nr = new THREE.Vector3().crossVectors(up, tg).normalize(); const [su, sv] = scaleAt ? scaleAt(t) : [1, 1]; for (let k = 0; k <= n; k++) { const [u, v] = section[k % n], q = p.clone().addScaledVector(nr, u * su).addScaledVector(up, v * sv); P.push(q.x, q.y, q.z); UV.push((k / n) * 2, t * L / 4); } }
   for (let i = 0; i < steps; i++) for (let k = 0; k < n; k++) { const a = i * (n + 1) + k, b = a + n + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; }
 const rrect = (w, t, r = .35, s = 10) => { const pts = []; const hw = w / 2 - r, ht = t / 2 - Math.min(r, t / 2 - .001); const rr = Math.min(r, t / 2 - .001); for (const [cx, cy, a0] of [[hw, ht, 0], [-hw, ht, Math.PI / 2], [-hw, -ht, Math.PI], [hw, -ht, Math.PI * 1.5]]) for (let i = 0; i <= s; i++) { const a = a0 + (i / s) * Math.PI / 2; pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); } return pts; };
@@ -287,10 +289,19 @@ function buildCup(withBattery) {
   // 12. pierścień ozdobny z aluminium na krawędzi muszli
   P.push(['Pierścień', mesh(new THREE.TorusGeometry(4.16, .07, 12, 160).rotateY(Math.PI / 2).scale(1, OVAL, 1).translate(13.63, 0, 0), M.steel), [23.2, 0, 0], .08]);
   // 13. pokrywa: szczotkowane aluminium, lekko wypukła, z fazą na krawędzi
-  { const g = new THREE.Group(); g.add(mesh(lathe([[0, 14.08], [1.5, 14.05], [3.0, 13.96], [3.85, 13.86], [4.06, 13.74], [4.1, 13.64], [0, 13.64]], 160), M.alu)); g.add(mesh(lathe([[3.86, 13.866], [4.065, 13.746]], 160), M.polish)); P.push(['Pokrywa', g, [25.6, 0, 0], 0]); }
+  { const g = new THREE.Group(); const dome = []; for (let i = 0; i <= 40; i++) { const r = .002 + 3.848 * i / 40; dome.push([r, 14.08 - .22 * (r / 3.85) ** 2]); }
+    // gładkie wektory styczne zapisane w geometrii: kierunek rys liczony z nich, a nie osobno na każdym trójkącie (inaczej środek rozpada się na kratkę)
+    const cg = lathe([...dome, [4.06, 13.74], [4.1, 13.64], [.002, 13.64]], 320); cg.computeTangents(); g.add(mesh(cg, M.alu)); g.add(mesh(lathe([[3.86, 13.866], [4.065, 13.746]], 160), M.polish)); P.push(['Pokrywa', g, [25.6, 0, 0], 0]); }
   // 14. widły: aluminiowy łuk nad muszlą z przegubami po bokach
   { const g = new THREE.Group(), c = new THREE.CatmullRomCurve3([[-4.9, 0], [-4.95, 2.6], [-4.0, 5.2], [-1.9, 6.55], [0, 6.85], [1.9, 6.55], [4.0, 5.2], [4.95, 2.6], [4.9, 0]].map(([z, y]) => new THREE.Vector3(12.05, y, z))); g.add(mesh(sweep(c, rrect(.62, .32, .14), 140, new THREE.Vector3(1, 0, 0)), M.aluLine));
-    for (const z of [-4.95, 4.95]) { const pin = new THREE.CylinderGeometry(.3, .3, .5, 24); pin.rotateX(Math.PI / 2); pin.translate(12.05, 0, z + Math.sign(z) * .05); g.add(mesh(pin, M.steel)); }
+    // przeguby: zaokrąglona piasta na końcu widły, polerowany kapsel z gniazdem sześciokątnym, ciemna podkładka ślizgowa między widłą a muszlą
+    for (const sz of [-1, 1]) { const axis = (geo) => { geo.rotateX(sz * Math.PI / 2); return geo; };
+      const boss = axis(new THREE.LatheGeometry([[.001, -.2], [.36, -.2], [.42, -.15], [.43, 0], [.42, .15], [.36, .2], [.001, .2]].map(([a, b]) => new THREE.Vector2(a, b)), 48)); boss.computeVertexNormals(); boss.translate(12.05, 0, sz * 4.98); g.add(mesh(boss, M.aluLine));
+      const cap = axis(new THREE.LatheGeometry([[.001, .202], [.2, .202], [.235, .19], [.25, .17]].map(([a, b]) => new THREE.Vector2(a, b)), 48)); cap.translate(12.05, 0, sz * 4.98); g.add(mesh(cap, M.polish));
+      const hex = axis(new THREE.CylinderGeometry(.075, .075, .03, 6)); hex.translate(12.05, 0, sz * 5.19); g.add(mesh(hex, M.plasticBlack));
+      const washer = axis(new THREE.CylinderGeometry(.47, .47, .1, 48)); washer.translate(12.05, 0, sz * 4.72); g.add(mesh(washer, M.plasticBlack)); }
+    // piasta na szczycie widły: tu wchodzi trzpień suwaka, ciemna tuleja prowadząca na wierzchu
+    { const hub = new RoundedBoxGeometry(.56, .62, 1.3, 3, .16); hub.translate(12.05, 6.92, 0); g.add(mesh(hub, M.aluLine)); const sleeve = new RoundedBoxGeometry(.34, .12, 1.12, 2, .04); sleeve.translate(12.05, 7.27, 0); g.add(mesh(sleeve, M.plasticBlack)); }
     P.push(['Widły', g, [12.0, 5.0, 0], .3]); }
   return P;
 }
@@ -305,7 +316,7 @@ const arcIn = new THREE.CatmullRomCurve3(Array.from({ length: 25 }, (_, i) => { 
 band.add(part('Pałąk: obicie', (() => { const g = new THREE.Group(); g.add(mesh(sweep(arc, puff(3.3, .62).map(([a, b]) => [b, a]), 220), M.leatherBand)); g.add(stitchesCurve(arc, 1.5, 120, new THREE.Vector3(0, 0, 1), -.12), stitchesCurve(arc, -1.5, 120, new THREE.Vector3(0, 0, 1), -.12)); return g; })(), [0, 7.5, 0], .2, 0));
 band.add(part('Przewód wewnętrzny', (() => { const pts = [new THREE.Vector3(12.05, 6.9, .45), new THREE.Vector3(12.05, 9.2, .85)]; for (let i = 1; i < 24; i++) { const t = (i / 24) * Math.PI; pts.push(new THREE.Vector3(12.05 * Math.cos(t), 10.6 + 9.4 * Math.sin(t), .85)); } pts.push(new THREE.Vector3(-12.05, 9.2, .85), new THREE.Vector3(-12.05, 6.9, .45)); return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 300, .09, 10), M.wireK); })(), [0, 5.85, 0], .25, 0));
 band.add(part('Pałąk: sprężyna', mesh(sweep(arc, rrect(.13, 2.7, .05).map(([a, b]) => [a, b]), 220), M.steel), [0, 4.2, 0], .3, 0));
-band.add(part('Pałąk: poduszka', (() => { const g = new THREE.Group(); g.add(mesh(sweep(arcIn, puff(2.5, .95).map(([a, b]) => [b, a]), 200), M.fabric)); return g; })(), [0, -2.6, 0], .4, 0));
+band.add(part('Pałąk: poduszka', (() => { const g = new THREE.Group(); const taper = (t) => { const e = Math.sqrt(Math.max(0, 1 - (Math.max(0, .1 - Math.min(t, 1 - t)) / .1) ** 2)); return [.12 + .88 * e, .1 + .9 * e]; }; g.add(mesh(sweep(arcIn, puff(2.5, .95).map(([a, b]) => [b, a]), 240, new THREE.Vector3(0, 0, 1), taper), M.fabric)); return g; })(), [0, -2.6, 0], .4, 0));
 for (const s of [1, -1]) {
   const g = new THREE.Group(), steel = new THREE.BoxGeometry(.16, 4.1, .95); steel.translate(12.05 * s, 8.75, 0); g.add(mesh(steel, M.steel));
   for (let i = 0; i < 8; i++) { const tick = new THREE.BoxGeometry(.03, .03, .45); tick.translate(12.05 * s + .085 * s, 7.4 + i * .42, 0); g.add(mesh(tick, M.screw)); }
