@@ -25,7 +25,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 5, 40000);
 const home = S.buildings[S.home], hc = home ? centroid(home.p) : [0, 0];
 const SC = Math.max(1, R / 320), RURAL = S.buildings.length / (Math.PI * (R / 1000) ** 2) < 250;   // większa wyspa: kamera, mgła i zasięgi rosną razem z nią; wieś = mało budynków na km²
-const AR = innerWidth / innerHeight, FIT = AR < 1.2 ? Math.max(1, 1.9 / Math.max(.45, AR)) : 1;   // pionowy ekran: odsuń kamerę, żeby wyspa mieściła się w szerokości
+const AR = innerWidth / innerHeight, FIT = AR < 1.2 ? Math.max(1, 1.45 / Math.max(.45, AR)) : 1;   // pionowy ekran: odsuń kamerę, żeby wyspa mieściła się w szerokości
 camera.position.set(-520 * SC * FIT, 520 * SC * FIT, 720 * SC * FIT);
 const controls = new OrbitControls(camera, renderer.domElement); controls.target.set(0, -10, 0); controls.enableDamping = true; controls.maxPolarAngle = 1.32; controls.minDistance = 40; controls.maxDistance = 1800 * SC * FIT;   // limit oddalenia rośnie z FIT, inaczej na telefonie kamera nie odsunie się na tyle, żeby zmieścić wyspę controls.update();
 
