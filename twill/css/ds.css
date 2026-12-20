@@ -1203,7 +1203,7 @@ a.ds-btn, a.ds-btn:hover { text-decoration: none; }
 .ds-price[data-layout="stacked"] .ds-price__old { order: 9; flex-basis: 100%; }
 .ds-price__omni { margin: 0; font: var(--fw-regular) var(--t-footnote-size)/var(--t-footnote-lh) var(--font); color: var(--c-text-muted); }
 /* ikona info stoi zaraz za ostatnim znakiem (także po złamaniu linii), w kolorze tekstu; od tekstu dzieli ją tylko wewnętrzny margines przycisku (pole kliknięcia nie wchodzi na tekst), --pull w pionie nie podnosi wysokości linii */
-.ds-price__omni > .ds-iconbtn { display: inline-flex; vertical-align: middle; margin: var(--pull) var(--pull) var(--pull) 0; color: inherit; }
+.ds-price__omni > .ds-iconbtn { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin: var(--pull) var(--pull) var(--pull) 0; color: inherit; }
 .ds-price__info { margin: 0; font: var(--fw-regular) var(--t-subhead-size)/var(--t-subhead-lh) var(--font); color: var(--c-text-muted); }
 
 /* Tile: w siatce wypełnia komórkę (Fill), pojedynczo najwyżej pół kolumny karty (Jarek, 18.12.2026) */
@@ -2186,3 +2186,36 @@ a.ds-cline__name:focus-visible { outline: var(--bw-focus) solid var(--c-focus); 
 .ds-mfx-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
 .ds-mfx-grid__i { display: grid; gap: var(--space-3); flex: 0 1 calc(var(--size-pop-col) * .55); margin: 0; }
 .ds-mfx-grid__i figcaption { color: var(--c-text-muted); font: var(--fw-regular) var(--t-footnote-size)/var(--t-footnote-lh) var(--font); }
+
+/* ---------- zablokowana grupa listy (Jarek 21.12, wzór Givingli „Groups · PRO”): plakietka przy nazwie, nota z akcją jako wiersz, pozycje z kłódką ---------- */
+.ds-menu__gt { display: inline-flex; align-items: center; gap: var(--space-3); }
+.ds-menu__item.ds-menu__note { min-height: 0; padding-top: var(--space-2); padding-bottom: var(--space-3); font-size: var(--t-footnote-size); line-height: var(--t-footnote-lh); color: var(--c-text-muted); }
+.ds-menu__note > span { flex: 1; text-wrap: pretty; } .ds-menu__note .ds-link { pointer-events: none; white-space: nowrap; }
+.ds-menu__item > .ds-menu__lock { flex: none; display: inline-flex; color: var(--c-text-disabled); } .ds-menu__lock .ico { width: var(--ico-sm); height: var(--ico-sm); }
+.ds-menu__item[data-locked] :is(.ds-avatar, .ds-flag, .ico) { opacity: var(--state-disabled); } .ds-menu__item[data-locked] .ds-menu__lock .ico { opacity: 1; }
+
+/* ---------- Nav dropdown mega z features (Jarek 21.12, wzór mattoel shop-navbar): kategorie po lewej, dwa różne kafle obok siebie ---------- */
+.ds-ndd[data-type="mega"][data-feat] { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.ds-ndd__feat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); align-items: start; min-width: 0; }
+.ds-ndd__feat > * { width: 100%; min-width: 0; }
+@media (max-width: 600px) { .ds-ndd[data-type="mega"][data-feat] { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Showcase Flow poziomo: karty przejeżdżają przez ramkę w bok, miniatury po bokach, tytuł nad ramką, opis pod nią ---------- */
+.ds-show[data-dir="horizontal"] { --sc-w: min(40cqi, var(--size-pop-col)); --sc-h: calc(var(--sc-w) * 1.25); }
+.ds-show[data-dir="horizontal"] .ds-show__stage { height: calc(var(--sc-h) + var(--space-13) * 2); touch-action: pan-y; }
+.ds-show[data-dir="horizontal"] .ds-show__side { top: 0; bottom: 0; flex-direction: column; align-items: center; justify-content: space-between; gap: 0; padding-block: var(--space-3); translate: none; text-align: center; }
+.ds-show[data-dir="horizontal"] .ds-show__side > * { flex: none; max-width: var(--sc-w); }
+.ds-show[data-dir="horizontal"] .ds-show__side .ds-show__t { text-align: center; }
+@media (max-width: 600px) { .ds-show[data-dir="horizontal"] { --sc-w: 62cqi; } .ds-show[data-arr="flow"][data-dir="horizontal"] .ds-show__side { display: flex; } }
+
+/* ---------- Showcase Cascade: karty po skosie z prawej góry w lewy dół ---------- */
+.ds-show[data-arr="cascade"] { --sc-w: clamp(calc(var(--size-pop-col) * .5), 30cqi, calc(var(--size-pop-col) * .85)); --sc-h: calc(var(--sc-w) * 1.2); }
+.ds-show[data-arr="cascade"] .ds-show__stage { height: calc(var(--sc-h) * 1.9); }
+.ds-show[data-arr="cascade"] .ds-show__head .ds-show__t { font: var(--fw-semibold) var(--t-headline-size)/var(--t-headline-lh) var(--font); }
+
+/* ---------- Showcase Drive scroll: sekcja przypięta, droga przewijania doliczona do wysokości ---------- */
+.ds-show[data-drive="scroll"] { display: block; } .ds-show__run { height: var(--sc-run, 0px); }
+.ds-show__pin { position: sticky; top: var(--space-9); display: grid; gap: var(--space-5); }
+.ds-show-page { height: calc(var(--size-pop-col) * 1.9); overflow: hidden auto; overscroll-behavior: contain; border-radius: var(--radius-lg); background: var(--c-surface-sunken); padding: 0 var(--space-6); }
+.ds-show-page .ds-show__pin { top: var(--space-6); }
+.ds-show-page__t { margin: 0; padding-block: var(--space-10); color: var(--c-text-muted); font-size: var(--t-subhead-size); line-height: var(--t-subhead-lh); }

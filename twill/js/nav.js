@@ -1,6 +1,6 @@
 /* Nawigacja i praca obok treści: Accordion, Menu z podmenu, Sidebar, Shell. Część Twilla, ładowana zaraz po components.js. */
 (() => {
-  const D = DSC, { h, icon, menuItem, hoverTrail, reveal } = D, C = D.components, calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const D = DSC, { h, icon, menuItem, menuGroup, groupNote, lockRow, hoverTrail, reveal } = D, C = D.components, calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let uid = 0; const id = (p) => p + ++uid;
 
   // ---------- bezpieczny trójkąt ----------
@@ -96,13 +96,16 @@
   // Akcja na końcu to zwykła pozycja po separatorze '-'. menuList to samo menu jako kontener bez wyskakiwania (arkusz, makieta), menuField to pole z takim menu pod spodem
   function mrow(it) {
     const radio = it.selected !== undefined, row = menuItem({ label: it.label, lead: it.icon, meta: it.meta, role: radio ? 'menuitemradio' : 'menuitem', value: it.value, selected: radio ? !!it.selected : null });
-    if (radio) { row.setAttribute('aria-checked', String(!!it.selected)); row.dataset.k = it.name ?? ''; } if (it.danger) row.dataset.danger = ''; if (it.disabled) row.setAttribute('aria-disabled', 'true'); row.it = it; return row;
+    if (radio) { row.setAttribute('aria-checked', String(!!it.selected)); row.dataset.k = it.name ?? ''; } if (it.danger) row.dataset.danger = ''; if (it.disabled) row.setAttribute('aria-disabled', 'true'); if (it.locked) lockRow(row); row.it = it; return row;
   }
   function radioSet(list, k, v) { list.querySelectorAll('.ds-menu__item[data-k]').forEach((r) => { if (r.dataset.k !== String(k ?? '')) return; const on = String(r.it.value) === String(v); r.setAttribute('aria-selected', String(on)); r.setAttribute('aria-checked', String(on)); }); }
-  const sepRow = () => h('div', { class: 'ds-menu__sep', role: 'separator' }), groupRow = (t) => h('div', { class: 'ds-menu__group' }, t);
+  const sepRow = () => h('div', { class: 'ds-menu__sep', role: 'separator' }), groupRow = (it) => menuGroup({ ...it, label: it.group });
+  /* grupa z locked: pozycje pod nią (do następnej grupy albo separatora) są wygaszone z kłódką; nota grupy to osobny wiersz z akcją */
+  const lockGroups = (items) => { let lk = false; return items.flatMap((it) => { if (it === '-') { lk = false; return [it]; } if (it.group !== undefined) { lk = !!it.locked; const nt = it.note || it.link ? [{ note: it }] : []; return [it, ...nt]; } return [lk ? { ...it, disabled: true, locked: true } : it]; }); };
+  const noteRow = (it) => { const r = groupNote(it.note, 'menuitem'); r.tabIndex = -1; return r; };
   function menuList(items, o = {}) {
     const list = h('div', { class: 'ds-menu' + (o.class ? ' ' + o.class : ''), role: 'menu', 'data-static': o.static ? '' : null }); let radios = false;
-    for (const it of items) { if (it === '-') { list.append(sepRow()); continue; } if (it.group !== undefined) { list.append(groupRow(it.group)); continue; }
+    for (const it of lockGroups(items)) { if (it === '-') { list.append(sepRow()); continue; } if (it.group !== undefined) { list.append(groupRow(it)); continue; } if (it.note) { list.append(noteRow(it)); continue; }
       const row = mrow(it); if (it.selected !== undefined) radios = true; row.tabIndex = -1;
       row.addEventListener('click', () => { if (it.disabled) return; if (it.selected !== undefined) radioSet(list, it.name, it.value); it.onPick && it.onPick(it); o.onPick && o.onPick(it); }); list.append(row); }
     list.trail = hoverTrail(list, '.ds-menu__item', { skip: (el) => radios && el.getAttribute('aria-selected') === 'true' });
@@ -128,7 +131,7 @@
     const pick = (it) => { if (it.disabled) return; if (it.selected !== undefined) radioSet(main, it.name, it.value); it.onPick && it.onPick(it); o.onPick && o.onPick(it); if (!it.keep) api.close(true); };
     function build(its, deep) {
       const list = h('div', { class: 'ds-menu ds-menu--act', role: 'menu', 'data-static': '' });
-      for (const it of its) { if (it === '-') { list.append(h('div', { class: 'ds-menu__sep', role: 'separator' })); continue; } if (it.group) { list.append(h('div', { class: 'ds-menu__group' }, it.group)); continue; }
+      for (const it of lockGroups(its)) { if (it === '-') { list.append(h('div', { class: 'ds-menu__sep', role: 'separator' })); continue; } if (it.group) { list.append(groupRow(it)); continue; } if (it.note) { list.append(noteRow(it)); continue; }
         const sub = it.items && !deep, row = mrow(it); row.tabIndex = -1;
         if (sub) { row.append(icon('chevron-right')); row.lastChild.classList.add('ds-menu__more'); row.setAttribute('aria-haspopup', 'menu'); row.setAttribute('aria-expanded', 'false'); } row.addEventListener('click', () => (sub ? (cur && cur.row === row && cur.stay ? closeSub() : openSub(row, false, true)) : pick(it))); list.append(row); }
       list.trail = hoverTrail(list, '.ds-menu__item', { home: () => (!deep && cur ? cur.row : null) }); return list; }
@@ -145,7 +148,7 @@
       else if ((k === 'Enter' || k === ' ') && row) { did(); row.it.items && !deep ? openSub(row, true) : pick(row.it); } else if (k === 'Tab') api.close(); });
     const outside = (e) => { if (!root.contains(e.target) && !(btn && btn.contains(e.target))) api.close(); };
     // telefon: podmenu nie wyjeżdża w bok, tylko wchodzi w głąb tego samego arkusza
-    function asSheet(anchor) { const l = h('div', { class: 'ds-menu', role: 'menu' }), fill = (its, from) => { const put = () => { l.replaceChildren(...its.map((it) => { if (it === '-') return h('div', { class: 'ds-menu__sep', role: 'separator' }); if (it.group) return h('div', { class: 'ds-menu__group' }, it.group); const r = mrow(it); if (it.items) { r.append(icon('chevron-right')); r.lastChild.classList.add('ds-menu__more'); } r.addEventListener('click', () => { if (it.items) { sheet.setHead(it.label, () => { sheet.setHead(o.title || 'Akcje'); fill(items, -1); }); fill(it.items, 1); } else pick(it); }); return r; })); l.scrollTop = 0; };
+    function asSheet(anchor) { const l = h('div', { class: 'ds-menu', role: 'menu' }), fill = (its, from) => { const put = () => { l.replaceChildren(...lockGroups(its).map((it) => { if (it === '-') return h('div', { class: 'ds-menu__sep', role: 'separator' }); if (it.group) return groupRow(it); if (it.note) return noteRow(it); const r = mrow(it); if (it.items) { r.append(icon('chevron-right')); r.lastChild.classList.add('ds-menu__more'); } r.addEventListener('click', () => { if (it.items) { sheet.setHead(it.label, () => { sheet.setHead(o.title || 'Akcje'); fill(items, -1); }); fill(it.items, 1); } else pick(it); }); return r; })); l.scrollTop = 0; };
         if (!from) return put(); sheet.resize(put); if (!calm()) l.animate([{ opacity: 0, translate: `${24 * from}px 0` }, { opacity: 1, translate: '0 0' }], { duration: DS.MOTION.duration.base, easing: DS.MOTION.easing.emphasized }); }; fill(items);
       sheet = D.sheet({ title: o.title || 'Akcje', content: l, onGone: () => { sheet = null; btn && btn.setAttribute('aria-expanded', 'false'); } }); sheet.open(anchor); }
     const api = { el: root, aim: () => main._aim, get isOpen() { return !!(pop || sheet); }, openSub: (n) => { const r = rows(main).filter((x) => x.it.items)[n || 0]; r && openSub(r, false, true); }, closeSub,
@@ -249,7 +252,9 @@
   M.render = (p) => (isAct(p) ? { el: actDemo(p), code: `DSC.menuButton(przycisk, [\n  { label: 'Otwórz', icon: 'folder', onPick },\n  { label: 'Udostępnij', icon: 'share'${p.sub ? ', items: [{ label: \'Skopiuj link\' }, …]' : ''} },\n  '-', { label: 'Usuń', icon: 'trash', danger: true }\n])\n// kontener bez wyskakiwania: DSC.menuList(items, { static: true })\n// pole z menu (radio: selected, name, value; akcja po '-'): DSC.menuField({ label, lead, items, onPick })` } : choice(p));
   const ms = M.states; M.states = () => [...ms(), ['Akcje z podmenu', (() => { const m = menu(ACTIONS()); m.el.dataset.bounds = ''; window.DSC.fill(m.el, 1.5); m.el.style.minHeight = '330px'; const go = (n) => (m.el.clientWidth ? m.openSub(0) : n && setTimeout(go, 60, n - 1)); setTimeout(go, 0, 60); return m.el; })()]];
   const FIELD = () => { const st = { v: 'a' }, f = menuField({ label: 'Tryb: Jasny', size: 'sm', items: [{ group: 'Tryb' }, { label: 'Jasny', name: 'm', value: 'a', selected: true, onPick: () => f.set({ label: 'Tryb: Jasny' }) }, { label: 'Ciemny', name: 'm', value: 'b', selected: false, onPick: () => f.set({ label: 'Tryb: Ciemny' }) }, '-', { label: 'Przywróć domyślne', meta: 'Jasny', onPick: () => { f.list.select('m', 'a'); f.set({ label: 'Tryb: Jasny' }); } }] }); f.style.cssText = 'width:fit-content;min-height:300px'; f.dataset.open = 'true'; f.firstChild.setAttribute('aria-expanded', 'true'); return f; };
-  const ms2 = M.states; M.states = () => [...ms2(), ['Pole z menu: radio i akcja na końcu', FIELD()]];
+  const ms2 = M.states; M.states = () => [...ms2(), ['Pole z menu: radio i akcja na końcu', FIELD()],
+    ['Grupa tylko w Pro: plakietka, nota z akcją, pozycje z kłódką', window.DSC.fill(menuList([{ label: 'Eksportuj PNG', icon: 'download' }, { label: 'Eksportuj PDF', icon: 'file' }, { group: 'Zespół', badge: 'Pro', note: 'Wspólna praca jest w planie Pro.', link: { label: 'Przejdź na Pro', href: '#' }, locked: true }, { label: 'Zaproś osoby', icon: 'users' }, { label: 'Historia wersji', icon: 'clock' }], { static: true, class: 'ds-menu--act' }), 1)]];
+  M.behaviour.push('Zablokowana grupa (locked): przy nazwie grupy Badge, pod nią jedno zdanie z akcją (to osobny wiersz, więc trafiają na niego strzałki i Enter), a pozycje grupy są wygaszone z kłódką i nic nie robią. Ten sam nagłówek grupy jest w Comboboxie (groups: { Nazwa: { badge, note, link, locked } }) i w menu akcji ({ group, badge, note, link, locked }).');
   M.behaviour.push('Radio w menu (selected, name, value): zaznaczona wartość ma tło, wybór w grupie przestawia ją od razu, menu zostaje otwarte. Akcja na końcu (po separatorze) to zwykła pozycja. Menu w polu (menuField) zamyka się po kliknięciu obok albo Esc; menuList to ten sam kontener bez wyskakiwania, do arkusza i makiet.');
   M.summary = 'Lista przy kontrolce: do wyboru wartości (Select, kraj, telefon) albo z akcjami, także z podmenu. Zmiana wiersza tutaj zmienia go wszędzie.';
   M.anatomy.parts.push('Akcje: ikona, nazwa, strzałka przy podmenu; groźna akcja na końcu, za linią', 'Wiersz nie ma własnej powierzchni: jest przezroczysty, pod wierszami jedzie jedna plama hover. Kartę daje Menu', 'Odstęp: menu akcji ma kartę --menu-act-pad (space-4) plus wiersz space-4, tak samo daleko od krawędzi jak tekst w Popoverze. Lista wyboru pod polem ma kartę space-3, bo jej tekst równa się do tekstu pola');

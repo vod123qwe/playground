@@ -16,7 +16,7 @@
 attribute vec2 a_uv;
 uniform vec2 u_res, u_org, u_c, u_size;
 uniform vec3 u_rot;
-uniform float u_persp, u_t, u_vel, u_fx, u_ph, u_amp, u_st;
+uniform float u_persp, u_t, u_vel, u_fx, u_ph, u_amp, u_st, u_bend;
 varying vec2 v_uv;
 varying float v_sh;
 float zAt(vec2 uv) {
@@ -44,6 +44,10 @@ void main() {
   float cy = cos(u_rot.x), sy = sin(u_rot.x);
   p = vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy);
   vec2 w = u_c + p.xy;
+  float bt = clamp((w.x - u_org.x) / (u_res.x * .5), -1.4, 1.4), b2 = bt * bt * u_bend;
+  p.z -= b2 * abs(bt) * u_res.x * .3;
+  w.x = u_org.x + (w.x - u_org.x) * (1. - .1 * b2);
+  v_sh -= b2 * .22;
   vec2 s = u_org + (w - u_org) * (u_persp / max(1., u_persp - p.z));
   gl_Position = vec4(s.x / u_res.x * 2. - 1., 1. - s.y / u_res.y * 2., 0., 1.);
 }`;
@@ -146,7 +150,7 @@ void main() {
   float sd = length(max(qq, 0.)) + min(max(qq.x, qq.y), 0.) - u_rad * u_rot.z, al = clamp(.5 - sd * u_dpr, 0., 1.) * u_op;
   gl_FragColor = vec4(col * al, al);
 }`;
-  const UNI = ['u_res', 'u_org', 'u_c', 'u_size', 'u_rot', 'u_persp', 'u_t', 'u_vel', 'u_fx', 'u_ph', 'u_amp', 'u_cov', 'u_rad', 'u_op', 'u_hov', 'u_ptr', 'u_k', 'u_dpr', 'u_st', 'u_ptr2', 'u_drop'];
+  const UNI = ['u_res', 'u_org', 'u_c', 'u_size', 'u_rot', 'u_persp', 'u_t', 'u_vel', 'u_fx', 'u_ph', 'u_amp', 'u_cov', 'u_rad', 'u_op', 'u_hov', 'u_ptr', 'u_k', 'u_dpr', 'u_st', 'u_ptr2', 'u_drop', 'u_bend'];
 
   let can;
   const supported = () => { if (can === undefined) { try { const g = document.createElement('canvas').getContext('webgl'); can = !!g; const x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (_) { can = false; } } return can; };
@@ -154,7 +158,7 @@ void main() {
   const live = new Set();
 
   // layer(host, { before, onLost }): płótno na całym hoście. draw(list, { t, persp, org }) rysuje listę zdjęć i zwraca zbiór <img>, które są już na płótnie.
-  // element listy: { img, cx, cy (środek w px hosta), w, h, s (skala), ry, rz (radiany), op, rad (promień rogu w px), fx: 'cloth' | 'glass' | 'ripple' | 'lens' | 'swirl' | 'liquid', style (odmiana z STYLES), vel, ph (faza), amp, hov (0–1), ptr ([u, v]), ptr2 (kursor z dłuższym opóźnieniem), drop (s od kliknięcia), k (siła) }
+  // element listy: { img, cx, cy (środek w px hosta), w, h, s (skala), ry, rz (radiany), op, rad (promień rogu w px), fx: 'cloth' | 'glass' | 'ripple' | 'lens' | 'swirl' | 'liquid', style (odmiana z STYLES), bend (0–1: zawinięcie na krawędziach płótna, jak na walcu), vel, ph (faza), amp, hov (0–1), ptr ([u, v]), ptr2 (kursor z dłuższym opóźnieniem), drop (s od kliknięcia), k (siła) }
   function layer(host, o = {}) {
     for (const L of live) if (!L.host.isConnected) L.destroy();
     const cv = h('canvas', { class: 'ds-mfx', 'aria-hidden': 'true' });
@@ -199,7 +203,7 @@ void main() {
           const sc = Math.max(q.w / e.w, q.h / e.h), sx = q.w / (e.w * sc), sy = q.h / (e.h * sc);
           gl.uniform4f(U.u_cov, sx, sy, (1 - sx) / 2, (1 - sy) / 2); gl.uniform2f(U.u_c, q.cx, q.cy); gl.uniform2f(U.u_size, q.w, q.h); gl.uniform3f(U.u_rot, q.ry || 0, q.rz || 0, q.s ?? 1);
           gl.uniform1f(U.u_vel, q.vel || 0); gl.uniform1f(U.u_fx, FX[q.fx] || 0); gl.uniform1f(U.u_ph, q.ph || 0); gl.uniform1f(U.u_amp, q.amp ?? 1); gl.uniform1f(U.u_rad, q.rad || 0); gl.uniform1f(U.u_op, q.op ?? 1);
-          gl.uniform1f(U.u_hov, q.hov || 0); gl.uniform2f(U.u_ptr, q.ptr ? q.ptr[0] : 0.5, q.ptr ? q.ptr[1] : 0.5); gl.uniform1f(U.u_k, q.k || 1); gl.uniform1f(U.u_st, styleOf(q.fx, q.style)); gl.uniform2f(U.u_ptr2, q.ptr2 ? q.ptr2[0] : 0.5, q.ptr2 ? q.ptr2[1] : 0.5); gl.uniform1f(U.u_drop, q.drop ?? 9);
+          gl.uniform1f(U.u_hov, q.hov || 0); gl.uniform2f(U.u_ptr, q.ptr ? q.ptr[0] : 0.5, q.ptr ? q.ptr[1] : 0.5); gl.uniform1f(U.u_k, q.k || 1); gl.uniform1f(U.u_st, styleOf(q.fx, q.style)); gl.uniform2f(U.u_ptr2, q.ptr2 ? q.ptr2[0] : 0.5, q.ptr2 ? q.ptr2[1] : 0.5); gl.uniform1f(U.u_drop, q.drop ?? 9); gl.uniform1f(U.u_bend, q.bend || 0);
           gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0);
         }
         return ok;
