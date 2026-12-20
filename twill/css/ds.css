@@ -2146,3 +2146,34 @@ a.ds-cline__name:focus-visible { outline: var(--bw-focus) solid var(--c-focus); 
 .ds-fb { display: grid; gap: var(--space-5); justify-items: start; width: min(100%, calc(var(--size-pop-col) * 1.6)); }
 .ds-fb__bar { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: var(--space-3) var(--space-5); border-radius: var(--radius-lg); background: var(--c-surface); }
 .ds-fb__card { width: min(100%, calc(var(--size-pop-col) * 0.85)); }
+
+/* ---------- Showcase (Jarek 21.12): scena, karty pozycjonowane z JS (transform), ramka Flow, podpisy, licznik ---------- */
+.ds-show { --sc-gap: var(--space-5); --sc-w: clamp(calc(var(--size-pop-col) * .55), 26cqi, calc(var(--size-pop-col) * .95)); --sc-h: calc(var(--sc-w) * 1.25); position: relative; container-type: inline-size; display: grid; gap: var(--space-5); min-width: 0; }
+.ds-show__stage { position: relative; height: calc(var(--sc-h) + var(--space-13)); overflow: clip; perspective: calc(var(--size-pop-col) * 4); touch-action: pan-y; user-select: none; -webkit-user-select: none; border-radius: var(--radius-md); cursor: grab; }
+.ds-show__stage.is-drag { cursor: grabbing; }
+.ds-show__i { position: absolute; left: 50%; top: 50%; margin: 0; width: var(--sc-w); height: var(--sc-h); translate: -50% -50%; transform-origin: center; will-change: transform; cursor: pointer; }
+.ds-show[data-arr="row"] .ds-show__i { top: calc(50% - var(--space-7)); }
+.ds-show__i > .ds-img { width: 100%; height: 100%; } .ds-show__i .ds-img__i { -webkit-user-drag: none; pointer-events: none; }
+.ds-show__cap { position: absolute; left: 0; right: 0; top: 100%; display: grid; gap: var(--space-1); padding-top: var(--space-4); font-size: var(--t-footnote-size); line-height: var(--t-footnote-lh); color: var(--c-text-muted); }
+.ds-show__cap b { font-weight: var(--fw-semibold); color: var(--c-text); }
+.ds-show__i:not([data-active]) .ds-show__cap { opacity: 0; transition: opacity var(--dur-fast) var(--ease-standard); } .ds-show__i[data-active] .ds-show__cap { opacity: 1; transition: opacity var(--dur-base) var(--ease-standard); }
+.ds-show__foot { display: flex; justify-content: center; }
+.ds-show__n { font: var(--t-caption-1-size)/var(--t-caption-1-lh) var(--font-mono); font-variant-numeric: tabular-nums; color: var(--c-text-muted); }
+/* Flow: pion, mniejsze karty nad i pod wskazaną; ramka z narożnikami stoi w miejscu */
+.ds-show[data-arr="flow"] { --sc-w: min(62cqi, calc(var(--size-pop-col) * 1.4)); --sc-h: calc(var(--sc-w) * .66); }
+.ds-show[data-arr="flow"] .ds-show__stage { height: calc(var(--sc-h) * 2.7); touch-action: pan-x; }
+.ds-show__track { position: absolute; inset: 0; z-index: 0; isolation: isolate; }
+.ds-show__frame { --k: var(--space-4); position: absolute; left: 50%; top: 50%; z-index: 1; width: calc(var(--sc-w) + var(--space-6)); height: calc(var(--sc-h) + var(--space-6)); translate: -50% -50%; pointer-events: none; border: var(--bw-thin) solid var(--c-text-muted);
+  mask: linear-gradient(#000 0 0) 0 0 / var(--k) var(--k), linear-gradient(#000 0 0) 100% 0 / var(--k) var(--k), linear-gradient(#000 0 0) 0 100% / var(--k) var(--k), linear-gradient(#000 0 0) 100% 100% / var(--k) var(--k); mask-repeat: no-repeat; }
+.ds-show__side { position: absolute; left: 0; right: 0; top: 50%; z-index: 1; display: flex; justify-content: space-between; gap: calc(var(--sc-w) + var(--space-10)); translate: 0 -50%; pointer-events: none; }
+.ds-show__side > * { flex: 1 1 0; min-width: 0; font: var(--t-footnote-size)/var(--t-footnote-lh) var(--font-mono); color: var(--c-text-muted); }
+.ds-show__side .ds-show__t { text-align: right; font-weight: var(--fw-medium); color: var(--c-text); }
+/* Strip: paski o szerokości z JS, wskazany szeroki; nad nimi licznik i tytuł */
+.ds-show[data-arr="strip"] { --sc-gap: var(--space-3); --sc-h: clamp(calc(var(--size-pop-col) * .7), 36cqi, calc(var(--size-pop-col) * 1.2)); }
+.ds-show[data-arr="strip"] .ds-show__stage { height: var(--sc-h); }
+.ds-show[data-arr="strip"] .ds-show__i { width: auto; }
+.ds-show__head { display: flex; align-items: baseline; gap: var(--space-5); min-height: var(--t-headline-lh); }
+.ds-show__head .ds-show__t { font: var(--fw-semibold) var(--t-headline-size)/var(--t-headline-lh) var(--font); }
+.ds-show__fx { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ds-show-demo { min-width: 0; }
+@media (max-width: 600px) { .ds-show[data-arr="flow"] .ds-show__side { display: none; } .ds-show[data-arr="flow"] { --sc-w: 78cqi; } }

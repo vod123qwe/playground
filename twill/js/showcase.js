@@ -1,0 +1,140 @@
+/* Twill · Showcase: pokaz zdjęć jako wydarzenie (Jarek 21.12, z benchmarku Framer: Liquid, Drift i Flow carousel).
+   Jeden silnik: pozycja na sprężynie idzie za palcem, kółkiem, klawiszami i kliknięciem. Trzy układy (Row, Flow, Strip) × trzy ruchy (Calm, Drift, Liquid) × wejście (None, Gather).
+   Row: rząd kart z podpisami (Drift). Flow: pion, karta w ramce na środku, tytuł po lewej i opis po prawej (Flow). Strip: wąskie paski, wskazany rozwija się szeroko (Liquid). */
+(function () {
+  const D = DSC, { h } = D, C = D.components, calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const def = (d, after) => { const i = C.findIndex((c) => c.id === after); i < 0 ? C.push(d) : C.splice(i + 1, 0, d); };
+  /* sprężyna pozycji jak M3 Expressive „default spatial” (tłumienie .8, sztywność 380, masa 1): liczona w JS, bo pozycja idzie za palcem */
+  const K = 380, CD = 2 * 0.8 * Math.sqrt(K);
+  /* progi zachowania: kółko zmienia kartę co 60 px przesunięcia, rzut palcem dolicza 0,12 s pędu (najwyżej 2 karty), wejście Gather trwa 1,1 s z krokiem 45 ms */
+  const WHEEL = 60, THROW = 0.12, GATHER = 1100, GSTEP = 45;
+  const ARR = ['row', 'flow', 'strip'], MOT = ['calm', 'drift', 'liquid'];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, pad = (n) => String(n).padStart(2, '0');
+  let uid = 0;
+
+  // o: { items: [{ src (adres albo obietnica), alt, title, caption, href }], arrangement: 'row' | 'flow' | 'strip', motion: 'calm' | 'drift' | 'liquid',
+  //      entry: 'none' | 'gather', captions (bool), counter (bool), start (indeks), label (nazwa dla czytnika), onChange(i) }
+  function showcase(o = {}) {
+    const arr = ARR.includes(o.arrangement) ? o.arrangement : 'row', mot = MOT.includes(o.motion) ? o.motion : 'calm', V = arr === 'flow';
+    const items = o.items || [], n = items.length, fid = 'ds-show-liq-' + ++uid, caps = o.captions !== false, label = o.label || 'Pokaz';
+    const els = items.map((it, i) => h('figure', { class: 'ds-show__i', role: 'group', 'aria-roledescription': 'slide', 'aria-label': `${i + 1} z ${n}${it.title ? ': ' + it.title : ''}` },
+      D.image({ src: it.src, alt: it.alt || it.title || '', ratio: 'auto', radius: arr === 'strip' ? 'sm' : 'md' }),
+      caps && arr === 'row' && it.title ? h('figcaption', { class: 'ds-show__cap' }, h('b', {}, it.title), it.caption ? h('span', {}, it.caption) : null) : null));
+    const track = h('div', { class: 'ds-show__track' }, ...els), stage = h('div', { class: 'ds-show__stage', tabindex: '0', 'aria-label': `${label}: strzałki zmieniają zdjęcie` }, track);
+    /* Flow: stała ramka z narożnikami na środku i podpisy po bokach; Strip: licznik i tytuł nad paskami; Row: licznik pod rzędem */
+    const frame = V ? h('span', { class: 'ds-show__frame', 'aria-hidden': 'true' }) : null;
+    const tl = h('b', { class: 'ds-show__t' }), cp = h('span', { class: 'ds-show__c' }), num = h('span', { class: 'ds-show__n' });
+    const side = V && caps ? h('div', { class: 'ds-show__side', 'aria-hidden': 'true' }, tl, cp) : null;
+    const head = arr === 'strip' && (caps || o.counter) ? h('div', { class: 'ds-show__head', 'aria-hidden': 'true' }, o.counter ? num : null, caps ? tl : null) : null;
+    const foot = arr !== 'strip' && o.counter ? h('div', { class: 'ds-show__foot', 'aria-hidden': 'true' }, num) : null;
+    if (frame) stage.append(frame); if (side) stage.append(side);
+    /* Liquid: filtr SVG z szumem, którego siła rośnie z prędkością przesuwania; w spoczynku filtr jest zdjęty */
+    const fx = h('span', { class: 'ds-show__fx', 'aria-hidden': 'true' }); let disp = null;
+    if (mot === 'liquid') { fx.innerHTML = `<svg width="0" height="0" focusable="false"><filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".008 .022" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`; disp = fx.querySelector('feDisplacementMap'); }
+    const live = h('span', { class: 'ds-sr', 'aria-live': 'polite' });
+    const root = h('section', { class: 'ds-show', role: 'region', 'aria-roledescription': 'carousel', 'aria-label': label, 'data-arr': arr, 'data-motion': mot }, head, stage, foot, fx, live);
+
+    let SW = 0, SH = 0, W = 0, H = 0;
+    /* Row zapętla się (jak Drift), kiedy kart wystarczy, żeby wypełnić szerokość z zapasem; inaczej stoi na środku i ma koniec */
+    let loop = false; const measure = () => { SW = stage.clientWidth; SH = stage.clientHeight; const f = els[0]; if (f && arr !== 'strip') { W = f.offsetWidth; H = f.offsetHeight; } else { W = clamp(SW * 0.55, 0, SW - 8); H = SH; } const was = loop; loop = arr === 'row' && n * (W + gap()) >= SW + 2 * W; root.toggleAttribute('data-loop', loop); if (was && !loop) { p = tgt = mod(Math.round(p)); } };
+    const mod = (i) => ((i % n) + n) % n, wrapD = (d) => (loop ? mod(d + n / 2) - n / 2 : d), lo = () => (loop ? -Infinity : 0), hi = () => (loop ? Infinity : n - 1);
+    const narrow = () => clamp((SW - W - (n - 1) * gap() / 2) / Math.max(1, n - 1), 10, 96), gap = () => parseFloat(getComputedStyle(root).getPropertyValue('--sc-gap')) || 16;
+    const stepPx = () => (arr === 'row' ? W + gap() : arr === 'flow' ? H * 0.5 : narrow() + gap() / 2);
+
+    /* wejście Gather: każde zdjęcie startuje z rozrzutu (stałe ziarno, więc zawsze ten sam), zbiera się w układ z krokiem GSTEP */
+    const rnd = (k) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+    let gatherAt = o.entry === 'gather' && !calm() ? -1 : 0;
+    const gatherE = (i, now) => { if (gatherAt === 0) return 0; if (gatherAt < 0) return 1; const t = clamp((now - gatherAt - i * GSTEP) / GATHER, 0, 1); return Math.pow(1 - t, 3); };
+
+    let p = clamp(o.start || 0, 0, Math.max(0, n - 1)), tgt = p, vel = 0, last = 0, raf = 0, drag = null, dragEnd = 0, shown = -1, seen = false, userMoved = false;
+    const layout = (i, d) => {
+      const a = Math.abs(d);
+      if (arr === 'row') return { x: d * (W + gap()), y: 0, s: 1, o: 1 };
+      if (arr === 'flow') { const sm = 0.32, g = gap(), first = H / 2 + g + (H * sm) / 2, y = a <= 1 ? a * first : first + (a - 1) * (H * sm + g); return { x: 0, y: Math.sign(d) * y, s: 1 - (1 - sm) * Math.min(a, 1), o: clamp(1 - (a - 3), 0, 1) }; }
+      return { x: 0, y: 0, s: 1, o: 1 };
+    };
+    /* Strip: szerokość każdego paska zależy od odległości od wskazanego; pozycje sumują się od lewej, a całość centruje się na pozycji p */
+    const stripX = () => { const nw = narrow(), g = gap() / 2, w = items.map((_, i) => lerp(W, nw, Math.min(1, Math.abs(i - p)))), L = []; let acc = 0; w.forEach((v, i) => { L[i] = acc; acc += v + g; });
+      /* cały pasek mieści się w scenie: stoi na środku, zmieniają się tylko szerokości; dłuższy jedzie za wskazanym, ale nie odsłania pustych brzegów */
+      const c = (i) => L[i] + w[i] / 2, f = clamp(Math.floor(p), 0, n - 1), tot = acc - g, cx0 = f >= n - 1 ? c(n - 1) : lerp(c(f), c(f + 1), p - f), cx = tot <= SW ? tot / 2 : clamp(cx0, SW / 2, tot - SW / 2); return { w, x: w.map((v, i) => c(i) - cx) }; };
+
+    const paint = (now) => {
+      const t = now / 1000, st = arr === 'strip' ? stripX() : null, quiet = calm();
+      els.forEach((el, i) => {
+        const d = wrapD(i - p), L = layout(i, d); let { x, y, s } = L, op = L.o, ry = 0, rz = 0;
+        if (st) { x = st.x[i]; el.style.width = st.w[i] + 'px'; }
+        if (mot === 'drift' && !quiet) { ry = clamp(-vel * 9, -28, 28); y += Math.sin(t * 0.8 + i * 1.7) * SH * 0.012 + (arr === 'row' ? [0, 0.06, -0.04, 0.03][i % 4] * H : 0); rz = Math.sin(t * 0.5 + i) * 1.1; }
+        if (mot === 'liquid' && !quiet) s *= 1 + Math.min(0.06, Math.abs(vel) * 0.012);
+        const e = gatherE(i, now);
+        if (e > 0) { x = lerp(x, (rnd(i + 1) - 0.5) * SW * 0.8, e); y = lerp(y, (rnd(i + 31) - 0.5) * SH * 0.75, e); s = lerp(s, 0.32, e); rz = lerp(rz, (rnd(i + 61) - 0.5) * 30, e); }
+        const far = V ? Math.abs(y) > SH : Math.abs(x) > SW;
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${ry.toFixed(2)}deg) rotate(${rz.toFixed(2)}deg) scale(${s.toFixed(4)})`;
+        el.style.opacity = far ? 0 : op.toFixed(3); el.style.zIndex = String(100 - Math.round(Math.abs(d) * 10)); el.style.visibility = far && e === 0 ? 'hidden' : '';
+      });
+      if (disp) { const k = quiet ? 0 : Math.min(48, Math.abs(vel) * 22); disp.setAttribute('scale', k.toFixed(1)); track.style.filter = k > 0.5 ? `url(#${fid})` : ''; }
+      const at = loop ? mod(Math.round(p)) : clamp(Math.round(p), 0, n - 1);
+      if (at !== shown) { const up = at > shown; shown = at; els.forEach((el, i) => el.toggleAttribute('data-active', i === at)); const it = items[at] || {};
+        D.roll(num, `${pad(at + 1)} / ${pad(n)}`, up); if (tl.isConnected) swapText(tl, it.title || ''); if (cp.isConnected) swapText(cp, it.caption || '');
+        if (userMoved) live.textContent = `${at + 1} z ${n}${it.title ? ': ' + it.title : ''}`; if (o.onChange) o.onChange(at); }
+    };
+    const swapText = (el, s) => { if (el.textContent === s) return; el.textContent = s; if (!calm()) el.animate([{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], { duration: DS.MOTION.duration.base, easing: DS.MOTION.easing.emphasized }); };
+
+    const tick = (now) => {
+      const dt = Math.min(0.032, (now - last) / 1000 || 0.016); last = now;
+      if (!drag) { if (calm()) { p = tgt; vel = 0; } else { const a = -K * (p - tgt) - CD * vel; vel += a * dt; p += vel * dt; if (Math.abs(p - tgt) < 0.0006 && Math.abs(vel) < 0.002) { p = tgt; vel = 0; } } }
+      paint(now);
+      const gathering = gatherAt > 0 && now - gatherAt < GATHER + n * GSTEP, breeze = mot === 'drift' && seen && !calm() && !document.hidden;
+      raf = p === tgt && vel === 0 && !drag && !gathering && !breeze ? 0 : requestAnimationFrame(tick);
+    };
+    const wake = () => { if (!raf && root.isConnected) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const go = (i, byUser = true) => { userMoved = byUser; tgt = clamp(Math.round(i), lo(), hi()); wake(); };
+    /* skok do karty i: w pętli najkrótszą drogą */
+    const goItem = (i, byUser = true) => go(loop ? Math.round(p) + Math.round(wrapD(i - Math.round(p))) : i, byUser);
+
+    /* przeciąganie: dopiero po 6 px, żeby kliknięcie w kartę dalej działało; rzut dolicza pęd i zatrzymuje się na całej karcie */
+    stage.addEventListener('pointerdown', (e) => { if (e.button) return; drag = null; const st = { x: e.clientX, y: e.clientY, p, t: performance.now(), v: 0, moved: false, id: e.pointerId };
+      const move = (ev) => { const dx = ev.clientX - st.x, dy = ev.clientY - st.y, dd = V ? dy : dx; if (!st.moved && Math.hypot(dx, dy) < 6) return;
+        if (!st.moved) { if (Math.abs(V ? dx : dy) > Math.abs(dd)) { end(); return; } st.moved = true; drag = st; try { stage.setPointerCapture(st.id); } catch (_) { /* wskaźnik już puszczony */ } stage.classList.add('is-drag'); }
+        const now = performance.now(), np = clamp(st.p - dd / stepPx(), loop ? -Infinity : -0.35, loop ? Infinity : n - 0.65), dtt = Math.max(1, now - st.t) / 1000; vel = (np - p) / dtt * 0.4 + vel * 0.6; st.t = now; p = np; userMoved = true; wake(); };
+      const end = () => { stage.removeEventListener('pointermove', move); stage.removeEventListener('pointerup', end); stage.removeEventListener('pointercancel', end); stage.classList.remove('is-drag');
+        if (st.moved) { drag = null; dragEnd = performance.now(); go(p + clamp(vel * THROW, -2, 2)); } };
+      stage.addEventListener('pointermove', move); stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end); });
+    stage.addEventListener('click', (e) => { const f = e.target.closest('.ds-show__i'); if (!f || performance.now() - dragEnd < 250) return; const i = els.indexOf(f); if (i !== shown) goItem(i); else if (items[i].href) location.href = items[i].href; });
+    /* kółko: w układach poziomych tylko gest w bok (gładzik, Shift+kółko), więc zwykłe przewijanie strony zostaje stronie; Flow bierze pion, ale na końcach oddaje go stronie */
+    let acc = 0; stage.addEventListener('wheel', (e) => { const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0, dd = V ? e.deltaY : dx; if (!dd) return;
+      const dir = Math.sign(dd); if (!loop && ((dir < 0 && tgt <= 0) || (dir > 0 && tgt >= n - 1))) return; e.preventDefault(); acc += dd; if (Math.abs(acc) >= WHEEL) { go(tgt + Math.sign(acc)); acc = 0; } }, { passive: false });
+    stage.addEventListener('keydown', (e) => { const f = V ? 'ArrowDown' : 'ArrowRight', b = V ? 'ArrowUp' : 'ArrowLeft';
+      if (e.key === f || e.key === b) { e.preventDefault(); go(tgt + (e.key === f ? 1 : -1)); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); goItem(e.key === 'Home' ? 0 : n - 1); } });
+    new ResizeObserver(() => { measure(); paint(performance.now()); }).observe(stage);
+    new IntersectionObserver(([en]) => { seen = en.isIntersecting; if (seen && gatherAt < 0) gatherAt = performance.now(); if (seen) wake(); }, { threshold: 0.3 }).observe(root);
+    requestAnimationFrame(() => { measure(); paint(performance.now()); });
+    root.go = (i) => goItem(i, false); root.index = () => shown; return root;
+  }
+  Object.assign(D, { showcase });
+
+  // ---------- dokumentacja ----------
+  const TITLES = [['Ściana z cegły', 'Rano, od strony podwórza'], ['Niebieskie plamy', 'Mural przy dworcu'], ['Miętowe fasety', 'Fasada po deszczu'], ['Liliowe kafle', 'Łazienka z lat 70.'], ['Koralowe pasy', 'Markiza nad sklepem'], ['Zielone łuki', 'Ogród zimowy'], ['Szachownica', 'Posadzka w kamienicy'], ['Granatowe romby', 'Ogrodzenie fabryki'], ['Słoneczne pasy', 'Plaża w sierpniu'], ['Rdzawe trójkąty', 'Dach hali'], ['Piaskowe fale', 'Wydmy o zmierzchu'], ['Grafitowa krata', 'Brama na Kazimierzu']];
+  const pics = (k) => D.mediaItems(k).map((m, i) => ({ ...m, title: TITLES[i % TITLES.length][0], caption: TITLES[i % TITLES.length][1] }));
+  const seg = (key, label, options, d, g, more = {}) => ({ key, label, type: 'seg', options, def: d, g, ...more });
+  const BASE = { arrangement: 'row', motion: 'calm', entry: 'none', items: '8', captions: true, counter: true };
+  const make = (p = {}) => { const q = { ...BASE, ...p }; return showcase({ items: pics(+q.items), arrangement: q.arrangement, motion: q.motion, entry: q.entry, captions: q.captions, counter: q.counter, start: 2, label: 'Projekty' }); };
+  const box = (el, w) => D.fill(h('div', { class: 'ds-show-demo' }, el), w || 3);
+  def({ id: 'showcase', name: 'Showcase', level: 'Organisms', group: 'Treść i dane', uses: ['image'], summary: 'Pokaz zdjęć jako wydarzenie: portfolio, kolekcja, lookbook. Trzy układy (Row, Flow, Strip), trzy rodzaje ruchu (Calm, Drift, Liquid) i wejście, w którym zdjęcia zbierają się z rozrzutu. Do przeglądania jednego zestawu, nie do listy produktów (to Carousel).',
+    props: [seg('arrangement', 'Arrangement', ['row', 'flow', 'strip'], 'row', 'variant'),
+      seg('items', 'Items', ['5', '8', '12'], '8', 'part'),
+      { key: 'captions', label: 'Captions', type: 'bool', def: true, g: 'part' },
+      { key: 'counter', label: 'Counter', type: 'bool', def: true, g: 'part' },
+      seg('motion', 'Motion', ['calm', 'drift', 'liquid'], 'calm', 'behavior'),
+      seg('entry', 'Entry', ['none', 'gather'], 'none', 'behavior')],
+    render: (p) => ({ el: box(make(p)), code: `DSC.showcase({\n  items: [{ src, alt, title: 'Ściana z cegły', caption: 'Rano, od strony podwórza' }, …],\n  arrangement: '${p.arrangement}',${p.motion !== 'calm' ? `\n  motion: '${p.motion}',` : ''}${p.entry !== 'none' ? `\n  entry: '${p.entry}',` : ''}${p.captions ? '' : '\n  captions: false,'}${p.counter ? '\n  counter: true,' : ''}\n  label: 'Projekty',\n})` }),
+    states: () => [['Row z Drift: karty unoszą się i skręcają za ruchem, podpis pod kartą', box(make({ motion: 'drift' }))],
+      ['Flow: pion, karta w ramce, tytuł po lewej, opis po prawej', box(make({ arrangement: 'flow' }))],
+      ['Strip z Liquid: wskazany pasek się rozwija, a obraz faluje w ruchu', box(make({ arrangement: 'strip', motion: 'liquid' }))],
+      ['Gather: zdjęcia zbierają się z rozrzutu, kiedy sekcja wjedzie na ekran', box(make({ arrangement: 'strip', entry: 'gather' }))],
+      ['Row spokojny, bez podpisów i licznika', box(make({ captions: false, counter: false, items: '5' }))]],
+    anatomy: { parts: ['Scena: obszar z fokusem, który przyjmuje przeciąganie, kółko i strzałki', 'Karta: Image (master) w ramce slajdu z numerem dla czytnika', 'Podpis (Row): tytuł i opis pod kartą', 'Ramka z narożnikami (Flow): stoi w miejscu, karty przejeżdżają przez nią', 'Podpisy boczne (Flow): tytuł po lewej, opis po prawej, zmieniają się z kartą', 'Nagłówek (Strip): licznik i tytuł wskazanego paska', 'Licznik „03 / 08”: cyfry się przewijają'], fig: () => box(make({ arrangement: 'flow', items: '5' })) },
+    guide: ['Który układ', ['', 'Row', 'Flow', 'Strip'], [['Kiedy', 'Kolekcja albo projekty z podpisami, kilka kart naraz.', 'Jedno zdjęcie naraz z opisem; strona pokazowa, lookbook.', 'Dużo zdjęć w małej wysokości; widać cały zestaw, jeden szeroko.'], ['Ruch', 'Drift dodaje unoszenie i skręt w ruchu.', 'Najlepiej Calm albo Liquid.', 'Liquid przy przesuwaniu.']],
+      'Showcase czy Carousel', ['', 'Kiedy'], [['Showcase', 'Zestaw zdjęć do obejrzenia, ruch jest częścią przekazu.'], ['Carousel', 'Lista kart z treścią i akcjami (produkty, plany, artykuły).']]],
+    behaviour: ['Pozycja jedzie na sprężynie (jak M3 Expressive, ruch zwykły): przeciąganie idzie za palcem, a po puszczeniu karta dojeżdża do najbliższej z pędem rzutu.', 'Kliknięcie w kartę obok przesuwa do niej; kliknięcie we wskazaną otwiera jej link, jeśli go ma.', 'Kółko: w Row i Strip tylko gest w bok (gładzik, Shift z kółkiem), więc zwykłe przewijanie strony działa dalej. Flow bierze kółko w pionie, ale na pierwszej i ostatniej karcie oddaje je stronie.', 'Drift: karty lekko się unoszą (każda w swoim rytmie) i skręcają w stronę ruchu. Liquid: obraz faluje tym mocniej, im szybciej przesuwasz; w spoczynku jest czysty.', 'Gather: zdjęcia startują z rozrzutu i zbierają się w układ jedno po drugim, kiedy sekcja w jednej trzeciej wjedzie na ekran. Raz, nie przy każdym powrocie.', 'Ograniczony ruch: bez sprężyny, unoszenia, falowania i wejścia; karta zmienia się od razu.'],
+    a11y: ['Region z rolą karuzeli i nazwą; każda karta to grupa „3 z 8: tytuł”.', 'Scena ma fokus: strzałki zmieniają kartę (w Flow góra i dół), Home i End skaczą na początek i koniec.', 'Przeciąganie ma zamiennik jednym kliknięciem (WCAG 2.5.7): klik w kartę obok przesuwa do niej.', 'Zmiana karty przez użytkownika jest ogłaszana (aria-live polite); licznik, ramka i podpisy boczne są ukryte przed czytnikiem, bo to samo mówi nazwa karty.', 'Zdjęcia mają alt z danych; bez altu karta bierze tytuł.'] }, 'carousel');
+})();
