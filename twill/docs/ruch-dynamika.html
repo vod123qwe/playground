@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pl" data-theme="light" data-type="100"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Charakter ruchu: Standard, Expressive, Surowy</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<script src="../js/tokens.js?v=1"></script><link rel="stylesheet" href="../css/ds.css?v=1">
+<style>
+body{margin:0;background:var(--c-bg);color:var(--c-text);font-family:var(--font-text)}
+main{max-width:1240px;margin:0 auto;padding:var(--space-10) var(--space-7) var(--space-12)}
+h1{margin:0 0 var(--space-3)}p.lead{margin:0 0 var(--space-6);max-width:760px;color:var(--c-text-muted)}
+.bar{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;margin-bottom:var(--space-7)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5)}
+.col{display:grid;gap:var(--space-5);align-content:start;padding:var(--space-6);border-radius:var(--radius-xl);background:var(--c-surface)}
+.col header{display:grid;gap:var(--space-1)}.col header b{font:var(--fw-semibold) var(--t-headline-size)/var(--t-headline-lh) var(--font-text)}.col header span{color:var(--c-text-muted);font-size:var(--t-footnote-size);line-height:var(--t-footnote-lh)}
+.row{display:grid;gap:var(--space-2)}.row small{color:var(--c-text-muted);font-size:var(--t-caption-1-size)}
+.stage{position:relative;height:72px;border-radius:var(--radius-md);background:var(--c-fill);overflow:hidden}
+.sw{position:absolute;left:16px;top:22px;width:52px;height:28px;border-radius:var(--radius-full);background:var(--c-fill-strong)}.sw i{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--c-surface);box-shadow:var(--elev-1)}
+.btn{position:absolute;left:16px;top:16px;padding:10px 18px;border-radius:var(--radius-full);background:var(--c-text);color:var(--c-bg);font:var(--fw-medium) 14px/20px var(--font-text)}
+.sheet{position:absolute;left:12px;right:12px;bottom:-60px;height:56px;border-radius:var(--radius-md) var(--radius-md) 0 0;background:var(--c-surface-raised);box-shadow:var(--elev-2)}
+.snack{position:absolute;left:12px;bottom:10px;padding:8px 14px;border-radius:var(--radius-md);background:var(--c-text);color:var(--c-bg);font-size:13px;opacity:0}
+.bag{position:absolute;left:16px;top:20px;width:32px;height:32px;border-radius:var(--radius-md);background:var(--c-fill-strong)}.bag b{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:var(--radius-full);background:var(--c-accent);color:var(--c-on-accent);font:600 11px/18px var(--font-text);text-align:center}
+.meta{font:12px/16px var(--font-mono);color:var(--c-text-muted)}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1 class="t-large-title">Charakter ruchu</h1>
+<p class="lead">Te same ruchy w trzech schematach. Spokojny to M3 Standard (prawie dokładnie dzisiejszy Twill), Ekspresyjny to M3 Expressive, Surowy to propozycja pod styl Swiss. Krzywe są liczone ze sprężyn (tłumienie i sztywność z kodu Material), a kolor i krycie zawsze bez przeskoku. Szczegóły: docs/research/ruch-m3-expressive.md.</p>
+<div class="bar"><button class="ds-btn" data-variant="filled" type="button" id="play"><span class="ds-btn__label">Odtwórz wszystko</span></button><label class="meta"><input type="checkbox" id="loop" checked> powtarzaj co 2,5 s</label></div>
+<div class="cols" id="cols"></div>
+</main>
+<script>
+// sprężyna (masa 1) -> czas uspokojenia i krzywa CSS linear() z próbek
+function spring(z, k) {
+  const c = 2 * z * Math.sqrt(k), dt = 1 / 2000, pts = []; let x = 0, v = 0, t = 0, last = 0;
+  while (t < 2.5) { const a = -k * (x - 1) - c * v; v += a * dt; x += v * dt; t += dt; pts.push([t, x]); if (Math.abs(x - 1) > 0.002 || Math.abs(v) > 0.02) last = t; }
+  const dur = Math.max(0.06, last), n = 36, out = [];
+  for (let i = 0; i <= n; i++) { const tt = (dur * i) / n, p = pts[Math.min(pts.length - 1, Math.round(tt / dt))]; out.push((i === n ? 1 : p[1]).toFixed(3)); }
+  return { dur: Math.round(dur * 1000), easing: `linear(${out.join(', ')})` };
+}
+const SCHEMES = [
+  { name: 'Spokojny', sub: 'M3 Standard · dziś Twill', move: { fast: [0.9, 1400], base: [0.9, 700] }, fade: [1, 3800] },
+  { name: 'Ekspresyjny', sub: 'M3 Expressive', move: { fast: [0.6, 800], base: [0.8, 380] }, fade: [1, 3800] },
+  { name: 'Surowy', sub: 'propozycja pod Swiss: krótko, bez sprężyn', move: { fast: [1, 6000], base: [1, 3000] }, fade: [1, 6000] },
+];
+const cols = document.getElementById('cols'), plays = [];
+for (const s of SCHEMES) {
+  const mf = spring(...s.move.fast), mb = spring(...s.move.base), ef = spring(...s.fade);
+  const col = document.createElement('section'); col.className = 'col';
+  col.innerHTML = `<header><b>${s.name}</b><span>${s.sub}</span><span class="meta">ruch szybki ${mf.dur} ms · zwykły ${mb.dur} ms · efekt ${ef.dur} ms</span></header>
+  <div class="row"><small>Przełącznik (ruch szybki)</small><div class="stage"><div class="sw"><i></i></div></div></div>
+  <div class="row"><small>Naciśnięcie przycisku (ruch szybki)</small><div class="stage"><div class="btn">Dodaj do koszyka</div></div></div>
+  <div class="row"><small>Arkusz wjeżdża (ruch zwykły)</small><div class="stage"><div class="sheet"></div></div></div>
+  <div class="row"><small>Snackbar (ruch zwykły + efekt)</small><div class="stage"><div class="snack">Dodano do koszyka</div></div></div>
+  <div class="row"><small>Licznik koszyka (ruch szybki)</small><div class="stage"><div class="bag"><b>1</b></div></div></div>`;
+  cols.append(col);
+  const [sw, btn, sheet, snack, bag] = ['.sw i', '.btn', '.sheet', '.snack', '.bag b'].map((q) => col.querySelector(q)); let on = false, n = 1;
+  plays.push(() => {
+    on = !on; sw.animate([{ translate: on ? '0 0' : '24px 0' }, { translate: on ? '24px 0' : '0 0' }], { duration: mf.dur, easing: mf.easing, fill: 'forwards' });
+    sw.parentElement.animate([{ backgroundColor: on ? 'var(--c-fill-strong)' : 'var(--c-text)' }, { backgroundColor: on ? 'var(--c-text)' : 'var(--c-fill-strong)' }], { duration: ef.dur, easing: ef.easing, fill: 'forwards' });
+    btn.animate([{ scale: 1 }, { scale: 0.92 }], { duration: 90, easing: 'linear', fill: 'forwards' }).onfinish = () => btn.animate([{ scale: 0.92 }, { scale: 1 }], { duration: mf.dur, easing: mf.easing, fill: 'forwards' });
+    sheet.animate([{ translate: '0 0' }, { translate: '0 -60px' }], { duration: mb.dur, easing: mb.easing, fill: 'forwards' }).onfinish = () => setTimeout(() => sheet.animate([{ translate: '0 -60px' }, { translate: '0 0' }], { duration: mb.dur, easing: mb.easing, fill: 'forwards' }), 700);
+    snack.animate([{ translate: '0 24px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: mb.dur, easing: mb.easing, fill: 'forwards' }); snack.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ef.dur, easing: ef.easing, fill: 'forwards' });
+    n = n % 9 + 1; bag.textContent = n; bag.animate([{ scale: 1.6 }, { scale: 1 }], { duration: mf.dur, easing: mf.easing });
+  });
+}
+const all = () => plays.forEach((p) => p());
+document.getElementById('play').onclick = all;
+let tm = setInterval(() => document.getElementById('loop').checked && all(), 2500); all();
+</script>
+</body></html>
