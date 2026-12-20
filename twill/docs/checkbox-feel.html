@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><title>Twill · Checkbox, ruch i zachowanie</title>
+<link rel="icon" type="image/svg+xml" href="../assets/twill-mark.svg">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #17181a; background: #fff; padding: 26px 32px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -.02em; } .sub { color: #6b6762; font-size: 14px; margin: 0 0 20px; max-width: 900px; line-height: 1.5; }
+  h2 { font-size: 17px; margin: 22px 0 10px; letter-spacing: -.02em; }
+  .k { font: 500 11px/1 'Geist Mono', monospace; letter-spacing: .06em; color: #8a857e; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .c { border-radius: 20px; box-shadow: inset 0 0 0 1px #eeede9; padding: 18px 18px 16px; display: grid; gap: 8px; align-content: start; cursor: pointer; }
+  .c[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #17181a; }
+  .c h3 { margin: 2px 0 0; font-size: 15px; letter-spacing: -.01em; } .c p { margin: 0; font-size: 12.5px; line-height: 1.45; color: #55524d; }
+  .c .demo { display: flex; gap: 14px; padding: 6px 0 2px; }
+  .beh { display: grid; grid-template-columns: 380px 1fr; gap: 28px; align-items: start; }
+  .list { border-radius: 20px; box-shadow: inset 0 0 0 1px #eeede9; padding: 8px; user-select: none; }
+  .list .head { border-bottom: 1px solid #eeede9; margin-bottom: 4px; padding-bottom: 4px; }
+  .tg { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; font-size: 15px; font-weight: 500; cursor: pointer; touch-action: none; }
+  .tg:hover { background: #f4f3f0; } .tg .meta { margin-left: auto; font: 500 12px 'Geist Mono', monospace; color: #8a857e; }
+  .notes p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: #55524d; } .notes b { color: #17181a; }
+  /* pole */
+  .cb { position: relative; width: 22px; height: 22px; flex: none; border-radius: 7px; box-shadow: inset 0 0 0 1.5px #b9b6ae; display: grid; place-items: center; transition: box-shadow 160ms, scale 220ms cubic-bezier(.3,1.4,.5,1); }
+  .cb .fill { position: absolute; inset: 0; border-radius: inherit; background: #17181a; opacity: 0; }
+  .cb svg { position: relative; width: 15px; height: 15px; overflow: visible; }
+  .cb path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .cb .ck { stroke-dasharray: 1; stroke-dashoffset: 1; } .cb .dash { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .cb .ring { position: absolute; inset: -1px; border-radius: 9px; box-shadow: 0 0 0 0 #17181a; opacity: 0; pointer-events: none; }
+  .tg:active .cb, .c .demo .tg:active .cb { scale: .88; }
+  .cb[data-s="on"], .cb[data-s="mixed"] { box-shadow: none; }
+  .cb[data-s="on"] .fill, .cb[data-s="mixed"] .fill { opacity: 1; }
+  .cb[data-s="on"] .ck { stroke-dashoffset: 0; } .cb[data-s="mixed"] .dash { stroke-dashoffset: 0; }
+
+  /* TERAZ: tło przełącza się, ✓ dorysowuje po 60 ms */
+  [data-v="now"] .cb .fill { transition: opacity 160ms; } [data-v="now"] .cb .ck, [data-v="now"] .cb .dash { transition: stroke-dashoffset 200ms cubic-bezier(.2,0,0,1); }
+  [data-v="now"] .cb[data-s="on"] .ck { transition-delay: 60ms; }
+
+  /* A: atrament wypełnia pole od środka, ✓ rysuje się po nim; odznaczenie: ✓ wymazuje się w tę samą stronę, atrament kurczy */
+  [data-v="fill"] .cb .fill { opacity: 1; clip-path: circle(0% at 50% 50%); transition: clip-path 260ms cubic-bezier(.3,0,.2,1) 80ms; }
+  [data-v="fill"] .cb[data-s="on"] .fill, [data-v="fill"] .cb[data-s="mixed"] .fill { clip-path: circle(75% at 50% 50%); transition-delay: 0ms; }
+  [data-v="fill"] .cb .ck, [data-v="fill"] .cb .dash { transition: stroke-dashoffset 180ms cubic-bezier(.4,0,1,1); stroke-dashoffset: -1; }
+  [data-v="fill"] .cb[data-s="on"] .ck, [data-v="fill"] .cb[data-s="mixed"] .dash { stroke-dashoffset: 0; transition: stroke-dashoffset 300ms cubic-bezier(.2,.8,.2,1) 140ms; }
+  [data-v="fill"] .cb.reset path { transition: none !important; }
+
+  /* B: sprężyste dobicie: pole podskakuje, ✓ strzela szybkim ruchem */
+  [data-v="bounce"] .cb .fill { transition: opacity 120ms; } [data-v="bounce"] .cb .ck, [data-v="bounce"] .cb .dash { transition: stroke-dashoffset 160ms cubic-bezier(.2,.9,.2,1); }
+  [data-v="bounce"] .cb.pop { animation: cb-pop 420ms cubic-bezier(.3,1.6,.5,1); } [data-v="bounce"] .cb.drop { animation: cb-drop 300ms cubic-bezier(.3,1.4,.5,1); }
+  @keyframes cb-pop { 0% { scale: .8; } 60% { scale: 1.12; } 100% { scale: 1; } } @keyframes cb-drop { 0% { scale: .9; } 100% { scale: 1; } }
+
+  /* C: fala: po zaznaczeniu z pola wychodzi cienki pierścień i gaśnie */
+  [data-v="ring"] .cb .fill { transition: opacity 140ms; } [data-v="ring"] .cb .ck, [data-v="ring"] .cb .dash { transition: stroke-dashoffset 240ms cubic-bezier(.2,.8,.2,1) 40ms; }
+  [data-v="ring"] .cb.pop .ring { animation: cb-ring 520ms cubic-bezier(.2,.7,.2,1); }
+  @keyframes cb-ring { 0% { opacity: .5; box-shadow: 0 0 0 0 #17181a; } 100% { opacity: 0; box-shadow: 0 0 0 9px #17181a; } }
+
+  /* D: ołówek: ✓ rysowany dwoma pociągnięciami (krótkie, pauza, długie), jak ręką */
+  [data-v="pen"] .cb .fill { transition: opacity 140ms; }
+  [data-v="pen"] .cb .ck { transition: stroke-dashoffset 160ms cubic-bezier(.4,0,.6,1); }
+  [data-v="pen"] .cb[data-s="on"] .ck { animation: cb-pen 420ms linear forwards; }
+  [data-v="pen"] .cb .dash { transition: stroke-dashoffset 220ms cubic-bezier(.2,.8,.2,1); }
+  @keyframes cb-pen { 0% { stroke-dashoffset: 1; } 28% { stroke-dashoffset: .62; } 40% { stroke-dashoffset: .62; } 100% { stroke-dashoffset: 0; } }
+  body[data-press="none"] .tg:active .cb { scale: 1; }
+  body[data-press="soft"] .tg:active .cb { scale: .92; }
+  body[data-press="soft"] [data-v="fill"] .tg:active .cb[data-s="off"] .fill { clip-path: circle(28% at 50% 50%); transition: clip-path 160ms cubic-bezier(.3,0,.2,1); }
+  #press button { border: 0; background: none; font: 600 13px 'Plus Jakarta Sans'; padding: 7px 13px; border-radius: 999px; cursor: pointer; color: #55524d; }
+  #press button[aria-pressed="true"] { background: #fff; color: #17181a; box-shadow: 0 1px 2px #0002; }
+</style></head><body>
+<h1>Checkbox: ruch i zachowanie</h1>
+<p class="sub">Dwie warstwy: <b>jak się animuje</b> (wybierz kafel, demo niżej przejmie styl) i <b>jak się zachowuje</b> na liście, czyli zaznaczanie wielu naraz przeciągnięciem, zakres z Shiftem i „Zaznacz wszystko” ze stanem pośrednim.</p>
+<div style="display:flex;align-items:center;gap:14px;margin-bottom:12px"><span class="k">1 · RUCH</span><span class="k" style="margin-left:24px">NACISK</span><div id="press" style="display:flex;gap:4px;background:#f2f1ee;border-radius:999px;padding:4px"></div></div>
+<div class="grid" id="vars"></div>
+<h2>2 · Zachowanie na liście</h2>
+<div class="beh">
+  <div class="list" id="list"></div>
+  <div class="notes">
+    <p><b>Przeciągnij po liście</b>: wciśnij na jednym polu i jedź w dół albo w górę. Wszystkie pola, nad którymi przejedziesz, dostają ten sam stan co pierwsze (zaznacz serię albo odznacz serię jednym ruchem, jak w Gmailu czy Notatkach).</p>
+    <p><b>Shift + klik</b> zaznacza (albo odznacza) cały zakres od ostatnio klikniętego pola.</p>
+    <p><b>Zaznacz wszystko</b> pokazuje stan pośredni (kreska), gdy zaznaczona jest tylko część. Kreska płynnie przechodzi w ✓. Klik przy stanie pośrednim zaznacza wszystko, przy pełnym odznacza.</p>
+    <p><b>Licznik</b> przy nagłówku mówi, ile wybrano. Klawiatura: spacja przełącza pole w fokusie.</p>
+  </div>
+</div>
+<script>
+  const SVG = '<span class="fill"></span><span class="ring"></span><svg viewBox="0 0 15 15"><path class="ck" pathLength="1" d="M3.2 7.8 6.2 10.8 11.8 4.4"/><path class="dash" pathLength="1" d="M4 7.5h7"/></svg>';
+  const VARS = [
+    ['now', 'TERAZ', 'Obecny', 'Tło przełącza się, ✓ dorysowuje się po 60 ms. Odznaczenie: ✓ cofa się tą samą drogą.'],
+    ['fill', 'A', 'Atrament od środka', 'Kolor wypełnia pole kołem od środka, po nim rysuje się ✓. Odznaczenie: ✓ wymazuje się dalej w tę samą stronę, potem atrament się kurczy.'],
+    ['bounce', 'B', 'Sprężyste dobicie', 'Pole lekko podskakuje (do 112%), ✓ strzela jednym szybkim ruchem. Najbardziej „dotykowe”.'],
+    ['ring', 'C', 'Fala', 'Z zaznaczonego pola wychodzi cienki pierścień i gaśnie. Wyraźne potwierdzenie, dobre w długich listach.'],
+    ['pen', 'D', 'Ołówek', '✓ rysuje się dwoma pociągnięciami: krótkim, pauza, długim, jak ręką. Ciepły, rzemieślniczy charakter.'],
+  ];
+  let style = 'fill'; document.body.dataset.press = 'soft';
+  const pr = document.getElementById('press');
+  for (const [v, lab] of [['none', 'Bez wgniecenia'], ['dent', 'Wgniecenie 88%'], ['soft', 'Subtelne 92% + podgląd atramentu']]) { const b = document.createElement('button'); b.textContent = lab; b.setAttribute('aria-pressed', String(v === 'soft')); b.onclick = () => { document.body.dataset.press = v; [...pr.children].forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }; pr.append(b); }
+  const mk = (on) => { const s = document.createElement('span'); s.className = 'cb'; s.innerHTML = SVG; s.dataset.s = on ? 'on' : 'off'; return s; };
+  const setBox = (box, s) => { if (box.dataset.s === s) return; const was = box.dataset.s; box.dataset.s = s;
+    box.classList.remove('pop', 'drop'); void box.offsetWidth; box.classList.add(s === 'off' ? 'drop' : 'pop');
+    if (s === 'off' && was === 'on') { const ck = box.querySelector('.ck'); ck.addEventListener('transitionend', function f() { ck.removeEventListener('transitionend', f); if (box.dataset.s === 'off') { box.classList.add('reset'); void box.offsetWidth; box.classList.remove('reset'); } }); } };
+  const vars = document.getElementById('vars');
+  for (const [id, k, h, p] of VARS) {
+    const c = document.createElement('div'); c.className = 'c'; c.dataset.v = id; c.setAttribute('aria-pressed', String(id === style));
+    c.innerHTML = `<span class="k">${k}${id === 'fill' ? ' · POLECAM' : ''}</span><h3>${h}</h3><p>${p}</p><div class="demo"></div>`;
+    const demo = c.querySelector('.demo');
+    [true, false, false].forEach((on) => { const t = document.createElement('label'); t.className = 'tg'; t.style.padding = '4px'; const b = mk(on); t.append(b); t.onclick = (e) => { e.preventDefault(); e.stopPropagation(); setBox(b, b.dataset.s === 'on' ? 'off' : 'on'); }; demo.append(t); });
+    c.addEventListener('click', () => { style = id; document.getElementById('list').dataset.v = id; [...vars.children].forEach((x) => x.setAttribute('aria-pressed', String(x === c))); });
+    vars.append(c);
+  }
+  // lista: przeciąganie, shift, zaznacz wszystko
+  const list = document.getElementById('list'); list.dataset.v = style;
+  const items = ['Faktura 12/2026', 'Umowa najmu', 'Zdjęcia z budowy', 'Kosztorys kuchni', 'Projekt łazienki', 'Gwarancje AGD', 'Protokół odbioru'];
+  const head = document.createElement('label'); head.className = 'tg head'; head.tabIndex = 0; const hb = mk(false); head.append(hb, 'Zaznacz wszystko'); const cnt = document.createElement('span'); cnt.className = 'meta'; head.append(cnt); list.append(head);
+  const rows = items.map((t, i) => { const r = document.createElement('label'); r.className = 'tg'; r.tabIndex = 0; const b = mk(i === 1 || i === 2); r.append(b, t); r.dataset.i = i; list.append(r); return { r, b }; });
+  const refresh = () => { const n = rows.filter((x) => x.b.dataset.s === 'on').length; setBox(hb, n === 0 ? 'off' : n === rows.length ? 'on' : 'mixed'); cnt.textContent = n ? `${n} z ${rows.length}` : ''; };
+  refresh();
+  let paint = null, lastIdx = null;
+  rows.forEach(({ r, b }, i) => {
+    r.addEventListener('click', (e) => e.preventDefault());
+    r.addEventListener('pointerdown', (e) => { if (e.button) return; const val = b.dataset.s === 'on' ? 'off' : 'on';
+      if (e.shiftKey && lastIdx != null) { const [a, z] = [Math.min(lastIdx, i), Math.max(lastIdx, i)]; for (let k = a; k <= z; k++) setBox(rows[k].b, val); }
+      else setBox(b, val);
+      lastIdx = i; paint = { val, seen: new Set([i]) }; list.setPointerCapture(e.pointerId); refresh(); });
+    r.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); setBox(b, b.dataset.s === 'on' ? 'off' : 'on'); lastIdx = i; refresh(); } });
+  });
+  list.addEventListener('pointermove', (e) => { if (!paint) return; const el = document.elementFromPoint(e.clientX, e.clientY), row = el && el.closest('.tg:not(.head)'); if (!row) return; const i = +row.dataset.i; if (paint.seen.has(i)) return; paint.seen.add(i); setBox(rows[i].b, paint.val); lastIdx = i; refresh(); });
+  const end = () => { paint = null; }; list.addEventListener('pointerup', end); list.addEventListener('pointercancel', end);
+  const toggleAll = () => { const st = hb.dataset.s; rows.forEach(({ b }, k) => setTimeout(() => { setBox(b, st === 'on' ? 'off' : 'on'); refresh(); }, k * 28)); };
+  head.addEventListener('click', (e) => { e.preventDefault(); toggleAll(); });
+  head.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); toggleAll(); } });
+</script>
+</body></html>

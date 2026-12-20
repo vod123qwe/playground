@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Twill · kierunki: Snackbar i Card</title>
+<link rel="icon" type="image/svg+xml" href="../assets/twill-mark.svg">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="../js/tokens.js?v=512"></script>
+<link rel="stylesheet" href="../css/ds.css?v=512">
+<style>
+  body { background: var(--c-surface); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 36px 32px 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .head { display: flex; align-items: end; gap: 20px; flex-wrap: wrap; } .head h1 { font-size: 32px; line-height: 1.1; letter-spacing: -.03em; font-weight: 600; margin: 0; flex: 1; }
+  .lead { margin: 0; max-width: 720px; font-size: 16px; line-height: 1.55; color: var(--c-text-muted); }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+  .dir { display: grid; grid-template-rows: subgrid; grid-row: span 2; gap: 16px; } .dir h2 { margin: 0 0 6px; font-size: 19px; font-weight: 600; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; min-height: 28px; } .dir p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--c-text-muted); }
+  .stage { border-radius: 28px; background: var(--c-surface-sunken); padding: 24px; display: grid; gap: 12px; align-content: start; }
+  .stage > .ds-btn { justify-self: center; margin-top: 8px; }
+  .host { position: fixed; left: 50%; bottom: 28px; translate: -50% 0; z-index: 50; display: grid; gap: 10px; width: min(380px, calc(100vw - 32px)); }
+  @media (max-width: 1000px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ---------- Snackbar: wspólna budowa, trzy kierunki ---------- */
+  .sn { --y: oklch(.84 .165 86); display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 9px 9px 9px 16px; border-radius: 28px; font: 500 15px/1.35 var(--font); }
+  .sn__t { flex: 1; min-width: 0; padding: 4px 0; } .sn__i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; } .sn__i svg { width: 22px; height: 22px; --ico-stroke: 1.8px; }
+  .sn__a { flex: none; height: 38px; padding: 0 16px var(--cap-y); border: 0; border-radius: 19px; font: 600 14px/1 var(--font); color: inherit; background: color-mix(in oklab, currentColor 9%, transparent); cursor: pointer; transition: background var(--dur-base), scale var(--dur-base) var(--ease-spring); } .sn__a:hover { background: color-mix(in oklab, currentColor 15%, transparent); } .sn__a:active { scale: .97; }
+  .sn__x { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: inherit; opacity: .65; cursor: pointer; transition: opacity var(--dur-base), background var(--dur-base); } .sn__x:hover { opacity: 1; background: color-mix(in oklab, currentColor 9%, transparent); }
+  .sn[data-k="accent"] { --fill: var(--p-brand-600); --on: #fff; --soft: var(--p-brand-50); --ink: var(--p-brand-800); --lite: var(--p-brand-300); }
+  .sn[data-k="info"] { --fill: var(--p-blue-600); --on: #fff; --soft: var(--p-blue-50); --ink: var(--p-blue-800); --lite: var(--p-blue-300); }
+  .sn[data-k="success"] { --fill: var(--p-green-600); --on: #fff; --soft: var(--p-green-50); --ink: var(--p-green-800); --lite: var(--p-green-300); }
+  .sn[data-k="danger"] { --fill: var(--p-red-600); --on: #fff; --soft: var(--p-red-50); --ink: var(--p-red-800); --lite: var(--p-red-300); }
+  .sn[data-k="warning"] { --fill: var(--y); --on: #2a1c00; --soft: oklch(.965 .055 92); --ink: oklch(.36 .075 75); --lite: var(--y); }
+  .sn[data-k="neutral"] { --fill: var(--c-fill-strong); --on: var(--c-text); --soft: var(--c-surface-raised); --ink: var(--c-text); --lite: currentColor; }
+  [data-theme="dark"] .sn[data-k="accent"] { --soft: var(--p-brand-900); --ink: var(--p-brand-200); --lite: var(--p-brand-600); } [data-theme="dark"] .sn[data-k="info"] { --soft: var(--p-blue-900); --ink: var(--p-blue-200); --lite: var(--p-blue-600); } [data-theme="dark"] .sn[data-k="success"] { --soft: var(--p-green-900); --ink: var(--p-green-200); --lite: var(--p-green-600); } [data-theme="dark"] .sn[data-k="danger"] { --soft: var(--p-red-900); --ink: var(--p-red-200); --lite: var(--p-red-600); } [data-theme="dark"] .sn[data-k="warning"] { --soft: oklch(.32 .06 80); --ink: oklch(.9 .11 90); --lite: oklch(.62 .13 75); }
+  /* A: biała karta, kolor tylko w krążku */
+  .sn[data-d="a"] { background: var(--c-surface-raised); color: var(--c-text); box-shadow: var(--elev-2), 0 0 0 1px color-mix(in oklab, var(--c-text) 5%, transparent); }
+  .sn[data-d="a"] .sn__i { width: 28px; height: 28px; background: var(--fill); color: var(--on); } .sn[data-d="a"] { padding-left: 14px; } .sn[data-d="a"] .sn__i svg { width: 18px; height: 18px; --ico-stroke: 2px; }
+  /* B: zawsze atrament, kolor w ikonie; błąd jako jedyny wypełniony */
+  .sn[data-d="b"] { background: var(--c-accent); color: var(--c-on-accent); box-shadow: var(--elev-2); } .sn[data-d="b"] .sn__i { color: var(--lite); } .sn[data-d="b"] .sn__a { background: color-mix(in oklab, currentColor 15%, transparent); } .sn[data-d="b"] .sn__a:hover { background: color-mix(in oklab, currentColor 24%, transparent); }
+  .sn[data-d="b"][data-k="danger"] { background: var(--fill); color: #fff; } .sn[data-d="b"][data-k="danger"] .sn__i { color: inherit; }
+  /* C: pastel całej pigułki w kolorze znaczenia */
+  .sn[data-d="c"] { background: var(--soft); color: var(--ink); box-shadow: var(--elev-1), inset 0 0 0 1px color-mix(in oklab, currentColor 10%, transparent); }
+  .sn.is-in { animation: ds-snack-in 520ms var(--ease-spring) both; } .sn.is-out { animation: ds-snack-out 260ms var(--ease-exit) both; }
+
+  /* ---------- Card: sloty Media / Header / Body / Footer, trzy układy mediów ---------- */
+  .cd { position: relative; display: flex; flex-direction: column; border-radius: 28px; background: var(--c-surface-raised); color: var(--c-text); text-decoration: none; text-align: left; overflow: clip; transition: box-shadow var(--dur-slow) var(--ease-standard), background var(--dur-slow) var(--ease-standard), scale var(--dur-base) var(--ease-standard); }
+  .cd[data-v="outlined"] { box-shadow: inset 0 0 0 1px var(--c-border); } .cd[data-v="raised"] { box-shadow: var(--elev-2); } .cd[data-v="flat"] { background: var(--c-fill); }
+  .stage--card { background: none; box-shadow: inset 0 0 0 1px var(--c-border); gap: 18px; }
+  .cd__m { position: relative; overflow: hidden; height: 148px; flex: none; } .cd__m > span { position: absolute; inset: 0; transition: scale 600ms var(--ease-emphasized); }
+  .cd__b { display: grid; gap: 4px; align-content: start; flex: 1; min-width: 0; } .cd__h { display: flex; align-items: center; gap: 8px; } .cd__h b { flex: 1; font: 600 17px/1.3 var(--font); letter-spacing: -.01em; } .cd__b p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--c-text-muted); }
+  .cd__go { width: 18px; height: 18px; color: var(--c-text-muted); transition: translate var(--dur-slow) var(--ease-emphasized), color var(--dur-base); }
+  .cd__f { display: flex; align-items: center; gap: 8px; margin-top: 14px; } .cd__f .meta { flex: 1; font-size: 13px; color: var(--c-text-muted); }
+  .cd[data-l="a"] { padding: 8px; } .cd[data-l="a"] .cd__m { border-radius: 20px; } .cd[data-l="a"] .cd__b { padding: 14px 12px 10px; }
+  .cd[data-l="b"] .cd__b { padding: 16px 20px 20px; } .cd[data-l="b"][data-v="outlined"] .cd__m { margin: 1px 1px 0; border-radius: 27px 27px 0 0; }
+  .cd[data-l="c"] { flex-direction: row; gap: 14px; padding: 12px; align-items: center; } .cd[data-l="c"] .cd__m { width: 88px; height: 88px; border-radius: 16px; } .cd[data-l="c"] .cd__f { margin-top: 8px; } .cd[data-l="c"] .cd__b { padding-right: 6px; }
+  /* klikalna w całości: nic się nie unosi; obraz lekko się przybliża, strzałka podjeżdża, tło albo ramka reaguje */
+  a.cd { cursor: pointer; } a.cd:hover .cd__m > span { scale: 1.04; } a.cd:hover .cd__go { translate: 3px 0; color: var(--c-text); } a.cd:active { scale: .985; }
+  a.cd[data-v="outlined"]:hover { box-shadow: inset 0 0 0 1px var(--c-border-strong); } a.cd[data-v="raised"]:hover { box-shadow: var(--elev-3); } a.cd[data-v="flat"]:hover { background: var(--c-fill-hover); }
+  .cap { font: 500 12px/1.3 var(--font-mono); color: var(--c-text-muted); margin-bottom: -8px; }
+</style></head><body>
+<div class="wrap">
+  <div class="head"><h1>Kierunki do wyboru</h1><div id="theme"></div></div>
+  <div id="tabs"></div>
+  <p class="lead" id="lead"></p>
+  <div class="cols" id="cols"></div>
+</div>
+<div class="host" id="host" aria-live="polite"></div>
+<script src="../js/icons.js?v=512"></script><script src="../js/pattern.js?v=512"></script><script src="../js/components.js?v=512"></script>
+<script>
+  const { h, icon } = DSC, $ = (q) => document.querySelector(q);
+  // ---------- Snackbar ----------
+  const KINDS = [
+    ['neutral', 'link', 'Skopiowano link', {}], ['accent', 'sparkles', 'Nowość: Multi select', { action: 'Zobacz' }], ['info', 'info', 'Jest nowsza wersja', { action: 'Odśwież' }],
+    ['success', 'check', 'Zapisano zmiany', { action: 'Cofnij' }], ['warning', 'alert-triangle', 'Zostały 2 miejsca', {}], ['danger', 'x', 'Nie wysłano', { action: 'Ponów', close: true }],
+  ];
+  // w krążku sam znak, bez drugiego kółka czy trójkąta w środku
+  const glyph = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ico'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<path d="${d}" fill="none" stroke="currentColor" stroke-linecap="round" style="stroke-width:2.2px"/>`; return s; };
+  const IN_DISC = { info: 'M12 11v6.5M12 6.6v.01', 'alert-triangle': 'M12 6v7M12 17.4v.01' };
+  const BARE = { check: 'check-circle', x: 'x-circle' };
+  const snack = (d, [k, ic, text, o]) => { const el = h('div', { class: 'sn', 'data-d': d, 'data-k': k, role: k === 'danger' ? 'alert' : 'status' }, h('span', { class: 'sn__i' }, d === 'a' ? (IN_DISC[ic] ? glyph(IN_DISC[ic]) : icon(ic)) : icon(BARE[ic] || ic)), h('span', { class: 'sn__t' }, text), o.action ? h('button', { type: 'button', class: 'sn__a' }, o.action) : null, o.close ? h('button', { type: 'button', class: 'sn__x', 'aria-label': 'Zamknij' }, icon('x')) : null); if (!o.action) el.style.paddingRight = '22px'; return el; };
+  let turn = 0;
+  const toast = (d) => { const el = snack(d, KINDS[turn++ % KINDS.length]); el.classList.add('is-in'); const bye = () => { el.classList.replace('is-in', 'is-out'); el.addEventListener('animationend', () => el.remove(), { once: true }); }; el.querySelectorAll('button').forEach((b) => (b.onclick = bye)); $('#host').append(el); while ($('#host').children.length > 3) $('#host').firstChild.remove(); setTimeout(() => el.isConnected && bye(), 4200); };
+  const SNACK = [
+    ['a', 'A · Biały, kolor w krążku', true, 'Karta jest zawsze spokojna, znaczenie niesie kolorowy krążek. Pasuje do menu i pól w Twill, żaden kolor nie krzyczy.'],
+    ['b', 'B · Atrament', false, 'Zawsze czarny, kolor tylko w ikonie. Jedyny wyjątek to błąd, cały czerwony, bo wymaga reakcji. Najmocniej odcina się od jasnego ekranu.'],
+    ['c', 'C · Pastel', false, 'Cała pigułka w jasnym kolorze znaczenia. Najbardziej semantyczny: typ widać kątem oka, ale na ekranie jest więcej koloru.'],
+  ];
+  const snackView = () => SNACK.map(([d, t, rec, p]) => h('section', { class: 'dir' }, h('div', {}, h('h2', {}, t, rec ? DSC.badge({ label: 'Polecam', tone: 'subtle' }) : null), h('p', {}, p)), h('div', { class: 'stage' }, ...KINDS.map((k) => snack(d, k)), h('button', { class: 'ds-btn', type: 'button', 'data-variant': 'outline', 'data-size': 'sm', onclick: () => toast(d) }, 'Pokaż w ruchu'))));
+  // ---------- Card ----------
+  const pat = (motif, palette) => { const s = h('span'); requestAnimationFrame(() => LabPattern.mount(s, { form: 'stripes', motif, palette, detail: .3, drift: 0, static: true, interactive: false })); return h('div', { class: 'cd__m', 'aria-hidden': 'true' }, s); };
+  const card = (l, v, o) => h(o.link ? 'a' : 'article', { class: 'cd', 'data-l': l, 'data-v': v, href: o.link ? '#' : null, onclick: o.link ? (e) => e.preventDefault() : null }, pat(o.motif, o.pal), h('div', { class: 'cd__b' }, h('div', { class: 'cd__h' }, h('b', {}, o.title), o.link ? (() => { const i = icon('arrow-right'); i.classList.add('cd__go'); return i; })() : null), h('p', {}, o.text), o.link ? null : h('div', { class: 'cd__f' }, h('span', { class: 'meta' }, o.meta), h('button', { class: 'ds-btn', type: 'button', 'data-variant': 'tonal', 'data-size': 'sm' }, 'Otwórz'))));
+  const CARDS = [
+    ['outlined', 'outlined, stoi nieruchomo, klika się przycisk', { title: 'Edge Glow', text: 'Poświata krawędzi ekranu przy scrollu i płatności.', meta: '3 warianty', motif: 'arrows', pal: 'coral' }],
+    ['raised', 'raised, klikalna w całości', { link: true, title: 'Split the Bill', text: 'Podział rachunku między znajomych.', motif: 'diamonds', pal: 'sky' }],
+    ['flat', 'flat, klikalna w całości', { link: true, title: 'Seat Map', text: 'Wybór miejsc na sali kinowej.', motif: 'zigzag', pal: 'mint' }],
+  ];
+  const CARD = [
+    ['a', 'A · Obraz wcięty', true, 'Obraz leży w środku karty z odstępem 8 px i ma własny, koncentryczny promień (28 na zewnątrz, 20 w środku). Najbardziej „Twill”.'],
+    ['b', 'B · Obraz do krawędzi', false, 'Obraz wypełnia górę karty od brzegu do brzegu. Najwięcej miejsca na zdjęcie, układ bardziej klasyczny.'],
+    ['c', 'C · Obraz z boku', false, 'Mała miniatura po lewej, tekst obok. Niska karta do list i wyników, może istnieć obok A jako drugi układ.'],
+  ];
+  const cardView = () => CARD.map(([l, t, rec, p]) => h('section', { class: 'dir' }, h('div', {}, h('h2', {}, t, rec ? DSC.badge({ label: 'Polecam', tone: 'subtle' }) : null), h('p', {}, p)), h('div', { class: 'stage stage--card' }, ...CARDS.flatMap(([v, cap, o]) => [h('div', { class: 'cap' }, cap), card(l, v, o)]))));
+  const VIEWS = { snackbar: ['Ten sam zestaw sześciu komunikatów w trzech kierunkach. Wszystkie mają prawdziwy akcent (indygo), żywszą żółć ostrzeżenia i tę samą wysokość z akcją i bez niej (56 px).', snackView], card: ['Sloty: obraz, nagłówek, treść, stopka. Zasada jest wspólna: albo klika się całą kartę i nie ma w niej przycisku, albo karta stoi nieruchomo i klika się przycisk. Najedź na karty ze strzałką.', cardView] };
+  let view = location.hash.slice(1) in VIEWS ? location.hash.slice(1) : 'snackbar';
+  const show = (v) => { view = v; history.replaceState(null, '', '#' + v); $('#lead').textContent = VIEWS[v][0]; $('#cols').replaceChildren(...VIEWS[v][1]()); };
+  document.documentElement.dataset.theme = 'light'; document.documentElement.dataset.type = '100';
+  $('#tabs').append(DSC.tabs([{ value: 'snackbar', label: 'Snackbar', icon: 'bell' }, { value: 'card', label: 'Card', icon: 'image' }], view, show, { size: 'lg', label: 'Komponent' }));
+  $('#theme').append(DSC.segmented([{ value: 'light', label: 'Jasny', icon: 'sun' }, { value: 'dark', label: 'Ciemny', icon: 'moon' }], 'light', (v) => { document.documentElement.dataset.theme = v; }, { content: 'icon', size: 'sm', label: 'Tryb' }));
+  show(view);
+</script>
+</body></html>

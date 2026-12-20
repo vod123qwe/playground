@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><title>Twill · ruch w tłach nagłówków</title>
+<link rel="icon" type="image/svg+xml" href="../assets/twill-mark.svg">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #17181a; background: #fff; }
+  .top { display: flex; align-items: center; gap: 16px; padding: 22px 32px 6px; }
+  .top h1 { font-size: 20px; margin: 0; letter-spacing: -.02em; } .seg { display: flex; gap: 4px; background: #f2f1ee; border-radius: 999px; padding: 4px; }
+  .seg button { border: 0; background: none; font: 600 13px 'Plus Jakarta Sans'; padding: 8px 14px; border-radius: 999px; cursor: pointer; color: #55524d; display: flex; gap: 8px; align-items: center; }
+  .seg button[aria-pressed="true"] { background: #fff; color: #17181a; box-shadow: 0 1px 2px #0002; } .seg i { width: 10px; height: 10px; border-radius: 3px; display: block; }
+  .row { display: grid; grid-template-columns: 340px 630px; gap: 28px; padding: 18px 32px; align-items: start; }
+  .k { font: 500 11px/1 'Geist Mono', monospace; letter-spacing: .06em; color: #8a857e; } .row h2 { font-size: 22px; margin: 10px 0 8px; letter-spacing: -.02em; }
+  .row p { margin: 0 0 8px; font-size: 14px; line-height: 1.55; color: #55524d; } .row b { color: #17181a; font-weight: 600; }
+  .art { position: relative; width: 630px; height: 414px; border-radius: 26px; overflow: hidden; }
+  .art canvas { width: 100%; height: 100%; display: block; }
+  .card { position: absolute; left: 125px; right: 125px; top: 56px; bottom: 0; background: #fff; border-radius: 28px 28px 0 0; padding: 26px; pointer-events: none; }
+  .card .ln { height: 12px; border-radius: 6px; background: #eeede9; margin: 0 0 14px; } .card .bt { height: 46px; border-radius: 999px; background: #17181a; margin-top: 22px; }
+  .hint { font: 500 11px 'Geist Mono', monospace; color: #8a857e; margin-top: 8px; }
+</style></head><body>
+<div class="top"><h1>Ruch w tłach nagłówków, na bazie sygnetu</h1><div class="seg" id="lv"></div></div>
+<div id="rows"></div>
+<script>
+  // trzy kierunki ruchu tła nagłówka, wszystkie z geometrii sygnetu Twill: nitka = pasek o grubości .7 komórki, siatka po skosie 45°
+  const LV = {
+    Fundamenty: { field: '#ff6f5c', deep: '#7d1e24', light: '#ffd9d2', fx: 'spin' },
+    Atomy: { field: '#5fa2f5', deep: '#142a52', light: '#d6e7fd', fx: 'pulse' },
+    'Molekuły': { field: '#5ad3a0', deep: '#0f4b31', light: '#d3f4e6', fx: 'slide' },
+    Organizmy: { field: '#b590f5', deep: '#4f1032', light: '#ece3fd', fx: 'bloom' },
+  };
+  const ORDER = Object.keys(LV);
+  let level = 'Atomy';
+  const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
+  const ease = (t) => (t < 0 ? 0 : t > 1 ? 1 : t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const W = 0.7;
+  // klocek wiatraczka 3×3: cztery „domino” wokół pustego środka (to samo serce co w sygnecie)
+  const DOM = [[0, 0, 1], [2, 0, 0], [1, 2, 1], [0, 1, 0]];
+  function bar(c, x0, y0, hor, len) { const i = (1 - W) / 2; if (hor) c.rect(x0 + i, y0 + i, len - 2 * i, W); else c.rect(x0 + i, y0 + i, W, len - 2 * i); }
+
+  const DIRS = [
+    { id: 'fabric', k: 'A · TKANINA Z SYGNETU', h: 'Splot sygnetu jako tkanina',
+      p: ['Całe tło to ten sam splot co w znaku, rozciągnięty w nieskończoną tkaninę, ton w ton w kolorze poziomu.', '<b>Kursor</b> podnosi nitki pod sobą (jaśnieją i lekko wysuwają się wzdłuż swojego kierunku). <b>Klik</b> puszcza falę, w której każdy klocek obraca się o 90°, czyli ten sam gest co sygnet po najechaniu. Tkanina po obrocie wygląda identycznie, więc pętla jest bez szwu.', 'Każdy poziom ma inny charakter fali: Fundamenty obrót, Atomy puls, Molekuły przesuw, Organizmy rozkwit.'] },
+    { id: 'mark', k: 'B · WIELKI SYGNET', h: 'Sygnet w skali plakatu',
+      p: ['Duży znak wychodzi zza karty komponentu w prawym górnym rogu, przycięty kadrem. Grupa nitek bieżącego poziomu świeci pełnym kolorem, pozostałe trzy są cichym tonem: mapa „gdzie jestem” w systemie.', 'Co kilka sekund znak robi jeden krok o 90° na sprężynie, jak wskazówka zegara. <b>Kursor</b> lekko przesuwa znak (paralaksa) i unosi grupę pod sobą. <b>Klik</b> rozplata grupy na moment i składa je z powrotem.'] },
+    { id: 'threads', k: 'C · BIEGNĄCE NITKI', h: 'Nitki w ruchu, jak na krośnie',
+      p: ['Długie nitki z sygnetu biegną skosem przez cały baner, rząd w jedną stronę, rząd w drugą, jak osnowa przesuwana na krośnie. Spokojny, ciągły ruch.', '<b>Kursor</b> rozsuwa nitki na boki, jakby palec przechodził przez tkaninę. <b>Klik</b> wypuszcza jasne czółenko, które przelatuje wzdłuż najbliższego rzędu.'] },
+  ];
+
+  function setup(dir) {
+    const row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = `<div><span class="k">${dir.k}</span><h2>${dir.h}</h2>${dir.p.map((t) => `<p>${t}</p>`).join('')}</div><div><div class="art"><canvas></canvas><div class="card"><div class="ln" style="width:55%"></div><div class="ln"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:65%"></div><div class="bt"></div></div></div><div class="hint">rusz kursorem i kliknij w kolorowe pole</div></div>`;
+    document.getElementById('rows').append(row);
+    const cv = row.querySelector('canvas'), c = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), Wd = 630, Hd = 414;
+    cv.width = Wd * dpr; cv.height = Hd * dpr;
+    const st = { mx: -999, my: -999, hx: -999, hy: -999, clicks: [], t0: performance.now() };
+    cv.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); st.mx = e.clientX - r.left; st.my = e.clientY - r.top; });
+    cv.addEventListener('pointerleave', () => { st.mx = st.my = -999; });
+    cv.addEventListener('pointerdown', (e) => { const r = cv.getBoundingClientRect(); st.clicks.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }); if (st.clicks.length > 4) st.clicks.shift(); });
+    const frame = (now) => {
+      const L = LV[level], t = (now - st.t0) / 1000;
+      st.hx += ((st.mx < -900 ? -999 : st.mx) - st.hx) * (st.mx < -900 ? 1 : .14); st.hy += ((st.my < -900 ? -999 : st.my) - st.hy) * (st.my < -900 ? 1 : .14);
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      DRAW[dir.id](c, Wd, Hd, L, t, st, now);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  // rzutowanie: współrzędne siatki (u, v) w komórkach → ekran (obrót o 45°)
+  const toScreen = (u, v, s, ox, oy) => { const k = Math.SQRT1_2; return [ox + (u - v) * k * s, oy + (u + v) * k * s]; };
+
+  const DRAW = {
+    fabric(c, w, h, L, t, st, now) {
+      c.fillStyle = L.field; c.fillRect(0, 0, w, h);
+      const s = 21, dX = (t * .18) % 3, dY = (t * .09) % 3;
+      c.save(); c.translate(w / 2, h / 2); c.rotate(Math.PI / 4); c.scale(s, s); c.translate(-dX, -dY);
+      const R = Math.ceil(Math.hypot(w, h) / s / 2 / 3) + 2, base = mix(L.field, L.deep, .32), hi = '#ffffff';
+      for (let bj = -R; bj <= R; bj++) for (let bi = -R; bi <= R; bi++) {
+        const cx = bi * 3 + 1.5 - dX, cy = bj * 3 + 1.5 - dY;
+        const sx = w / 2 + (cx - cy) * Math.SQRT1_2 * s, sy = h / 2 + (cx + cy) * Math.SQRT1_2 * s;
+        let wave = 0; for (const k of st.clicks) { const tt = (now - k.t) / 1000, d = Math.hypot(sx - k.x, sy - k.y), ring = tt * 420; wave = Math.max(wave, Math.exp(-((d - ring) ** 2) / (2 * 70 ** 2)) * Math.max(0, 1 - tt / 2.2)); }
+        const near = st.hx < -900 ? 0 : Math.exp(-((sx - st.hx) ** 2 + (sy - st.hy) ** 2) / (2 * 90 ** 2));
+        let rot = 0, sc = 1, spread = 0;
+        if (L.fx === 'spin') rot = ease(Math.min(1, wave * 1.25)) * Math.PI / 2;
+        else if (L.fx === 'pulse') sc = 1 - .35 * wave;
+        else if (L.fx === 'bloom') { rot = wave * Math.PI / 4; spread = .5 * wave; }
+        c.save(); c.translate(bi * 3 + 1.5, bj * 3 + 1.5); c.rotate(rot); c.scale(sc, sc);
+        DOM.forEach(([x, y, hor], n) => {
+          let dx = x - 1.5, dy = y - 1.5, push = .28 * near;
+          if (L.fx === 'slide') { const dir = (bj % 2 ? 1 : -1); dx += dir * 1.2 * wave * (hor ? 1 : 0); dy += dir * 1.2 * wave * (hor ? 0 : 1); }
+          const ax = hor ? 1 : 0, ay = hor ? 0 : 1, sg = n < 2 ? 1 : -1;
+          dx += ax * push * sg + (dx + 1) * spread * .3; dy += ay * push * sg + (dy + 1) * spread * .3;
+          c.beginPath(); bar(c, dx, dy, hor, 2); c.fillStyle = base; c.fill();
+          const glow = Math.max(near * .85, wave * .55); if (glow > .02) { c.globalAlpha = glow; c.fillStyle = hi; c.fill(); c.globalAlpha = 1; }
+        });
+        c.restore();
+      }
+      c.restore();
+    },
+    mark(c, w, h, L, t, st, now) {
+      c.fillStyle = L.light; c.fillRect(0, 0, w, h);
+      const idx = ORDER.indexOf(level), cell = 46, R = 2.62;
+      const stepT = t / 4.5, k = Math.floor(stepT), f = stepT - k, x = Math.min(1, f / .6), c1 = 1.4, c3 = c1 + 1;
+      const pr = 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2, ang = Math.PI / 4 + (k + pr) * Math.PI / 2;
+      const px = st.hx < -900 ? 0 : (st.hx - w / 2) / w, py = st.hy < -900 ? 0 : (st.hy - h / 2) / h;
+      const cx = w * .87 + px * 22, cy = h * .26 + py * 16;
+      let burst = 0; for (const q of st.clicks) { const tt = (now - q.t) / 1000; if (tt < 1.4) burst = Math.max(burst, Math.sin(Math.min(1, tt / 1.4) * Math.PI) * (1 - tt / 1.4 * .3)); }
+      c.save(); c.translate(cx, cy); c.rotate(ang); c.scale(cell, cell);
+      c.beginPath(); c.arc(0, 0, R + .02, 0, Math.PI * 2); c.clip();
+      const q = [[-2.35, -1.35, 2.7, .7], [-1.35, -2.35, .7, .7], [-.35, -2.35, .7, .7]];
+      for (let r = 0; r < 4; r++) {
+        const own = r === idx; c.save(); c.rotate(r * Math.PI / 2); c.translate(0, -burst * .55);
+        let lift = 0; if (st.hx > -900) { const th = ang + r * Math.PI / 2, gx = Math.sin(th), gy = -Math.cos(th); lift = Math.min(.3, Math.max(0, (st.hx - cx) * gx + (st.hy - cy) * gy) / (cell * 6)); }
+        c.translate(0, -lift);
+        c.fillStyle = own ? L.field : mix(L.light, L.deep, .2); q.forEach(([x, y, ww, hh]) => { c.beginPath(); c.roundRect(x, y, ww, hh, .05); c.fill(); });
+        c.restore();
+      }
+      c.restore();
+    },
+    threads(c, w, h, L, t, st, now) {
+      c.fillStyle = L.field; c.fillRect(0, 0, w, h);
+      const s = 21, base = mix(L.field, L.deep, .32), D = Math.hypot(w, h) / s;
+      c.save(); c.translate(w / 2, h / 2); c.rotate(Math.PI / 4); c.scale(s, s);
+      const rows = Math.ceil(D / 2) + 2, cosA = Math.SQRT1_2;
+      for (let r = -rows; r <= rows; r++) {
+        const dir = r % 2 ? 1 : -1, speed = .55 + (Math.abs(r) % 3) * .12, off = ((t * speed * dir) % 4 + 4) % 4, y = r;
+        // czółenko: kliknięcie najbliżej tego rzędu
+        for (let n = -Math.ceil(D / 4) - 2; n <= Math.ceil(D / 4) + 2; n++) {
+          const x0 = n * 4 + off - 2;
+          const mxu = x0 + 1.5, sx = w / 2 + (mxu - y - .35) * cosA * s, sy = h / 2 + (mxu + y + .35) * cosA * s;
+          let part = 0; if (st.hx > -900) { const d2 = (sx - st.hx) ** 2 + (sy - st.hy) ** 2; part = Math.exp(-d2 / (2 * 70 ** 2)); }
+          const side = ((st.hx - sx) * -cosA + (st.hy - sy) * cosA) > 0 ? -1 : 1;
+          c.beginPath(); c.roundRect(x0 + .15, y + .15 + side * part * .9, 3 - .3, W, .08); c.fillStyle = base; c.fill();
+          if (part > .03) { c.globalAlpha = part * .5; c.fillStyle = '#fff'; c.fill(); c.globalAlpha = 1; }
+        }
+      }
+      for (const q of st.clicks) {
+        const tt = (now - q.t) / 1000; if (tt > 1.6) continue;
+        const u = ((q.x - w / 2) + (q.y - h / 2)) * cosA / s, v = (-(q.x - w / 2) + (q.y - h / 2)) * cosA / s, row = Math.floor(v);
+        const xx = u - D / 2 + tt * D / 1.2; c.globalAlpha = Math.min(1, (1.6 - tt) * 2); c.beginPath(); c.roundRect(xx, row + .15, 4.4, W, .35); c.fillStyle = '#fff'; c.fill(); c.globalAlpha = 1;
+      }
+      c.restore();
+    },
+  };
+
+  const seg = document.getElementById('lv');
+  for (const n of ORDER) { const b = document.createElement('button'); b.innerHTML = `<i style="background:${LV[n].field}"></i>${n}`; b.setAttribute('aria-pressed', String(n === level)); b.onclick = () => { level = n; [...seg.children].forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }; seg.append(b); }
+  DIRS.forEach(setup);
+</script>
+</body></html>

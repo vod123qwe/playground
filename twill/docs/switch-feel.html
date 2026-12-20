@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><title>Twill · Switch, warianty ruchu</title>
+<link rel="icon" type="image/svg+xml" href="../assets/twill-mark.svg">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #17181a; background: #fff; padding: 26px 32px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -.02em; } .sub { color: #6b6762; font-size: 14px; margin: 0 0 22px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .c { border-radius: 22px; box-shadow: inset 0 0 0 1px #eeede9; padding: 22px 24px; display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: center; }
+  .k { font: 500 11px/1 'Geist Mono', monospace; letter-spacing: .06em; color: #8a857e; grid-column: 1 / -1; }
+  .c h2 { font-size: 18px; margin: 4px 0 4px; letter-spacing: -.02em; grid-column: 1; } .c p { margin: 0; font-size: 13px; line-height: 1.5; color: #55524d; grid-column: 1; }
+  .demo { grid-column: 2; grid-row: 2 / span 2; display: grid; justify-items: center; gap: 18px; padding: 8px 10px; }
+  .big { transform: scale(2); transform-origin: center; margin: 16px 26px; }
+  .row { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; cursor: pointer; user-select: none; }
+  /* wspólny tor */
+  .sw { display: inline-block; vertical-align: middle; position: relative; width: 50px; height: 30px; border-radius: 15px; background: #e4e3df; flex: none; touch-action: none; cursor: pointer; overflow: hidden; transition: background 280ms cubic-bezier(.2,0,0,1); }
+  .sw:hover { background: #d9d8d3; } .sw.on { background: #17181a; } .sw.on:hover { background: #2a2b2e; }
+  .sw .th { position: absolute; top: 3px; height: 24px; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .14), 0 0 0 .5px rgb(0 0 0 / .05); will-change: left, width; }
+  .sw .ink { position: absolute; inset: 0; background: #17181a; border-radius: inherit; clip-path: circle(0 at 15px 15px); }
+  .sw.v-ink, .sw.v-ink:hover, .sw.v-ink.on { background: #e4e3df; }
+  .sw .ico { position: absolute; inset: 0; display: grid; place-items: center; }
+  .sw .ico svg { width: 14px; height: 14px; overflow: visible; }
+  .sw .ico path { fill: none; stroke: #17181a; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .rec { box-shadow: inset 0 0 0 2px #17181a; }
+  .now { opacity: .9; }
+</style></head><body>
+<h1>Switch: jak ma się czuć</h1>
+<p class="sub">Każdy wariant w realnym rozmiarze (z etykietą) i powiększony 2×. Klikaj, przytrzymuj i <b>przeciągaj kciuk</b> palcem albo myszą: wszystkie poza „Teraz” dają się złapać i rzucić.</p>
+<div class="grid" id="g"></div>
+<script>
+  // silnik: dwie krawędzie kciuka (lewa L, prawa R), każda na własnej sprężynie. Różne sztywności krawędzi = gąsienica,
+  // wydłużenie przy nacisku = rozciąganie jak w iOS. Przeciąganie: kciuk idzie za palcem z gumowym oporem na końcach.
+  const TW = 50, PAD = 3, D = 24, MAXX = TW - PAD - D;
+  const VARS = [
+    { id: 'now', k: 'TERAZ', h: 'Obecny switch', p: 'Kciuk przejeżdża 420 ms z lekkim dobiciem, przy nacisku zmniejsza się do 88%. Poprawny, ale bez charakteru i bez przeciągania.', css: true },
+    { id: 'stretch', k: 'A · ROZCIĄGANIE', h: 'Kciuk wydłuża się pod palcem', p: 'Jak w iOS: przy nacisku kciuk rozciąga się w stronę, w którą pojedzie, jakby już chciał przeskoczyć. Puszczasz i dojeżdża na sprężynie. Da się go złapać i przeciągnąć, na końcach stawia gumowy opór.', lead: [520, 30], trail: [520, 30], press: 7 },
+    { id: 'worm', k: 'B · GĄSIENICA (JAK SEGMENTED)', h: 'Przednia krawędź rusza pierwsza', p: 'Ten sam język co wskaźnik w naszym Segmented control: przód kciuka wyrywa się do przodu, tył dociąga chwilę później, więc kciuk w locie się wydłuża i kurczy przy lądowaniu. Spójne z resztą systemu.', lead: [900, 38], trail: [240, 24], press: 5, rec: true },
+    { id: 'grow', k: 'C · ROŚNIE I DORYSOWUJE', h: 'Mały kciuk, który rośnie po włączeniu', p: 'Wyłączony: mały kciuk 16 px. Włączony: urasta do pełnych 24 px, a w środku dorysowuje się ✓. Stan czytelny bez koloru (dobre dla dostępności). Nacisk powiększa kciuk do 28 px.', lead: [600, 32], trail: [420, 30], press: 0, grow: true },
+    { id: 'ink', k: 'D · ATRAMENT Z KCIUKA', h: 'Kolor wylewa się z kciuka', p: 'Tor nie zmienia koloru od razu: atrament rozlewa się kołem od miejsca, gdzie stoi kciuk, i goni go w drugą stronę. Przy wyłączaniu zbiega z powrotem. Mocniejszy, bardziej „zabawowy” feedback.', lead: [520, 30], trail: [380, 28], press: 5, ink: true },
+    { id: 'mix', k: 'E · GĄSIENICA + ATRAMENT', h: 'Połączenie B i D', p: 'Gąsienica w ruchu kciuka i atrament wylewający się z kciuka. Najwięcej charakteru; sprawdź, czy przy częstym klikaniu nie jest za dużo.', lead: [900, 38], trail: [240, 24], press: 5, ink: true },
+  ];
+  const check = '<svg viewBox="0 0 14 14"><path d="M3 7.4 5.8 10 11 4.2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>';
+  function make(v, on) {
+    const sw = document.createElement('span'); sw.className = 'sw' + (v.ink ? ' v-ink' : '') + (on ? ' on' : ''); sw.setAttribute('role', 'switch'); sw.tabIndex = 0;
+    if (v.css) { sw.innerHTML = '<span class="th" style="left:3px;width:24px;transition:left 420ms cubic-bezier(.3,1.2,.5,1),transform 220ms"></span>'; const th = sw.firstChild; const set = () => { th.style.left = (on ? 3 + MAXX : 3) + 'px'; sw.classList.toggle('on', on); }; set();
+      sw.addEventListener('pointerdown', () => { th.style.transform = 'scale(.88)'; }); addEventListener('pointerup', () => { th.style.transform = ''; });
+      sw.addEventListener('click', () => { on = !on; set(); }); return sw; }
+    sw.innerHTML = (v.ink ? '<span class="ink"></span>' : '') + '<span class="th"><span class="ico">' + (v.grow ? check : '') + '</span></span>';
+    const th = sw.querySelector('.th'), ink = sw.querySelector('.ink'), path = sw.querySelector('path');
+    const size = () => (v.grow ? (on ? D : 16) : D);
+    const restL = () => (on ? PAD + MAXX + (D - size()) / 2 : PAD + (D - size()) / 2);
+    const st = { L: restL(), R: restL() + size(), vL: 0, vR: 0, tL: 0, tR: 0, inkR: on ? 70 : 0, inkV: 0, drag: null, pressed: false, h: size() };
+    const targets = () => { const s = size() + (st.pressed && v.grow ? 4 : 0), l = restL() - (st.pressed && v.grow ? 2 : 0); st.tL = l; st.tR = l + s; if (st.pressed && v.press) { if (on) st.tL -= v.press; else st.tR += v.press; } };
+    targets();
+    let last = performance.now();
+    const step = (now) => {
+      const dt = Math.min(.032, (now - last) / 1000); last = now;
+      if (!st.drag) {
+        const dir = on ? 1 : -1; // krawędź prowadząca = ta w kierunku ruchu
+        const [kL, cL] = dir > 0 ? v.trail : v.lead, [kR, cR] = dir > 0 ? v.lead : v.trail;
+        st.vL += (-(st.L - st.tL) * kL - st.vL * cL) * dt; st.L += st.vL * dt;
+        st.vR += (-(st.R - st.tR) * kR - st.vR * cR) * dt; st.R += st.vR * dt;
+        if (st.R - st.L < 12) { const m = (st.L + st.R) / 2; st.L = m - 6; st.R = m + 6; }
+      }
+      const hh = v.grow ? Math.max(16, Math.min(28, (st.R - st.L) > 26 ? 24 + (st.pressed ? 4 : 0) : (st.R - st.L))) : D;
+      th.style.left = st.L + 'px'; th.style.width = (st.R - st.L) + 'px'; th.style.height = hh + 'px'; th.style.top = (15 - hh / 2) + 'px';
+      if (ink) { const tgt = on ? 70 : 0; st.inkV += (-(st.inkR - tgt) * 160 - st.inkV * 20) * dt; st.inkR = Math.max(0, st.inkR + st.inkV * dt); ink.style.clipPath = `circle(${st.inkR}px at ${(st.L + st.R) / 2}px 15px)`; }
+      if (path) { path.style.transition = 'stroke-dashoffset 260ms cubic-bezier(.3,0,.2,1) ' + (on ? '120ms' : '0ms'); path.style.strokeDashoffset = on ? 0 : 1; }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    const toggle = (val) => { on = val ?? !on; sw.classList.toggle('on', on); targets(); };
+    let downX = 0, moved = false, lastX = 0, lastT = 0, vel = 0;
+    sw.addEventListener('pointerdown', (e) => { sw.setPointerCapture(e.pointerId); st.pressed = true; targets(); downX = lastX = e.clientX; lastT = performance.now(); moved = false; st.drag = null; st.dragBase = st.L; });
+    sw.addEventListener('pointermove', (e) => { if (!st.pressed) return; const scale = sw.getBoundingClientRect().width / TW, dx = (e.clientX - downX) / scale;
+      if (!moved && Math.abs(dx) > 3) { moved = true; st.drag = true; }
+      if (st.drag) { const w = st.R - st.L, raw = st.dragBase + dx, min = PAD, max = TW - PAD - w; let x = raw; if (raw < min) x = min - Math.sqrt(min - raw) * 1.4; if (raw > max) x = max + Math.sqrt(raw - max) * 1.4; st.L = x; st.R = x + w; st.vL = st.vR = 0;
+        const now = performance.now(); vel = (e.clientX - lastX) / scale / Math.max(1, now - lastT) * 1000; lastX = e.clientX; lastT = now; } });
+    const up = () => { if (!st.pressed) return; st.pressed = false;
+      if (st.drag) { st.drag = null; const mid = (st.L + st.R) / 2, proj = mid + vel * .12; st.vL = st.vR = vel * .6; toggle(proj > TW / 2); }
+      else toggle(); };
+    sw.addEventListener('pointerup', up); sw.addEventListener('pointercancel', up);
+    sw.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+    return sw;
+  }
+  const g = document.getElementById('g');
+  for (const v of VARS) {
+    const c = document.createElement('div'); c.className = 'c' + (v.rec ? ' rec' : '');
+    c.innerHTML = `<span class="k">${v.k}${v.rec ? ' · POLECAM' : ''}</span><h2>${v.h}</h2><p>${v.p}</p><div class="demo"><div class="row"></div><div class="big"></div></div>`;
+    const row = c.querySelector('.row'); row.append(make(v, true)); row.append('Powiadomienia');
+    c.querySelector('.big').append(make(v, false));
+    g.append(c);
+  }
+</script>
+</body></html>

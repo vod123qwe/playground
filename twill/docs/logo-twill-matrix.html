@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><title>Twill · Thread matrix, warianty</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #17181a; background: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 24px; }
+  .c { border-radius: 22px; box-shadow: inset 0 0 0 1px #e8e6e1; padding: 22px 24px; display: grid; gap: 14px; align-content: start; }
+  .k { font: 500 11px/1 'Geist Mono', monospace; letter-spacing: .06em; color: #8a857e; }
+  .lock { display: flex; align-items: center; gap: 12px; } .word { font-size: 40px; font-weight: 700; letter-spacing: -.045em; }
+  .sizes { display: flex; align-items: center; gap: 16px; } .dark { background: #17181a; border-radius: 14px; padding: 12px 16px; display: flex; align-items: center; gap: 10px; } .dark .word { color: #fff; font-size: 26px; }
+  .c p { margin: 0; font-size: 13px; color: #6b6762; line-height: 1.5; }
+  svg { display: block; }
+</style></head><body>
+<div class="grid" id="g"></div>
+<script>
+  // generator „thread matrix”: siatka komórek obrócona o 45°, w każdej komórce k równoległych nitek;
+  // kierunek nitek zmienia się wg orient(i, j). Końce nitek są proste i przycięte do koła (schodkowy obrys jak w oryginale)
+  const CHECK = (i, j) => (i + j) % 2 === 0, TWILL = (i, j) => ((i - j + 8) % 4) < 2;
+  function weave(o, f, b) {
+    const R = o.R ?? 21, n = o.n, k = o.k, S = (o.S ?? 2) * R, c = S / n, p = c / k, w = p * (o.wr ?? .7), gap = p - w, orient = o.orient || CHECK;
+    let bars = '';
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const cx = -S / 2 + c * (i + .5), cy = -S / 2 + c * (j + .5), hor = orient(i, j);
+      for (let m = 0; m < k; m++) {
+        const off = -c / 2 + p * (m + .5);
+        let a0 = -c / 2 + gap / 2, a1 = c / 2 - gap / 2, along = hor ? cx : cy, across = (hor ? cy : cx) + off;
+        let s0 = along + a0, s1 = along + a1;
+        if (o.trim !== false) { const e = Math.abs(across) + w / 2; if (e >= R) continue; const hx = Math.sqrt(R * R - e * e); s0 = Math.max(s0, -hx); s1 = Math.min(s1, hx); if (s1 - s0 < w * .9) continue; }
+        const ext = o.loose && i === o.loose[0] && j === o.loose[1] && m === o.loose[2] ? 7 : 0;
+        bars += hor ? `<rect x="${s0.toFixed(2)}" y="${(across - w / 2).toFixed(2)}" width="${(s1 - s0 + ext).toFixed(2)}" height="${w.toFixed(2)}" rx="${(o.rx ?? 0) * w}"/>` : `<rect x="${(across - w / 2).toFixed(2)}" y="${s0.toFixed(2)}" width="${w.toFixed(2)}" height="${(s1 - s0 + ext).toFixed(2)}" rx="${(o.rx ?? 0) * w}"/>`;
+      }
+    }
+    const rot = o.rot ?? 45;
+    let inner = `<g transform="translate(24 24) rotate(${rot})" fill="${o.invert ? b : f}">${bars}</g>`;
+    if (o.box) { const id = 'cl' + (++uid); inner = `<clipPath id="${id}"><rect x="4" y="4" width="40" height="40" rx="${o.box}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`; }
+    if (o.invert) inner = `<circle cx="24" cy="24" r="${R + 2}" fill="${f}"/>` + inner;
+    if (o.ring) inner = `<circle cx="24" cy="24" r="22" fill="none" stroke="${f}" stroke-width="2.4"/>` + inner;
+    return inner;
+  }
+  // „thread matrix” zmierzony z wybranego znaku: siatka 5×5 obrócona o 45°, środek pusty. Długa nitka przez 3 komórki
+  // + para krótkich (po 1 komórce) na zewnątrz, ta grupa powtórzona 4× co 90°; całość przycięta kołem (łukowe końce)
+  let uid = 0;
+  function pin(o, f, b, cols) {
+    const w = o.w ?? .7, hw = w / 2, R = o.R ?? 2.62, rx = o.rx ?? .06, sc = o.sc ?? 8, id = 'c' + (++uid);
+    const q = [[-2 - hw, -1 - hw, 2 + w, w], [-1 - hw, -2 - hw, w, w], [-hw, -2 - hw, w, w]];
+    if (o.loose) q[2] = [-hw, -2 - hw - .55, w, w];
+    let out = '';
+    for (let r = 0; r < 4; r++) { const fill = cols ? cols[r] : (o.invert || o.box ? b : f);
+      out += `<g transform="rotate(${r * 90})" fill="${fill}">` + q.map(([x, y, ww, hh]) => `<rect x="${x}" y="${y}" width="${ww}" height="${hh}" rx="${rx}"/>`).join('') + '</g>'; }
+    const clip = o.clip === false ? '' : `<clipPath id="${id}"><circle r="${o.loose ? R + .6 : R}"/></clipPath>`;
+    let inner = `<g transform="translate(24 24) rotate(${o.rot ?? 45}) scale(${sc})">${clip}<g ${clip ? `clip-path="url(#${id})"` : ''}>${out}</g></g>`;
+    if (o.invert) inner = `<circle cx="24" cy="24" r="23" fill="${f}"/>` + inner;
+    if (o.box) inner = `<rect x="2" y="2" width="44" height="44" rx="${o.box}" fill="${f}"/>` + inner;
+    return inner;
+  }
+  const LV = ['#ff6b57', '#5fa2f5', '#3fcf8e', '#b18cf0'];
+  const V = [
+    { n: '01 · WYBRANY, NARYSOWANY CZYSTO', o: { }, t: 'Twój wybór jako wektor, zmierzony z obrazka: siatka 5×5 po skosie, cztery długie nitki wokół pustego środka i po dwie krótkie na zewnątrz, obrys przycięty kołem.' },
+    { n: '02 · BEZ KOŁA, PROSTE KOŃCE', o: { clip: false, sc: 7.6 }, t: 'Te same nitki bez cięcia kołem: obrys robi się schodkowym rombem. Bardziej „piksel”, bardziej techniczny.' },
+    { n: '03 · ZAOKRĄGLONE KOŃCE', o: { rx: .35, clip: false, sc: 7.6 }, t: 'Nitki jak pigułki, w zgodzie z miękkimi kontrolkami labu. Przyjaźniejszy charakter, nadal ten sam splot.' },
+    { n: '04 · GRUBSZE NITKI', o: { w: .8 }, t: 'Węższe przerwy, cięższa plama: lepiej trzyma się obok grubego słowa „twill” i w 16 px.' },
+    { n: '05 · CIEŃSZE NITKI', o: { w: .58 }, t: 'Szersze przerwy: lżejszy, elegantszy, przerwy same rysują przekątne splotu. Lepszy w dużych rozmiarach.' },
+    { n: '06 · W KWADRACIE IKONY', o: { box: 12, sc: 6.6 }, t: 'Białe nitki w czarnym zaokrąglonym kwadracie: gotowy favicon, ikona PWA, avatar w Slacku i Figmie.' },
+    { n: '07 · NEGATYW W KOLE', o: { invert: true, sc: 6.9 }, t: 'Czarne koło, nitki wycięte na biało. Pełniejsza plama, czytelna na zdjęciach i kolorowych tłach.' },
+    { n: '08 · LUŹNA NITKA', o: { loose: true, sc: 7.6 }, t: 'Jedna krótka nitka w każdej grupie wysuwa się poza obrys, jak luźne końce tkaniny: lab, eksperyment, coś w trakcie.' },
+    { n: '09 · CZTERY POZIOMY W KOLORZE', o: { }, cols: LV, t: 'Wersja kolorowa obok mono: każda grupa nitek w kolorze swojego poziomu, tak jak banery (fundament, atom, molekuła, organizm).' },
+  ];
+  const mk = (o, px, f = '#17181a', b = '#fff', cols) => `<svg width="${px}" height="${px}" viewBox="0 0 48 48">${pin(o, f, b, cols)}</svg>`;
+  const g = document.getElementById('g');
+  for (const v of V) g.insertAdjacentHTML('beforeend', `<div class="c"><span class="k">${v.n}</span><div class="lock">${mk(v.o, 46, undefined, undefined, v.cols)}<span class="word">twill</span></div><div class="sizes">${mk(v.o, 64, undefined, undefined, v.cols)}${mk(v.o, 32, undefined, undefined, v.cols)}${mk(v.o, 16, undefined, undefined, v.cols)}<div class="dark">${mk(v.o, 24, '#fff', '#17181a', v.cols)}<span class="word">twill</span></div></div><p>${v.t}</p></div>`);
+</script>
+</body></html>

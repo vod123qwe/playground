@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pl" data-theme="light" data-type="100"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kupony: drafty do porównania</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<script src="../js/tokens.js?v=1"></script><link rel="stylesheet" href="../css/ds.css?v=1">
+<style>
+body{margin:0;background:var(--c-bg);color:var(--c-text);font-family:var(--font-text)}
+main{max-width:1240px;margin:0 auto;padding:var(--space-10) var(--space-7) var(--space-12)}
+h1{margin:0 0 var(--space-3)}h2{margin:var(--space-11) 0 var(--space-3)}p.lead{margin:0;max-width:720px;color:var(--c-text-muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--space-6);margin-top:var(--space-6)}
+.opt{display:grid;gap:var(--space-4);align-content:start;padding:var(--space-6);border-radius:var(--radius-xl);background:var(--c-surface)}
+.opt>header{display:grid;gap:var(--space-1)}.opt>header b{font:var(--fw-semibold) var(--t-headline-size)/var(--t-headline-lh) var(--font-text)}.opt>header span{color:var(--c-text-muted);font-size:var(--t-footnote-size);line-height:var(--t-footnote-lh)}
+.tag{justify-self:start;padding:var(--space-1) var(--space-3);border-radius:var(--radius-full);background:var(--c-fill);font-size:var(--t-caption-1-size)}
+/* szkice spoza Twilla (tylko do porównania, nie komponenty) */
+.d-hi{display:grid;gap:var(--space-3);padding:var(--space-6);border-radius:var(--radius-lg);background:var(--c-accent);color:var(--c-on-accent)}
+.d-hi small{opacity:.8}.d-hi .big{font:var(--fw-semibold) var(--t-display-3-size)/var(--t-display-3-lh) var(--font-display);letter-spacing:var(--t-display-3-ls)}
+.d-hi .row{display:flex;justify-content:space-between;gap:var(--space-4);font-size:var(--t-subhead-size)}.d-hi hr{border:0;border-top:var(--bw-hairline) solid currentColor;opacity:.3;margin:0}
+.d-strip{display:grid;grid-template-columns:96px 1fr auto;align-items:stretch;border-radius:var(--radius-md);overflow:hidden;background:var(--c-surface);box-shadow:inset 0 0 0 var(--bw-hairline) var(--c-border)}
+.d-strip .v{display:grid;place-content:center;justify-items:center;gap:var(--space-1);padding:var(--space-4);background:var(--c-accent);color:var(--c-on-accent);font:var(--fw-semibold) var(--t-title-2-size)/var(--t-title-2-lh) var(--font-text);text-align:center;-webkit-mask:radial-gradient(circle at 100% 8px,transparent 4px,currentColor 4.5px) 0 0/100% 16px repeat-y;mask:radial-gradient(circle at 100% 8px,transparent 4px,currentColor 4.5px) 0 0/100% 16px repeat-y}
+.d-strip .v small{font:var(--fw-regular) var(--t-caption-1-size)/var(--t-caption-1-lh) var(--font-text);opacity:.85}
+.d-strip .b{display:grid;gap:var(--space-1);padding:var(--space-4)}.d-strip .b p{margin:0}.d-strip .a{display:grid;place-items:center;padding:var(--space-3)}
+.d-bold{display:grid;justify-items:center;gap:var(--space-2);padding:var(--space-6) var(--space-5);border-radius:var(--radius-lg);background:linear-gradient(135deg,var(--c-accent),color-mix(in oklab,var(--c-accent) 70%,var(--c-text)));color:var(--c-on-accent);text-align:center;--n:var(--space-4);-webkit-mask:radial-gradient(circle at 0 62%,transparent var(--n),currentColor calc(var(--n) + .5px)) left/51% 100% no-repeat,radial-gradient(circle at 100% 62%,transparent var(--n),currentColor calc(var(--n) + .5px)) right/51% 100% no-repeat;mask:radial-gradient(circle at 0 62%,transparent var(--n),currentColor calc(var(--n) + .5px)) left/51% 100% no-repeat,radial-gradient(circle at 100% 62%,transparent var(--n),currentColor calc(var(--n) + .5px)) right/51% 100% no-repeat}
+.d-bold small{opacity:.8}.d-bold .big{font:var(--fw-semibold) var(--t-display-3-size)/var(--t-display-3-lh) var(--font-display)}.d-bold hr{width:100%;border:0;border-top:var(--bw-thin) dashed currentColor;opacity:.4;margin:var(--space-3) 0}
+.d-bold .ds-btn{background:var(--c-on-accent);color:var(--c-accent)}
+.d-save{display:flex;align-items:center;gap:var(--space-2);margin:0;color:var(--ib-success-text);font:var(--fw-medium) var(--t-subhead-size)/var(--t-subhead-lh) var(--font-text)}
+.d-save b{font-weight:var(--fw-semibold)}
+</style></head><body><main>
+<h1 class="t-large-title">Kupony: drafty do porównania</h1>
+<p class="lead">Ten sam koszyk (240 zł), ten sam kod ZIMA10 (−10%, oszczędność 24 zł). Najpierw cztery sposoby pokazania przyjętego kodu, potem cztery wyglądy kuponu na liście. Szkice A, B, C są z komponentów Twilla; D, 3 i 4 to szkice spoza systemu, do decyzji.</p>
+<h2 class="t-title-1">Przyjęty kod</h2>
+<div class="grid" id="applied"></div>
+<h2 class="t-title-1">Kupon na liście</h2>
+<div class="grid" id="looks"></div>
+</main>
+<script>
+(function boot() {
+  if (!window.DSC || !DSC.orderSummary) return setTimeout(boot, 50);
+  const { h, icon } = DSC, C = DSC.cartCoupons, opt = (tag, title, text, ...kids) => h('section', { class: 'opt' }, h('span', { class: 'tag' }, tag), h('header', {}, h('b', {}, title), h('span', {}, text)), ...kids);
+  const sum = (more) => { const s = DSC.orderSummary({ subtotal: 240, promo: true, coupons: C, ...more }); requestAnimationFrame(() => s.querySelector('.ds-promo') && s.querySelector('.ds-promo').apply('ZIMA10')); return s; };
+  const A = opt('A', 'Pigułka w wierszu podsumowania', 'Wzór Saily: kod tam, gdzie liczy się kwota; krzyżyk usuwa, pod kwotami cichy ptaszek. To jest teraz w Twillu.', sum());
+  const tick = h('ul', { class: 'ds-coupon-demo', role: 'list' }, DSC.coupon(C[0], { cart: 240, look: 'ticket', state: 'applied' }));
+  const B = opt('B', 'Przyjęty kupon jako bilet', 'Wzór Agoda: przyjęty kupon zostaje widoczny jako bilet w kolorze sukcesu, „Usuń” na odcinku; podsumowanie pokazuje tylko kwotę.', tick, (() => { const s = DSC.orderSummary({ subtotal: 240, promo: false, coupons: C }); return s; })());
+  const s3 = sum(); const save = h('p', { class: 'd-save' }, icon('check'), h('span', {}, 'Oszczędzasz ', h('b', {}, '24 zł'), ' na tym zamówieniu'));
+  requestAnimationFrame(() => { const ok = s3.querySelector('.ds-sum__ok'); ok && ok.replaceWith(save); });
+  const AC = opt('A+C', 'Pigułka i mocna linia oszczędności', 'Jak A, ale zamiast cichego ptaszka wyraźne „Oszczędzasz 24 zł”, a przy dodaniu kwota błyska. Radość bez okna.', s3);
+  const hi = h('div', { class: 'd-hi' }, h('small', {}, 'Do zapłaty'), h('span', { class: 'big' }, '216 zł'), h('hr'), h('div', { class: 'row' }, h('span', {}, 'Produkty'), h('span', {}, '240 zł')), h('div', { class: 'row' }, h('span', {}, 'Kupon ZIMA10'), h('span', {}, '−24 zł')), h('div', { class: 'row' }, h('span', {}, 'Dostawa'), h('span', {}, 'Za darmo')));
+  const D = opt('D', 'Wyróżnione podsumowanie', 'Wzór Tripadvisor: podsumowanie na kolorze akcentu, duża kwota z małą etykietą, kod jako wiersz. Mocny akcent strony koszyka.', hi);
+  document.getElementById('applied').append(A, B, AC, D);
+  const l1 = opt('1', 'Plain', 'Spokojna cela z ramką; najlepszy z plakietką. Do sklepów z wieloma ofertami.', h('ul', { class: 'ds-coupon-demo', role: 'list' }, DSC.coupon(C[1], { cart: 240, best: true }), DSC.coupon(C[0], { cart: 240 })));
+  const l2 = opt('2', 'Bilet z odcinkiem', 'Wzór Agoda Wallet: wartość, treść, odcinek z „Użyj” za przerywaną linią. To jest teraz w Twillu.', h('ul', { class: 'ds-coupon-demo', role: 'list' }, DSC.coupon(C[1], { cart: 240, best: true, look: 'ticket' }), DSC.coupon(C[2], { cart: 240, look: 'ticket' })));
+  const strip = (c, sv) => h('div', { class: 'd-strip' }, h('div', { class: 'v' }, c.value, c.note ? h('small', {}, c.note) : null), h('div', { class: 'b' }, h('p', { class: 't-subhead' }, c.title), h('p', { class: 't-caption-1' }, h('b', {}, c.code), ' · ', c.condition), h('p', { class: 't-caption-1', style: 'color:var(--ib-success-text)' }, 'Zaoszczędzisz ', h('b', {}, sv))), h('div', { class: 'a' }, DSC.button({ label: 'Użyj', variant: 'tonal', size: 'sm' })));
+  const l3 = opt('3', 'Pasek z wartością (szkic)', 'Wzór Shopee: kolorowy pasek z wartością i ząbkami, treść obok. Głośny, „sklepowy”.', strip(C[1], '30 zł'), strip(C[2], '14,99 zł'));
+  const bold = (c, sv) => h('div', { class: 'd-bold' }, h('small', {}, c.title), h('span', { class: 'big' }, c.value), c.note ? h('small', {}, c.note) : null, h('hr'), h('small', {}, `${c.code} · ${c.condition} · zaoszczędzisz ${sv}`), DSC.button({ label: 'Użyj kuponu', variant: 'filled', size: 'sm' }));
+  const l4 = opt('4', 'Mocna karta-bilet (szkic)', 'Wzór Fresha: duża wartość na środku, gradient, wcięcia po bokach. Kupon jako nagroda, do programów lojalnościowych.', bold(C[1], '30 zł'));
+  document.getElementById('looks').append(l1, l2, l3, l4);
+})();
+</script>
+<script src="../js/icons.js?v=1"></script><script src="../js/pattern.js?v=1"></script><script src="../js/components.js?v=1"></script><script src="../js/nav.js?v=1"></script><script src="../js/more.js?v=1"></script><script src="../js/text.js?v=1"></script><script src="../js/flow.js?v=1"></script><script src="../js/media.js?v=1"></script><script src="../js/size.js?v=1"></script><script src="../js/product.js?v=1"></script><script src="../js/cart.js?v=1"></script>
+</body></html>

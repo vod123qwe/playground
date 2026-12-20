@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><title>Twill · szkice znaku</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #fff; color: #17181a; }
+  .wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 24px; }
+  .c { border-radius: 24px; background: #f3f2ee; padding: 28px; display: grid; gap: 18px; }
+  .stage { height: 220px; border-radius: 18px; background: #fff; display: grid; place-items: center; }
+  .lock { display: flex; align-items: center; gap: 14px; }
+  .word { font-size: 46px; font-weight: 700; letter-spacing: -.045em; }
+  .c b { font-size: 15px; } .c p { margin: 0; font-size: 13px; color: #6b6762; line-height: 1.5; }
+  .row { display: flex; gap: 10px; } .row .stage { height: 90px; flex: 1; }
+  .k { font: 500 11px/1 'Geist Mono', monospace; color: #8a857e; letter-spacing: .06em; }
+  .dark { background: #17181a; } .dark .word { color: #fff; }
+</style></head><body>
+<div class="wrap">
+  <!-- A: kwadrat z pionowych pasów, ukośny pas zamienia kolory (XOR) = nasz pattern i skośny splot -->
+  <div class="c"><span class="k">A · XOR</span>
+    <div class="stage"><div class="lock">
+      <svg width="56" height="56" viewBox="0 0 56 56"><defs><clipPath id="r"><rect width="56" height="56" rx="14"/></clipPath>
+        <pattern id="st" width="14" height="56" patternUnits="userSpaceOnUse"><rect width="7" height="56" fill="#17181a"/><rect x="7" width="7" height="56" fill="#fff"/></pattern>
+        <pattern id="sti" width="14" height="56" patternUnits="userSpaceOnUse"><rect width="7" height="56" fill="#fff"/><rect x="7" width="7" height="56" fill="#17181a"/></pattern>
+        <clipPath id="band"><polygon points="-10,46 46,-10 66,10 10,66"/></clipPath></defs>
+        <g clip-path="url(#r)"><rect width="56" height="56" fill="url(#st)"/><rect width="56" height="56" fill="url(#sti)" clip-path="url(#band)"/></g>
+        <rect x=".75" y=".75" width="54.5" height="54.5" rx="13.25" fill="none" stroke="#17181a" stroke-width="1.5"/></svg>
+      <span class="word">twill</span></div></div>
+    <div class="row"><div class="stage"><svg width="40" height="40" viewBox="0 0 56 56"><g clip-path="url(#r)"><rect width="56" height="56" fill="url(#st)"/><rect width="56" height="56" fill="url(#sti)" clip-path="url(#band)"/></g><rect x=".75" y=".75" width="54.5" height="54.5" rx="13.25" fill="none" stroke="#17181a" stroke-width="1.5"/></svg></div>
+      <div class="stage dark"><span class="word" style="font-size:30px">twill</span></div></div>
+    <b>Pasy z XOR</b><p>Pionowe pasy (osnowa) i ukośny pas, w którym kolory się zamieniają, czyli dokładnie logika naszych banerów. Czyta się jak skośny splot.</p></div>
+
+  <!-- B: diagram splotu skośnego 2/2: kratka, wypełnione pola schodzą po skosie -->
+  <div class="c"><span class="k">B · DIAGRAM SPLOTU</span>
+    <div class="stage"><div class="lock">
+      <svg width="56" height="56" viewBox="0 0 56 56"><g fill="#17181a">
+        <rect x="0" y="0" width="12" height="12" rx="3"/><rect x="14" y="0" width="12" height="12" rx="3"/>
+        <rect x="14" y="14" width="12" height="12" rx="3"/><rect x="28" y="14" width="12" height="12" rx="3"/>
+        <rect x="28" y="28" width="12" height="12" rx="3"/><rect x="42" y="28" width="12" height="12" rx="3"/>
+        <rect x="42" y="42" width="12" height="12" rx="3"/><rect x="0" y="42" width="12" height="12" rx="3"/></g>
+        <g fill="#17181a" opacity=".12"><rect x="28" y="0" width="12" height="12" rx="3"/><rect x="42" y="0" width="12" height="12" rx="3"/><rect x="0" y="14" width="12" height="12" rx="3"/><rect x="42" y="14" width="12" height="12" rx="3"/><rect x="0" y="28" width="12" height="12" rx="3"/><rect x="14" y="28" width="12" height="12" rx="3"/><rect x="14" y="42" width="12" height="12" rx="3"/><rect x="28" y="42" width="12" height="12" rx="3"/></g></svg>
+      <span class="word">twill</span></div></div>
+    <div class="row"><div class="stage"><span class="k" style="font-size:13px">2 / 2 TWILL</span></div><div class="stage dark"><span class="word" style="font-size:30px">twill</span></div></div>
+    <b>Kratka jak w tkackim rzemiośle</b><p>Diagram splotu 2/2: pola wypełnione schodzą po skosie. Kojarzy się z siatką, tokenami i atomic design (małe klocki składają się w całość).</p></div>
+
+  <!-- C: wordmark, w którym „ll” to dwie nitki osnowy ścięte po skosie -->
+  <div class="c"><span class="k">C · WORDMARK</span>
+    <div class="stage"><svg width="200" height="70" viewBox="0 0 200 70">
+      <text x="0" y="52" font-family="Plus Jakarta Sans" font-weight="700" font-size="56" letter-spacing="-2.5" fill="#17181a">twi</text>
+      <g transform="translate(84 6)"><polygon points="0,10 10,0 10,50 0,50" fill="#17181a"/><polygon points="18,20 28,10 28,50 18,50" fill="#e2643f"/></g></svg></div>
+    <div class="row"><div class="stage"><svg width="40" height="40" viewBox="0 0 40 40"><polygon points="8,12 18,2 18,38 8,38" fill="#17181a"/><polygon points="22,20 32,10 32,38 22,38" fill="#e2643f"/></svg></div><div class="stage dark"><svg width="130" height="46" viewBox="0 0 200 70"><text x="0" y="52" font-family="Plus Jakarta Sans" font-weight="700" font-size="56" letter-spacing="-2.5" fill="#fff">twi</text><g transform="translate(84 6)"><polygon points="0,10 10,0 10,50 0,50" fill="#fff"/><polygon points="18,20 28,10 28,50 18,50" fill="#e2643f"/></g></svg></div></div>
+    <b>„ll” jako nitki</b><p>Dwie litery l to dwie nitki ścięte tym samym skosem co splot; druga w kolorze poziomu (coral, sky, mint, lilac), więc znak może zmieniać kolor jak banery.</p></div>
+</div>
+</body></html>

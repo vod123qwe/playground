@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><title>Twill · prosty sygnet mono</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #17181a; background: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 24px; }
+  .c { border-radius: 22px; box-shadow: inset 0 0 0 1px #e8e6e1; padding: 24px; display: grid; gap: 16px; }
+  .k { font: 500 11px/1 'Geist Mono', monospace; letter-spacing: .06em; color: #8a857e; }
+  .lock { display: flex; align-items: center; gap: 12px; } .word { font-size: 40px; font-weight: 700; letter-spacing: -.045em; }
+  .sizes { display: flex; align-items: center; gap: 18px; } .dark { background: #17181a; border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 10px; } .dark .word { color: #fff; font-size: 26px; }
+  .c p { margin: 0; font-size: 13px; color: #6b6762; line-height: 1.5; } .c b { font-size: 15px; }
+  .rec { box-shadow: inset 0 0 0 2px #17181a; }
+  svg { display: block; }
+</style></head><body>
+<div class="grid" id="g"></div>
+<script>
+  // każdy sygnet w siatce 48×48, jeden kolor (currentColor)
+  const S = {
+    A: { n: 'A · WIATRACZEK', t: 'Cztery trójkąty w kwadracie, obrócone o 90°: cztery poziomy w jednym prostym bloku patchworku. Czytelny w 16 px, łatwo animować (obrót).', svg: '<path d="M4 4h20v20zM44 4v20H24zM44 44H24V24zM4 44V24h20z"/>' },
+    B: { n: 'B · SKOŚNY PRĄŻEK', t: 'Kwadrat z dwoma ukośnymi przecięciami: najprościej mówi „twill”, czyli tkanina ze skośnym prążkiem.', svg: '<path d="M4 14 14 4h10L4 24zM4 34 34 4h10L4 44zM14 44 44 14v10L24 44z" /><path fill-rule="evenodd" d="M12 4h24a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8z" opacity="0"/>' },
+    C: { n: 'C · SCHODKI SPLOTU', t: 'Trzy klocki schodzą po skosie jak w diagramie splotu skośnego. Atomic design: małe elementy składają się w kierunek.', svg: '<rect x="4" y="4" width="20" height="12" rx="3"/><rect x="14" y="18" width="20" height="12" rx="3"/><rect x="24" y="32" width="20" height="12" rx="3"/>' },
+    D: { n: 'D · PRZEPLOT „t”', t: 'Litera t z dwóch taśm: pozioma przechodzi pod pionową z jednej strony i nad nią z drugiej. Splot i monogram naraz.', svg: '<rect x="18" y="4" width="12" height="40" rx="6"/><rect x="4" y="16" width="11" height="12" rx="4"/><rect x="33" y="16" width="11" height="12" rx="4"/>' },
+    E: { n: 'E · CZTERY POLA', t: 'Kwadrat 2×2, w którym jedno pole jest obrócone w romb: podział na poziomy w najprostszej formie, jeden element „wyłamuje się”.', svg: '<rect x="4" y="4" width="18" height="18" rx="4"/><rect x="26" y="26" width="18" height="18" rx="4"/><rect x="4" y="26" width="18" height="18" rx="4"/><path d="M35 3.5 44.5 13 35 22.5 25.5 13z"/>' },
+    F: { n: 'F · OSNOWA I WĄTEK', t: 'Dwie pionowe nitki i jedna ukośna, która je przecina: minimalny rysunek tkaniny, dobrze skaluje się do favicona.', svg: '<rect x="8" y="4" width="9" height="40" rx="4.5"/><rect x="31" y="4" width="9" height="40" rx="4.5"/><path d="M4 34 38 4l6 6-34 30z"/>' },
+  };
+  const mk = (k, px, col = '#17181a') => `<svg width="${px}" height="${px}" viewBox="0 0 48 48" fill="${col}">${S[k].svg}</svg>`;
+  const g = document.getElementById('g');
+  for (const k of Object.keys(S)) g.insertAdjacentHTML('beforeend', `<div class="c ${k === 'A' ? 'rec' : ''}"><span class="k">${S[k].n}${k === 'A' ? ' (POLECAM)' : ''}</span><div class="lock">${mk(k, 44)}<span class="word">twill</span></div><div class="sizes">${mk(k, 64)}${mk(k, 32)}${mk(k, 16)}<div class="dark">${mk(k, 24, '#fff')}<span class="word">twill</span></div></div><b>${S[k].n.split(' · ')[1].toLowerCase()}</b><p>${S[k].t}</p></div>`);
+</script>
+</body></html>

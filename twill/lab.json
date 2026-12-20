@@ -1,0 +1,30 @@
+{
+  "name": "Twill",
+  "tagline": "Twill: design system i storybook, od którego startuje każdy projekt labu",
+  "description": "Tokeny w kolekcjach jak zmienne Figmy: kolory w 4 modach (Light, Dark, HC Light, HC Dark), intent jako mod semantyczny (success, danger…), typografia na iOS Dynamic Type (6 modów jak w projekcie mobilnym), ruch i odstępy. 46 komponentów w układzie atomic design, każdy z playgroundem, panelem Properties, anatomią i opisem zachowań. Eksport DTCG do Figmy.",
+  "category": "tool",
+  "status": "wip",
+  "type": "web-static",
+  "tags": [
+    "design-system",
+    "storybook",
+    "tokens",
+    "figma-variables",
+    "a11y"
+  ],
+  "tech": [
+    "html",
+    "css",
+    "js",
+    "oklch"
+  ],
+  "launch": {
+    "dev": "python -m http.server 8894",
+    "devUrl": "http://localhost:8894"
+  },
+  "icon": "component",
+  "accent": "#ff6f5c",
+  "pinned": true,
+  "size": "wide",
+  "notes": "v0.9 (16.12.2026): nazwa Twill, sygnet „thread matrix” w kolorach 4 poziomów (assets/twill-mark.svg), banery z tkaninami NB3 i innym ruchem na poziom. Dalej: Dialog, Menu, Table, zmienne do Figmy."
+}

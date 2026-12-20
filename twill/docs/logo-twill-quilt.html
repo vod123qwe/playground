@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><title>Twill · znak (quilt)</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="../js/pattern.js"></script>
+<style>
+  body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #17181a; background: #fff; }
+  .board { padding: 28px; display: grid; gap: 18px; }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .cell { background: #f3f2ee; border-radius: 22px; padding: 22px; display: grid; justify-items: center; gap: 12px; }
+  .k { font: 500 11px/1 'Geist Mono', monospace; letter-spacing: .06em; color: #8a857e; }
+  .mark { position: relative; overflow: hidden; border-radius: 24%; }
+  .mark canvas { position: absolute; inset: 0; }
+  .m96 { width: 96px; height: 96px; } .m40 { width: 40px; height: 40px; } .m20 { width: 20px; height: 20px; }
+  .lock { display: flex; align-items: center; gap: 14px; } .word { font-size: 44px; font-weight: 700; letter-spacing: -.045em; }
+  .cand { background: #fff; box-shadow: inset 0 0 0 1px #e8e6e1; border-radius: 22px; padding: 28px; display: grid; gap: 16px; justify-items: start; }
+  .cand b { font-size: 15px; } .cand p { margin: 0; font-size: 13px; color: #6b6762; line-height: 1.5; max-width: 320px; }
+  .sizes { display: flex; gap: 14px; align-items: center; }
+  .quad { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 24%; } .quad > div { position: relative; overflow: hidden; } .quad canvas { position: absolute; inset: 0; }
+  .dark { background: #17181a; } .dark .word { color: #fff; }
+  .rec { box-shadow: inset 0 0 0 2px #17181a; }
+</style></head><body>
+<div class="board">
+  <div class="row" id="levels"></div>
+  <div class="row">
+    <div class="cand rec"><span class="k">A · WIATRACZEK MONO (POLECAM)</span><div class="lock"><div class="mark m40 js" data-m="pinwheel" data-p="qink" data-t="20"></div><span class="word">twill</span></div><div class="sizes"><div class="mark m96 js" data-m="pinwheel" data-p="qink" data-t="48"></div><div class="mark m40 js" data-m="pinwheel" data-p="qink" data-t="20"></div><div class="mark m20 js" data-m="pinwheel" data-p="qink" data-t="10"></div></div><b>Fundament w atramencie</b><p>Najmocniejsza sylwetka, czytelna nawet w 20 px, obrotowa symetria kojarzy się ze splotem. Fundamenty są bazą systemu, więc ich wzór jest znakiem całości; kolor coral przy stronach fundamentów.</p></div>
+    <div class="cand"><span class="k">B · CZTERY POZIOMY 2×2</span><div class="lock"><div class="quad m40 js-quad"></div><span class="word">twill</span></div><div class="sizes"><div class="quad m96 js-quad"></div><div class="quad m40 js-quad"></div><div class="quad m20 js-quad"></div></div><b>Cały system w jednym znaku</b><p>Każda ćwiartka to inny poziom w swoim kolorze. Opowiada o atomic design, ale w małych rozmiarach robi się pstrokaty i przestaje być znakiem.</p></div>
+    <div class="cand"><span class="k">C · ROMBY MONO</span><div class="lock"><div class="mark m40 js" data-m="lattice" data-p="qink" data-t="20"></div><span class="word">twill</span></div><div class="sizes"><div class="mark m96 js" data-m="lattice" data-p="qink" data-t="48"></div><div class="mark m40 js" data-m="lattice" data-p="qink" data-t="20"></div><div class="mark m20 js" data-m="lattice" data-p="qink" data-t="10"></div></div><b>Spokojny i techniczny</b><p>Najprostszy i najbardziej uniwersalny, ale mniej charakterystyczny; łatwo pomylić z ogólnym wzorem.</p></div>
+    <div class="cand dark"><span class="k" style="color:#aaa">A NA CIEMNYM</span><div class="lock"><div class="mark m40 js" data-m="pinwheel" data-p="qcoral" data-t="20"></div><span class="word">twill</span></div><div class="sizes"><div class="mark m96 js" data-m="pinwheel" data-p="qcoral" data-t="48"></div><div class="mark m40 js" data-m="pinwheel" data-p="qcoral" data-t="20"></div><div class="mark m20 js" data-m="pinwheel" data-p="qcoral" data-t="10"></div></div><b style="color:#fff">Kolor przy stronach</b><p style="color:#bbb">Na co dzień znak w atramencie; przy stronie danego poziomu przyjmuje jego kolor i wzór.</p></div>
+  </div>
+</div>
+<script>
+  const L = [['Fundamenty', 'pinwheel', 'qcoral'], ['Atomy', 'lattice', 'qsky'], ['Molekuły', 'steps', 'qmint'], ['Organizmy', 'petals', 'qlilac']];
+  const levels = document.getElementById('levels');
+  for (const [n, m, p] of L) { const c = document.createElement('div'); c.className = 'cell'; c.innerHTML = `<span class="k">${n.toUpperCase()}</span><div class="mark m96" data-m="${m}" data-p="${p}" data-t="48"></div><span class="k">${m} · ${p.slice(1)}</span>`; levels.append(c); c.querySelector('.mark').classList.add('js'); }
+  document.querySelectorAll('.js').forEach((el) => LabPattern.mount(el, { form: 'quilt', motif: el.dataset.m, palette: el.dataset.p, tile: +el.dataset.t, static: true, interactive: false, drift: 0, seed: 1 }));
+  document.querySelectorAll('.js-quad').forEach((q) => { const sz = q.classList.contains('m96') ? 96 : q.classList.contains('m40') ? 40 : 20; for (const [, m, p] of L) { const d = document.createElement('div'); q.append(d); LabPattern.mount(d, { form: 'quilt', motif: m, palette: p, tile: sz / 2, static: true, interactive: false, drift: 0 }); } });
+</script>
+</body></html>

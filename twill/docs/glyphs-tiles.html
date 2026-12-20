@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><title>Twill · znaki komponentów i obracające się kafle</title>
+<link rel="icon" type="image/svg+xml" href="../assets/twill-mark.svg">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #17181a; background: #fff; }
+  .top { display: flex; align-items: center; gap: 14px; padding: 22px 32px 4px; flex-wrap: wrap; }
+  .top h1 { font-size: 20px; margin: 0 8px 0 0; letter-spacing: -.02em; }
+  .seg { display: flex; gap: 4px; background: #f2f1ee; border-radius: 999px; padding: 4px; }
+  .seg button { border: 0; background: none; font: 600 13px 'Plus Jakarta Sans'; padding: 7px 13px; border-radius: 999px; cursor: pointer; color: #55524d; }
+  .seg button[aria-pressed="true"] { background: #fff; color: #17181a; box-shadow: 0 1px 2px #0002; }
+  section { padding: 22px 32px; border-top: 1px solid #eeede9; margin-top: 14px; }
+  .k { font: 500 11px/1 'Geist Mono', monospace; letter-spacing: .06em; color: #8a857e; } h2 { font-size: 22px; margin: 8px 0 6px; letter-spacing: -.02em; }
+  .lead { margin: 0 0 18px; font-size: 14px; line-height: 1.55; color: #55524d; max-width: 860px; } .lead b { color: #17181a; }
+  /* propozycja 1 */
+  .p1 { display: grid; grid-template-columns: 560px 1fr; gap: 24px; align-items: start; }
+  .info { background: #f2f2f2; border-radius: 26px; height: 414px; padding: 44px 48px; box-sizing: border-box; position: relative; overflow: hidden; }
+  .info .code { font: 500 12px 'Geist Mono', monospace; letter-spacing: .08em; color: #6b6762; }
+  .info .ttl { font-size: 58px; font-weight: 600; letter-spacing: -.04em; margin: 140px 0 8px; line-height: 1; }
+  .info .ln { font-size: 17px; color: #2a2a2a; }
+  .glyph { position: absolute; right: 40px; top: 36px; width: 150px; height: 150px; cursor: pointer; }
+  .glyph svg, .fam svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .glyph rect, .fam rect { transform-box: fill-box; transform-origin: center; }
+  .fam { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .fam button { border: 0; background: #fff; box-shadow: inset 0 0 0 1px #eeede9; border-radius: 16px; padding: 12px 6px 9px; cursor: pointer; display: grid; justify-items: center; gap: 7px; font: 500 11px 'Plus Jakarta Sans'; color: #55524d; transition: background .2s; }
+  .fam button:hover { background: #f6f5f2; } .fam button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #17181a; color: #17181a; }
+  .fam .gl { width: 40px; height: 40px; } .fam .lvl { font: 500 9px 'Geist Mono', monospace; letter-spacing: .06em; opacity: .6; }
+  /* propozycja 2 */
+  .p2 { display: grid; grid-template-columns: 630px 1fr; gap: 28px; align-items: start; }
+  .art { position: relative; width: 630px; height: 414px; border-radius: 26px; overflow: hidden; }
+  .art canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+  .card { position: absolute; left: 125px; right: 125px; top: 56px; bottom: 0; background: #fff; border-radius: 28px 28px 0 0; padding: 26px; pointer-events: none; }
+  .card .l { height: 12px; border-radius: 6px; background: #eeede9; margin: 0 0 14px; } .card .b { height: 46px; border-radius: 999px; background: #17181a; margin-top: 22px; }
+  .side p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: #55524d; } .side b { color: #17181a; }
+  .hint { font: 500 11px 'Geist Mono', monospace; color: #8a857e; margin-top: 8px; }
+</style></head><body>
+<div class="top"><h1>Twill · propozycje 1 i 2</h1>
+  <span class="k">PALETA</span><div class="seg" id="pal"></div>
+</div>
+
+<section>
+  <span class="k">PROPOZYCJA 1 · ZNAK KOMPONENTU</span><h2>Każdy komponent ma własny znak z siatki sygnetu</h2>
+  <p class="lead">Ta sama siatka 5×5 po skosie, te same nitki (krótka, średnia, długa), ta sama symetria obrotu co sygnet Twill, ale inny układ dla każdego komponentu. Układ wynika z nazwy, więc zawsze jest taki sam. <b>Najedź</b> na znak w karcie: splot się lekko rozluźnia. <b>Kliknij</b> go albo wybierz inny komponent poniżej: nitki wysuwają się i składają w nowy znak. Pierwszy kafel to sam sygnet Twill.</p>
+  <div class="p1">
+    <div class="info"><div class="code" id="code">ATOM · A-01</div><div class="ttl" id="ttl">Button</div><div class="ln" id="ln">Główna akcja.</div><div class="glyph" id="glyph"></div></div>
+    <div class="fam" id="fam"></div>
+  </div>
+</section>
+
+<section>
+  <span class="k">PROPOZYCJA 2 · OBRACAJĄCE SIĘ KAFLE</span><h2>Duże bloki splotu, które się obracają</h2>
+  <div class="p2">
+    <div><div class="art"><canvas id="cv"></canvas><div class="card"><div class="l" style="width:55%"></div><div class="l"></div><div class="l" style="width:80%"></div><div class="l" style="width:65%"></div><div class="b"></div></div></div>
+      <div class="hint">rusz kursorem po kaflach i kliknij</div></div>
+    <div class="side">
+      <p>Tło to kilkanaście dużych kafli ułożonych po skosie, każdy zbudowany z nitek sygnetu. Spokojnie, co chwilę jeden kafel robi obrót o 90° na sprężynie: ten sam gest, co sygnet po najechaniu.</p>
+      <p><b>Kursor</b> obraca kafel, nad którym przechodzi, więc ruch ręki zostawia ślad w splocie. <b>Klik</b> puszcza falę obrotów od miejsca kliknięcia.</p>
+      <p><b>Kafel</b>:</p>
+      <div class="seg" id="tile"></div>
+      <p style="margin-top:12px"><b>Blok sygnetu</b>: wiatraczek z serca znaku, kafle łączą się bez szwu, po obrocie wzór wraca do siebie. <b>Grupa nitek</b>: jedna ćwiartka sygnetu (długa + dwie krótkie), niesymetryczna, więc każdy obrót naprawdę zmienia splot, jak kafle Truchet. <b>Znak komponentu</b>: kafle zbudowane ze znaku wybranego wyżej komponentu.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="k">PROPOZYCJA 2B · TRUCHET Z NITEK</span><h2>Ciągłe nitki, które przekładają się przy każdym obrocie</h2>
+  <div class="p2">
+    <div><div class="art"><canvas id="cv2"></canvas><div class="card"><div class="l" style="width:55%"></div><div class="l"></div><div class="l" style="width:80%"></div><div class="l" style="width:65%"></div><div class="b"></div></div></div>
+      <div class="hint">rusz kursorem po kaflach i kliknij</div></div>
+    <div class="side">
+      <p>Prawdziwy Truchet: każdy kafel ma nitki wchodzące w środek każdego boku, więc niezależnie od obrotu nitki zawsze łączą się z sąsiadami w <b>ciągłe ścieżki</b> przez cały baner. Obrót jednego kafla przekierowuje nitkę, a wzór się „przetyka”.</p>
+      <p>Dwa rodzaje kafli: <b>łuk</b> (nitka skręca) i <b>przeplot</b> (dwie nitki się krzyżują, jedna nad, druga pod, z przerwą jak w sygnecie). Obrót przeplotu zamienia, która nitka idzie górą.</p>
+      <p><b>Kursor</b> obraca kafle pod sobą, <b>klik</b> puszcza falę. Gdy nic się nie dzieje, co chwilę obraca się pojedynczy kafel.</p>
+      <p><b>Kafle</b>:</p><div class="seg" id="mix"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // ---------- palety poziomów (do porównania; decyzja jeszcze otwarta) ----------
+  const PALS = {
+    'Obecna': { Foundation: ['#ff6f5c', '#7d1e24'], Atoms: ['#5fa2f5', '#142a52'], Molecules: ['#5ad3a0', '#0f4b31'], Organisms: ['#b590f5', '#4f1032'] },
+    'Denim': { Foundation: ['#e6d8b8', '#6b5532'], Atoms: ['#3d5fb0', '#121d45'], Molecules: ['#cf6a3f', '#4e1a0c'], Organisms: ['#9a9c5e', '#33341a'] },
+    'Indygo': { Foundation: ['#cdd6f6', '#3a4a8f'], Atoms: ['#8ea2e6', '#1b2766'], Molecules: ['#4f6ad0', '#111a52'], Organisms: ['#26378a', '#0b1236'] },
+  };
+  let palName = 'Obecna';
+  const LVL_PL = { Foundation: 'FUNDAMENT', Atoms: 'ATOM', Molecules: 'MOLEKUŁA', Organisms: 'ORGANIZM' };
+  const COMPS = [
+    ['Twill', 'Foundation', 'Sygnet systemu.'],
+    ...['Button', 'Icon button', 'Badge', 'Chip', 'Switch', 'Checkbox', 'Radio', 'Slider', 'Avatar', 'Skeleton', 'Tooltip', 'Rolling number', 'Confirm button'].map((n) => [n, 'Atoms']),
+    ...['Text field', 'Select', 'Segmented', 'Tabs', 'Snackbar', 'Card', 'List item', 'Avatar stack'].map((n) => [n, 'Molecules']),
+    ...['Properties panel', 'Sidebar', 'Comments'].map((n) => [n, 'Organisms']),
+  ];
+  const LINES = { Button: 'Główna akcja.', Switch: 'Włącz albo wyłącz jedną rzecz.', 'Text field': 'Pole tekstowe z etykietą i walidacją.', Comments: 'Pinezka i wątek na prototypie.' };
+
+  // ---------- generator znaku: siatka 5×5 (współrzędne -2..2), bez środka i narożników, symetria obrotu o 90° ----------
+  const hash = (s) => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const rot = ([x, y]) => [-y, x];
+  const key = (c) => c[0] + ',' + c[1];
+  const allowed = (x, y) => Math.abs(x) <= 2 && Math.abs(y) <= 2 && !(x === 0 && y === 0) && !(Math.abs(x) === 2 && Math.abs(y) === 2);
+  // piece = lista komórek w linii; rysujemy jako pasek od pierwszej do ostatniej komórki
+  const TWILL = (() => { const g = [[[-2, -1], [-1, -1], [0, -1]], [[-1, -2]], [[0, -2]]]; const out = []; for (const p of g) { let q = p; for (let r = 0; r < 4; r++) { out.push(q); q = q.map(rot); } } return out; })();
+  function glyph(name) {
+    if (name === 'Twill') return TWILL;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const R = rng(hash(name) + attempt * 7919), filled = new Set(), pieces = [];
+      const D = [[-2, -1], [-1, -2], [0, -2], [1, -2], [-1, -1], [0, -1]].sort(() => R() - .5);
+      for (const cell of D) {
+        if (filled.has(key(cell))) continue;
+        if (R() < .07) continue;
+        const cands = [];
+        for (const hor of [true, false]) for (const L of [3, 2, 1]) for (let off = 0; off < L; off++) {
+          const cells = []; for (let i = 0; i < L; i++) cells.push(hor ? [cell[0] - off + i, cell[1]] : [cell[0], cell[1] - off + i]);
+          cands.push({ cells, wt: (L === 3 ? .45 : L === 2 ? .35 : .2) * (0.6 + R()) });
+        }
+        cands.sort((a, b) => b.wt - a.wt);
+        for (const cd of cands) {
+          const orbit = []; let q = cd.cells, ok = true;
+          for (let r = 0; r < 4 && ok; r++) { for (const c of q) { if (!allowed(c[0], c[1]) || filled.has(key(c)) || orbit.some((o) => key(o) === key(c))) { ok = false; break; } } orbit.push(...q); if (ok) q = q.map(rot); }
+          if (!ok) continue;
+          q = cd.cells; for (let r = 0; r < 4; r++) { pieces.push(q); q.forEach((c) => filled.add(key(c))); q = q.map(rot); }
+          break;
+        }
+      }
+      // znak musi być pełny (min. 18 z 20 komórek) i mieć choć jedną długą nitkę; inaczej losujemy ponownie
+      const long = pieces.some((p) => p.length === 3);
+      if (filled.size >= 18 && long && JSON.stringify(pieces.map((p) => p.map(key)).sort()) !== JSON.stringify(TWILL.map((p) => p.map(key)).sort())) return pieces;
+    }
+    return TWILL;
+  }
+  const W = .7, HW = W / 2;
+  const pieceRect = (p) => { const xs = p.map((c) => c[0]), ys = p.map((c) => c[1]); return [Math.min(...xs) - HW, Math.min(...ys) - HW, Math.max(...xs) - Math.min(...xs) + W, Math.max(...ys) - Math.min(...ys) + W]; };
+  let uid = 0;
+  const svgGlyph = (pieces, fill = '#17181a') => { const id = 'g' + (++uid); return `<svg viewBox="-3 -3 6 6"><g transform="rotate(45)"><clipPath id="${id}"><circle r="2.62"/></clipPath><g clip-path="url(#${id})" fill="${fill}">${pieces.map((p) => { const [x, y, w, h] = pieceRect(p); const hor = p.length === 1 ? 0 : p[0][1] === p[1][1] ? 1 : 0; return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".06" data-h="${hor}" data-cx="${x + w / 2}" data-cy="${y + h / 2}"/>`; }).join('')}</g></g></svg>`; };
+
+  // ---------- propozycja 1: karta + rodzina znaków ----------
+  const fam = document.getElementById('fam'), gl = document.getElementById('glyph');
+  let current = 'Button';
+  const outward = (r) => { const cx = +r.dataset.cx, cy = +r.dataset.cy, hor = r.dataset.h === '1'; const along = hor ? [Math.sign(cx) || 1, 0] : [0, Math.sign(cy) || 1]; return along; };
+  function showGlyph(name, first) {
+    const old = [...gl.querySelectorAll('rect')];
+    const enter = () => {
+      gl.innerHTML = svgGlyph(glyph(name));
+      [...gl.querySelectorAll('rect')].forEach((r, i) => { const [ax, ay] = outward(r); r.animate([{ transform: `translate(${ax * 3}px, ${ay * 3}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620, delay: 40 + (i % 5) * 45 + Math.floor(i / 5) * 25, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'backwards' }); });
+    };
+    if (first || !old.length) return enter();
+    let done = 0; old.forEach((r, i) => { const [ax, ay] = outward(r); r.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${ax * 2.4}px, ${ay * 2.4}px)`, opacity: 0 }], { duration: 260, delay: (i % 4) * 18, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).onfinish = () => { if (++done === old.length) enter(); }; });
+  }
+  gl.addEventListener('pointerenter', () => gl.querySelectorAll('rect').forEach((r) => { const [ax, ay] = outward(r); r.style.transition = 'transform .5s cubic-bezier(.2,1.3,.4,1)'; r.style.transform = `translate(${ax * .16}px, ${ay * .16}px)`; }));
+  gl.addEventListener('pointerleave', () => gl.querySelectorAll('rect').forEach((r) => { r.style.transform = ''; }));
+  gl.addEventListener('click', () => { const nm = current === 'Twill' ? 'Button' : 'Twill'; select(nm); });
+  function select(name) {
+    current = name; const c = COMPS.find((x) => x[0] === name), lv = c[1], idx = COMPS.filter((x) => x[1] === lv).indexOf(c) + 1;
+    document.getElementById('code').textContent = name === 'Twill' ? 'TWILL · SYGNET' : `${LVL_PL[lv]} · ${lv[0]}-${String(idx).padStart(2, '0')}`;
+    document.getElementById('ttl').textContent = name; document.getElementById('ln').textContent = c[2] || LINES[name] || 'Opis komponentu w jednym zdaniu.';
+    [...fam.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.n === name)));
+    showGlyph(name); drawTilesNow();
+  }
+  for (const [n, lv] of COMPS) { const b = document.createElement('button'); b.dataset.n = n; b.innerHTML = `<div class="gl">${svgGlyph(glyph(n))}</div><span>${n}</span><span class="lvl">${n === 'Twill' ? 'SYGNET' : LVL_PL[lv]}</span>`; b.onclick = () => select(n); fam.append(b); }
+  [...fam.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.n === current)));
+  showGlyph(current, true);
+
+  // ---------- propozycja 2: kafle po skosie, obrót o 90° ----------
+  const cv = document.getElementById('cv'), c = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), CW = 630, CH = 414;
+  cv.width = CW * dpr; cv.height = CH * dpr;
+  let tileMode = 'core';
+  const CORE = [[[0, 0], [1, 0]], [[2, 0], [2, 1]], [[1, 2], [2, 2]], [[0, 1], [0, 2]]];
+  const GROUP = [[[0, 1], [1, 1], [2, 1]], [[1, 0]], [[2, 0]]];
+  const tilePieces = () => {
+    if (tileMode === 'core') return { n: 3, pieces: CORE };
+    if (tileMode === 'group') return { n: 3, pieces: GROUP };
+    return { n: 5, pieces: glyph(current).map((p) => p.map(([x, y]) => [x + 2, y + 2])), round: true };
+  };
+  const T = 118, tiles = new Map();
+  const tileAt = (i, j) => { const k = i + ',' + j; if (!tiles.has(k)) { const R = rng(hash(k)); tiles.set(k, { a: Math.floor(R() * 4), from: 0, to: 0, t0: 0, dur: 700 }); const t = tiles.get(k); t.from = t.to = t.a * 90; } return tiles.get(k); };
+  const spin = (t, now, delay = 0) => { const cur = valueOf(t, now); t.from = cur; t.to = Math.round((t.to + 90) / 90) * 90; t.t0 = now + delay; };
+  const backOut = (x) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2; };
+  const valueOf = (t, now) => { const x = Math.max(0, Math.min(1, (now - t.t0) / t.dur)); return t.from + (t.to - t.from) * backOut(x); };
+  let ptr = null, lastTile = '';
+  const toLocal = (x, y) => { const dx = x - CW / 2, dy = y - CH / 2, k = Math.SQRT1_2; return [(dx + dy) * k / T, (-dx + dy) * k / T]; };
+  cv.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); ptr = [e.clientX - r.left, e.clientY - r.top]; const [u, v] = toLocal(...ptr), i = Math.floor(u), j = Math.floor(v), k = i + ',' + j; if (k !== lastTile) { lastTile = k; spin(tileAt(i, j), performance.now()); } });
+  cv.addEventListener('pointerleave', () => { ptr = null; lastTile = ''; });
+  cv.addEventListener('click', (e) => { const r = cv.getBoundingClientRect(), [u, v] = toLocal(e.clientX - r.left, e.clientY - r.top), now = performance.now(); for (const [k, t] of tiles) { const [i, j] = k.split(',').map(Number); const d = Math.hypot(i + .5 - u, j + .5 - v); if (d < 7) spin(t, now, d * 90); } });
+  let nextIdle = 0;
+  function drawTiles(now) {
+    const lv = current === 'Twill' ? 'Foundation' : COMPS.find((x) => x[0] === current)[1], [field, deep] = PALS[palName][lv];
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = field; c.fillRect(0, 0, CW, CH);
+    const { n, pieces, round } = tilePieces(), cell = T / n, span = Math.ceil(Math.hypot(CW, CH) / T / 2) + 1;
+    if (now > nextIdle) { nextIdle = now + 650; const i = Math.floor(Math.random() * 6) - 3, j = Math.floor(Math.random() * 6) - 3; spin(tileAt(i, j), now); }
+    c.save(); c.translate(CW / 2, CH / 2); c.rotate(Math.PI / 4);
+    for (let j = -span; j < span; j++) for (let i = -span; i < span; i++) {
+      const t = tileAt(i, j), a = valueOf(t, now) * Math.PI / 180;
+      c.save(); c.translate((i + .5) * T, (j + .5) * T); c.rotate(a);
+      if (round) { c.beginPath(); c.arc(0, 0, T * .5, 0, Math.PI * 2); c.clip(); }
+      c.fillStyle = deep;
+      for (const p of pieces) { const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]); const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs), y1 = Math.max(...ys), ins = (1 - W) / 2;
+        c.beginPath(); c.roundRect((x0 + ins) * cell - T / 2, (y0 + ins) * cell - T / 2, (x1 - x0 + W) * cell, (y1 - y0 + W) * cell, cell * .06); c.fill(); }
+      c.restore();
+    }
+    c.restore();
+  }
+  function drawTilesNow() { drawTiles(performance.now()); }
+  const loop = (now) => { drawTiles(now); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  const ts = document.getElementById('tile');
+  for (const [v, lab] of [['core', 'Blok sygnetu'], ['group', 'Grupa nitek'], ['glyph', 'Znak komponentu']]) { const b = document.createElement('button'); b.textContent = lab; b.setAttribute('aria-pressed', String(v === tileMode)); b.onclick = () => { tileMode = v; [...ts.children].forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }; ts.append(b); }
+  const ps = document.getElementById('pal');
+  for (const v of Object.keys(PALS)) { const b = document.createElement('button'); b.textContent = v; b.setAttribute('aria-pressed', String(v === palName)); b.onclick = () => { palName = v; [...ps.children].forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }; ps.append(b); }
+
+  // ---------- propozycja 2b: Truchet z nitek (łuki Smitha + przeplot nad/pod), siatka po skosie ----------
+  const cv2 = document.getElementById('cv2'), c2 = cv2.getContext('2d'); cv2.width = CW * dpr; cv2.height = CH * dpr;
+  let mix = .35; const T2 = 74, tiles2 = new Map();
+  const tile2 = (i, j) => { const k = i + ',' + j; if (!tiles2.has(k)) { const R = rng(hash('t' + k)); const t = { kind: R(), a: Math.floor(R() * 4), from: 0, to: 0, t0: 0, dur: 650 }; t.from = t.to = t.a * 90; tiles2.set(k, t); } return tiles2.get(k); };
+  const toLocal2 = (x, y) => { const dx = x - CW / 2, dy = y - CH / 2, k = Math.SQRT1_2; return [(dx + dy) * k / T2, (-dx + dy) * k / T2]; };
+  let last2 = '';
+  cv2.addEventListener('pointermove', (e) => { const r = cv2.getBoundingClientRect(), [u, v] = toLocal2(e.clientX - r.left, e.clientY - r.top), k = Math.floor(u) + ',' + Math.floor(v); if (k !== last2) { last2 = k; spin(tile2(Math.floor(u), Math.floor(v)), performance.now()); } });
+  cv2.addEventListener('pointerleave', () => { last2 = ''; });
+  cv2.addEventListener('click', (e) => { const r = cv2.getBoundingClientRect(), [u, v] = toLocal2(e.clientX - r.left, e.clientY - r.top), now = performance.now(); for (const [k, t] of tiles2) { const [i, j] = k.split(',').map(Number), d = Math.hypot(i + .5 - u, j + .5 - v); if (d < 9) spin(t, now, d * 70); } });
+  let idle2 = 0;
+  function drawTruchet(now) {
+    const lv = current === 'Twill' ? 'Foundation' : COMPS.find((x) => x[0] === current)[1], [field, deep] = PALS[palName][lv];
+    c2.setTransform(dpr, 0, 0, dpr, 0, 0); c2.fillStyle = field; c2.fillRect(0, 0, CW, CH);
+    if (now > idle2) { idle2 = now + 420; spin(tile2(Math.floor(Math.random() * 8) - 4, Math.floor(Math.random() * 8) - 4), now); }
+    const span = Math.ceil(Math.hypot(CW, CH) / T2 / 2) + 1, h = T2 / 2, lw = T2 * .3, gap = T2 * .08;
+    c2.save(); c2.translate(CW / 2, CH / 2); c2.rotate(Math.PI / 4); c2.lineCap = 'butt';
+    for (let j = -span; j < span; j++) for (let i = -span; i < span; i++) {
+      const t = tile2(i, j), a = valueOf(t, now) * Math.PI / 180, cross = t.kind < mix;
+      c2.save(); c2.translate((i + .5) * T2, (j + .5) * T2); c2.rotate(a);
+      c2.beginPath(); c2.rect(-h - .5, -h - .5, T2 + 1, T2 + 1); c2.clip();
+      c2.lineWidth = lw; c2.strokeStyle = deep;
+      if (cross) {
+        c2.beginPath(); c2.moveTo(-h, 0); c2.lineTo(h, 0); c2.stroke();
+        c2.lineWidth = lw + gap * 2; c2.strokeStyle = field; c2.beginPath(); c2.moveTo(0, -lw / 2 - gap * 1.2); c2.lineTo(0, lw / 2 + gap * 1.2); c2.stroke();
+        c2.lineWidth = lw; c2.strokeStyle = deep; c2.beginPath(); c2.moveTo(0, -h); c2.lineTo(0, h); c2.stroke();
+      } else {
+        c2.beginPath(); c2.arc(-h, -h, h, 0, Math.PI / 2); c2.stroke();
+        c2.beginPath(); c2.arc(h, h, h, Math.PI, Math.PI * 1.5); c2.stroke();
+      }
+      c2.restore();
+    }
+    c2.restore();
+  }
+  const loop2 = (now) => { drawTruchet(now); requestAnimationFrame(loop2); }; requestAnimationFrame(loop2);
+  const mx = document.getElementById('mix');
+  for (const [v, lab] of [[0, 'Same łuki'], [.35, 'Łuki + przeplot'], [1, 'Sam przeplot']]) { const b = document.createElement('button'); b.textContent = lab; b.setAttribute('aria-pressed', String(v === mix)); b.onclick = () => { mix = v; [...mx.children].forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }; mx.append(b); }
+</script>
+</body></html>

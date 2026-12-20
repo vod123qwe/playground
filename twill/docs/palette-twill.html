@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><title>Twill · paleta poziomów</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #17181a; background: #fff; padding: 20px 28px; }
+  .row { display: grid; grid-template-columns: 300px 1fr; gap: 24px; padding: 18px 0; border-bottom: 1px solid #eeede9; align-items: center; }
+  .k { font: 500 11px/1 'Geist Mono', monospace; letter-spacing: .06em; color: #8a857e; } h2 { font-size: 19px; margin: 8px 0 6px; letter-spacing: -.02em; }
+  p { margin: 0; font-size: 13px; line-height: 1.5; color: #55524d; }
+  .lock { display: flex; align-items: center; gap: 10px; margin-top: 12px; } .lock b { font-size: 30px; font-weight: 700; letter-spacing: -.045em; }
+  .bn { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } .bn > div { height: 120px; border-radius: 16px; overflow: hidden; position: relative; }
+  .bn span { position: absolute; left: 10px; bottom: 8px; font: 500 10px 'Geist Mono', monospace; background: #fff; padding: 3px 6px; border-radius: 6px; }
+</style></head><body>
+<div id="rows"></div>
+<script src="../js/pattern.js"></script>
+<script>
+  // geometria sygnetu (ta sama co assets/twill-mark.svg), kolor każdej z 4 grup osobno
+  const q = [[-2.35, -1.35, 2.7, .7], [-1.35, -2.35, .7, .7], [-.35, -2.35, .7, .7]];
+  let uid = 0;
+  const mark = (cols, px = 40) => { const id = 'm' + (++uid); return `<svg width="${px}" height="${px}" viewBox="0 0 48 48"><g transform="translate(24 24) rotate(45) scale(8)"><clipPath id="${id}"><circle r="2.62"/></clipPath><g clip-path="url(#${id})">${cols.map((c, r) => `<g transform="rotate(${r * 90})" fill="${c}">${q.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".06"/>`).join('')}</g>`).join('')}</g></g></svg>`; };
+  const P = (field, deep) => ({ ink: '#1c1b1a', paper: '#fff', field, deep, dot: field, tone: field });
+  const MOT = ['arrows', 'diamonds', 'zigzag', 'lens'], NAMES = ['Fundamenty', 'Atomy', 'Molekuły', 'Organizmy'];
+  const OPTS = [
+    { k: 'TERAZ', h: 'Obecna paleta', p: 'Coral, niebieski, mint, lilac. Cztery nasycone barwy wokół jednego znaku: stąd skojarzenie ze Slackiem.', mark: ['#ff6f5c', '#5fa2f5', '#5ad3a0', '#b590f5'], ban: [P('#ff6f5c', '#7d1e24'), P('#5fa2f5', '#142a52'), P('#5ad3a0', '#0f4b31'), P('#b590f5', '#4f1032')] },
+    { k: 'A · DENIM', h: 'Twill to denim', p: 'Twill to splot dżinsu, więc paleta z tkaniny: ecru, indygo, rdza, oliwka. Ciepła, rzemieślnicza, nie wygląda jak żadna aplikacja.', mark: ['#c9b48a', '#2f4f9e', '#c0582f', '#7d7f45'], ban: [P('#e6d8b8', '#6b5532'), P('#3d5fb0', '#121d45'), P('#cf6a3f', '#4e1a0c'), P('#9a9c5e', '#33341a')] },
+    { k: 'B · JEDNA BARWA, 4 TONY', h: 'Indygo od jasnego do ciemnego', p: 'Jeden kolor w czterech tonach: Fundamenty najjaśniejsze, Organizmy najciemniejsze. Poziomy czytają się jak skala wzrostu, a znak jest jednolity. Najbardziej „systemowa” opcja.', mark: ['#b9c6f2', '#7d93e0', '#4561c8', '#1f2f7a'], ban: [P('#cdd6f6', '#3a4a8f'), P('#8ea2e6', '#1b2766'), P('#4f6ad0', '#111a52'), P('#26378a', '#0b1236')] },
+    { k: 'C · CIEPŁE ZIEMIE', h: 'Terakota, musztarda, szałwia, śliwka', p: 'Nadal cztery barwy, ale przygaszone i ciepłe, bez czystych kolorów podstawowych. Zachowuje czytelny podział, a znika „startupowy” vibe.', mark: ['#d0703f', '#d6a233', '#86a585', '#8b5577'], ban: [P('#dc7c4c', '#5a2512'), P('#e2b14a', '#5c4310'), P('#97b596', '#25402a'), P('#9a6386', '#3a1530')] },
+    { k: 'D · ATRAMENT + JEDEN AKCENT', h: 'Czarny znak, poziomy w jednym akcencie', p: 'Sygnet czarny, a banery w jednej parze: atrament i pomarańcz. Poziomy różnią się tylko wzorem pasów. Najbardziej powściągliwa marka.', mark: ['#17181a', '#17181a', '#17181a', '#ff5a1f'], ban: [P('#ff5a1f', '#17181a'), P('#ff5a1f', '#17181a'), P('#ff5a1f', '#17181a'), P('#ff5a1f', '#17181a')] },
+  ];
+  const rows = document.getElementById('rows');
+  for (const o of OPTS) {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = `<div><span class="k">${o.k}</span><h2>${o.h}</h2><p>${o.p}</p><div class="lock">${mark(o.mark)}<b>twill</b>${mark(o.mark, 20)}${mark(o.mark, 16)}</div></div><div class="bn">${NAMES.map((n) => `<div><span>${n}</span></div>`).join('')}</div>`;
+    rows.append(r);
+    [...r.querySelectorAll('.bn > div')].forEach((el, i) => LabPattern.mount(el, { form: 'stripes', motif: MOT[i], palette: o.ban[i], detail: .45, drift: .35 }));
+  }
+</script>
+</body></html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pl" data-theme="light" data-type="100">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Przed i po</title><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet"><script src="../js/tokens.js"></script><link rel="stylesheet" href="../css/ds.css">
+<style>
+  body { background: var(--c-bg); } .pp { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; max-width: 1640px; margin: 0 auto; padding: 32px; } .pp nav { position: sticky; top: 32px; align-self: start; max-height: calc(100vh - 64px); overflow: auto; scrollbar-width: none; } .pp nav b { display: block; margin: 16px 12px 4px; font-size: 13px; font-weight: 500; color: var(--c-text-muted); } .pp nav a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 12px; border-radius: var(--radius-12); font-size: 14px; text-decoration: none; color: var(--c-text); } .pp nav a:hover { background: var(--c-fill); } .pp nav small { color: var(--c-text-muted); font-variant-numeric: tabular-nums; }
+  .pp h1 { margin: 0; font: 600 34px/1.2 var(--font-brand); letter-spacing: -.02em; } .pp .lead { margin: 8px 0 24px; max-width: 64ch; color: var(--c-text-muted); line-height: 1.5; } .pp section { margin-top: 48px; scroll-margin-top: 24px; } .pp h2 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; font: 600 22px/1.3 var(--font-brand); } .pp h2 small { font: 400 14px/1.3 var(--font); color: var(--c-text-muted); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .pair figure { margin: 0; } .pair figcaption { margin-bottom: 6px; font-size: 13px; color: var(--c-text-muted); } .pair img { display: block; width: 100%; border-radius: var(--radius-16); box-shadow: 0 0 0 1px var(--c-border); background: var(--c-surface); }
+  .wipe { position: relative; overflow: hidden; border-radius: var(--radius-16); box-shadow: 0 0 0 1px var(--c-border); background: var(--c-surface); cursor: ew-resize; touch-action: pan-y; } .wipe img { display: block; width: 100%; user-select: none; -webkit-user-drag: none; } .wipe .b { position: absolute; left: 0; top: 0; clip-path: inset(0 0 0 var(--x, 50%)); background: var(--c-surface); } .wipe::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--x, 50%); width: 2px; margin-left: -1px; background: var(--c-text); pointer-events: none; } body[data-mode="pair"] .wipe, body[data-mode="wipe"] .pair { display: none; } @media (max-width: 900px) { .pp { grid-template-columns: minmax(0, 1fr); padding: 16px; } .pp nav { display: none; } .pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-mode="pair">
+<div class="pp"><nav id="nav" aria-label="Zmienione"></nav><main><h1>Przed i po: odstępy z tokenów</h1><p class="lead" id="lead"></p><div id="mode"></div><div id="list"></div></main></div>
+<script src="../js/icons.js"></script><script src="../js/pattern.js"></script><script src="../js/components.js"></script>
+<script>
+const ZB = (new URLSearchParams(location.search).get('lista') || 'przed-po').replace(/[^\w-]/g, '');
+(async () => { const D = DSC, h = D.h, L = await (await fetch(ZB + '/lista.json', { cache: 'no-store' })).json(), G = { Atoms: 'Atomy', Molecules: 'Molekuły', Organisms: 'Organizmy', Ekrany: 'Kielnia i Wypad' }, v = Date.now();
+  document.getElementById('lead').textContent = `Zmieniło się ${L.length} pozycji. Odstępy spoza skali poszły w górę do najbliższego tokena, zwykle o 2 px. Z lewej stan przed, z prawej po.`;
+  document.getElementById('mode').append(D.segmented([['pair', 'Obok siebie'], ['wipe', 'Suwak']], 'pair', (m) => (document.body.dataset.mode = m)));
+  for (const [k, n] of Object.entries(G)) { const S = L.filter((x) => x.level === k); if (!S.length) continue; nav.append(h('b', {}, n)); for (const x of S) { const d = x.hb - x.ha; nav.append(h('a', { href: '#' + x.id }, x.name, d ? h('small', {}, (d > 0 ? '+' : '') + d) : null)); const im = (s) => h('img', { src: `${ZB}/${x.id}-${s}.png?${v}`, alt: x.name + (s === 'a' ? ', przed' : ', po'), loading: 'lazy' }), w = h('div', { class: 'wipe' }, im('a'), Object.assign(im('b'), { className: 'b' })); w.addEventListener('pointermove', (e) => { const r = w.getBoundingClientRect(); w.style.setProperty('--x', Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)) + '%'); }); list.append(h('section', { id: x.id }, h('h2', {}, x.name, d ? h('small', {}, `cała plansza ${d > 0 ? 'wyższa' : 'niższa'} o ${Math.abs(d)} px`) : null), h('div', { class: 'pair' }, h('figure', {}, h('figcaption', {}, 'Przed'), im('a')), h('figure', {}, h('figcaption', {}, 'Po'), im('b'))), w)); } } })();
+</script>
+</body>
+</html>
