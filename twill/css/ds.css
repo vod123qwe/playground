@@ -1289,6 +1289,27 @@ a.ds-btn, a.ds-btn:hover { text-decoration: none; }
 .ds-car__f { display: flex; align-items: center; justify-content: center; gap: var(--space-4); min-height: var(--ctl-sm); }
 [data-form="mobile"] .ds-car__p { display: none; }
 .ds-car__n { font: var(--fw-medium) var(--t-label-3-size)/var(--t-label-3-lh) var(--font); font-variant-numeric: tabular-nums; color: var(--c-text-muted); }
+/* focus (Jarek 21.12, coverflow): karta na środku pełna, boki mniejsze i przygaszone według odległości (--fd z JS); środek przyciąga */
+.ds-car[data-mode="focus"] .ds-car__t { padding-inline: calc((100% - var(--car-w)) / 2); scroll-padding-inline: calc((100% - var(--car-w)) / 2); }
+.ds-car[data-mode="focus"] .ds-car__s { scroll-snap-align: center; max-width: none; scale: calc(1 - var(--fd, 0) * .14); opacity: calc(1 - var(--fd, 0) * .5); transform-origin: center; }
+.ds-car[data-mode="focus"][data-per="auto"] { --car-w: clamp(calc(var(--size-pop-col) * .8), 46%, calc(var(--size-pop-col) * 1.2)); }
+/* pion: ta sama karuzela w kolumnie o stałej wysokości, strzałki u góry i u dołu */
+.ds-car[data-dir="vertical"] { --car-h: calc(var(--size-pop-col) * 1.7); }
+.ds-car[data-dir="vertical"] .ds-car__t { flex-direction: column; height: var(--car-h); overflow: hidden auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; padding-inline: var(--space-2); scroll-padding-block: var(--space-2); }
+.ds-car[data-dir="vertical"] .ds-car__s { width: auto; max-width: none; }
+.ds-car[data-dir="vertical"][data-mode="focus"] .ds-car__t { padding-inline: var(--space-2); padding-block: calc(var(--car-h) * .28); scroll-padding-block: calc(var(--car-h) * .28); }
+.ds-car[data-dir="vertical"] .ds-car__a { left: 50%; right: auto; translate: -50% 0; }
+.ds-car[data-dir="vertical"] .ds-car__a[data-dir="prev"] { top: var(--space-3); } .ds-car[data-dir="vertical"] .ds-car__a[data-dir="next"] { top: auto; bottom: var(--space-3); }
+/* drive scroll: widok przyklejony, sekcja wysoka na długość przewijania kart; karty bez przyciągania (płynne mapowanie przewijania strony) */
+.ds-car[data-pinned] { align-content: start; }
+.ds-car[data-pinned] .ds-car__v { position: sticky; top: var(--space-9); }
+.ds-car[data-pinned] .ds-car__f { position: sticky; top: calc(var(--space-9) + var(--car-vh, 0px)); }
+.ds-car[data-pinned] .ds-car__t { scroll-snap-type: none; }
+/* podgląd drive scroll w dokumentacji: mała „strona” z własnym przewijaniem, żeby przyklejona sekcja nie nachodziła na panel */
+.ds-car-scrolldemo { height: calc(var(--size-pop-col) * 1.6); overflow: hidden auto; overscroll-behavior: contain; border-radius: var(--radius-lg); background: var(--c-surface-sunken); padding: 0 var(--space-6); }
+.ds-car-scrolldemo .ds-car[data-pinned] .ds-car__v { top: var(--space-6); }
+.ds-car-scrolldemo .ds-car[data-pinned] .ds-car__f { top: calc(var(--space-6) + var(--car-vh, 0px)); }
+.ds-car-scrolldemo__t { margin: 0; padding-block: var(--space-10); color: var(--c-text-muted); font-size: var(--t-subhead-size); line-height: var(--t-subhead-lh); }
 
 /* Avatar ma szerokość Hug, nigdy Fill: rozmiar z tokenu, koło także przy 1–2 znakach, nic go nie rozciąga przez flex ani grid rodzica (Jarek, 18.12.2026) */
 .ds-avatar { flex: none; min-width: var(--s); min-height: var(--s); max-width: var(--s); }
