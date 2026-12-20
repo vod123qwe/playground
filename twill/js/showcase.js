@@ -13,7 +13,8 @@
   let uid = 0;
 
   // o: { items: [{ src (adres albo obietnica), alt, title, caption, href }], arrangement: 'row' | 'flow' | 'strip', motion: 'calm' | 'drift' | 'liquid',
-  //      entry: 'none' | 'gather', captions (bool), counter (bool), start (indeks), label (nazwa dla czytnika), onChange(i) }
+  //      entry: 'none' | 'gather', captions (bool), counter (bool), start (indeks), label (nazwa dla czytnika), onChange(i),
+  //      shader (bool, domyślnie tak), style (odmiana shadera: Drift 'silk' | 'canvas' | 'flag', Liquid 'prism' | 'water' | 'ribbed') }
   function showcase(o = {}) {
     const arr = ARR.includes(o.arrangement) ? o.arrangement : 'row', mot = MOT.includes(o.motion) ? o.motion : 'calm', V = arr === 'flow';
     const items = o.items || [], n = items.length, fid = 'ds-show-liq-' + ++uid, caps = o.captions !== false, label = o.label || 'Pokaz';
@@ -32,11 +33,16 @@
     const fx = h('span', { class: 'ds-show__fx', 'aria-hidden': 'true' }); let disp = null;
     if (mot === 'liquid') { fx.innerHTML = `<svg width="0" height="0" focusable="false"><filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".008 .022" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`; disp = fx.querySelector('feDisplacementMap'); }
     const live = h('span', { class: 'ds-sr', 'aria-live': 'polite' });
-    const root = h('section', { class: 'ds-show', role: 'region', 'aria-roledescription': 'carousel', 'aria-label': label, 'data-arr': arr, 'data-motion': mot }, head, stage, foot, fx, live);
+    /* Media effect (js/media-fx.js): przy Drift i Liquid zdjęcia rysuje shader, materiał falujący z fałdami albo szkło; karty w DOM zostają do klików i czytnika */
+    const imgs = els.map((el) => el.querySelector('.ds-img')), pics = els.map((el) => el.querySelector('img')), useGL = o.shader !== false && mot !== 'calm';
+    let gl = null, base = [], rad = 0, persp = 0;
+    const glOff = () => { if (gl) gl.destroy(); gl = null; root.removeAttribute('data-gl'); imgs.forEach((im) => im.removeAttribute('data-mfx')); };
+    const glOn = () => { if (gl || !useGL || calm() || !D.mediaFx || !D.mediaFx.supported()) return; gl = D.mediaFx.layer(stage, { before: frame || side || null, onLost: glOff }); if (gl) { root.setAttribute('data-gl', ''); measure(); } };
+    const root = h('section', { class: 'ds-show', role: 'region', 'aria-roledescription': 'carousel', 'aria-label': label, 'data-arr': arr, 'data-motion': mot, 'data-style': o.style || null }, head, stage, foot, fx, live);
 
     let SW = 0, SH = 0, W = 0, H = 0;
     /* Row zapętla się (jak Drift), kiedy kart wystarczy, żeby wypełnić szerokość z zapasem; inaczej stoi na środku i ma koniec */
-    let loop = false; const measure = () => { SW = stage.clientWidth; SH = stage.clientHeight; const f = els[0]; if (f && arr !== 'strip') { W = f.offsetWidth; H = f.offsetHeight; } else { W = clamp(SW * 0.55, 0, SW - 8); H = SH; } const was = loop; loop = arr === 'row' && n * (W + gap()) >= SW + 2 * W; root.toggleAttribute('data-loop', loop); if (was && !loop) { p = tgt = mod(Math.round(p)); } };
+    let loop = false; const measure = () => { SW = stage.clientWidth; SH = stage.clientHeight; const f = els[0]; if (f && arr !== 'strip') { W = f.offsetWidth; H = f.offsetHeight; } else { W = clamp(SW * 0.55, 0, SW - 8); H = SH; } base = els.map((el) => [el.offsetLeft, el.offsetTop]); rad = parseFloat(getComputedStyle(imgs[0] ? imgs[0].firstChild : stage).borderTopLeftRadius) || 0; persp = parseFloat(getComputedStyle(stage).perspective) || 0; const was = loop; loop = arr === 'row' && n * (W + gap()) >= SW + 2 * W; root.toggleAttribute('data-loop', loop); if (was && !loop) { p = tgt = mod(Math.round(p)); } };
     const mod = (i) => ((i % n) + n) % n, wrapD = (d) => (loop ? mod(d + n / 2) - n / 2 : d), lo = () => (loop ? -Infinity : 0), hi = () => (loop ? Infinity : n - 1);
     const narrow = () => clamp((SW - W - (n - 1) * gap() / 2) / Math.max(1, n - 1), 10, 96), gap = () => parseFloat(getComputedStyle(root).getPropertyValue('--sc-gap')) || 16;
     const stepPx = () => (arr === 'row' ? W + gap() : arr === 'flow' ? H * 0.5 : narrow() + gap() / 2);
@@ -59,7 +65,7 @@
       const c = (i) => L[i] + w[i] / 2, f = clamp(Math.floor(p), 0, n - 1), tot = acc - g, cx0 = f >= n - 1 ? c(n - 1) : lerp(c(f), c(f + 1), p - f), cx = tot <= SW ? tot / 2 : clamp(cx0, SW / 2, tot - SW / 2); return { w, x: w.map((v, i) => c(i) - cx) }; };
 
     const paint = (now) => {
-      const t = now / 1000, st = arr === 'strip' ? stripX() : null, quiet = calm();
+      const t = now / 1000, st = arr === 'strip' ? stripX() : null, quiet = calm(), list = [];
       els.forEach((el, i) => {
         const d = wrapD(i - p), L = layout(i, d); let { x, y, s } = L, op = L.o, ry = 0, rz = 0;
         if (st) { x = st.x[i]; el.style.width = st.w[i] + 'px'; }
@@ -70,8 +76,10 @@
         const far = V ? Math.abs(y) > SH : Math.abs(x) > SW;
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${ry.toFixed(2)}deg) rotate(${rz.toFixed(2)}deg) scale(${s.toFixed(4)})`;
         el.style.opacity = far ? 0 : op.toFixed(3); el.style.zIndex = String(100 - Math.round(Math.abs(d) * 10)); el.style.visibility = far && e === 0 ? 'hidden' : '';
+        if (gl && !(far && e === 0)) list.push({ img: pics[i], cx: base[i][0] + x, cy: base[i][1] + y, w: st ? st.w[i] : W, h: H, s, ry: ry * Math.PI / 180, rz: rz * Math.PI / 180, op: far ? 0 : op, rad, fx: mot === 'drift' ? 'cloth' : 'glass', style: o.style, vel: quiet ? 0 : vel, ph: i * 1.7, z: Math.abs(d) });
       });
-      if (disp) { const k = quiet ? 0 : Math.min(48, Math.abs(vel) * 22); disp.setAttribute('scale', k.toFixed(1)); track.style.filter = k > 0.5 ? `url(#${fid})` : ''; }
+      if (gl) { list.sort((a, b) => b.z - a.z); const ok = gl.draw(list, { t, persp, org: [SW / 2, SH / 2] }); imgs.forEach((im, i) => im.toggleAttribute('data-mfx', ok.has(pics[i]))); }
+      if (disp) { const k = quiet || gl ? 0 : Math.min(48, Math.abs(vel) * 22); disp.setAttribute('scale', k.toFixed(1)); track.style.filter = k > 0.5 ? `url(#${fid})` : ''; }
       const at = loop ? mod(Math.round(p)) : clamp(Math.round(p), 0, n - 1);
       if (at !== shown) { const up = at > shown; shown = at; els.forEach((el, i) => el.toggleAttribute('data-active', i === at)); const it = items[at] || {};
         D.roll(num, `${pad(at + 1)} / ${pad(n)}`, up); if (tl.isConnected) swapText(tl, it.title || ''); if (cp.isConnected) swapText(cp, it.caption || '');
@@ -81,6 +89,7 @@
 
     const tick = (now) => {
       const dt = Math.min(0.032, (now - last) / 1000 || 0.016); last = now;
+      if (!root.isConnected) { glOff(); raf = 0; return; }
       if (!drag) { if (calm()) { p = tgt; vel = 0; } else { const a = -K * (p - tgt) - CD * vel; vel += a * dt; p += vel * dt; if (Math.abs(p - tgt) < 0.0006 && Math.abs(vel) < 0.002) { p = tgt; vel = 0; } } }
       paint(now);
       const gathering = gatherAt > 0 && now - gatherAt < GATHER + n * GSTEP, breeze = mot === 'drift' && seen && !calm() && !document.hidden;
@@ -106,8 +115,10 @@
     stage.addEventListener('keydown', (e) => { const f = V ? 'ArrowDown' : 'ArrowRight', b = V ? 'ArrowUp' : 'ArrowLeft';
       if (e.key === f || e.key === b) { e.preventDefault(); go(tgt + (e.key === f ? 1 : -1)); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); goItem(e.key === 'Home' ? 0 : n - 1); } });
     new ResizeObserver(() => { measure(); paint(performance.now()); }).observe(stage);
-    new IntersectionObserver(([en]) => { seen = en.isIntersecting; if (seen && gatherAt < 0) gatherAt = performance.now(); if (seen) wake(); }, { threshold: 0.3 }).observe(root);
+    new IntersectionObserver(([en]) => { seen = en.isIntersecting; if (seen && gatherAt < 0) gatherAt = performance.now(); if (seen) { glOn(); wake(); } }, { threshold: 0.3 }).observe(root);
     requestAnimationFrame(() => { measure(); paint(performance.now()); });
+    /* zdjęcie doszło po pierwszym rysowaniu: przy shaderze trzeba je narysować na płótnie, bo spoczywający Liquid nie ma pętli */
+    pics.forEach((im) => im && im.addEventListener('load', () => { if (gl) paint(performance.now()); }));
     root.go = (i) => goItem(i, false); root.index = () => shown; return root;
   }
   Object.assign(D, { showcase });
@@ -116,25 +127,28 @@
   const TITLES = [['Ściana z cegły', 'Rano, od strony podwórza'], ['Niebieskie plamy', 'Mural przy dworcu'], ['Miętowe fasety', 'Fasada po deszczu'], ['Liliowe kafle', 'Łazienka z lat 70.'], ['Koralowe pasy', 'Markiza nad sklepem'], ['Zielone łuki', 'Ogród zimowy'], ['Szachownica', 'Posadzka w kamienicy'], ['Granatowe romby', 'Ogrodzenie fabryki'], ['Słoneczne pasy', 'Plaża w sierpniu'], ['Rdzawe trójkąty', 'Dach hali'], ['Piaskowe fale', 'Wydmy o zmierzchu'], ['Grafitowa krata', 'Brama na Kazimierzu']];
   const pics = (k) => D.mediaItems(k).map((m, i) => ({ ...m, title: TITLES[i % TITLES.length][0], caption: TITLES[i % TITLES.length][1] }));
   const seg = (key, label, options, d, g, more = {}) => ({ key, label, type: 'seg', options, def: d, g, ...more });
-  const BASE = { arrangement: 'row', motion: 'calm', entry: 'none', items: '8', captions: true, counter: true };
-  const make = (p = {}) => { const q = { ...BASE, ...p }; return showcase({ items: pics(+q.items), arrangement: q.arrangement, motion: q.motion, entry: q.entry, captions: q.captions, counter: q.counter, start: 2, label: 'Projekty' }); };
+  const BASE = { arrangement: 'row', motion: 'calm', shader: true, cloth: 'silk', glass: 'prism', entry: 'none', items: '8', captions: true, counter: true };
+  const make = (p = {}) => { const q = { ...BASE, ...p }; return showcase({ items: pics(+q.items), arrangement: q.arrangement, motion: q.motion, shader: q.shader, style: q.motion === 'drift' ? q.cloth : q.glass, entry: q.entry, captions: q.captions, counter: q.counter, start: 2, label: 'Projekty' }); };
   const box = (el, w) => D.fill(h('div', { class: 'ds-show-demo' }, el), w || 3);
-  def({ id: 'showcase', name: 'Showcase', level: 'Organisms', group: 'Treść i dane', uses: ['image'], summary: 'Pokaz zdjęć jako wydarzenie: portfolio, kolekcja, lookbook. Trzy układy (Row, Flow, Strip), trzy rodzaje ruchu (Calm, Drift, Liquid) i wejście, w którym zdjęcia zbierają się z rozrzutu. Do przeglądania jednego zestawu, nie do listy produktów (to Carousel).',
+  def({ id: 'showcase', name: 'Showcase', level: 'Organisms', group: 'Treść i dane', uses: ['image', 'media-effect'], summary: 'Pokaz zdjęć jako wydarzenie: portfolio, kolekcja, lookbook. Trzy układy (Row, Flow, Strip), trzy rodzaje ruchu (Calm, Drift, Liquid) i wejście, w którym zdjęcia zbierają się z rozrzutu. Do przeglądania jednego zestawu, nie do listy produktów (to Carousel).',
     props: [seg('arrangement', 'Arrangement', ['row', 'flow', 'strip'], 'row', 'variant'),
       seg('items', 'Items', ['5', '8', '12'], '8', 'part'),
       { key: 'captions', label: 'Captions', type: 'bool', def: true, g: 'part' },
       { key: 'counter', label: 'Counter', type: 'bool', def: true, g: 'part' },
       seg('motion', 'Motion', ['calm', 'drift', 'liquid'], 'calm', 'behavior'),
+      { key: 'shader', label: 'Shader', type: 'bool', def: true, g: 'behavior', when: (v) => v.motion !== 'calm' },
+      seg('cloth', 'Cloth', ['silk', 'canvas', 'flag'], 'silk', 'behavior', { when: (v) => v.motion === 'drift' && v.shader }),
+      seg('glass', 'Glass', ['prism', 'water', 'ribbed'], 'prism', 'behavior', { when: (v) => v.motion === 'liquid' && v.shader }),
       seg('entry', 'Entry', ['none', 'gather'], 'none', 'behavior')],
-    render: (p) => ({ el: box(make(p)), code: `DSC.showcase({\n  items: [{ src, alt, title: 'Ściana z cegły', caption: 'Rano, od strony podwórza' }, …],\n  arrangement: '${p.arrangement}',${p.motion !== 'calm' ? `\n  motion: '${p.motion}',` : ''}${p.entry !== 'none' ? `\n  entry: '${p.entry}',` : ''}${p.captions ? '' : '\n  captions: false,'}${p.counter ? '\n  counter: true,' : ''}\n  label: 'Projekty',\n})` }),
+    render: (p) => ({ el: box(make(p)), code: `DSC.showcase({\n  items: [{ src, alt, title: 'Ściana z cegły', caption: 'Rano, od strony podwórza' }, …],\n  arrangement: '${p.arrangement}',${p.motion !== 'calm' ? `\n  motion: '${p.motion}',${p.shader ? (p.motion === 'drift' && p.cloth !== 'silk' ? `\n  style: '${p.cloth}',` : p.motion === 'liquid' && p.glass !== 'prism' ? `\n  style: '${p.glass}',` : '') : '\n  shader: false,'}` : ''}${p.entry !== 'none' ? `\n  entry: '${p.entry}',` : ''}${p.captions ? '' : '\n  captions: false,'}${p.counter ? '\n  counter: true,' : ''}\n  label: 'Projekty',\n})` }),
     states: () => [['Row z Drift: karty unoszą się i skręcają za ruchem, podpis pod kartą', box(make({ motion: 'drift' }))],
       ['Flow: pion, karta w ramce, tytuł po lewej, opis po prawej', box(make({ arrangement: 'flow' }))],
       ['Strip z Liquid: wskazany pasek się rozwija, a obraz faluje w ruchu', box(make({ arrangement: 'strip', motion: 'liquid' }))],
       ['Gather: zdjęcia zbierają się z rozrzutu, kiedy sekcja wjedzie na ekran', box(make({ arrangement: 'strip', entry: 'gather' }))],
       ['Row spokojny, bez podpisów i licznika', box(make({ captions: false, counter: false, items: '5' }))]],
-    anatomy: { parts: ['Scena: obszar z fokusem, który przyjmuje przeciąganie, kółko i strzałki', 'Karta: Image (master) w ramce slajdu z numerem dla czytnika', 'Podpis (Row): tytuł i opis pod kartą', 'Ramka z narożnikami (Flow): stoi w miejscu, karty przejeżdżają przez nią', 'Podpisy boczne (Flow): tytuł po lewej, opis po prawej, zmieniają się z kartą', 'Nagłówek (Strip): licznik i tytuł wskazanego paska', 'Licznik „03 / 08”: cyfry się przewijają'], fig: () => box(make({ arrangement: 'flow', items: '5' })) },
+    anatomy: { parts: ['Scena: obszar z fokusem, który przyjmuje przeciąganie, kółko i strzałki', 'Karta: Image (master) w ramce slajdu z numerem dla czytnika', 'Podpis (Row): tytuł i opis pod kartą', 'Ramka z narożnikami (Flow): stoi w miejscu, karty przejeżdżają przez nią', 'Podpisy boczne (Flow): tytuł po lewej, opis po prawej, zmieniają się z kartą', 'Nagłówek (Strip): licznik i tytuł wskazanego paska', 'Licznik „03 / 08”: cyfry się przewijają', 'Płótno shadera (Drift, Liquid): Media effect rysuje zdjęcia jako materiał albo szkło'], fig: () => box(make({ arrangement: 'flow', items: '5' })) },
     guide: ['Który układ', ['', 'Row', 'Flow', 'Strip'], [['Kiedy', 'Kolekcja albo projekty z podpisami, kilka kart naraz.', 'Jedno zdjęcie naraz z opisem; strona pokazowa, lookbook.', 'Dużo zdjęć w małej wysokości; widać cały zestaw, jeden szeroko.'], ['Ruch', 'Drift dodaje unoszenie i skręt w ruchu.', 'Najlepiej Calm albo Liquid.', 'Liquid przy przesuwaniu.']],
       'Showcase czy Carousel', ['', 'Kiedy'], [['Showcase', 'Zestaw zdjęć do obejrzenia, ruch jest częścią przekazu.'], ['Carousel', 'Lista kart z treścią i akcjami (produkty, plany, artykuły).']]],
-    behaviour: ['Pozycja jedzie na sprężynie (jak M3 Expressive, ruch zwykły): przeciąganie idzie za palcem, a po puszczeniu karta dojeżdża do najbliższej z pędem rzutu.', 'Kliknięcie w kartę obok przesuwa do niej; kliknięcie we wskazaną otwiera jej link, jeśli go ma.', 'Kółko: w Row i Strip tylko gest w bok (gładzik, Shift z kółkiem), więc zwykłe przewijanie strony działa dalej. Flow bierze kółko w pionie, ale na pierwszej i ostatniej karcie oddaje je stronie.', 'Drift: karty lekko się unoszą (każda w swoim rytmie) i skręcają w stronę ruchu. Liquid: obraz faluje tym mocniej, im szybciej przesuwasz; w spoczynku jest czysty.', 'Gather: zdjęcia startują z rozrzutu i zbierają się w układ jedno po drugim, kiedy sekcja w jednej trzeciej wjedzie na ekran. Raz, nie przy każdym powrocie.', 'Ograniczony ruch: bez sprężyny, unoszenia, falowania i wejścia; karta zmienia się od razu.'],
+    behaviour: ['Pozycja jedzie na sprężynie (jak M3 Expressive, ruch zwykły): przeciąganie idzie za palcem, a po puszczeniu karta dojeżdża do najbliższej z pędem rzutu.', 'Kliknięcie w kartę obok przesuwa do niej; kliknięcie we wskazaną otwiera jej link, jeśli go ma.', 'Kółko: w Row i Strip tylko gest w bok (gładzik, Shift z kółkiem), więc zwykłe przewijanie strony działa dalej. Flow bierze kółko w pionie, ale na pierwszej i ostatniej karcie oddaje je stronie.', 'Drift: karty lekko się unoszą (każda w swoim rytmie) i skręcają w stronę ruchu. Liquid: obraz faluje tym mocniej, im szybciej przesuwasz; w spoczynku jest czysty.', 'Shader (domyślnie włączony przy Drift i Liquid): zdjęcia rysuje wspólna warstwa Media effect. Drift to materiał (Cloth: silk lekki jedwab, canvas sztywne płótno z długimi fałdami, flag flaga przypięta z lewej), Liquid to szkło (Glass: prism z rozszczepieniem barw, water większe fale bez barw, ribbed szkło żeberkowane). Bez WebGL zostaje wersja z CSS i filtrem SVG.', 'Gather: zdjęcia startują z rozrzutu i zbierają się w układ jedno po drugim, kiedy sekcja w jednej trzeciej wjedzie na ekran. Raz, nie przy każdym powrocie.', 'Ograniczony ruch: bez sprężyny, unoszenia, falowania i wejścia; karta zmienia się od razu.'],
     a11y: ['Region z rolą karuzeli i nazwą; każda karta to grupa „3 z 8: tytuł”.', 'Scena ma fokus: strzałki zmieniają kartę (w Flow góra i dół), Home i End skaczą na początek i koniec.', 'Przeciąganie ma zamiennik jednym kliknięciem (WCAG 2.5.7): klik w kartę obok przesuwa do niej.', 'Zmiana karty przez użytkownika jest ogłaszana (aria-live polite); licznik, ramka i podpisy boczne są ukryte przed czytnikiem, bo to samo mówi nazwa karty.', 'Zdjęcia mają alt z danych; bez altu karta bierze tytuł.'] }, 'carousel');
 })();

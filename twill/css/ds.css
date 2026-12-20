@@ -2177,3 +2177,12 @@ a.ds-cline__name:focus-visible { outline: var(--bw-focus) solid var(--c-focus); 
 .ds-show__fx { position: absolute; width: 0; height: 0; overflow: hidden; }
 .ds-show-demo { min-width: 0; }
 @media (max-width: 600px) { .ds-show[data-arr="flow"] .ds-show__side { display: none; } .ds-show[data-arr="flow"] { --sc-w: 78cqi; } }
+
+/* ---------- Media effect (js/media-fx.js): płótno shadera na zdjęciu; zdjęcie w DOM zostaje przezroczyste, kiedy rysuje je płótno ---------- */
+.ds-mfx { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.ds-img[data-mfx] .ds-img__i { opacity: 0; transition: none; } .ds-img[data-mfx] .ds-img__box { background: none; }
+.ds-mfx-img { display: block; width: 100%; min-width: 0; }
+.ds-mfx-demo { min-width: 0; }
+.ds-mfx-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
+.ds-mfx-grid__i { display: grid; gap: var(--space-3); flex: 0 1 calc(var(--size-pop-col) * .55); margin: 0; }
+.ds-mfx-grid__i figcaption { color: var(--c-text-muted); font: var(--fw-regular) var(--t-footnote-size)/var(--t-footnote-lh) var(--font); }
