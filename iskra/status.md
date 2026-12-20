@@ -3,6 +3,22 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## niedziela, 20 grudnia 2026
+
+Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-20
+- Suwak, który ma ciężar: wypełnienie chlupie za uchwytem (bencho.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-20/1
+- Gdzie dojdę w 10 minut: gest rozlewa zasięg pieszo na mapie (recent.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-20/2
+- Zakładki w negatywie: pigułka odwraca litery pod sobą (rauno.me) · https://vod123qwe.github.io/playground/iskra/#2026-12-20/3
+- FLIP: układ, który płynie: płynne przejścia przy zmianie układu (aerotwist.com) · https://vod123qwe.github.io/playground/iskra/#2026-12-20/4
+- Liczby z ludzików: więcej znaczków zamiast większego (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-20/5
+- Mobile Caldera: lekka równowaga: wiszące ramiona, które się równoważą (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-20/6
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+
+Zmiany w Iskrze:
+- Nowy żywy obrazek „mobile” (wiszące ramiona z ciężarkami kołyszą się powoli, jeden ciężarek na pomarańczowo).
+
 ## sobota, 19 grudnia 2026
 
 Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-19

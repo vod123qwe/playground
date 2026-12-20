@@ -1,0 +1,288 @@
+{
+  "date": "2026-12-20",
+  "cards": [
+    {
+      "kind": "pick",
+      "art": "spring",
+      "title": "Suwak, który ma ciężar",
+      "tldr": "Uchwyt suwaka chodzi równo z palcem, a wypełnienie za nim chlupie jak woda w szklance.",
+      "image": "https://bencho.dev/covers/slosh.jpg",
+      "what": "Slosh to suwak z bencho.dev, w którym wartość ma masę. Uchwyt jest sztywny i trzyma się palca, ale kolorowe wypełnienie za nim zachowuje się jak ciecz: przy szybkim ruchu przelewa się za uchwyt, przechyla się na przedniej krawędzi i dopiero potem się uspokaja.",
+      "body": [
+        "Najważniejsza decyzja w tym projekcie to podział ról. To, co jest pod palcem, nie może się spóźniać, bo wtedy suwak wydaje się zepsuty. Bezwładność dostaje więc tylko to, czego palec nie dotyka: wypełnienie. Dzięki temu suwak jest jednocześnie precyzyjny i żywy.",
+        "Zachowanie ustawia się trzema liczbami od 0 do 100: viscosity (domyślnie 15) mówi, jak luźna jest ciecz, przy 0 wypełnienie jest sztywne; momentum (55) decyduje, jak daleko wypełnienie jedzie po puszczeniu; tilt (45) to przechył krawędzi w stronę ruchu. Pod spodem to w praktyce sprężyna z tłumieniem, która goni pozycję uchwytu, plus kąt liczony z prędkości.",
+        "Uwaga na dwie rzeczy. Wartość odczytywana przez aplikację powinna pochodzić z uchwytu, nie z rozchlapanego wypełnienia, inaczej liczba na ekranie będzie skakać. I przy prefers-reduced-motion warto zejść z viscosity do zera, żeby zostawić czysty, sztywny suwak."
+      ],
+      "examples": [
+        {
+          "name": "Wstęp do fizyki sprężyn",
+          "text": "Interaktywny artykuł o masie, napięciu i tarciu sprężyny; świetnie widać, skąd się bierze to dogonienie z lekkim przestrzeleniem.",
+          "link": "https://www.joshwcomeau.com/animation/a-friendly-introduction-to-spring-physics/",
+          "source": "joshwcomeau.com · Josh W. Comeau",
+          "image": "https://www.joshwcomeau.com/images/og-a-friendly-introduction-to-spring-physics.png"
+        },
+        {
+          "name": "Sprężyny w Motion",
+          "text": "Dokumentacja funkcji spring: parametry stiffness, damping i mass, gotowe do podpięcia pod pozycję wypełnienia.",
+          "link": "https://motion.dev/docs/spring",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/docs-spring-36ippr9aanssm.png"
+        },
+        {
+          "name": "Chlupotanie cieczy",
+          "text": "Fizyczne zjawisko, na którym oparto pomysł: ruch swobodnej powierzchni cieczy w zbiorniku, który przyspiesza lub hamuje.",
+          "link": "https://en.wikipedia.org/wiki/Slosh_dynamics",
+          "source": "Wikipedia",
+          "image": "img/slosh-pool.jpg"
+        }
+      ],
+      "you": "W control-studio jeden suwak (np. głośność albo jasność) mógłby dostać wypełnienie z masą, a reszta zostałaby sztywna, żeby było widać różnicę w dotyku.",
+      "use": "Suwaki głośności, jasności, poziomu i postępu w aplikacjach multimedialnych lub zabawowych, gdzie liczy się charakter, a nie tylko dokładność.",
+      "why": "Ruch wypełnienia mówi, jak szybko przesunąłeś suwak, więc kontrolka odpowiada na gest, a nie tylko na wartość, i nie traci przy tym precyzji.",
+      "ideas": [
+        "Wypełnienie, które przy dużej prędkości zostawia pojedyncze krople, opadające po chwili.",
+        "Suwak temperatury, w którym gorąca ciecz jest rzadsza, a zimna gęstsza.",
+        "Przełącznik on/off, w którym kulka cieczy przelewa się z jednej strony na drugą."
+      ],
+      "task": "W control-studio zrób suwak, w którym wypełnienie goni uchwyt sprężyną (stiffness ok. 300, damping ok. 20) i przechyla krawędź proporcjonalnie do prędkości; dodaj przełącznik viscosity 0 do porównania.",
+      "source": "bencho.dev",
+      "link": "https://bencho.dev/blocks/slosh"
+    },
+    {
+      "kind": "pick",
+      "art": "magnet",
+      "title": "Gdzie dojdę w 10 minut",
+      "tldr": "Ciągniesz palcem od swojej kropki na mapie i rośnie świecąca plama: tam dojdziesz pieszo w wybranym czasie.",
+      "image": "https://cdn.recent.design/posts/28nc9zu/og/7870c444250f3d31cf07fca543783364b04871c260292e72967cfcf4f259e370.png",
+      "what": "Koncepcja do Apple Maps pokazana na recent.design: przeciągasz w górę od swojej lokalizacji, a wokół niej rozlewa się świecąca granica obszaru, do którego dojdziesz pieszo w zadanym czasie. Potem mapa pokazuje tylko miejsca w tej granicy.",
+      "body": [
+        "To jest mapa izochron, czyli linia łącząca punkty osiągalne w tym samym czasie, zamieniona w gest. Zwykle taki filtr ustawia się w menu (Odległość: do 1 km), tu sam ruch palca jest pokrętłem czasu, a wynik widać od razu na mapie. Granica nie jest kołem, bo ulice, mosty i parki ją wyginają, i właśnie ten kształt jest najciekawszą informacją.",
+        "Ważny szczegół to sprzężenie dwóch rzeczy: długość przeciągnięcia przelicza się na minuty, a plama rośnie płynnie między gotowymi konturami (np. co 5 minut), zamiast czekać na nowe dane. Dopiero po puszczeniu palca warto przeliczyć dokładny kształt i odfiltrować wyniki.",
+        "Pułapki: obliczenie izochrony to zapytanie do serwera, więc trzeba je robić z wyprzedzeniem albo co kilka kroków, nie przy każdym pikselu ruchu. Do tego sam gest przeciągania w górę na mapie łatwo pomylić z przesuwaniem mapy, więc potrzebny jest wyraźny uchwyt przy kropce."
+      ],
+      "examples": [
+        {
+          "name": "Mapa izochron",
+          "text": "Historia i definicja: od mapy czasu podróży z Londynu Francisa Galtona z 1881 roku po dzisiejsze serwisy do szukania mieszkania.",
+          "link": "https://en.wikipedia.org/wiki/Isochrone_map",
+          "source": "Wikipedia",
+          "image": "img/isochrone-railway-1912.png"
+        },
+        {
+          "name": "Isochrone API",
+          "text": "Usługa, która dla punktu i profilu (pieszo, rowerem, autem) zwraca do czterech konturów czasu do 60 minut jako GeoJSON; gotowy materiał na taki prototyp.",
+          "link": "https://docs.mapbox.com/api/navigation/isochrone/",
+          "source": "docs.mapbox.com · Mapbox"
+        },
+        {
+          "name": "TravelTime",
+          "text": "Działająca mapa, na której ustawiasz czas i środek transportu, a obszar zasięgu rysuje się na żywo.",
+          "link": "https://app.traveltime.com",
+          "source": "app.traveltime.com",
+          "image": "https://app.traveltime.com/_next/static/media/opengraph-card.3crnwhxjx7v9p.png"
+        }
+      ],
+      "you": "Nowy szkic do labu: mapa okolicy, na której przeciąganie od kropki rozlewa izochronę z kilku gotowych konturów, a pinezki poza nią bledną.",
+      "use": "Wyszukiwarki miejsc, dostawy, mieszkania, rezerwacje: wszędzie, gdzie filtr odległości lub czasu siedzi dziś w liście rozwijanej.",
+      "why": "Ludzie myślą w minutach, nie w kilometrach, a gest pokazuje odpowiedź natychmiast i od razu zawęża wybór.",
+      "ideas": [
+        "Dwie plamy naraz: pieszo i rowerem, różnica w kolorze.",
+        "Ten sam gest na osi czasu w kalendarzu: ile spotkań zmieszczę do 17:00.",
+        "Plama, która pulsuje lekko w rytmie kroków, gdy zbliżasz się do jej brzegu."
+      ],
+      "task": "Narysuj trzy zagnieżdżone kontury (5, 10, 15 min) jako ścieżki SVG i zrób przeciąganie, które płynnie interpoluje między nimi oraz wygasza punkty spoza bieżącego konturu.",
+      "source": "recent.design · Matteo",
+      "link": "https://recent.design/i/28nc9zu-apple-maps-walk-time-concept"
+    },
+    {
+      "kind": "pick",
+      "art": "peel",
+      "title": "Zakładki w negatywie",
+      "tldr": "Jasna pigułka przesuwa się po zakładkach, a litery pod nią same zmieniają kolor na odwrotny.",
+      "image": "https://rauno.me/static/craft/og-exclusion-tabs.png",
+      "what": "Exclusion Tabs Rauno Freiberga to rząd zakładek, po którym przesuwa się jasna pigułka zaznaczenia. Kiedy pigułka wjeżdża na słowo, część liter pod nią robi się ciemna, a reszta zostaje jasna, nawet w połowie litery.",
+      "body": [
+        "Sztuczka to tryb mieszania kolorów zamiast zmiany koloru tekstu. Pigułka dostaje mix-blend-mode: exclusion (albo difference), więc biała plama na jasnym tekście daje ciemne litery, a na ciemnym tle jasne. Nie trzeba liczyć, która litera jest zakryta: przeglądarka robi to sama, piksel po pikselu, w każdej klatce ruchu.",
+        "Żeby efekt nie złapał koloru całej strony, rodzic zakładek powinien mieć isolation: isolate, bo mix-blend-mode miesza element ze wszystkim, co jest za nim w tym samym kontekście stosu. Sama pigułka jedzie po transform, więc ruch jest tani.",
+        "Uwaga: exclusion daje czyste odwrócenie tylko dla bieli i czerni. Na kolorowym tle wyjdą przypadkowe odcienie, więc trzeba to sprawdzić albo zrobić drugą warstwę tekstu wycinaną przez clip-path w kształcie pigułki, co daje pełną kontrolę nad kolorem."
+      ],
+      "examples": [
+        {
+          "name": "mix-blend-mode",
+          "text": "Lista trybów mieszania, w tym difference i exclusion, oraz wyjaśnienie, po co rodzicowi isolation: isolate.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/mix-blend-mode",
+          "source": "MDN"
+        },
+        {
+          "name": "Galaretowate zakładki",
+          "text": "Inny pomysł na tę samą pigułkę: przy zmianie wyboru rozciąga się do nowej szerokości jak galareta i drży chwilę na miejscu.",
+          "link": "https://bencho.dev/blocks/jelly-tabs",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/jelly-tabs.jpg"
+        },
+        {
+          "name": "Tryby mieszania",
+          "text": "Skąd się wzięły: te same tryby co w programach graficznych, z porównaniem, jak każdy liczy kolor wynikowy.",
+          "link": "https://en.wikipedia.org/wiki/Blend_modes",
+          "source": "Wikipedia"
+        }
+      ],
+      "you": "variant-pill to idealne miejsce: pigułka przełączająca warianty mogłaby odwracać litery pod sobą zamiast podmieniać kolor tekstu po zakończeniu ruchu.",
+      "use": "Przełączniki segmentowe, zakładki, filtry w pasku, wybór trybu (dzień/noc, lista/siatka).",
+      "why": "Kolor tekstu zmienia się dokładnie tam, gdzie jest zaznaczenie, także w trakcie ruchu, więc nie ma momentu, w którym biały tekst ginie na białej pigułce.",
+      "ideas": [
+        "Kursor jako mała odwracająca kropka, która czyta tekst pod sobą w negatywie.",
+        "Pasek postępu, który przejeżdża po napisie i odwraca litery, które już minął.",
+        "Zaznaczenie w kalendarzu, które odwraca cyfry dni przy przeciąganiu zakresu."
+      ],
+      "task": "W variant-pill dodaj tryb, w którym pigułka ma mix-blend-mode: difference, a kontener isolation: isolate; porównaj z wersją z drugą warstwą tekstu wycinaną przez clip-path.",
+      "source": "rauno.me · Rauno Freiberg",
+      "link": "https://rauno.me/craft/exclusion-tabs"
+    },
+    {
+      "kind": "technique",
+      "art": "lowfps",
+      "title": "FLIP: układ, który płynie",
+      "tldr": "Zamiast animować zmianę układu strony, mierzysz, gdzie rzecz była i gdzie jest teraz, i płynnie przesuwasz ją między tymi miejscami.",
+      "image": "https://aerotwist.com/static/blog/flip-your-animations/window.jpg",
+      "what": "FLIP to sposób myślenia o animacji opisany przez Paula Lewisa: First, Last, Invert, Play. Pozwala płynnie animować rzeczy, których CSS sam nie animuje, jak zmiana kolejności na liście, przeskok do innej kolumny czy powiększenie karty, i to tanio, samym transform.",
+      "body": [
+        "Kroki: First, zmierz element (getBoundingClientRect). Last, wprowadź zmianę w DOM i zmierz go znowu. Invert, policz różnicę i nałóż transform: translate(dx, dy) scale(sx, sy), który wizualnie cofa element na stare miejsce. Play, w następnej klatce zdejmij ten transform z przejściem, a element dojedzie do nowej pozycji.",
+        "Dlaczego to działa: pomiar i odwrócenie dzieją się w jednej klatce, zanim użytkownik coś zobaczy, a sama animacja dotyka tylko transform i opacity, które przeglądarka składa bez ponownego układu strony. Lewis zwraca uwagę na okno około 100 ms po kliknięciu, w którym takie przygotowanie jest niezauważalne.",
+        "Pułapki: scale rozciąga dzieci elementu (tekst, zaokrąglenia rogów), więc trzeba je skalować odwrotnie albo animować tylko pozycję. W Motion robi to za ciebie prop layout, a layoutId przenosi element między dwoma miejscami w drzewie. Elementy display: inline nie przyjmują transform, a pojawiający się pasek przewijania potrafi wywołać niechcianą animację (pomaga scrollbar-gutter: stable)."
+      ],
+      "examples": [
+        {
+          "name": "Layout animations w Motion",
+          "text": "Prop layout i layoutId, korekta rozciągniętych dzieci, zaokrągleń i cieni oraz lista typowych pułapek.",
+          "link": "https://motion.dev/docs/react-layout-animations",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/docs-react-layout-animations-2kh40siin65km.png"
+        },
+        {
+          "name": "Animowanie nieanimowalnego",
+          "text": "FLIP napisany ręcznie dla listy w React, krok po kroku, z requestAnimationFrame i przejściami CSS.",
+          "link": "https://www.joshwcomeau.com/react/animating-the-unanimatable/",
+          "source": "joshwcomeau.com · Josh W. Comeau",
+          "image": "https://www.joshwcomeau.com/images/og-animating-the-unanimatable.png"
+        },
+        {
+          "name": "FLIP w układach",
+          "text": "Dłuższy poradnik o animowaniu całych układów techniką FLIP, z przykładami siatek i list.",
+          "link": "https://css-tricks.com/animating-layouts-with-the-flip-technique/",
+          "source": "css-tricks.com · David Khourshid"
+        },
+        {
+          "name": "getBoundingClientRect",
+          "text": "Metoda, od której zaczyna się każdy FLIP: zwraca pozycję i rozmiar elementu względem okna.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect",
+          "source": "MDN"
+        }
+      ],
+      "you": "W multiselect wybrane opcje mogłyby przelatywać do rzędu chipów na górze, a pozostałe zsuwać się na wolne miejsce, zamiast przeskakiwać.",
+      "use": "Sortowanie i filtrowanie list, przenoszenie kart między kolumnami, rozwijanie miniatury w pełny widok, chipy wyboru.",
+      "why": "Gdy rzeczy zmieniają miejsce bez ruchu, użytkownik traci orientację, co się stało; płynne przejście pokazuje ciągłość i nie kosztuje ponownego układu w każdej klatce.",
+      "ideas": [
+        "Lista, w której po kliknięciu nagłówka kolumny wiersze płyną do nowej kolejności.",
+        "Karta, która z siatki powiększa się do szczegółów i wraca dokładnie na swoje miejsce.",
+        "FLIP połączony ze sprężyną zamiast ease, żeby dłuższe skoki miały lekkie dobicie."
+      ],
+      "task": "Napisz ręcznie funkcję flip(elements, mutate) w 30 liniach (pomiar, zmiana, odwrócenie, odtworzenie przez Web Animations API) i użyj jej w multiselect do przenoszenia wybranych opcji.",
+      "source": "aerotwist.com · Paul Lewis",
+      "link": "https://aerotwist.com/blog/flip-your-animations/"
+    },
+    {
+      "kind": "view",
+      "art": "flap",
+      "title": "Liczby z ludzików",
+      "tldr": "Zamiast rysować większy obrazek dla większej liczby, rysujesz więcej takich samych obrazków, więc wystarczy policzyć.",
+      "image": "img/isotype-basic.jpg",
+      "what": "Isotype to wiedeńska metoda statystyki obrazkowej z lat 1925 do 1934, stworzona przez Otto Neuratha z Gerdem Arntzem i Marie Reidemeister (później Neurath). Każdy znaczek ma stałą wartość, na przykład jeden ludzik to milion ludzi, a więcej znaczy po prostu więcej ludzików w rzędzie.",
+      "body": [
+        "Główna zasada: nie powiększaj ikony, tylko ją powtarzaj. Dwa razy większy ludzik wygląda na cztery razy więcej, bo oko porównuje pole, a rząd sześciu ludzików obok rzędu trzech czyta się bez wysiłku. Ułamki pokazuje się uciętym znaczkiem.",
+        "Znaczki Gerda Arntza są płaskie, bez perspektywy i cieni, rysowane jak drzeworyt, żeby dało się je powtarzać setki razy i odróżniać z daleka. Marie Neurath pełniła rolę tłumaczki danych: z tabel wybierała jedną myśl i układała ją w rzędy. Obrazek miał wspierać tekst, nie go zastępować.",
+        "W interfejsie to dobry sposób na małe liczby, które mają coś znaczyć: miejsca, osoby, porcje. Uważaj na skalę: powyżej kilkudziesięciu znaczków liczenie przestaje działać i lepiej przejść na zwykły słupek albo dodać legendę z wartością jednego znaczka."
+      ],
+      "examples": [
+        {
+          "name": "Otto Neurath",
+          "text": "Filozof i ekonomista, założyciel muzeum w Wiedniu, w którym narodziła się metoda.",
+          "link": "https://en.wikipedia.org/wiki/Otto_Neurath",
+          "source": "Wikipedia",
+          "image": "img/otto-neurath.jpg"
+        },
+        {
+          "name": "Gerd Arntz",
+          "text": "Grafik, który narysował tysiące znaczków Isotype; jego proste, płaskie ludziki to przodkowie dzisiejszych piktogramów.",
+          "link": "https://en.wikipedia.org/wiki/Gerd_Arntz",
+          "source": "Wikipedia",
+          "image": "img/gerd-arntz.jpg"
+        },
+        {
+          "name": "Marie Neurath",
+          "text": "Współtwórczyni metody, która zamieniała surowe dane w szkice wykresów, a potem prowadziła Isotype Institute w Anglii.",
+          "link": "https://en.wikipedia.org/wiki/Marie_Neurath",
+          "source": "Wikipedia"
+        }
+      ],
+      "you": "W split-bill udział każdej osoby mógłby być rzędem identycznych monet albo kawałków pizzy, gdzie jeden znaczek to 10 zł, a ułamek to ucięty znaczek.",
+      "use": "Podsumowania w aplikacjach (ile osób, ile porcji, ile miejsc), raporty dla laików, onboarding z liczbami, ekrany wpływu (ile drzew, ile posiłków).",
+      "why": "Powtarzane znaczki da się policzyć i porównać bez czytania osi, a do tego od razu widać, czego dotyczy liczba.",
+      "ideas": [
+        "Licznik, w którym nowe znaczki dochodzą do rzędu z lekkim odbiciem.",
+        "Ucięty ostatni znaczek, który dorysowuje się płynnie, gdy wartość rośnie.",
+        "Dwa rzędy znaczków jeden pod drugim jako porównanie przed i po."
+      ],
+      "task": "W split-bill dodaj widok, w którym kwota każdej osoby to rząd ikon po 10 zł z uciętą ostatnią ikoną (clip-path: inset na ułamek wartości).",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Isotype_(picture_language)"
+    },
+    {
+      "kind": "wild",
+      "art": "mobile",
+      "title": "Mobile Caldera: lekka równowaga",
+      "tldr": "Wiszące ramiona z ciężarkami same się równoważą i kręcą od najlżejszego podmuchu.",
+      "image": "img/calder-red-mobile.jpg",
+      "what": "Mobile to rzeźba z prętów i ciężarków zawieszonych na nitkach, tak dobranych, że wszystko wisi w równowadze. Nazwę wymyślił Marcel Duchamp w 1931 roku dla prac Alexandra Caldera, który robił je do końca życia.",
+      "body": [
+        "Każdy pręt wisi na jednej nitce w punkcie, gdzie obie strony się równoważą: krótkie ramię z ciężkim kształtem, długie z lekkim. Na końcu ramienia może wisieć kolejny, mniejszy mobile, więc całość jest drzewem równowag zagnieżdżonych w sobie.",
+        "Ponieważ każdy pręt obraca się swobodnie, ruch jednego kształtu przenosi się na całe drzewo, ale łagodnie i z opóźnieniem. Części są tak rozmieszczone, żeby się nie dotykały. Podmuch powietrza wystarczy, żeby rzeźba zaczęła się powoli przestawiać.",
+        "Dla interfejsu to ciekawy model: zmiana jednej wartości (dodanie ciężaru) przesuwa punkt równowagi i widać, jak całość szuka nowego spokoju. To fizyka, którą każdy rozumie bez opisu."
+      ],
+      "examples": [
+        {
+          "name": "Alexander Calder",
+          "text": "Rzeźbiarz, który wymyślił ruchome, wiszące formy z blachy i drutu i robił je od lat 30. do 1976 roku.",
+          "link": "https://en.wikipedia.org/wiki/Alexander_Calder",
+          "source": "Wikipedia",
+          "image": "img/alexander-calder.jpg"
+        },
+        {
+          "name": "Waga szalkowa",
+          "text": "Najprostszy przodek mobile: belka na osi, która pokazuje, która strona jest cięższa.",
+          "link": "https://en.wikipedia.org/wiki/Balance_scale",
+          "source": "Wikipedia",
+          "image": "img/balance-scale.jpg"
+        },
+        {
+          "name": "Wieża zadań",
+          "text": "Lista zadań ułożona jak cegły z prawdziwą fizyką: odhaczasz jedno i reszta osuwa się, szukając nowej równowagi.",
+          "link": "https://bencho.dev/blocks/todo-tower",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/todo-tower.jpg"
+        }
+      ],
+      "you": "W gravity albo physics-sketch: drzewo ramion, na którym wiszą etykiety lub karty, a przeciągnięcie jednej przechyla całą gałąź i wszystko powoli wraca do równowagi.",
+      "use": "Porównania i budżety (co przeważa), hierarchie i drzewa, wizualizacja priorytetów, zabawne puste stany.",
+      "why": "Równowaga pokazuje proporcje bez liczb: od razu widać, co ciąży, a co jest lekkie, i jak zmiana jednej rzeczy wpływa na resztę.",
+      "ideas": [
+        "Budżet jako mobile: wydatki wiszą jako ciężarki, a ramiona przechylają się, gdy coś rośnie.",
+        "Menu, którego pozycje wiszą na nitkach i kołyszą się przy przewijaniu.",
+        "Wybór priorytetów: przeciągasz kartę na ramię i patrzysz, jak przechyla drzewo."
+      ],
+      "task": "W physics-sketch zbuduj dwupoziomowy mobile: pręt na nitce z ciężarkiem i drugim prętem; kąt licz z momentów sił, a ruch prowadź tłumioną sprężyną, żeby po dodaniu ciężarka całość powoli szukała nowej równowagi.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Mobile_(sculpture)"
+    }
+  ]
+}

@@ -53,6 +53,17 @@ window.ART = {
     x.strokeStyle = '#17181a'; x.lineWidth = 1.5; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.stroke();
     x.beginPath(); x.moveTo(cx + Math.cos(a) * R * .35, cy + Math.sin(a) * R * .35); x.lineTo(cx + Math.cos(a) * R * .8, cy + Math.sin(a) * R * .8); x.lineWidth = 3; x.stroke();
     x.fillStyle = '#17181a'; x.beginPath(); x.arc(cx, cy, 3, 0, Math.PI * 2); x.fill(); },
+  mobile(x, w, h, t) { const cx = w / 2, top = h * .2;   // (a hanging mobile: arms balance and sway slowly, one orange weight)
+    const arm = (px, py, len, ang, depth, ph) => { const a = ang + Math.sin(t * (.6 + depth * .25) + ph) * (.12 + depth * .05), dx = Math.cos(a) * len, dy = Math.sin(a) * len;
+      const lx = px - dx * .4, ly = py - dy * .4, rx = px + dx * .6, ry = py + dy * .6;
+      x.strokeStyle = '#17181a'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(lx, ly); x.lineTo(rx, ry); x.stroke();
+      x.beginPath(); x.arc(px, py, 2, 0, Math.PI * 2); x.fillStyle = '#17181a'; x.fill();
+      const drop = h * .1, r = Math.max(5, 14 - depth * 3);
+      x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx, ly + drop); x.stroke(); x.beginPath(); x.ellipse(lx, ly + drop + r, r, r * .7, a, 0, Math.PI * 2); x.fillStyle = depth === 1 ? '#ff5a1f' : '#17181a'; x.fill();
+      if (depth < 2) { x.beginPath(); x.moveTo(rx, ry); x.lineTo(rx, ry + drop); x.stroke(); arm(rx, ry + drop, len * .62, -a * .5, depth + 1, ph + 1.3); }
+      else { x.beginPath(); x.moveTo(rx, ry); x.lineTo(rx, ry + drop); x.stroke(); x.beginPath(); x.arc(rx, ry + drop + 6, 6, 0, Math.PI * 2); x.fillStyle = '#17181a'; x.fill(); } };
+    x.strokeStyle = '#17181a'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx - w * .08, top + h * .08); x.lineTo(cx - w * .08, top); x.stroke();
+    arm(cx - w * .08, top + h * .08, w * .42, 0, 0, 0); },
 };
 // (fallbacks by kind, for days whose art has no picture of its own)
 window.ART_FALL = { pick: 'magnet', technique: 'spring', view: 'spiral', wild: 'kirigami' };
