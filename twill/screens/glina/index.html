@@ -1,0 +1,195 @@
+<!doctype html>
+<!-- Glina: koncept landing page pracowni ceramiki (fikcyjna marka). Test Twilla w użyciu: tylko komponenty DSC.* i tokeny; klej układu w <style> poniżej, każda linia to luka opisana w REPORT.md. Zdjęcia: DSC.mediaItems (lokalne wzory). -->
+<html lang="pl" data-theme="light" data-type="100">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glina · pracownia ceramiki w Krakowie</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/twill-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="../../js/tokens.js?v=557"></script>
+<link rel="stylesheet" href="../../css/ds.css?v=557">
+<style>
+  /* ===== KLEJ UKŁADU (luki DS, patrz REPORT.md „Luki”) ===== */
+  /* L1: kolumna strony. Site header i footer trzymają --size-site w środku, ale treść między nimi nie ma kontenera */
+  .gl-in { box-sizing: border-box; max-width: calc(var(--size-site) + var(--space-8) * 2); margin-inline: auto; padding-inline: var(--space-8); }
+  /* L2: rytm sekcji. Heading ma najwyżej xl = 28 px (skala aplikacji), więc tytuły sekcji landingu są małe przy Hero; xl domyślnie daje h1, stąd level: 2 */
+  /* L2b: rytm sekcji. Brak komponentu Section / tokenu „odstęp między sekcjami” */
+  .gl-sec { padding-block: var(--space-13); }
+  .gl-sec--tint { background: var(--c-surface-sunken); }
+  .gl-stack { display: grid; gap: var(--space-9); }
+  /* L3: siatki kart. productGrid ma własną, planGroup wymusza przełącznik okresu, Card/Plan card same nie mają rzędu */
+  .gl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--size-pop-col) * .9)), 1fr)); gap: var(--space-6); align-items: stretch; }
+  /* L4: dwie kolumny (zdjęcie + tekst, nagłówek + FAQ) */
+  .gl-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-11); align-items: center; }
+  .gl-split--top { align-items: start; }
+  /* L5: akapit treści. Brak komponentu Prose / Text: same klasy t-* bez koloru, szerokości miary i odstępu */
+  .gl-p { margin: 0; max-width: 60ch; color: var(--c-text-muted); }
+  .gl-about { display: grid; gap: var(--space-7); justify-items: start; }
+  /* L6: liczby (Stat). Rolling number to tylko efekt na <span>, bez etykiety i układu */
+  .gl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--size-pop-col) * .45)), 1fr)); gap: var(--space-7); padding-block-end: var(--space-9); border-bottom: var(--bw-hairline) solid var(--c-divider); }
+  .gl-stat { display: grid; gap: var(--space-3); }
+  .gl-stat__n { font-family: var(--font-display); }
+  .gl-stat__l { color: var(--c-text-muted); }
+  /* L7: opinia (Testimonial). Card nie ma cytatu: tekst opinii idzie w „text”, autor w „title”, ocena w „meta” */
+  .gl-quote .ds-card__text { font-size: var(--t-callout-size); line-height: var(--t-callout-lh); color: var(--c-text); }
+  /* L8: breakpoint. Brak tokenów punktów przełamania; 800 px wpisane ręcznie */
+  @media (max-width: 800px) {
+    .gl-in { padding-inline: var(--space-5); }
+    .gl-sec { padding-block: var(--space-11); }
+    .gl-split { grid-template-columns: minmax(0, 1fr); gap: var(--space-9); }
+  }
+  /* L9: Hero sam jest kontenerem (container-type), więc jego @container (max-width: 640px) pyta rodzica. Bez kontenera nad nim kolaż nie składa się na telefonie */
+  .gl-hero-host { container-type: inline-size; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-host" style="position:fixed;inset:auto 0 0;height:0;z-index:60;pointer-events:none"></div>
+<script src="../../js/icons.js?v=557"></script>
+<script src="../../js/pattern.js?v=557"></script>
+<script src="../../js/components.js?v=557"></script>
+<script src="../../js/nav.js?v=557"></script>
+<script src="../../js/more.js?v=557"></script>
+<script src="../../js/password.js?v=557"></script>
+<script src="../../js/command.js?v=557"></script>
+<script src="../../js/status.js?v=557"></script>
+<script src="../../js/panel.js?v=557"></script>
+<script src="../../js/pick.js?v=557"></script>
+<script src="../../js/cell.js?v=557"></script>
+<script src="../../js/text.js?v=557"></script>
+<script src="../../js/plan.js?v=557"></script>
+<script src="../../js/browse.js?v=557"></script>
+<script src="../../js/site.js?v=557"></script>
+<script src="../../js/assistant.js?v=557"></script>
+<script src="../../js/size.js?v=557"></script>
+<script src="../../js/product.js?v=557"></script>
+<script src="../../js/footer.js?v=557"></script>
+<script src="../../js/names.js?v=557"></script>
+<script src="../../js/cart.js?v=557"></script>
+<script src="../../js/showcase.js?v=557"></script>
+<script src="../../js/media-fx.js?v=557"></script>
+<script src="../../js/landing.js?v=557"></script>
+<!-- media.js nie ma w starter/index.html, a bez niego DSC.mediaItems, DSC.image i DSC.rating nie istnieją (Hero i Showcase padają) -->
+<script src="../../js/media.js?v=557"></script>
+<script src="../../js/flow.js?v=557"></script>
+<script src="../../js/hover.js?v=557"></script>
+<script>
+(function () {
+  const D = DSC, { h } = D;
+  const app = document.getElementById('app');
+
+  /* ---------- zdjęcia: lokalne wzory Twilla. Wybieram ciepłe palety (brzoskwinia, kamień, koral, szałwia), alt opisuje rolę zdjęcia w koncepcie ---------- */
+  const M = D.mediaItems(12);
+  const pic = (i, alt) => ({ src: M[i].src, alt });
+
+  const sec = (cls, ...kids) => h('section', { class: 'gl-sec ' + (cls || '') }, h('div', { class: 'gl-in gl-stack' }, ...kids));
+  const p = (text, cls = 't-body') => h('p', { class: 'gl-p ' + cls }, text);
+
+  /* ---------- 1. Site header ---------- */
+  const header = D.siteHeader({
+    variant: 'classic', search: 'none', brand: 'Glina', home: '#',
+    links: [{ label: 'Warsztaty', href: '#warsztaty' }, { label: 'Sklep', href: '#sklep' }, { label: 'Pracownia', href: '#pracownia' }, { label: 'Kontakt', href: '#kontakt' }],
+    cart: { badge: 2 }, account: null,
+  });
+
+  /* ---------- 2. Hero: kolaż, napis ze zdjęciem w linii, naklejka ---------- */
+  const hero = D.hero({
+    composition: 'collage',
+    eyebrow: 'Pracownia ceramiki · Kraków, Zabłocie',
+    title: 'Glina w dobrych rękach',
+    text: 'Uczymy toczenia na kole i robimy naczynia w krótkich seriach. Każda misa wychodzi z pieca trochę inna niż poprzednia.',
+    actions: [{ label: 'Zapisz się na warsztat', href: '#warsztaty' }, { label: 'Zajrzyj do sklepu', href: '#sklep' }],
+    media: [pic(5, 'Misa ze szkliwem w kolorze brzoskwini'), pic(7, 'Kubki ustawione na półce do suszenia'), pic(11, 'Talerz z czerwonej gliny')],
+    inline: pic(6, 'Dłonie przy kole garncarskim'), at: 0,
+    sticker: 'GLINA · PRACOWNIA CERAMIKI · KRAKÓW · ',
+    meta: ['Kraków, od 2019', 'Nr 07 / Zima', 'Warsztaty · Sklep · Pracownia', 'Przewiń ↓'],
+  });
+
+  /* ---------- 3. Showcase: prosto z pieca ---------- */
+  const works = [[5, 'Misa „Wisła”', 'Kamionka, szkliwo popiołowe'], [7, 'Kubek poranny', 'Seria 12 sztuk, 300 ml'], [11, 'Talerz płytki', 'Glina szamotowa, czerwień'], [6, 'Dzbanek na mleko', 'Toczony, ucho lepione ręcznie'],
+    [0, 'Czarki do herbaty', 'Komplet dwóch, wypał raku'], [9, 'Wazon „Kopiec”', 'Lepiony z wałków, 24 cm'], [2, 'Miska na oliwki', 'Szkliwo seledynowe'], [8, 'Patera', 'Na ciasto, 28 cm']];
+  const showcase = D.showcase({
+    items: works.map(([i, title, caption]) => ({ ...pic(i, title), title, caption })),
+    arrangement: 'row', motion: 'drift', counter: true, start: 1, label: 'Prace z ostatniego wypału',
+  });
+  const s1 = sec('', D.sectionHeader({ title: 'Prosto z pieca', size: 'xl', level: 2, text: 'Ostatni wypał: osiem rzeczy, każda z innym śladem płomienia.', actions: [D.link({ label: 'Cały sklep', href: '#sklep', size: 'md' })] }), showcase);
+
+  /* ---------- 4. Pracownia: zdjęcie z efektem pod kursorem i tekst ---------- */
+  const studioPic = D.mediaEffect({ ...pic(7, 'Wnętrze pracowni: koła garncarskie przy oknie'), ratio: '3:4', radius: 'lg', effect: 'ripple', strength: 'subtle' });
+  const about = h('div', { class: 'gl-about' },
+    D.sectionHeader({ title: 'Pracownia na Zabłociu', size: 'xl', level: 2 }),
+    p('Sześć kół, dwa piece i duży stół do lepienia z ręki. Prowadzimy zajęcia w małych grupach, a między nimi toczymy naczynia do sklepu i dla kilku krakowskich kawiarni.'),
+    p('Pracujemy na kamionce i glinie szamotowej z polskich kopalni. Szkliwa mieszamy sami, dlatego kolor każdej serii jest trochę inny.'),
+    D.checkList({ items: ['Grupy do sześciu osób', 'Glina, szkliwa i wypał w cenie', 'Wejście bez schodów, parking na podwórzu'], label: 'Co warto wiedzieć' }),
+    D.link({ label: 'Jak do nas trafić', href: '#kontakt', size: 'md' }));
+  const s2 = h('section', { class: 'gl-sec', id: 'pracownia' }, h('div', { class: 'gl-in gl-split' }, studioPic, about));
+
+  /* ---------- 5. Warsztaty: trzy Plan cards + FAQ ---------- */
+  const plans = [
+    { name: 'Pierwsze koło', badge: 'Na start', text: 'Jedno popołudnie przy kole: centrowanie gliny, toczenie i pierwsza miska.', price: { value: 220, unit: 'zł', period: '/ os.' }, action: 'Wybierz termin',
+      features: ['3 godziny z prowadzącą', 'Glina i fartuch na miejscu', 'Szkliwienie i wypał dwóch prac', 'Odbiór po trzech tygodniach'], note: 'Najbliższy termin: sobota, 11:00' },
+    { variant: 'featured', name: 'Kurs toczenia', badge: 'Najczęściej wybierany', text: 'Cztery spotkania co tydzień. Od pierwszego cylindra do kompletu kubków.', price: { value: 690, unit: 'zł', period: '/ os.' }, action: 'Zapisz się na kurs',
+      features: ['4 × 3 godziny przy kole', 'Własna półka w pracowni', 'Szkliwienie i wypał wszystkich prac', 'Wolne koło w czwartki wieczorem'], note: 'Start nowej grupy: 13 stycznia' },
+    { name: 'Wieczór dla dwojga', badge: 'Na prezent', text: 'Dwie osoby, jedno koło i dwa kubki do zabrania. Herbata i ciasto są nasze.', price: { value: 390, unit: 'zł', period: '/ para' }, action: 'Wybierz termin',
+      features: ['2,5 godziny w piątek wieczorem', 'Prowadząca tylko dla was', 'Szkliwienie i wypał dwóch kubków'], note: 'Można kupić jako bon' },
+  ];
+  const faq = D.accordion({ single: true, items: [
+    { title: 'Czy muszę mieć doświadczenie?', content: p('Nie. Na „Pierwsze koło” przychodzą głównie osoby, które nigdy nie dotykały gliny. Prowadząca pokazuje każdy ruch i pomaga przy kole.', 't-subhead') },
+    { title: 'Co założyć?', content: p('Wygodne ubranie, które może się pobrudzić, i krótkie paznokcie. Fartuchy mamy na miejscu.', 't-subhead') },
+    { title: 'Kiedy odbiorę swoje prace?', content: p('Po około trzech tygodniach. Prace schną, przechodzą wypał na biskwit, szkliwienie i drugi wypał. Napiszemy, kiedy będą gotowe.', 't-subhead') },
+    { title: 'Czy mogę przełożyć termin?', content: p('Tak, do 48 godzin przed zajęciami, bez opłat. Później miejsce przepada, ale możesz kogoś przysłać w zastępstwie.', 't-subhead') },
+  ] });
+  const s3 = h('section', { class: 'gl-sec gl-sec--tint', id: 'warsztaty' }, h('div', { class: 'gl-in gl-stack' },
+    D.sectionHeader({ title: 'Warsztaty', size: 'xl', level: 2, text: 'Małe grupy, do sześciu osób. Glinę, szkliwa i wypał masz w cenie.' }),
+    h('div', { class: 'gl-grid' }, ...plans.map((x) => D.planCard(x))),
+    h('div', { class: 'gl-split gl-split--top' }, D.sectionHeader({ title: 'Zanim przyjdziesz', size: 'md', text: 'Najczęstsze pytania przed pierwszymi zajęciami.' }), faq)));
+
+  /* ---------- 6. Sklep: Product grid z filtrem ---------- */
+  const goods = [
+    ['Kubek poranny', 'Kamionka · 300 ml', 89, null, 7, ['kubki'], 'Ostatnie 3'], ['Misa „Wisła”', 'Szkliwo popiołowe · 18 cm', 159, null, 5, ['misy'], 'Nowość'],
+    ['Talerz płytki', 'Glina szamotowa · 26 cm', 119, null, 11, ['talerze'], null], ['Czarki do herbaty', 'Komplet dwóch · raku', 140, 170, 0, ['kubki'], null],
+    ['Miska na oliwki', 'Szkliwo seledynowe · 12 cm', 65, null, 2, ['misy'], null], ['Talerz deserowy', 'Kamionka · 19 cm', 79, null, 8, ['talerze'], 'Nowość'],
+    ['Dzbanek na mleko', 'Toczony · 400 ml', 135, null, 6, ['kubki'], null], ['Patera na ciasto', 'Na nóżce · 28 cm', 210, null, 9, ['talerze', 'misy'], 'Ostatnia'],
+  ];
+  const shop = D.productGrid({
+    filters: [{ value: 'all', label: 'Wszystko' }, { value: 'kubki', label: 'Kubki' }, { value: 'misy', label: 'Misy' }, { value: 'talerze', label: 'Talerze' }],
+    items: goods.map(([name, meta, value, old, i, tags, badge]) => ({ variant: 'minimal', name, meta, media: pic(i, name), price: { value, old, omnibus: old ? value + 10 : undefined }, badge, wish: true, add: 'button', tags })),
+  });
+  const s4 = h('section', { class: 'gl-sec', id: 'sklep' }, h('div', { class: 'gl-in gl-stack' },
+    D.sectionHeader({ title: 'Małe serie', size: 'xl', level: 2, text: 'Robimy po kilka, kilkanaście sztuk. Kiedy seria się skończy, następna będzie już inna.', actions: [D.link({ label: 'Zamówienia dla kawiarni', href: '#kontakt', size: 'md' })] }),
+    shop));
+
+  /* ---------- 7. Liczby i opinie ---------- */
+  const stats = [['1 400', 'osób usiadło przy naszym kole'], ['6', 'osób najwyżej w jednej grupie'], ['1 240 °C', 'w piecu przy wypale kamionki'], ['4,9', 'średnia z opinii po zajęciach']];
+  const statEls = stats.map(([n, l]) => { const num = h('span', { class: 'gl-stat__n t-display-3' }); D.roll(num, n.replace(/\d/g, '0')); return [num, n, h('div', { class: 'gl-stat' }, num, h('span', { class: 'gl-stat__l t-subhead' }, l))]; });
+  const statsRow = h('div', { class: 'gl-stats' }, ...statEls.map((x) => x[2]));
+  new IntersectionObserver(([e], ob) => { if (!e.isIntersecting) return; ob.disconnect(); statEls.forEach(([num, n]) => D.roll(num, n, true)); }, { threshold: 0.4 }).observe(statsRow);
+  const quotes = [['Ola, kurs toczenia', '„Po czterech tygodniach mam komplet kubków, z których naprawdę pijemy. Najlepsze były czwartkowe wieczory przy wolnym kole.”'],
+    ['Marek i Zuza, wieczór dla dwojga', '„Prezent urodzinowy, który się udał. Kubki krzywe, ale nasze, a prowadząca miała anielską cierpliwość.”'],
+    ['Kawiarnia Pod Kopcem', '„Od roku podajemy kawę w filiżankach z Gliny. Goście pytają, skąd są, prawie codziennie.”']];
+  const quoteCards = quotes.map(([who, text]) => { const c = D.card({ title: who, text, meta: D.rating({ value: 5, size: 'sm' }), elev: 'outlined' }); c.classList.add('gl-quote'); return c; });
+  const places = D.nameList({ variant: 'marquee', size: 'lg', separator: 'star', label: 'Gdzie podają w naszych naczyniach', items: ['Kawiarnia Pod Kopcem', 'Bistro Wierzba', 'Herbaciarnia Liść', 'Piekarnia Zakwas', 'Hotel Mostowa', 'Kuchnia u Basi'] });
+  const s5 = sec('', D.sectionHeader({ title: 'Co zostaje po zajęciach', size: 'xl', level: 2 }), statsRow, h('div', { class: 'gl-grid' }, ...quoteCards),
+    D.sectionHeader({ title: 'Nasze naczynia znajdziesz też w', size: 'sm' }), places);
+
+  /* ---------- 8. Bon (Banner) i zamknięcie (Hero type jako CTA) ---------- */
+  const voucher = D.banner({ tone: 'fabric', palette: 'peach', motif: 'waves', title: 'Bon na warsztaty pod choinkę', text: 'Ważny 12 miesięcy, na dowolne zajęcia. Wysyłamy go mailem w kilka minut.', action: 'Kup bon', onAction: () => D.toast({ variant: 'success', text: 'Bon dodany do koszyka', action: 'Zobacz' }, document.querySelector('.toast-host')) });
+  const closing = D.hero({ composition: 'type', align: 'center', size: 'lg', level: 2, title: 'Usiądź przy kole w tę sobotę', text: 'Zostały trzy miejsca na „Pierwsze koło”. Glinę i fartuch masz u nas.', actions: [{ label: 'Zarezerwuj miejsce', href: '#warsztaty' }, { label: 'Napisz do nas', href: '#kontakt' }] });
+  const s6 = h('section', { class: 'gl-sec', id: 'kontakt' }, h('div', { class: 'gl-in gl-stack' }, voucher, closing));
+
+  /* ---------- 9. Site footer ---------- */
+  const footer = D.siteFooter({
+    variant: 'bold', brand: 'Glina', tagline: 'Pracownia ceramiki na Zabłociu. Warsztaty, naczynia, małe serie.',
+    newsletter: { title: 'Nowy wypał raz w miesiącu', text: 'Piszemy, kiedy seria wychodzi z pieca i zwalniają się miejsca na kole.' },
+    columns: [{ title: 'Warsztaty', items: ['Pierwsze koło', 'Kurs toczenia', 'Wieczór dla dwojga', 'Bony podarunkowe'] }, { title: 'Sklep', items: ['Kubki', 'Misy', 'Talerze', 'Dla kawiarni'] }, { title: 'Pracownia', items: ['O nas', 'Jak dojechać', 'Kontakt', 'ul. Przemysłowa 12, Kraków'] }],
+    social: ['Instagram', 'Pinterest'], legal: ['Regulamin', 'Prywatność', 'Cookies'],
+  });
+
+  const hostHero = h('div', { class: 'gl-hero-host' }, h('div', { class: 'gl-in' }, hero));
+  app.append(header, h('main', {}, hostHero, s1, s2, s3, s4, s5, s6), footer);
+})();
+</script>
+</body>
+</html>

@@ -2311,3 +2311,12 @@ a.ds-cline__name:focus-visible { outline: var(--bw-focus) solid var(--c-focus); 
 
 .ds-hero-screen { height: calc(var(--size-pop-col) * 2.4); overflow: hidden auto; overscroll-behavior: contain; border-radius: var(--radius-lg); background: var(--c-surface-sunken); padding: 0 var(--space-9); }
 .ds-hero-screen__after { padding-block: var(--space-11); color: var(--c-text-muted); font-size: var(--t-subhead-size); line-height: var(--t-subhead-lh); }
+
+/* ---------- Showcase: gotowe zestawy wierne wzorom z Framera (Preset) ---------- */
+.ds-show[data-preset] { --sc-gap: var(--space-3); } .ds-show[data-preset="drift"] { --sc-gap: var(--space-8); }
+.ds-show[data-preset="drift"] { --sc-w: clamp(calc(var(--size-pop-col) * .55), 24cqi, calc(var(--size-pop-col) * 1)); --sc-h: calc(var(--sc-w) * 1.32); }
+.ds-show[data-preset="drift"] .ds-show__stage { height: calc(var(--sc-h) * 1.75); } .ds-show[data-preset="drift"] .ds-show__i { top: 50%; }
+.ds-show[data-preset="liquid"] { --sc-w: clamp(calc(var(--size-pop-col) * .5), 22cqi, calc(var(--size-pop-col) * .9)); } .ds-show[data-preset="liquid"] .ds-show__stage { height: calc(var(--sc-h) * 2); } .ds-show[data-preset="flow"] { --sc-h: calc(var(--sc-w) * .75); } .ds-show[data-preset="flow"] .ds-show__stage { height: calc(var(--sc-h) * 3.4); }
+.ds-show[data-preset="liquid"] .ds-show__head { justify-content: center; } .ds-show[data-preset="liquid"] .ds-show__head .ds-show__t { font: var(--fw-semibold) var(--t-headline-size)/var(--t-headline-lh) var(--font); }
+.ds-show[data-preset="liquid"] .ds-show__i { top: 50%; }
+.ds-show__foot { align-items: center; gap: var(--space-4); }
