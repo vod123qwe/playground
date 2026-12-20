@@ -528,6 +528,7 @@ const TILE = { Screens: ['screens', 'home'], Foundation: ['foundation', 'sliders
     'weave-orb': () => win(h('div', { class: 'win__stage', style: 'display:grid;place-items:center' }, DSC.weaveOrb({ size: 'lg', interactive: false }))),
     'ai-status': () => win(h('div', { class: 'win__stage', style: 'display:grid;place-items:center' }, DSC.aiStatus({ label: 'Szuka odpowiedzi…' }))),
     'site-menu': () => DSC.siteMenuStage({ variant: 'split' }),
+    cart: () => win(h('div', { class: 'win__stage', style: 'display:grid;place-items:center' }, DSC.cart({ form: 'popover', items: DSC.cartDemoItems.map((it, i) => ({ id: 'w' + i, name: it.name, image: DSC.photo(it.img), meta: it.meta, price: it.price, qty: it.qty })) }))),
     'order-summary': () => win(h('div', { class: 'win__stage', style: 'display:grid;place-items:center' }, DSC.orderSummary({ subtotal: 136, promo: true }))),
     'goal-meter': () => win(h('div', { class: 'win__stage', style: 'display:grid;place-items:center' }, h('div', { style: 'width:80%' }, DSC.goalMeter({ goal: 199, value: 120 })))),
     coupon: () => win(h('div', { class: 'win__stage', style: 'display:grid;place-items:center' }, h('ul', { class: 'ds-coupon-demo', role: 'list', style: 'width:90%' }, DSC.coupon(DSC.cartCoupons[0], { cart: 240, best: true })))),

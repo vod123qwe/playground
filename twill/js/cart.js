@@ -177,11 +177,11 @@
     const [rSub, rDisc, rShip, rTot] = [...rows.children], val = new Map([...rows.children].map((r) => { const sp = h('span', { class: 'ds-sum__v' }); r.querySelector('dd').replaceChildren(sp); return [r, sp]; })), dd = (r) => val.get(r);
     const goal = o.goal !== false && ship.free ? goalMeter({ goal: ship.free, value: sub - disc }) : null;
     const promo = o.promo ? promoField({ appliedView: 'link', collapsed: o.promo !== 'open', coupons: o.coupons || [], cart: sub - disc, shipCost: ship.cost, look: o.look, check: o.check || ((c) => (c === 'ZIMA10' ? { ok: true, label: 'ZIMA10 · −10%', rate: 0.1 } : { ok: false })), onApply: (r) => { code = r; paint(); }, onRemove: () => { code = null; paint(); } }) : null;
-    const cta = D.button({ label: o.cta || 'Przejdź do kasy', variant: 'filled', size: 'lg' }); cta.classList.add('ds-sum__cta'); cta.addEventListener('click', () => o.onCheckout && o.onCheckout());
+    const cta = D.button({ label: o.cta || 'Przejdź do kasy', variant: 'filled', size: 'lg' }); cta.classList.add('ds-sum__cta'); if (o.cta === false) cta.hidden = true; cta.addEventListener('click', () => o.onCheckout && o.onCheckout());
     const second = o.second ? D.button({ label: o.second, variant: 'tonal', size: 'lg' }) : null; if (second) { second.classList.add('ds-sum__cta'); second.addEventListener('click', () => o.onSecond && o.onSecond()); }
     const ok = h('p', { class: 'ds-sum__ok t-caption-1', 'aria-live': 'polite' });
     const note = h('p', { class: 'ds-sum__note t-caption-1' }, o.note || 'Ceny zawierają VAT. Koszt dostawy liczymy dla adresu w Polsce.');
-    const root = h('div', { class: 'ds-sum' }, goal, rows, ok, promo, h('div', { class: 'ds-sum__act' }, cta, second), note);
+    const root = h('div', { class: 'ds-sum' }, goal, rows, ok, promo, o.cta === false && !second ? null : h('div', { class: 'ds-sum__act' }, cta, second), note);
     let shownCode = null;
     let last = 0;
     function paint() {
@@ -198,13 +198,102 @@
         shownCode = cc || null;
       }
       rShip.dataset.tone = sh === 0 && after ? 'success' : ''; if (!after) dd(rShip).textContent = '—'; else if (sh === 0) dd(rShip).textContent = 'Za darmo'; else D.roll(dd(rShip), zl(sh));
-      D.roll(dd(rTot), zl(tot), tot >= last); last = tot;
+      D.roll(dd(rTot), zl(tot), tot >= last); last = tot; root.total = tot; o.onTotal && o.onTotal(tot, after);
       if (goal) goal.set(after);
       cta.disabled = !after;
     }
     root.set = (v) => { if (v.subtotal != null) sub = v.subtotal; if (v.discount != null) disc = v.discount; if (promo) promo.setCart(Math.max(0, sub - disc)); paint(); };
     paint();
     return root;
+  }
+
+  // ---------- Cart: koszyk w trzech formach (Jarek 21.12) ----------
+  // o: { form: 'drawer' | 'popover' | 'page', page: 'classic' | 'bleed' (pełny widok: lista do 1400 px albo cała szerokość z siatką kafli i podsumowaniem przy krawędzi),
+  //      items: [{ id, name, href, image, meta, price, old, omnibus, qty, max, stock, left }], coupons, shipping: { cost, free }, surface (tło pozycji),
+  //      recommend: [produkty do „Może jeszcze to”] (drawer, page), onCheckout(), onView() (popover: „Zobacz koszyk”), onChange(items) }
+  // Złożony z części: Cart line, Order summary (Goal meter, Promo field), Empty state, Toast (Cofnij). Usunięcie pozycji daje „Cofnij” w Toast.
+  function cart(o = {}) {
+    const form = ['popover', 'page'].includes(o.form) ? o.form : 'drawer', bleed = form === 'page' && o.page === 'bleed';
+    const layout = form === 'popover' ? 'compact' : bleed ? 'tile' : 'full';
+    let items = (o.items || []).map((x, i) => ({ id: x.id || 'p' + i, ...x }));
+    const list = h('ul', { class: 'ds-cart__list', role: 'list', 'aria-label': 'Produkty w koszyku', 'data-grid': bleed ? '' : null });
+    const count = () => items.reduce((s, x) => s + (x.stock === 'out' ? 0 : x.qty || 1), 0);
+    const sub = () => items.reduce((s, x) => s + (x.stock === 'out' ? 0 : x.price * (x.qty || 1)), 0);
+    const drawer = form === 'drawer', ship = o.shipping || { cost: 14.99, free: 199 };
+    /* panel boczny: przyklejona stopka ma tylko pasek do darmowej dostawy, sumę i „Przejdź do kasy”; pełne podsumowanie z kodem przewija się pod pozycjami */
+    const miniTot = h('b', { class: 'ds-cart__tot' }), miniGoal = drawer && ship.free ? goalMeter({ goal: ship.free, value: 0 }) : null;
+    const miniCta = drawer ? D.button({ label: 'Przejdź do kasy', variant: 'filled', size: 'lg' }) : null; if (miniCta) { miniCta.classList.add('ds-sum__cta'); miniCta.addEventListener('click', () => o.onCheckout && o.onCheckout()); }
+    const sum = orderSummary({ subtotal: sub(), shipping: ship, coupons: o.coupons, goal: !drawer && form !== 'popover', promo: form === 'popover' ? false : true, cta: drawer ? false : undefined, second: form === 'popover' ? 'Zobacz koszyk' : null, onCheckout: o.onCheckout, onSecond: o.onView,
+      onTotal: (t, after) => { if (!drawer) return; D.roll(miniTot, zl(t)); if (miniGoal) miniGoal.set(after); miniCta.disabled = !after; } });
+    const head = h('p', { class: 'ds-cart__count t-label-2', 'aria-live': 'polite' });
+    const empty = D.emptyState({ icon: 'bag', title: 'Koszyk jest pusty', text: 'Dodaj coś, co Ci się spodobało. Ulubione czekają w serduszkach.', size: 'sm', layout: 'stacked' });
+    const root = h('div', { class: 'ds-cart', 'data-form': form, 'data-page': form === 'page' ? (bleed ? 'bleed' : 'classic') : null });
+    const changed = (up) => { sum.set({ subtotal: sub() }); const n = count(); D.roll(head, `${n} ${n === 1 ? 'produkt' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'produkty' : 'produktów'}`, up); root.toggleAttribute('data-empty', !items.length); o.onChange && o.onChange(items, n); };
+    const lineFor = (x) => cartLine({ ...x, layout, surface: o.surface, onQty: (q, up) => { x.qty = q; changed(up); }, onRemove: (el) => removeItem(x, el) });
+    function removeItem(x, el) {
+      const at = items.indexOf(x); if (at < 0) return; items.splice(at, 1);
+      el.collapse(() => changed(false));
+      /* cofnięcie wraca pozycję w to samo miejsce, z tą samą ilością */
+      D.toast({ text: `Usunięto: ${x.name}`, action: 'Cofnij', ring: 'undo', onAction: () => { items.splice(Math.min(at, items.length), 0, x); const n = lineFor(x), ref = list.children[at] || null; list.insertBefore(n, ref); if (!calm()) n.animate([{ opacity: 0, translate: '0 -8px' }, { opacity: 1, translate: '0 0' }], { duration: DS.MOTION.duration.base, easing: DS.MOTION.easing.emphasized }); changed(true); } });
+    }
+    list.append(...items.map(lineFor));
+    const rec = o.recommend && o.recommend.length && form !== 'popover' ? h('section', { class: 'ds-cart__rec', 'aria-label': 'Może jeszcze to' }, D.heading({ title: 'Może jeszcze to', size: 'sm' }), h('div', { class: 'ds-cart__recs' }, ...o.recommend.map((p, i) => D.productCard({ name: p.name, meta: p.meta, href: p.href, media: { src: p.image, alt: p.name }, price: { value: p.price }, layout: 'horizontal', variant: 'minimal', add: 'button', wish: false, onAdd: () => root.add({ id: p.id || 'rec' + i, name: p.name, href: p.href, image: p.image, meta: p.meta ? [p.meta] : null, price: p.price, qty: 1 }) })))) : null;
+    if (form === 'page') root.append(h('div', { class: 'ds-cart__main' }, h('div', { class: 'ds-cart__top' }, D.heading({ title: 'Koszyk', size: 'lg' }), head), list, empty, rec), h('aside', { class: 'ds-cart__side', 'aria-label': 'Podsumowanie' }, sum));
+    else if (drawer) root.append(h('div', { class: 'ds-cart__scroll' }, list, empty, sum, rec), h('div', { class: 'ds-cart__foot' }, miniGoal, h('p', { class: 'ds-cart__sumrow' }, h('span', {}, 'Razem'), miniTot), miniCta));
+    else root.append(h('div', { class: 'ds-cart__scroll' }, list, empty, rec), h('div', { class: 'ds-cart__foot' }, sum));
+    root.count = count; root.head = head;
+    root.add = (x) => { const was = items.find((y) => y.id === x.id); if (was) { was.qty = (was.qty || 1) + (x.qty || 1); const i = items.indexOf(was); list.children[i].replaceWith(lineFor(was)); } else { items.unshift({ ...x }); const n = lineFor(items[0]); list.prepend(n); n.dataset.fresh = ''; setTimeout(() => delete n.dataset.fresh, DS.MOTION.duration.slower || 900); } changed(true); };
+    changed(true);
+    return root;
+  }
+
+  // ---------- Added to cart: potwierdzenie dodania spod ikony koszyka (wzór Nike, Faire) ----------
+  // o: { item: { name, image, meta, price, qty }, count (ile w koszyku), subtotal, shipping: { free }, onView(), onCheckout() }
+  // Mała karta: ptaszek „Dodano do koszyka”, pozycja Compact, pasek do darmowej dostawy, „Zobacz koszyk” i „Do kasy”. Sama znika po chwili, najechanie ją wstrzymuje.
+  function addedCard(o = {}) {
+    const it = o.item || {}, ship = o.shipping || { free: 199 };
+    const line = cartLine({ ...it, layout: 'compact', save: false, onRemove: () => {} }); line.querySelector('.ds-cline__act')?.remove();
+    const view = D.button({ label: o.count ? `Zobacz koszyk (${o.count})` : 'Zobacz koszyk', variant: 'tonal', size: 'md' }), go = D.button({ label: 'Do kasy', variant: 'filled', size: 'md' });
+    view.addEventListener('click', () => o.onView && o.onView()); go.addEventListener('click', () => o.onCheckout && o.onCheckout());
+    return h('div', { class: 'ds-added', role: 'status' },
+      h('p', { class: 'ds-added__t t-label-2' }, icon('check'), h('span', {}, 'Dodano do koszyka')),
+      h('ul', { class: 'ds-cart__list', role: 'list' }, line),
+      ship.free && o.subtotal != null ? goalMeter({ goal: ship.free, value: o.subtotal }) : null,
+      h('div', { class: 'ds-added__act' }, view, go));
+  }
+
+  // ---------- Add to cart feedback: jak sklep mówi „dodano” (Jarek 21.12: wszystkie cztery formy) ----------
+  // mode: 'classic' (licznik na ikonie podbija się i przewija, Toast „Dodano · Zobacz koszyk”) | 'popover' (Added to cart spod ikony)
+  //       | 'fly' (miniatura leci łukiem do ikony, ikona lekko się ugina, potem classic) | 'stepper' (przycisk „Dodaj” zamienia się w miejscu w „− 1 +”)
+  // o: { mode, from (przycisk albo zdjęcie, skąd leci), cartIcon (Icon button koszyka z licznikiem), count, item, subtotal, shipping, onView, onCheckout, onQty(n) }
+  // Przy ograniczonym ruchu: zawsze classic bez lotu.
+  function addFeedback(o = {}) {
+    const mode = calm() && o.mode === 'fly' ? 'classic' : o.mode || 'classic', ic = o.cartIcon;
+    const bump = () => { if (!ic) return; ic.badge && ic.badge(o.count); if (!calm()) ic.animate([{ scale: 1 }, { scale: 0.86 }, { scale: 1.08 }, { scale: 1 }], { duration: DS.MOTION.duration.slow, easing: DS.MOTION.easing.spring }); };
+    const toastIt = () => D.toast({ text: `Dodano do koszyka: ${o.item && o.item.name}`, action: 'Zobacz koszyk', onAction: o.onView, icon: 'check' });
+    if (mode === 'classic') { bump(); toastIt(); return; }
+    if (mode === 'popover') {
+      bump(); if (!ic) return toastIt();
+      /* Popover tworzy się raz na ikonę (D.popover zwraca przycisk, API jest w trigger.pop); przy kolejnym dodaniu podmienia się tylko treść.
+         Otwiera się bez zabierania fokusu (to potwierdzenie, nie okno do pracy) i sam znika po chwili; najechanie wstrzymuje znikanie */
+      const card = addedCard({ ...o });
+      if (!ic.pop) D.popover(ic, card, { align: 'end', label: 'Dodano do koszyka' }); else ic.pop.el.querySelector('.ds-pop__b').replaceChildren(card);
+      const api = ic.pop; api.open(false, true);
+      clearTimeout(ic._addT); const hold = () => clearTimeout(ic._addT), later = () => { ic._addT = setTimeout(() => api.isOpen && api.close(), 5000); };
+      api.el.onpointerenter = hold; api.el.onpointerleave = later; later();
+      return api;
+    }
+    if (mode === 'fly') {
+      const src = o.from && (o.from.querySelector ? o.from.querySelector('img') || o.from : o.from);
+      if (!src || !ic) { bump(); toastIt(); return; }
+      const a = src.getBoundingClientRect(), b = ic.getBoundingClientRect(), s = Math.min(a.width, 96), g = src.cloneNode(true);
+      g.removeAttribute('id'); g.setAttribute('aria-hidden', 'true'); g.style.cssText = `position:fixed;left:${a.left + a.width / 2 - s / 2}px;top:${a.top + a.height / 2 - s / 2}px;width:${s}px;height:${s}px;object-fit:cover;border-radius:var(--radius-md);z-index:var(--layer-toast, 900);pointer-events:none;box-shadow:var(--elev-2)`;
+      document.body.append(g);
+      const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+      /* łuk: najpierw w górę, potem w dół do ikony; po drodze zmniejsza się do kropki */
+      g.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 80}px) scale(.6)`, opacity: 1, offset: 0.55 }, { transform: `translate(${dx}px, ${dy}px) scale(.12)`, opacity: 0.4 }], { duration: DS.MOTION.duration.slower || 700, easing: DS.MOTION.easing.emphasized }).onfinish = () => { g.remove(); bump(); };
+      return;
+    }
   }
 
   // ---------- strona Cart line ----------
@@ -283,5 +372,51 @@
     guide: ['Gdzie', ['', 'Panel boczny', 'Lista spod ikony', 'Pełny widok'], [['Układ', 'Przyklejona stopka panelu.', 'Kwoty i dwa przyciski, bez kodu.', 'Kolumna obok listy, przyklejona przy przewijaniu.'], ['Kod', 'Zwinięty.', 'Brak.', 'Zwinięty albo otwarty.']]],
     behaviour: ['Każda kwota przewija się przy zmianie koszyka (ilość, usunięcie, kod).', 'Od progu darmowej dostawy wiersz Dostawa zmienia się w „Za darmo”, a pasek domyka się ptaszkiem.', 'Przyjęty kod rabatowy dodaje wiersz Rabat; usunięcie kodu go chowa.', 'Pusty koszyk wyłącza przejście do kasy.'],
     a11y: ['Kwoty są listą definicji (dl): czytnik czyta nazwę i wartość razem.', 'Przycisk do kasy ma pełną nazwę akcji; wyłączony przy pustym koszyku.'] }, 'promo-field');
-  Object.assign(D, { cartLine, goalMeter, coupon, promoField, orderSummary });
+
+  // ---------- otwarcie koszyka jako panel boczny (na telefonie Sheet, robi to Side panel) ----------
+  function openCart(o = {}, trigger) {
+    const c = cart({ ...o, form: 'drawer' }), sp = D.sidePanel({ title: 'Koszyk', content: c, gap: null });
+    sp.el.classList.add('ds-cart-panel'); document.body.append(sp.el); sp.open(trigger);
+    return { cart: c, panel: sp };
+  }
+
+  // ---------- strona Cart ----------
+  /* funkcja, nie stała: D.photo przychodzi z media.js, który ładuje się po cart.js */
+  const RECS = () => [{ name: 'Czapka z wełny merino', meta: 'Akcesoria', price: 89, image: D.photo(6) }, { name: 'Skarpety lniane, 2 pary', meta: 'Akcesoria', price: 49, image: D.photo(7) }];
+  const itemsN = (n) => Array.from({ length: n }, (_, i) => { const it = ITEMS[i % ITEMS.length]; return { id: 'c' + i, name: it.name, href: '#/c/cart', image: D.photo(it.img + (i >= ITEMS.length ? 4 : 0)), meta: it.meta, price: it.price, old: it.old, omnibus: it.omnibus, qty: it.qty }; });
+  const CART_BASE = { form: 'drawer', page: 'classic', surface: 'none', items: '3', recommend: true, coupons: true };
+  const cartOf = (p = {}) => { const q = { ...CART_BASE, ...p }; return cart({ form: q.form, page: q.page, surface: q.surface === 'none' ? null : q.surface, items: itemsN(+q.items), coupons: q.coupons ? COUPONS : [], recommend: q.recommend ? RECS() : null }); };
+  /* ramki pokazowe: panel boczny i lista spod ikony jako statyczne powierzchnie, pełny widok w pomniejszonym oknie strony */
+  const cframe = (p = {}) => { const q = { ...CART_BASE, ...p }, c = cartOf(q);
+    if (q.form === 'drawer') { const sp = D.sidePanel({ static: true, form: 'desktop', title: 'Koszyk', content: c, gap: null }); return h('div', { class: 'ds-cart-frame', 'data-form': 'drawer' }, sp.el); }
+    if (q.form === 'popover') return h('div', { class: 'ds-cart-frame', 'data-form': 'popover' }, h('div', { class: 'ds-cart-pop' }, h('p', { class: 'ds-cart-pop__t t-headline' }, 'Koszyk'), c));
+    return h('div', { class: 'ds-cart-frame', 'data-form': 'page' }, h('div', { class: 'ds-cart-view' }, c)); };
+  /* demo efektów dodania: nagłówek z ikoną koszyka, karta produktu i wybór trybu */
+  const fbDemo = (start = 'classic') => {
+    let mode = start, count = 1, sub = 189;
+    const icon = D.iconButton({ icon: 'bag', label: 'Koszyk', variant: 'plain', size: 'md', badge: count });
+    const bar = h('div', { class: 'ds-fb__bar' }, h('b', { class: 't-headline' }, 'Zielnik'), icon);
+    const slot = h('div', { class: 'ds-fb__card' });
+    const it = ITEMS[1];
+    const card = () => D.productCard({ name: it.name, meta: 'Swetry', media: { src: D.photo(it.img), alt: it.name }, price: { value: it.price }, variant: 'framed', add: 'button', wish: false, addMode: mode === 'stepper' ? 'stepper' : null,
+      onAdd: () => { if (mode === 'stepper') { count += 1; sub += it.price; icon.badge(count); return; } count += 1; sub += it.price; addFeedback({ mode, from: slot.querySelector('.ds-pcard__media') || slot, cartIcon: icon, count, item: { name: it.name, image: D.photo(it.img), meta: it.meta, price: it.price, qty: 1 }, subtotal: sub, shipping: { free: 199 } }); },
+      onQty: (n) => { icon.badge(Math.max(0, count - 1 + n)); } });
+    slot.append(card());
+    const seg = D.segmented([['classic', 'Classic'], ['popover', 'Popover'], ['fly', 'Lot'], ['stepper', 'Ilość']].map(([value, label]) => ({ value, label })), mode, (v) => { mode = v; slot.replaceChildren(card()); }, { label: 'Efekt dodania', size: 'sm' });
+    return h('div', { class: 'ds-fb' }, bar, seg, slot);
+  };
+  const opener = () => { const b = D.button({ label: 'Otwórz koszyk', icon: 'bag', variant: 'tonal', size: 'sm' }); b.addEventListener('click', () => openCart({ items: itemsN(3), coupons: COUPONS, recommend: RECS() }, b)); return b; };
+  def({ id: 'cart', name: 'Cart', level: 'Organisms', group: 'Treść i dane', uses: ['cart-line', 'order-summary', 'goal-meter', 'promo-field', 'empty-state', 'section-header', 'product-card', 'side-panel', 'sheet', 'popover', 'stepper', 'snackbar'], summary: 'Koszyk w trzech formach: panel boczny (na telefonie Sheet), lista spod ikony w nagłówku i pełny widok w dwóch odmianach (Classic do 1400 px z listą, Full-bleed na całą szerokość z siatką kafli). Usunięcie pozycji daje „Cofnij”.',
+    props: [seg('form', 'Form', ['drawer', 'popover', 'page'], 'drawer', 'variant'), seg('page', 'Page layout', ['classic', 'bleed'], 'classic', 'variant', { when: (v) => v.form === 'page' }), seg('surface', 'Surface', ['none', 'flat', 'outlined', 'raised'], 'none', 'variant', { when: (v) => v.form !== 'popover' }),
+      seg('items', 'Items', ['0', '1', '3', '5'], '3', 'part'), { key: 'recommend', label: 'Recommendations', type: 'bool', def: true, g: 'part', when: (v) => v.form !== 'popover' }, { key: 'coupons', label: 'Suggested coupons', type: 'bool', def: true, g: 'part', when: (v) => v.form !== 'popover' }],
+    render: (p) => ({ el: cframe(p), code: `${p.form === 'drawer' ? "// panel boczny (na telefonie Sheet):\nconst { cart } = DSC.openCart({ items, coupons, recommend }, przyciskKoszyka)" : `DSC.cart({\n  form: '${p.form}',${p.form === 'page' ? ` page: '${p.page}',` : ''}${p.surface !== 'none' && p.form !== 'popover' ? ` surface: '${p.surface}',` : ''}\n  items: [{ id, name, href, image, meta: ['Rozmiar M'], price: 189, old: 249, omnibus: 219, qty: 1 }, …],${p.form !== 'popover' && p.coupons ? '\n  coupons: [ … ],' : ''}${p.form !== 'popover' && p.recommend ? '\n  recommend: [{ name, price, image }],' : ''}\n  onCheckout: () => …,${p.form === 'popover' ? ' onView: () => …,' : ''}\n})`}\n// cart.add(pozycja) po „Dodaj do koszyka”` }),
+    states: () => [['Panel boczny: pozycje, polecane, przyklejone podsumowanie z paskiem do darmowej dostawy', cframe()], ['Otwórz prawdziwy panel boczny', h('div', { class: 'ds-cart-open' }, opener())],
+      ['Lista spod ikony: Compact, kwoty, „Do kasy” i „Zobacz koszyk”', cframe({ form: 'popover' })],
+      ['Efekty „dodano do koszyka”: Classic, Popover spod ikony, Lot miniatury, Ilość w miejscu (kliknij „Dodaj do koszyka”)', fbDemo()], ['Pełny widok Classic: lista i przyklejona kolumna podsumowania', D.fill(cframe({ form: 'page' }), 3)],
+      ['Pełny widok Full-bleed: siatka kafli z tłem, podsumowanie przy prawej krawędzi', D.fill(cframe({ form: 'page', page: 'bleed', surface: 'flat' }), 3)], ['Pusty koszyk', cframe({ items: '0' })]],
+    anatomy: { parts: ['Lista pozycji: Cart line (układ pełny, kompaktowy albo kaflowy zależnie od formy)', 'Podsumowanie: Order summary (Goal meter, kwoty, Promo field, przyciski)', 'Pusty stan: Empty state', 'Nagłówek pełnego widoku: Heading (Section header) z liczbą produktów', 'Pasek do darmowej dostawy: Goal meter (w stopce panelu)', 'Kod rabatowy: Promo field (w podsumowaniu)', 'Polecane: Product card poziomy z szybkim dodaniem', 'Panel: Side panel (na telefonie Sheet)', 'Potwierdzenie dodania: Popover spod ikony koszyka', 'Ilość w miejscu: Number stepper w Product card', 'Cofnięcie usunięcia: Snackbar z „Cofnij”', 'Efekt dodania: Classic (licznik i Snackbar), Added to cart w Popover, lot miniatury, Number stepper w Product card'], fig: () => cframe() },
+    guide: ['Która forma', ['', 'Panel boczny', 'Lista spod ikony', 'Pełny widok'], [['Kiedy', 'Domyślnie po kliknięciu koszyka i po dodaniu produktu.', 'Szybki rzut oka bez wychodzenia ze strony.', 'Ostatni krok przed kasą; sklepy z dużym koszykiem.'], ['Pozycja', 'Full.', 'Compact.', 'Classic: Full; Full-bleed: Tile.'], ['Podsumowanie', 'Przyklejone na dole panelu.', 'Kwoty i dwa przyciski, bez kodu.', 'Kolumna przyklejona przy przewijaniu; w Full-bleed przy prawej krawędzi na pełną wysokość.']]],
+    behaviour: ['Zmiana ilości przelicza podsumowanie i licznik produktów; kwoty przewijają się.', 'Usunięcie zwija pozycję i pokazuje Snackbar „Usunięto: … · Cofnij”; cofnięcie wraca pozycję w to samo miejsce z tą samą ilością.', 'Pusty koszyk pokazuje Empty state, a przejście do kasy jest nieaktywne.', 'cart.add(pozycja) dokłada produkt na górę listy (albo zwiększa ilość, jeśli już jest) i na chwilę go podświetla.', 'Panel boczny na telefonie jest Sheet (robi to Side panel); pełny widok Full-bleed na telefonie układa się w jedną kolumnę.', 'Efekt dodania (DSC.addFeedback): Classic podbija licznik na ikonie i pokazuje Snackbar „Dodano · Zobacz koszyk”; Popover wysuwa spod ikony kartę z pozycją, paskiem do darmowej dostawy, „Zobacz koszyk” i „Do kasy”; Lot przenosi miniaturę łukiem do ikony, ikona się ugina; Ilość zamienia przycisk w Product card w „− 1 +”. Przy ograniczonym ruchu Lot spada do Classic.'],
+    a11y: ['Lista ma nazwę „Produkty w koszyku”, licznik produktów jest ogłaszany (aria-live).', 'Podsumowanie w pełnym widoku to aside z nazwą „Podsumowanie”.', 'Snackbar z „Cofnij” jest dostępny z klawiatury i nie znika, gdy ma fokus.'] }, 'order-summary');
+  Object.assign(D, { cartLine, goalMeter, coupon, promoField, orderSummary, cart, addedCard, addFeedback, openCart });
 })();

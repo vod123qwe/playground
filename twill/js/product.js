@@ -17,7 +17,7 @@
   //      add: 'none' | 'button' | 'sizes' (szybkie dodanie: przycisk albo rozmiary przy najechaniu), sizes: [{ label, out }], addLabel, addVariant (Button: filled | tonal | outline…),
   //      action: 'auto' | 'below' | 'side' (poziomo: gdzie stoi cena z przyciskiem; auto wybiera z szerokości),
   //      discountOn: 'image' | 'price' (gdzie stoi plakietka obniżki; domyślnie na zdjęciu obok Nowości),
-  //      addDone: 'Zapisano' (zamiast koszyka: jednorazowe potwierdzenie bez licznika, np. zapis na wydarzenie), meta2: () => węzeł (slot pod nazwą, np. sprzedawca, termin),
+  //      addDone: 'Zapisano' (zamiast koszyka: jednorazowe potwierdzenie bez licznika, np. zapis na wydarzenie), addMode: 'stepper' (po dodaniu przycisk zamienia się w ilość: − 1 +), onQty(n), meta2: () => węzeł (slot pod nazwą, np. sprzedawca, termin),
   //      surface: 'outlined' | 'flat' | 'raised' (Framed: te same powierzchnie co Card), layout: 'vertical' | 'horizontal' (zdjęcie z lewej: lista wyników, koszyk, rekomendacje), state: 'default' | 'loading', onAdd(size), onWish(on) }
   function productCard(o = {}) {
     const variant = ['framed', 'editorial'].includes(o.variant) ? o.variant : 'minimal', id = 'pc' + ++uid, href = o.href || HREF, loading = o.state === 'loading', row = o.layout === 'horizontal';
@@ -72,6 +72,10 @@
     const act = addBtn && variant !== 'minimal' ? h('span', { class: 'ds-pcard__act' }, addBtn) : null; let inCart = 0;
     const face = (ic, ...txt) => { const lab = addBtn.querySelector('.ds-btn__label'), go = () => { lab.replaceChildren(...(ic ? [icon(ic)] : []), h('span', {}, ...txt)); if (ic) addBtn.dataset.icon = 'lead'; else addBtn.removeAttribute('data-icon'); };
       if (calm()) return go(); lab.animate([{ translate: '0 0', opacity: 1 }, { translate: '0 -70%', opacity: 0, filter: 'blur(var(--blur-sm))' }], { duration: DS.MOTION.duration.fast, easing: DS.MOTION.easing.exit }).finished.then(() => { go(); lab.animate([{ translate: '0 70%', opacity: 0, filter: 'blur(var(--blur-sm))' }, { translate: '0 0', opacity: 1, filter: 'blur(var(--blur-0))' }], { duration: DS.MOTION.duration.base, easing: DS.MOTION.easing.emphasized }); }); };
+    /* addMode 'stepper' (Jarek 21.12, efekt „ilość w miejscu”): po dodaniu przycisk zamienia się w Number stepper z koszem przy 1; kosz przywraca przycisk */
+    const toStepper = () => { const st = D.stepper({ value: 1, min: 1, max: o.max || 20, size: 'sm', removable: true, label: `Ilość w koszyku: ${name}`, onChange: (n) => { o.onQty && o.onQty(n); }, onRemove: () => { st.replaceWith(addBtn); addBtn.focus({ preventScroll: true }); o.onQty && o.onQty(0); } });
+      st.classList.add('ds-pcard__qty'); addBtn.replaceWith(st); if (!calm()) st.animate([{ opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1 }], { duration: DS.MOTION.duration.base, easing: DS.MOTION.easing.emphasized }); st.querySelector('input') && st.querySelector('input').focus({ preventScroll: true }); added('Dodano do koszyka'); };
+    if (addBtn && o.addMode === 'stepper') addBtn.addEventListener('click', (e) => { e.stopImmediatePropagation(); toStepper(); });
     if (addBtn && act) addBtn.addEventListener('click', () => {
       /* jednorazowe potwierdzenie (zapis, rezerwacja): ptaszek z napisem zostaje, bez licznika koszyka */
       if (o.addDone) { if (inCart) return; inCart = 1; added(o.addDone); act.dataset.variant = 'success'; addBtn.dataset.variant = 'tonal'; face('check', o.addDone); return; }
@@ -79,7 +83,7 @@
       if (inCart === 1) { act.dataset.variant = 'success'; addBtn.dataset.variant = 'tonal'; face('check', 'Dodano'); addBtn._t = setTimeout(() => { act.removeAttribute('data-variant'); const n = h('span', { class: 'ds-pcard__n' }); face('bag', 'W koszyku · ', n); requestAnimationFrame(() => D.roll(n, '1')); }, 1600); return; }
       const n = addBtn.querySelector('.ds-pcard__n'); if (n) D.roll(n, String(inCart)); if (!calm()) addBtn.animate([{ scale: 1 }, { scale: 0.97 }, { scale: 1 }], { duration: DS.MOTION.duration.base, easing: DS.MOTION.easing.spring });
     });
-    if (addBtn && !act) addBtn.addEventListener('click', () => added('Dodano do koszyka'));
+    if (addBtn && !act && o.addMode !== 'stepper') addBtn.addEventListener('click', () => added('Dodano do koszyka'));
     if (act) done.className = 'ds-sr';
     const body = loading
       ? h('div', { class: 'ds-pcard__body', 'aria-hidden': 'true' }, sk('40%'), sk('80%'), sk('30%'))

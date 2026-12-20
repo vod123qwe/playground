@@ -1841,7 +1841,8 @@ button.ds-rate__s:focus-visible { outline: var(--bw-focus) solid var(--c-focus);
 /* Index: spis w kolumnach, kreska między wierszami (Locomotive) */
 .ds-names[data-variant="index"] { font-family: var(--font-text); font-weight: var(--fw-medium); }
 .ds-names__head, .ds-names[data-variant="index"] .ds-names__line { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); align-items: baseline; }
-.ds-names__head { padding-block: var(--space-3); color: var(--c-text-muted); border-bottom: var(--bw-hairline) solid var(--c-border-strong); }
+/* nagłówek ma z prawej to samo miejsce co wiersze (na strzałkę), więc kolumny stoją nad wartościami */
+.ds-names__head { padding-block: var(--space-3); padding-inline-end: var(--space-8); color: var(--c-text-muted); border-bottom: var(--bw-hairline) solid var(--c-border-strong); }
 .ds-names[data-variant="index"] .ds-names__i { position: relative; border-bottom: var(--bw-hairline) solid var(--c-divider); }
 .ds-names[data-variant="index"] .ds-names__line { padding-block: var(--space-4); color: inherit; text-decoration: none; }
 .ds-names[data-variant="index"] .ds-names__meta, .ds-names[data-variant="index"] .ds-names__note { font-size: var(--t-body-size); line-height: var(--t-body-lh); }
@@ -1932,7 +1933,8 @@ button.ds-names__line { width: 100%; margin: 0; padding-inline: 0; border: 0; ba
 .ds-cline__name { margin: 0; font: var(--fw-medium) var(--t-body-size)/var(--t-body-lh) var(--font-text); color: inherit; text-decoration: none; overflow-wrap: anywhere; border-radius: var(--radius-xs); }
 a.ds-cline__name:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: var(--space-1); }
 a.ds-cline__name:focus-visible { outline: var(--bw-focus) solid var(--c-focus); outline-offset: var(--space-1); }
-.ds-cline__meta, .ds-cline__each { margin: 0; color: var(--c-text-muted); }
+.ds-cline__meta, .ds-cline__each { margin: 0; color: var(--c-text-muted); overflow-wrap: anywhere; }
+.ds-cart-view { min-height: 100%; }
 .ds-cline__note { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--i-text); }
 .ds-cline__dot { flex: none; width: var(--space-3); height: var(--space-3); border-radius: 50%; background: var(--i-fill); }
 .ds-cline__act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin-top: auto; padding-top: var(--space-3); }
@@ -2067,3 +2069,59 @@ a.ds-cline__name:focus-visible { outline: var(--bw-focus) solid var(--c-focus); 
 .ds-sum .ds-data dt:has(.ds-sum__code) { display: flex; align-items: center; gap: var(--space-3); }
 .ds-sum__ok { display: flex; align-items: center; gap: var(--space-2); margin: calc(var(--space-3) * -1) 0 0; color: var(--ib-success-text); }
 .ds-sum__ok[hidden] { display: none; }
+
+/* ---------- Cart (Jarek 21.12): panel boczny, lista spod ikony, pełny widok Classic i Full-bleed ---------- */
+.ds-cart { display: grid; min-width: 0; color: var(--c-text); }
+.ds-cart[data-empty] .ds-cart__list, .ds-cart:not([data-empty]) > * .ds-empty, .ds-cart:not([data-empty]) .ds-empty { display: none; }
+.ds-cart[data-empty] .ds-empty { display: grid; }
+.ds-cart__count { margin: 0; color: var(--c-text-muted); }
+/* panel i lista: przewijana treść, podsumowanie przyklejone na dole */
+.ds-cart:is([data-form="drawer"], [data-form="popover"]) { grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+/* tylko pionowo: pole kliknięcia serduszka (wyrównanie optyczne) nie może dawać poziomego paska */
+.ds-cart__scroll { display: grid; gap: var(--space-7); align-content: start; min-height: 0; overflow: hidden auto; padding-bottom: var(--space-5); }
+/* tło stopki z powierzchni, na której stoi koszyk (panel: surface, lista spod ikony: surface-raised), żeby przewijana treść nie prześwitywała */
+.ds-cart { --cart-bg: var(--c-surface); }
+.ds-cart-pop .ds-cart { --cart-bg: var(--c-surface-raised); }
+.ds-cart__foot { position: sticky; bottom: 0; padding-top: var(--space-5); border-top: var(--bw-hairline) solid var(--c-divider); background: var(--cart-bg); }
+.ds-cart[data-form="popover"] .ds-cart__foot { padding-top: var(--space-4); }
+.ds-cart[data-form="drawer"] .ds-cart__foot { display: grid; gap: var(--space-4); padding-block: var(--space-4) var(--space-5); }
+.ds-cart__sumrow { display: flex; align-items: baseline; justify-content: space-between; margin: 0; font: var(--fw-semibold) var(--t-headline-size)/var(--t-headline-lh) var(--font-text); }
+.ds-cart__tot { font-variant-numeric: tabular-nums; }
+.ds-cart__rec { display: grid; gap: var(--space-4); }
+.ds-cart__recs { display: grid; gap: var(--space-4); }
+/* pełny widok Classic: do 1400 px, lista i przyklejona kolumna podsumowania */
+.ds-cart[data-form="page"] { grid-template-columns: minmax(0, 1fr) calc(var(--size-pop-col) * 1.15); gap: var(--space-9); align-items: start; max-width: calc(var(--size-pop-col) * 4.4); margin-inline: auto; padding: var(--space-8) var(--space-7); }
+.ds-cart__main { display: grid; gap: var(--space-6); min-width: 0; }
+.ds-cart__top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.ds-cart__side { position: sticky; top: var(--space-7); padding: var(--space-6); border-radius: var(--radius-lg); background: var(--c-surface); }
+/* Full-bleed: cała szerokość, siatka kafli, podsumowanie przy prawej krawędzi na pełną wysokość */
+.ds-cart[data-page="bleed"] { max-width: none; margin: 0; padding: 0; gap: 0; min-height: 100%; }
+.ds-cart[data-page="bleed"] .ds-cart__main { padding: var(--space-8) var(--space-7); }
+.ds-cart[data-page="bleed"] .ds-cart__side { top: 0; align-self: stretch; min-height: 100%; padding: var(--space-8) var(--space-6); border-radius: 0; border-inline-start: var(--bw-hairline) solid var(--c-divider); }
+.ds-cart[data-page="bleed"] .ds-cart__list[data-grid] { grid-template-columns: repeat(auto-fill, minmax(calc(var(--size-pop-col) * 0.62), 1fr)); }
+@media (max-width: 760px) { .ds-cart[data-form="page"] { grid-template-columns: minmax(0, 1fr); padding: var(--space-6) var(--space-5); } .ds-cart__side { position: static; } }
+/* nowa pozycja po dodaniu: krótkie podświetlenie */
+.ds-cline[data-fresh] { animation: ds-cart-fresh var(--dur-slower) var(--ease-standard); }
+@keyframes ds-cart-fresh { from { background: var(--c-accent-subtle); } }
+@media (prefers-reduced-motion: reduce) { .ds-cline[data-fresh] { animation: none; } }
+/* ramki pokazowe w storybooku */
+.ds-cart-frame { position: relative; overflow: hidden; border-radius: var(--radius-lg); background: var(--c-bg); }
+.ds-cart-frame[data-form="drawer"] { width: min(100%, calc(var(--size-pop-col) * 1.6)); height: calc(var(--size-pop-col) * 2.5); }
+.ds-cart-frame[data-form="drawer"] > .ds-sheet { position: absolute; inset: 0; }
+.ds-cart-frame[data-form="popover"] { width: min(100%, calc(var(--size-pop-col) * 1.25)); padding: var(--space-4); }
+.ds-cart-pop { display: grid; gap: var(--space-3); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--c-surface-raised); box-shadow: var(--elev-3); }
+.ds-cart-pop__t { margin: 0; }
+.ds-cart-frame[data-form="page"] { width: 100%; height: calc(var(--size-pop-col) * 2.2); overflow: auto; }
+.ds-cart-open { display: grid; place-items: center; min-height: var(--ctl-lg); }
+/* w prawdziwym panelu przewija się lista koszyka, nie cały panel: koszyk dostaje wysokość panelu */
+.ds-cart-panel .ds-sheet__body { display: grid; grid-template-rows: minmax(0, 1fr); overflow: hidden; padding-bottom: 0; }
+/* Added to cart: potwierdzenie spod ikony */
+.ds-added { display: grid; gap: var(--space-4); width: min(100%, calc(var(--size-pop-col) * 1.1)); }
+.ds-added__t { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--ib-success-text); }
+/* przyciski zawijają się zamiast ściskać (pełna nazwa „Zobacz koszyk (2)”) */
+.ds-added__act { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.ds-added__act > .ds-btn { flex: 1 1 auto; }
+/* demo efektów dodania (strona Cart) */
+.ds-fb { display: grid; gap: var(--space-5); justify-items: start; width: min(100%, calc(var(--size-pop-col) * 1.6)); }
+.ds-fb__bar { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: var(--space-3) var(--space-5); border-radius: var(--radius-lg); background: var(--c-surface); }
+.ds-fb__card { width: min(100%, calc(var(--size-pop-col) * 0.85)); }
