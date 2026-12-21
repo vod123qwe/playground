@@ -64,6 +64,25 @@ window.ART = {
       else { x.beginPath(); x.moveTo(rx, ry); x.lineTo(rx, ry + drop); x.stroke(); x.beginPath(); x.arc(rx, ry + drop + 6, 6, 0, Math.PI * 2); x.fillStyle = '#17181a'; x.fill(); } };
     x.strokeStyle = '#17181a'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx - w * .08, top + h * .08); x.lineTo(cx - w * .08, top); x.stroke();
     arm(cx - w * .08, top + h * .08, w * .42, 0, 0, 0); },
+  shishi(x, w, h, t) { const P = 5, p = (t % P) / P, px = w * .52, py = h * .58, L = w * .3;   // (shishi-odoshi: a bamboo tube fills drop by drop, tips, empties and knocks back on the stone)
+    const fillEnd = .72, tipEnd = .8, backEnd = .9, up = .32, down = -.42;
+    let a = up, level = Math.min(1, p / fillEnd);
+    if (p > fillEnd && p <= tipEnd) { const k = (p - fillEnd) / (tipEnd - fillEnd); a = up + (down - up) * k * k; level = 1 - k; }
+    else if (p > tipEnd && p <= backEnd) { const k = (p - tipEnd) / (backEnd - tipEnd); a = down + (up - down) * (1 - Math.pow(1 - k, 3)); level = 0; }
+    else if (p > backEnd) { a = up + Math.sin((p - backEnd) * 60) * .03 * (1 - (p - backEnd) / (1 - backEnd)); level = 0; }
+    x.fillStyle = '#17181a'; x.beginPath(); x.ellipse(px + L * .78, py + h * .14, w * .07, h * .05, 0, 0, Math.PI * 2); x.fill();   // stone
+    x.strokeStyle = '#17181a'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(px - 10, h * .86); x.lineTo(px, py); x.lineTo(px + 10, h * .86); x.stroke();
+    x.beginPath(); x.moveTo(w * .08, h * .86); x.lineTo(w * .92, h * .86); x.stroke();
+    const sx = px - L * .92 - w * .03, sy = h * .14; x.beginPath(); x.moveTo(sx - w * .06, sy); x.lineTo(sx + w * .03, sy); x.stroke();   // spout
+    if (p < fillEnd) { const d = (t * 2.2) % 1; x.fillStyle = '#2f5bea'; x.beginPath(); x.arc(sx + w * .03, sy + d * (py - sy - L * .36), 2.2, 0, Math.PI * 2); x.fill(); }
+    x.save(); x.translate(px, py); x.rotate(a);
+    const lx = -L, rx = L * .7, r = h * .045;
+    x.beginPath(); x.rect(lx, -r, rx - lx, r * 2); x.stroke();
+    if (level > 0) { x.fillStyle = '#2f5bea'; x.fillRect(lx + 2, -r + 2, (L * .7) * level, r * 2 - 4); }
+    x.beginPath(); x.moveTo(lx + L * .75, -r); x.lineTo(lx + L * .75, r); x.moveTo(lx + L * 1.45, -r); x.lineTo(lx + L * 1.45, r); x.stroke();
+    x.restore(); x.beginPath(); x.arc(px, py, 3, 0, Math.PI * 2); x.fillStyle = '#17181a'; x.fill();
+    if (p > backEnd && p < backEnd + .04) { x.strokeStyle = '#ff5a1f'; x.lineWidth = 2; const kx = px + L * .78, ky = py + h * .06;
+      for (const s of [-1, 0, 1]) { x.beginPath(); x.moveTo(kx + s * 10, ky - 6); x.lineTo(kx + s * 16, ky - 14); x.stroke(); } } },
 };
 // (fallbacks by kind, for days whose art has no picture of its own)
 window.ART_FALL = { pick: 'magnet', technique: 'spring', view: 'spiral', wild: 'kirigami' };

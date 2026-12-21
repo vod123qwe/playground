@@ -3,6 +3,22 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## poniedziałek, 21 grudnia 2026
+
+Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-21
+- Zakładki z latarką: zakładka rozjaśnia się jak pod latarką (rauno.me) · https://vod123qwe.github.io/playground/iskra/#2026-12-21/1
+- Gumka i miotełka: gumka ściera tekst, miotełka zmiata okruchy (recent.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-21/2
+- Pociągnij po nowy czat: gest w górę wypełnia kółko i startuje czat (60fps.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-21/3
+- Kiedy nie animować: częsta animacja spowalnia (emilkowal.ski) · https://vod123qwe.github.io/playground/iskra/#2026-12-21/4
+- Rozkład jazdy jako ukośne kreski: pociąg to kreska, nachylenie to tempo (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-21/5
+- Shishi-odoshi: stuk po kroplach: rurka zbiera wodę i stuka (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-21/6
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+
+Zmiany w Iskrze:
+- Nowy żywy obrazek „shishi” (bambusowa rurka napełnia się kroplami, przechyla, wylewa wodę i stuka o kamień).
+
 ## niedziela, 20 grudnia 2026
 
 Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-20

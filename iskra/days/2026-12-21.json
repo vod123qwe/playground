@@ -1,0 +1,154 @@
+{ "date": "2026-12-21", "cards": [
+{ "kind": "pick", "art": "magnet", "title": "Zakładki z latarką",
+  "tldr": "Zakładka pod kursorem rozjaśnia się od dołu, jakby ktoś poświecił na nią latarką.",
+  "image": "https://rauno.me/static/craft/og-flashlight-tabs.png",
+  "what": "Flashlight Tabs to szkic Rauno Freiberga: ciemny pasek zakładek, w którym aktywne pole nie dostaje zwykłego tła, tylko miękką plamę światła od dołu i jasną kreskę na krawędzi. Wygląda, jakby pod paskiem leżała latarka, którą przesuwasz kursorem.",
+  "body": [
+    "Cały efekt to światło zamiast koloru. Pod zakładką leży radial-gradient w kształcie elipsy, jasny w środku dolnej krawędzi i gasnący do przezroczystości w górę. Do tego cienka linia na dole ramki, też gradientowa, która świeci najmocniej dokładnie pod zakładką i znika na boki.",
+    "Plama nie przeskakuje, tylko płynie między zakładkami, więc pozycję i szerokość światła trzyma jedna wspólna warstwa, a nie każda zakładka osobno. Najprościej ustawić dwie zmienne CSS (np. --x i --w) z pozycji najechanej zakładki i dać im krótkie przejście, ok. 150 do 200 ms.",
+    "Uwaga na kontrast: na ciemnym tle światło działa pięknie, na jasnym prawie znika, więc tam trzeba je zamienić na cień albo przyciemnienie. I pamiętaj o klawiaturze: to samo światło powinno iść za fokusem, nie tylko za myszą."
+  ],
+  "examples": [
+    { "name": "Edge Light", "text": "Ramka obrazu łapie światło od strony kursora; ten sam pomysł świecącej krawędzi, tylko na karcie zamiast paska.", "link": "https://bencho.dev/blocks/edge-light", "source": "bencho.dev", "image": "https://bencho.dev/covers/edge-light.jpg" },
+    { "name": "Light", "text": "Napis na ciemnej karcie widać tylko tam, gdzie pada światło z kursora, jak przy świeceniu latarką w ciemnym pokoju.", "link": "https://bencho.dev/blocks/light", "source": "bencho.dev", "image": "https://bencho.dev/covers/light.jpg" },
+    { "name": "radial-gradient()", "text": "Dokumentacja funkcji, z której zrobiona jest plama światła: kształt elipsy, punkt środka i przystanki koloru.", "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/radial-gradient", "source": "MDN" }
+  ],
+  "you": "W glass-button światło pod szkłem mogłoby iść za kursorem tak jak tu, a w ciemnym motywie control-studio zakładki sekcji mogłyby świecić zamiast zmieniać tło.",
+  "use": "Paski zakładek, segmenty, nawigacja w ciemnych motywach, paski narzędzi w aplikacjach kreatywnych.",
+  "why": "Światło mówi, gdzie jesteś, bez ciężkiego bloku koloru, więc pasek zostaje spokojny, a stan aktywny jest wyraźny.",
+  "ideas": [
+    "Siła światła zależna od tego, jak długo trzymasz kursor nad zakładką.",
+    "Światło, które przy kliknięciu na chwilę rozbłyska i wraca do zwykłej jasności.",
+    "Pasek, w którym zakładki z powiadomieniem tlą się słabo, nawet gdy nie są aktywne."
+  ],
+  "task": "Zrób w labie ciemny pasek 5 zakładek ze wspólną warstwą światła (radial-gradient sterowany zmiennymi --x i --w, przejście 180 ms), który idzie i za myszą, i za fokusem z klawiatury.",
+  "source": "rauno.me · Rauno Freiberg",
+  "link": "https://rauno.me/craft/flashlight-tabs" },
+
+{ "kind": "pick", "art": "kirigami", "title": "Gumka i miotełka",
+  "tldr": "Czyszczenie tekstu wygląda jak prawdziwe gumkowanie: gumka ściera litery, a miotełka zmiata okruchy.",
+  "image": "https://cdn.recent.design/posts/dgbcars/og/cd4d0066936a7263e599665fe59969ac3e87adbc6e2ce5257be9e918a94fa5a3.png",
+  "what": "Koncept Vaibhava Aggarwala z recent.design: zamiast zwykłego „wyczyść” po akapicie jedzie trójwymiarowa gumka, ściera tekst i zostawia okruchy, a potem wjeżdża miotełka i zmiata je z ekranu. Jedna nudna akcja zamienia się w małą scenkę z dwóch kroków.",
+  "body": [
+    "Najciekawszy jest podział na dwa etapy. Gumka usuwa treść, ale bałagan zostaje, więc przez chwilę widać, co zniknęło. Dopiero miotełka kończy akcję. To daje naturalne okno na „cofnij”: dopóki okruchy leżą, decyzja jeszcze nie jest ostateczna.",
+    "Technicznie da się to zrobić w 2D. Tekst rysujesz na canvasie, a ślad gumki wymazujesz trybem globalCompositeOperation = 'destination-out' wzdłuż ścieżki ruchu. Okruchy to proste cząsteczki rodzone w miejscu, gdzie gumka przeszła, z małą grawitacją i tarciem; miotełka to po prostu siła, która spycha je w jedną stronę.",
+    "Uważaj z długością: cała scenka powinna trwać poniżej sekundy, inaczej przy częstym czyszczeniu zacznie męczyć. Dobrze też pozwolić przerwać animację kolejnym kliknięciem i od razu pokazać pusty stan."
+  ],
+  "examples": [
+    { "name": "Foggy Word", "text": "Słowo schowane za zaparowaną szybą, którą przecierasz kursorem; to samo wymazywanie śladem ruchu, tylko w drugą stronę, odsłania zamiast usuwać.", "link": "https://bencho.dev/blocks/foggy-word", "source": "bencho.dev", "image": "https://bencho.dev/covers/foggy-word.jpg" },
+    { "name": "globalCompositeOperation", "text": "Opis trybów składania na canvasie; destination-out to właśnie gumka, która wycina piksele tam, gdzie rysujesz.", "link": "https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/globalCompositeOperation", "source": "MDN" },
+    { "name": "Smudge", "text": "Obraz, który rozmazujesz kursorem jak mokrą farbę; inny przykład tego, że materiał reaguje na ruch ręki, a nie na kliknięcie.", "link": "https://bencho.dev/blocks/smudge", "source": "bencho.dev", "image": "https://bencho.dev/covers/smudge.jpg" }
+  ],
+  "you": "W split-bill przycisk „wyczyść rachunek” mógłby zgumkować pozycje, a okruchy zostawić na chwilę jako czas na cofnięcie.",
+  "use": "Czyszczenie pola tekstowego, szkicownika, listy lub koszyka, wszędzie tam, gdzie usuwanie jest rzadkie i warto je zaakcentować.",
+  "why": "Usuwanie zwykle dzieje się w ułamku sekundy i łatwo przeoczyć, co zniknęło; tu akcja ma wyraźny początek i koniec, a w środku jest miejsce na zmianę zdania.",
+  "ideas": [
+    "Gumka, która ściera tylko tam, gdzie przeciągniesz palcem, zamiast całego akapitu.",
+    "Okruchy w kolorze usuniętego tekstu, które da się zmieść z powrotem na miejsce.",
+    "Wersja dla kodu: zaznaczony fragment kruszy się na znaki i spada pod edytor."
+  ],
+  "task": "Na canvasie narysuj akapit tekstu i zrób gumkę: przeciąganie wymazuje litery (destination-out, pędzel 24 px) i rodzi okruchy z grawitacją; przycisk „zmieć” spycha je poza kadr.",
+  "source": "recent.design · Vaibhav Aggarwal",
+  "link": "https://recent.design/i/dgbcars-eraser-and-broom-clear" },
+
+{ "kind": "pick", "art": "spring", "title": "Pociągnij po nowy czat",
+  "tldr": "Ciągniesz ekran w górę, kółko się powoli wypełnia, a gdy jest pełne, zaczyna się nowa rozmowa.",
+  "what": "W ChatGPT na iOS nowy czat można zacząć gestem: przeciągasz palcem w górę, a pusty okrąg rysuje się razem z ruchem, aż zamieni się w pełny przycisk pisania. Nagranie tej interakcji jest na 60fps.design.",
+  "body": [
+    "To klasyczny gest z progiem, ale z bardzo dobrym podglądem. Postęp gestu jest wprost przepisany na obrys okręgu (np. stroke-dashoffset od pełnej długości do zera), więc widzisz, ile jeszcze brakuje. Gdy obrys się zamknie, ikona wypełnia się kolorem i to jest moment zatwierdzenia.",
+    "Ważne, żeby do progu animacja była „na smyczy” palca, bez żadnego wygładzania, a dopiero po przekroczeniu progu dostała własny ruch: krótkie wypełnienie i lekki odskok sprężyną. Jeśli puścisz przed progiem, okrąg ma się cofnąć, a akcja nie może się wykonać.",
+    "Dwie rzeczy, o których łatwo zapomnieć: gest musi mieć zwykły przycisk jako alternatywę, bo nikt go sam nie odkryje, a przewijanie listy w tym samym kierunku nie może go wywoływać przypadkiem, więc gest działa tylko na końcu przewijania (podobnie jak pull to refresh)."
+  ],
+  "examples": [
+    { "name": "Pull to Refresh", "text": "Karta rozciąga się razem z palcem, po przekroczeniu linii zatwierdza i wraca z lekkim przestrzeleniem; ten sam próg, inna akcja.", "link": "https://bencho.dev/blocks/pull", "source": "bencho.dev", "image": "https://bencho.dev/covers/pull.jpg" },
+    { "name": "Slingshot", "text": "Napinasz gumkę procy i puszczasz kulkę; przy granicy gumka drży, co jest świetnym sygnałem „dalej już nie”.", "link": "https://bencho.dev/blocks/slingshot", "source": "bencho.dev", "image": "https://bencho.dev/covers/slingshot.jpg" },
+    { "name": "overscroll-behavior", "text": "Właściwość CSS, która decyduje, co się dzieje na końcu przewijania; potrzebna, żeby własny gest nie walczył z odbiciem przeglądarki.", "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior", "source": "MDN" }
+  ],
+  "you": "W card-flow przeciągnięcie ostatniej karty w górę mogłoby rysować okrąg i po zamknięciu dodawać nową kartę, zamiast osobnego przycisku plus.",
+  "use": "Tworzenie nowego elementu w listach i czatach, odświeżanie, archiwizowanie, wszędzie tam, gdzie gest ma wyraźny próg.",
+  "why": "Użytkownik widzi postęp i może się wycofać, zanim akcja się wykona, więc gest jest szybki, a mimo to nie robi nic przez przypadek.",
+  "ideas": [
+    "Okrąg, który po przekroczeniu progu lekko „klika” wibracją albo dźwiękiem.",
+    "Dwa progi w jednym geście: krótki to szkic, długi to nowa rozmowa z szablonem.",
+    "Ten sam okrąg jako wskaźnik przy przytrzymaniu przycisku, dla osób bez gestów."
+  ],
+  "task": "Zrób w labie listę, na której końcu ciągnięcie w górę rysuje okrąg (stroke-dashoffset 1:1 z gestem, próg 80 px); po progu wypełnienie i sprężyna, przed progiem powrót bez akcji.",
+  "source": "60fps.design · ChatGPT iOS",
+  "link": "https://60fps.design/shots/chatgpt-new-chat-drag-up-gesture-animation" },
+
+{ "kind": "technique", "art": "lowfps", "title": "Kiedy nie animować",
+  "tldr": "Animacja w rzeczy, której używasz sto razy dziennie, szybko przestaje cieszyć i zaczyna spowalniać.",
+  "image": "https://emilkowal.ski/ui/you-dont-need-animations/opengraph-image.png?d664ff971f636490",
+  "what": "W tekście „You Don't Need Animations” Emil Kowalski pokazuje na żywych przykładach, jak zdecydować, czy coś w ogóle animować. Klucz to dwa pytania: po co jest ta animacja i jak często ktoś ją zobaczy.",
+  "body": [
+    "Pierwsze sito to cel. Animacja może tłumaczyć (jak działa funkcja), łączyć przestrzennie (toast wjeżdża i znika tą samą drogą, więc gest zsunięcia jest oczywisty), dawać odczucie odpowiedzi (lekkie zmniejszenie przycisku przy naciśnięciu) albo po prostu cieszyć. Jeśli nie umiesz nazwać celu, lepiej jej nie dodawać.",
+    "Drugie sito to częstotliwość. Raycast otwierany setki razy dziennie nie animuje się wcale i to jest najlepsze doświadczenie. Akcje z klawiatury, np. ruch podświetlenia strzałkami po liście, nie powinny mieć animacji, bo czuć opóźnienie względem palców. Zabawna morfująca forma jest w porządku, ale tylko tam, gdzie trafiasz rzadko.",
+    "Trzecie to szybkość. Poza stronami marketingowymi animacje interfejsu powinny zwykle mieścić się poniżej 300 ms; menu w 180 ms czuć jako żywsze niż w 400 ms. Tooltip może mieć opóźnienie przy pierwszym pokazaniu, ale kolejne, przy przesuwaniu po sąsiednich, mają się pojawiać od razu."
+  ],
+  "examples": [
+    { "name": "Czas i ruch w animacjach UX", "text": "Artykuł Nielsen Norman Group o wyzwalaczu, czasie trwania i easingu, z uwagą na dostępność i na to, kiedy ruch zaczyna irytować.", "link": "https://www.nngroup.com/articles/animation-duration/", "source": "nngroup.com", "image": "https://media.nngroup.com/media/articles/opengraph_images/Executing-UX-Animations-Social-Media-Posts_2020.png" },
+    { "name": "prefers-reduced-motion", "text": "Ustawienie systemu, którym ktoś prosi o mniej ruchu; dobra okazja, żeby sprawdzić, które animacje są naprawdę potrzebne.", "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion", "source": "MDN" },
+    { "name": "Raycast", "text": "Launcher, który Emil podaje jako wzór: otwiera się bez żadnej animacji, bo używa się go ciągle i liczy się tylko szybkość.", "link": "https://www.raycast.com", "source": "raycast.com", "image": "https://www.raycast.com/opengraph-image-pwu6ef.jpg?opengraph-image.1lt0n-zysh9lm.jpg" }
+  ],
+  "you": "Przejrzyj multiselect i code-input pod tym kątem: ruch przy wpisywaniu i strzałkach może być za wolny, a ozdobny ruch zostaw na rzadkie momenty, np. sukces.",
+  "use": "Każdy przegląd interfejsu przed wydaniem: menu, listy, skróty klawiszowe, hover, tooltipy, palety poleceń.",
+  "why": "Zbędny lub za wolny ruch sprawia, że produkt wydaje się ociężały i niepewny, a dobrze dobrany sprawia, że wydaje się szybszy niż jest.",
+  "ideas": [
+    "Przełącznik „bez animacji” w każdym szkicu labu, żeby porównać odczucie jeden do jednego.",
+    "Licznik, który po dziesiątym otwarciu tego samego panelu skraca jego animację.",
+    "Lista kontrolna przed publikacją: cel, częstotliwość, czas poniżej 300 ms."
+  ],
+  "task": "Weź jeden kawałek z labu z menu lub listą (np. multiselect) i dodaj klawisz Shift, który wyłącza animację; porównaj i zapisz w notatce, co zostawiasz, a co usuwasz.",
+  "source": "emilkowal.ski · Emil Kowalski",
+  "link": "https://emilkowal.ski/ui/you-dont-need-animations" },
+
+{ "kind": "view", "art": "vernier", "title": "Rozkład jazdy jako ukośne kreski",
+  "tldr": "Każdy pociąg to jedna ukośna kreska: im bardziej stroma, tym wolniej jedzie, a skrzyżowania to mijanki.",
+  "image": "img/time-distance-diagram.png",
+  "what": "Wykres czas i droga (time–distance diagram) ma na jednej osi czas, a na drugiej miejsce na trasie. Pojazd albo ekipa budowlana to linia, której nachylenie od razu pokazuje tempo; tak od XIX wieku rysuje się graficzne rozkłady jazdy, często nazywane wykresami Mareya.",
+  "body": [
+    "Siła tej formy polega na tym, że jedna kreska niesie trzy informacje naraz: gdzie, kiedy i jak szybko. Postój to odcinek równoległy do osi czasu, ekspres to linia płaska w stronę osi drogi, a miejsce, gdzie dwie linie się przecinają, to spotkanie albo wyprzedzenie. Ludzkie oko czyta nachylenie szybciej niż tabelę godzin.",
+    "Ten sam układ stosuje się w budowie dróg, rurociągów i tuneli: każda brygada to pas na wykresie, więc od razu widać, czy dwie ekipy wejdą sobie w drogę w tym samym miejscu i czasie. Stacje lub kilometry na osi trzeba rozmieścić w prawdziwej skali, bo inaczej nachylenia kłamią.",
+    "Przy wielu liniach wykres szybko robi się gęsty. Pomaga podświetlanie jednego kursu po najechaniu, przyciemnianie reszty i suwak czasu, który pokazuje stan wszystkich pojazdów w wybranej chwili."
+  ],
+  "examples": [
+    { "name": "Visualizing MBTA Data", "text": "Bostońskie metro z jednego dnia jako wykres Mareya: stacje w pionie, czas z góry na dół, a najechanie pokazuje, gdzie są pociągi w danej chwili.", "link": "https://mbtaviz.github.io/", "source": "mbtaviz.github.io · Mike Barry, Brian Card", "image": "https://mbtaviz.github.io/media/preview-large.png" },
+    { "name": "Linear scheduling method", "text": "Ta sama forma w zarządzaniu budową: prace przy drodze czy torach rozpisane po kilometrach i dniach, żeby widać było kolizje ekip.", "link": "https://en.wikipedia.org/wiki/Linear_scheduling_method", "source": "Wikipedia" }
+  ],
+  "you": "W flight-card można dodać mały wykres czas i droga lotu z przesiadką: postój jako pionowy odcinek, a opóźnienie jako przesunięta, bardziej stroma kreska.",
+  "use": "Rozkłady jazdy, śledzenie dostaw i kurierów, plany produkcji, harmonogramy projektów, które dzieją się wzdłuż trasy.",
+  "why": "Zamienia tabelę godzin w obraz, w którym tempo, postoje i konflikty widać bez liczenia, jednym spojrzeniem.",
+  "ideas": [
+    "Własny dzień jako wykres: dom, praca, siłownia na osi miejsca, godziny na osi czasu.",
+    "Suwak czasu, który przesuwa poziomą linię i zaznacza kropką każdy pojazd.",
+    "Porównanie planu i rzeczywistości: cienka linia rozkładu i gruba linia faktycznego przejazdu."
+  ],
+  "task": "Narysuj w SVG wykres Mareya dla 5 przystanków i 6 kursów (prawdziwe odległości na osi, czas w dół); najechanie na kurs przyciemnia pozostałe i pokazuje godziny na stacjach.",
+  "source": "Wikipedia",
+  "link": "https://en.wikipedia.org/wiki/Time%E2%80%93distance_diagram" },
+
+{ "kind": "wild", "art": "shishi", "title": "Shishi-odoshi: stuk po kroplach",
+  "tldr": "Bambusowa rurka powoli zbiera wodę, przechyla się, wylewa ją i z głośnym stukiem wraca na miejsce.",
+  "what": "Shishi-odoshi to japońskie urządzenie ogrodowe: rurka z bambusu osadzona na osi poza środkiem ciężkości. Woda kapie do jej górnego końca, aż rurka przeważy, wyleje wodę i opadnie z powrotem na kamień z suchym stukiem. Kiedyś straszyła jelenie i dziki, dziś jest głównie dźwiękiem ogrodu.",
+  "body": [
+    "Mechanizm to czysty próg. Woda zbiera się długo i niewidocznie dla ucha, a cała zmiana dzieje się naraz: przechył, wylanie, powrót i stuk. Cisza między uderzeniami jest tak samo ważna jak samo uderzenie, bo to ona sprawia, że stuk jest zauważalny.",
+    "Ważna jest też różnica między drogą w jedną i drugą stronę. Rurka nie przechyla się przy połowie wody i nie wraca od razu, tylko ma dwa różne punkty przełączenia; inżynier nazwałby to histerezą. Dzięki temu urządzenie nie drży w miejscu, tylko pracuje w wyraźnym rytmie.",
+    "Ten sam wzór, czyli powolne gromadzenie i nagłe uwolnienie, ma mnóstwo maszyn: deszczomierz z przechylną łyżką liczy opady po jednym przechyleniu, a migacz kierunkowskazu ładuje i rozładowuje obwód w równym tempie."
+  ],
+  "examples": [
+    { "name": "Deszczomierz z łyżką", "text": "Mała przechylna łyżka napełnia się deszczem, przewraca i daje jeden impuls; ten sam mechanizm, tylko zamiast stuku jest pomiar.", "link": "https://en.wikipedia.org/wiki/Rain_gauge", "source": "Wikipedia", "image": "img/rain-gauge.jpg" },
+    { "name": "Oscylator relaksacyjny", "text": "Układ, który powoli się ładuje i nagle rozładowuje, w kółko; tak działa na przykład migacz kierunkowskazu.", "link": "https://en.wikipedia.org/wiki/Relaxation_oscillator", "source": "Wikipedia", "image": "img/turn-signals.jpg" },
+    { "name": "Pijący ptaszek", "text": "Szklana zabawka, która powoli przechyla się do wody, pije i wraca; inny przykład rytmu z gromadzenia i przełączenia.", "link": "https://en.wikipedia.org/wiki/Drinking_bird", "source": "Wikipedia", "image": "img/drinking-bird.jpg" }
+  ],
+  "you": "W instruments można zrobić instrument z rurek shishi-odoshi: każda napełnia się w innym tempie i stuka swoim dźwiękiem, a razem tworzą powolny, zmienny rytm.",
+  "use": "Wskaźniki zbierania postępu (punkty, kroki, pobrane dane), powiadomienia zbiorcze, przypomnienia o przerwie, pętle dźwiękowe.",
+  "why": "Zamiast ciągle meldować drobne zmiany, interfejs zbiera je cicho i daje jeden wyraźny sygnał, gdy naprawdę coś się wydarzyło.",
+  "ideas": [
+    "Licznik wiadomości, który zamiast cyfry napełnia rurkę i „stuka” dopiero przy dziesiątej.",
+    "Przypominajka o przerwie: rurka napełnia się przez 50 minut i przechyla z cichym dźwiękiem.",
+    "Pasek pobierania, który wylewa każdą gotową paczkę danych do miski poniżej."
+  ],
+  "task": "W physics-sketch zbuduj rurkę na osi poza środkiem: kropelki dodają masy, po przekroczeniu momentu rurka się przechyla i wylewa wodę, a powrót kończy krótki stuk (Web Audio, 30 ms).",
+  "source": "Wikipedia",
+  "link": "https://en.wikipedia.org/wiki/Shishi-odoshi" }
+] }
