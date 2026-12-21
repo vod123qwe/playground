@@ -712,7 +712,9 @@
     document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && open && !box.contains(e.target)) set(false); }); new ResizeObserver(() => items.length && layout()).observe(host);
     return { show, box, get items() { return items; }, get open() { return open; } };
   }
-  const toast = (p, host) => { const at = host || document.querySelector('.toast-host') || document.body; return (at._toaster = at._toaster || toaster(at)).show(p); };
+  // warstwa strony na Snackbary: przyklejona do okna, nie do miejsca w treści; strona nie musi jej sama stylować (Jarek 21.12: na Sęku Snackbar zostawał w treści przy przewijaniu)
+  const pageHost = (at) => { if (!at) { at = document.createElement('div'); at.className = 'toast-host'; document.body.append(at); } if (getComputedStyle(at).position === 'static') Object.assign(at.style, { position: 'fixed', inset: 'auto 0 0', height: '0', zIndex: '60', pointerEvents: 'none' }); return at; };
+  const toast = (p, host) => { const at = host && !host.classList.contains('toast-host') ? host : pageHost(host || document.querySelector('.toast-host')); return (at._toaster = at._toaster || toaster(at)).show(p); };
 
   // podgląd telefonu w playgroundzie: ramka z data-form=mobile, w której komponent przyjmuje telefonową formę
   const onPhone = (p, el) => { if (p.form !== 'mobile') return el; el.style.width = '100%'; return h('div', { class: 'ds-frame', 'data-form': 'mobile', 'data-demo': '' }, el); };
