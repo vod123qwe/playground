@@ -9,8 +9,8 @@
 <link rel="icon" type="image/svg+xml" href="../../assets/twill-mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="../../js/tokens.js?v=574"></script>
-<link rel="stylesheet" href="../../css/ds.css?v=574">
+<script src="../../js/tokens.js?v=575"></script>
+<link rel="stylesheet" href="../../css/ds.css?v=575">
 <style id="tokeny">
   /* ===== TOKENY: jedyne miejsce, gdzie zabijamy zaokrąglenia ===== */
   :root {
@@ -44,36 +44,36 @@
 <body>
 <div id="app"></div>
 <div class="toast-host"></div>
-<script src="../../js/icons.js?v=574"></script>
-<script src="../../js/pattern.js?v=574"></script>
-<script src="../../js/components.js?v=574"></script>
-<script src="../../js/nav.js?v=574"></script>
-<script src="../../js/more.js?v=574"></script>
-<script src="../../js/password.js?v=574"></script>
-<script src="../../js/command.js?v=574"></script>
-<script src="../../js/status.js?v=574"></script>
-<script src="../../js/panel.js?v=574"></script>
-<script src="../../js/pick.js?v=574"></script>
-<script src="../../js/cell.js?v=574"></script>
-<script src="../../js/text.js?v=574"></script>
-<script src="../../js/plan.js?v=574"></script>
-<script src="../../js/browse.js?v=574"></script>
-<script src="../../js/site.js?v=574"></script>
-<script src="../../js/assistant.js?v=574"></script>
-<script src="../../js/size.js?v=574"></script>
-<script src="../../js/product.js?v=574"></script>
-<script src="../../js/footer.js?v=574"></script>
-<script src="../../js/names.js?v=574"></script>
-<script src="../../js/cart.js?v=574"></script>
-<script src="../../js/showcase.js?v=574"></script>
-<script src="../../js/media-fx.js?v=574"></script>
-<script src="../../js/landing.js?v=574"></script>
-<script src="../../js/layout.js?v=574"></script>
-<script src="../../js/media.js?v=574"></script>
-<script src="../../js/flow.js?v=574"></script>
-<script src="../../js/hover.js?v=574"></script>
-<script src="../../js/thread.js?v=574"></script>
-<script src="../../js/forms.js?v=574"></script>
+<script src="../../js/icons.js?v=575"></script>
+<script src="../../js/pattern.js?v=575"></script>
+<script src="../../js/components.js?v=575"></script>
+<script src="../../js/nav.js?v=575"></script>
+<script src="../../js/more.js?v=575"></script>
+<script src="../../js/password.js?v=575"></script>
+<script src="../../js/command.js?v=575"></script>
+<script src="../../js/status.js?v=575"></script>
+<script src="../../js/panel.js?v=575"></script>
+<script src="../../js/pick.js?v=575"></script>
+<script src="../../js/cell.js?v=575"></script>
+<script src="../../js/text.js?v=575"></script>
+<script src="../../js/plan.js?v=575"></script>
+<script src="../../js/browse.js?v=575"></script>
+<script src="../../js/site.js?v=575"></script>
+<script src="../../js/assistant.js?v=575"></script>
+<script src="../../js/size.js?v=575"></script>
+<script src="../../js/product.js?v=575"></script>
+<script src="../../js/footer.js?v=575"></script>
+<script src="../../js/names.js?v=575"></script>
+<script src="../../js/cart.js?v=575"></script>
+<script src="../../js/showcase.js?v=575"></script>
+<script src="../../js/media-fx.js?v=575"></script>
+<script src="../../js/landing.js?v=575"></script>
+<script src="../../js/layout.js?v=575"></script>
+<script src="../../js/media.js?v=575"></script>
+<script src="../../js/flow.js?v=575"></script>
+<script src="../../js/hover.js?v=575"></script>
+<script src="../../js/thread.js?v=575"></script>
+<script src="../../js/forms.js?v=575"></script>
 <script>
 (() => {
   const D = DSC, { h } = D;
@@ -151,14 +151,12 @@
     h('p', { class: 't-footnote', style: 'margin:0;color:var(--c-text-muted);max-width:52ch' }, 'Stołek z litego drewna. Pięć wykończeń, wersja niska i barowa. Robiony na zamówienie w 3 tygodnie.') ] }));
   const products = D.grid({ gap: 0, divided: true, items: [
     { node: intro, span: 12 },
-    ...PRODUCTS.map((p) => ({ node: h('div', { class: 'pl-pad' }, card(p)), span: { base: 6, md: 4, lg: 3 } })),
-    /* dwa kafle detalu domykają rzędy: komputer 4 + 4 (6 produktów + 2 detale), tablet 3 + 3 + (6 + 6), telefon po 2 */
-    { node: h('div', { class: 'pl-pad' }, D.image({ src: ph('detal-1').src, alt: ph('detal-1').alt, ratio: '3:4', caption: 'Słoje dębu, olej twardy' })), span: { base: 6, md: 6, lg: 3 } },
-    { node: h('div', { class: 'pl-pad' }, D.image({ src: ph('detal-2').src, alt: ph('detal-2').alt, ratio: '3:4', caption: 'Krawędź siedziska, ręcznie zaoblona' })), span: { base: 6, md: 6, lg: 3 } } ] });
+    /* niepełny ostatni rząd zostawia lukę (Jarek 21.12): komputer 4 + 2, tablet 3 + 3, telefon po 2; zdjęcia detalu pójdą na kartę produktu */
+    ...PRODUCTS.map((p) => ({ node: h('div', { class: 'pl-pad' }, card(p)), span: { base: 6, md: 4, lg: 3 } })) ] });
 
   /* ===== POWŁOKA: Section na 100% ekranu, w niej Grid 9 + 3 ===== */
   const shell = D.grid({ gap: 0, items: [{ node: products, span: { base: 12, md: 12, lg: 9 } }, { node: side, span: { base: 12, md: 12, lg: 3 } }] });
-  const main = D.section({ as: 'main', bleed: 'full', width: 'full', pad: false, space: 'sm', label: 'Sklep', children: shell });
+  const main = D.section({ as: 'main', bleed: 'full', width: 'full', pad: false, space: 'none', label: 'Sklep', children: shell });
 
   const footer = D.siteFooter({ variant: 'classic', brand: 'Sęk', tagline: 'Meble z litego drewna. Pracownia pod Krakowem.', wordmark: false, newsletter: null, region: null, social: null,
     columns: [{ title: 'Sklep', items: ['Stołki', 'Wykończenia', 'Próbki drewna'] }, { title: 'Pomoc', items: ['Dostawa', 'Zwroty', 'Pielęgnacja'] }], legal: ['Regulamin', 'Prywatność'] });
