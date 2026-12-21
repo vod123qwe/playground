@@ -1,0 +1,136 @@
+<!doctype html>
+<!-- Pełny: KATALOG sklepu Sęk (katalog.html, od nowa 21.12): lista produktów z filtrami (drewno, wysokość) i kolejnością, bez bocznego koszyka.
+     Poprzednia wersja katalogu z koszykiem z boku: shots/1600-*.png i inne zrzuty bez przedrostka. Landing: index.html, koszyk: koszyk.html, stan wspólny: sklep.js. Tokeny w bloku „TOKENY”. -->
+<html lang="pl" data-theme="light" data-type="100">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stołki. Sęk</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/twill-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="../../js/tokens.js?v=579"></script>
+<link rel="stylesheet" href="../../css/ds.css?v=579">
+<style id="tokeny">
+  /* ===== TOKENY: jedyne miejsce, gdzie zmieniamy wygląd systemu na tej stronie (zaokrąglenia, szerokość, krój, kolor marki). Wspólne dla wszystkich stron Sęka ===== */
+  :root {
+    /* role kształtu */
+    --radius-xs: 0px; --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px; --radius-xxl: 0px; --radius-pill: 0px;
+    /* prymitywy (część komponentów sięga po nie z pominięciem ról) */
+    --radius-0: 0px; --radius-4: 0px; --radius-8: 0px; --radius-12: 0px; --radius-16: 0px; --radius-20: 0px; --radius-24: 0px;
+    --radius-28: 0px; --radius-32: 0px; --radius-36: 0px; --radius-40: 0px; --radius-full: 0px;
+    /* szerokość strony: brak max-width (nagłówek i stopka też od krawędzi do krawędzi) */
+    --size-site: 100%;
+    /* krój (Jarek 21.12: wolno zmienić): Geist do tekstu, Fraunces (szeryf) dla marki, czyli nagłówków, cen i znaku */
+    --font-text: 'Geist', -apple-system, system-ui, sans-serif;
+    --font-brand: 'Fraunces', Georgia, 'Times New Roman', serif;
+  }
+  [data-theme="light"] {
+    /* tło: cała strona biała */
+    --c-bg: var(--p-neutral-0);
+    /* kolor marki (Jarek 21.12: wolno dodać): mahoń zamiast czerni Twilla w akcencie (przyciski filled, licznik, wybór) */
+    --c-accent: #5B2B1A; --c-on-accent: #FFF8F1; --c-accent-subtle: #F3E8E0; --c-on-accent-subtle: #5B2B1A;
+    /* zagłębione tło sekcji (Section tone sunken): len zamiast szarości */
+    --c-surface-sunken: #F4EFE7;
+  }
+</style>
+<style id="uklad">
+  /* ===== UKŁAD STRONY (nie komponenty): wewnętrzne marginesy komórek (brak prymitywu Box / padding). Luka w REPORT.md ===== */
+  .pl-head { padding: var(--space-10) var(--space-5) var(--space-6); }
+  .pl-bar { padding: var(--space-4) var(--space-5); }
+  .pl-pad { padding: var(--space-4) var(--space-5) var(--space-6); }
+  .pl-cell { padding: var(--space-8) var(--space-5); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-host"></div>
+<script src="../../js/icons.js?v=579"></script>
+<script src="../../js/pattern.js?v=579"></script>
+<script src="../../js/components.js?v=579"></script>
+<script src="../../js/nav.js?v=579"></script>
+<script src="../../js/more.js?v=579"></script>
+<script src="../../js/password.js?v=579"></script>
+<script src="../../js/command.js?v=579"></script>
+<script src="../../js/status.js?v=579"></script>
+<script src="../../js/panel.js?v=579"></script>
+<script src="../../js/pick.js?v=579"></script>
+<script src="../../js/cell.js?v=579"></script>
+<script src="../../js/text.js?v=579"></script>
+<script src="../../js/plan.js?v=579"></script>
+<script src="../../js/browse.js?v=579"></script>
+<script src="../../js/site.js?v=579"></script>
+<script src="../../js/assistant.js?v=579"></script>
+<script src="../../js/size.js?v=579"></script>
+<script src="../../js/product.js?v=579"></script>
+<script src="../../js/footer.js?v=579"></script>
+<script src="../../js/names.js?v=579"></script>
+<script src="../../js/cart.js?v=579"></script>
+<script src="../../js/showcase.js?v=579"></script>
+<script src="../../js/media-fx.js?v=579"></script>
+<script src="../../js/landing.js?v=579"></script>
+<script src="../../js/layout.js?v=579"></script>
+<script src="../../js/media.js?v=579"></script>
+<script src="../../js/flow.js?v=579"></script>
+<script src="../../js/hover.js?v=579"></script>
+<script src="../../js/thread.js?v=579"></script>
+<script src="../../js/forms.js?v=579"></script>
+<script src="sklep.js?v=579"></script>
+<script>
+(() => {
+  const D = DSC, { h } = D, S = SEK;
+  /* ===== KATALOG (katalog.html): lista produktów do przeglądania i porównania. Bez bocznego koszyka (Jarek 21.12: panel tylko na stronie koszyka);
+     dodanie daje Toast z „Zobacz koszyk” i licznik w nagłówku ===== */
+  const header = S.header({ current: 'katalog.html' });
+
+  /* ===== FILTRY: drewno (Chip filter, kilka naraz), wysokość (Segmented), kolejność (Select) ===== */
+  const f = { woods: new Set(), height: 'all', sort: 'pop' };
+  const woodChips = S.FINISHES.map((x) => { const c = D.chip({ label: x.label, size: 'sm', onChange: (on) => { on ? f.woods.add(x.key) : f.woods.delete(x.key); paint(); } }); c.dataset.key = x.key; return c; });
+  const height = D.segmented([['all', 'Wszystkie'], ['niski', 'Niskie'], ['barowy', 'Barowe']], 'all', (v) => { f.height = v; paint(); }, { label: 'Wysokość', size: 'sm' });
+  /* Select stoi przed Segmented, nie przy prawej krawędzi: zamknięta lista Selecta zajmuje miejsce za przyciskiem i przy krawędzi dawała przewijanie w poziomie (luka w REPORT.md) */
+  const sort = D.select({ label: 'Kolejność', size: 'sm', value: 'pop', options: [['pop', 'Polecane'], ['asc', 'Cena: od najniższej'], ['desc', 'Cena: od najwyższej']], onChange: (v) => { f.sort = v; paint(); } });
+  /* Link ma własne display, więc hidden go nie chowa (luka w REPORT.md): wstawiam go tylko przy aktywnym filtrze */
+  const clear = D.link({ label: 'Wyczyść filtry', size: 'sm', tone: 'muted', onClick: () => reset() }), clearHost = h('span');
+  function reset() { f.woods.clear(); f.height = 'all'; woodChips.forEach((c) => c.setAttribute('aria-pressed', 'false')); height.set('all'); paint(); }
+  const bar = h('div', { class: 'pl-bar' }, D.inline({ justify: 'between', align: 'center', gap: 4, children: [
+    D.inline({ gap: 3, align: 'center', children: [h('span', { class: 't-label-2' }, 'Drewno'), ...woodChips] }),
+    D.inline({ gap: 4, align: 'center', children: [sort, height, clearHost] }) ] }));
+
+  /* ===== WYNIKI: Grid z liniami 2 / 3 / 4, karta z plusem; pusty wynik = Empty state z „Wyczyść filtry” ===== */
+  const title = D.heading({ title: 'Stołki', size: 'lg', level: 1, count: S.PRODUCTS.length, text: 'Sęk 01 w dwóch wysokościach i pięciu drewnach. Każdy robimy na zamówienie w 3 tygodnie.' });
+  const results = h('div', { 'aria-live': 'polite' });
+  const card = (p) => D.productCard({ variant: 'minimal', name: p.finish, href: S.href(p), media: { src: p.front.src, alt: p.front.alt, second: p.side.src },
+    price: { value: p.price, old: p.old, omnibus: p.omnibus }, badge: p.badge || null, wish: false, add: 'button', addLabel: 'Dodaj do koszyka',
+    meta2: () => h('span', { class: 't-caption-1' }, p.size), onAdd: () => add(p) });
+  function list() {
+    const r = S.PRODUCTS.filter((p) => (!f.woods.size || f.woods.has(p.finishKey)) && (f.height === 'all' || p.height === f.height));
+    if (f.sort === 'asc') r.sort((a, b) => a.price - b.price); else if (f.sort === 'desc') r.sort((a, b) => b.price - a.price);
+    return r;
+  }
+  function paint() {
+    const r = list(), any = f.woods.size || f.height !== 'all';
+    title.count(r.length); clearHost.replaceChildren(...(any ? [clear] : []));
+    results.replaceChildren(r.length
+      ? D.grid({ gap: 0, divided: true, items: r.map((p) => ({ node: h('div', { class: 'pl-pad' }, card(p)), span: { base: 6, md: 4, lg: 3 } })) })
+      : h('div', { class: 'pl-cell' }, D.emptyState({ icon: 'search-x', title: 'Nic nie pasuje do filtrów', text: f.height === 'barowy' ? 'Barowy jest na razie tylko w dębie naturalnym.' : 'Zmień drewno albo wysokość.', layout: 'stacked',
+          action: D.button({ label: 'Wyczyść filtry', variant: 'tonal', onClick: () => reset() }) })));
+  }
+  function add(p) {
+    S.store.add(p.id); const n = S.store.count(); header.setCart(n);
+    D.addFeedback({ mode: 'classic', cartIcon: header.cartIcon(), count: n, item: { name: `Sęk 01 ${p.size.split(',')[0].toLowerCase()}, ${p.finish.toLowerCase()}` }, onView: () => (location.href = 'koszyk.html') });
+  }
+
+  /* pod listą: pomoc w wyborze drewna (Banner promo), prowadzi do pracowni */
+  const help = h('div', { class: 'pl-cell' }, D.banner({ type: 'promo', tone: 'tinted', palette: 'stone', title: 'Nie wiesz, które drewno wybrać?', text: 'Napisz do pracowni. Doradzimy po zdjęciu wnętrza i możemy dociąć wysokość pod Twój blat.',
+    action: 'Zapytaj pracownię', onAction: () => (location.href = 'pracownia.html#wymiar') }));
+
+  const main = D.section({ as: 'main', bleed: 'full', width: 'full', pad: false, space: 'none', label: 'Stołki', children: D.stack({ gap: 0, children: [
+    h('div', { class: 'pl-head' }, title), D.divider(), bar, D.divider(), results, D.divider(), help ] }) });
+  document.getElementById('app').append(header, main, S.footer());
+  paint();
+  S.store.subscribe(() => header.setCart(S.store.count()));
+  window.PL = { f, list };
+})();
+</script>
+</body>
+</html>

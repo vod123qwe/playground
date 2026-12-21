@@ -1,0 +1,189 @@
+<!doctype html>
+<!-- Pełny: karta produktu sklepu Sęk (test Twilla). Galeria w siatce z liniami, panel zakupu przyklejony z prawej, koszyk wspólny z katalogiem i stroną koszyka (sklep.js, localStorage).
+     Tokeny skopiowane 1:1 z index.html (blok „TOKENY”). Własny CSS poza tokenami jest opisany w REPORT.md jako luka systemu. -->
+<html lang="pl" data-theme="light" data-type="100">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sęk 01. Karta produktu</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/twill-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="../../js/tokens.js?v=579"></script>
+<link rel="stylesheet" href="../../css/ds.css?v=579">
+<style id="tokeny">
+  /* ===== TOKENY: jedyne miejsce, gdzie zmieniamy wygląd systemu na tej stronie (zaokrąglenia, szerokość, krój, kolor marki). Wspólne dla wszystkich stron Sęka ===== */
+  :root {
+    /* role kształtu */
+    --radius-xs: 0px; --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px; --radius-xxl: 0px; --radius-pill: 0px;
+    /* prymitywy (część komponentów sięga po nie z pominięciem ról) */
+    --radius-0: 0px; --radius-4: 0px; --radius-8: 0px; --radius-12: 0px; --radius-16: 0px; --radius-20: 0px; --radius-24: 0px;
+    --radius-28: 0px; --radius-32: 0px; --radius-36: 0px; --radius-40: 0px; --radius-full: 0px;
+    /* szerokość strony: brak max-width (nagłówek i stopka też od krawędzi do krawędzi) */
+    --size-site: 100%;
+    /* krój (Jarek 21.12: wolno zmienić): Geist do tekstu, Fraunces (szeryf) dla marki, czyli nagłówków, cen i znaku */
+    --font-text: 'Geist', -apple-system, system-ui, sans-serif;
+    --font-brand: 'Fraunces', Georgia, 'Times New Roman', serif;
+  }
+  [data-theme="light"] {
+    /* tło: cała strona biała */
+    --c-bg: var(--p-neutral-0);
+    /* kolor marki (Jarek 21.12: wolno dodać): mahoń zamiast czerni Twilla w akcencie (przyciski filled, licznik, wybór) */
+    --c-accent: #5B2B1A; --c-on-accent: #FFF8F1; --c-accent-subtle: #F3E8E0; --c-on-accent-subtle: #5B2B1A;
+    /* zagłębione tło sekcji (Section tone sunken): len zamiast szarości */
+    --c-surface-sunken: #F4EFE7;
+  }
+</style>
+<style id="uklad">
+  /* ===== UKŁAD STRONY (nie komponenty): to, czego prymitywy układu nie dają. Każda reguła = luka w REPORT.md (sekcja „Karta produktu i koszyk”) ===== */
+  /* 1. wysokość nagłówka nie jest tokenem: przepisuję wzór z .ds-site (--site-bar) */
+  :root { --pl-head: calc(var(--ctl-lg) + var(--space-6)); }
+  /* 2. panel zakupu: wewnętrzny margines (brak prymitywu z paddingiem) i przyklejenie pod nagłówkiem (Grid nie ma „sticky”) */
+  .pl-buy { padding: var(--space-6) var(--space-5) var(--space-8); }
+  /* od tabletu (600 px, próg md siatki) panel stoi obok zdjęć i trzyma się pod nagłówkiem */
+  @media (min-width: 600px) { .pl-buy { position: sticky; top: var(--pl-head); padding: var(--space-6) var(--space-6) var(--space-8); } }
+  /* 3. podpis grupy z bieżącą wartością („Wykończenie: Orzech”): Color swatch nie ma nagłówka, Size picker ma; ten sam krój co jego nagłówek */
+  .pl-lab { margin: 0 0 var(--space-3); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-host"></div>
+<script src="../../js/icons.js?v=579"></script>
+<script src="../../js/pattern.js?v=579"></script>
+<script src="../../js/components.js?v=579"></script>
+<script src="../../js/nav.js?v=579"></script>
+<script src="../../js/more.js?v=579"></script>
+<script src="../../js/password.js?v=579"></script>
+<script src="../../js/command.js?v=579"></script>
+<script src="../../js/status.js?v=579"></script>
+<script src="../../js/panel.js?v=579"></script>
+<script src="../../js/pick.js?v=579"></script>
+<script src="../../js/cell.js?v=579"></script>
+<script src="../../js/text.js?v=579"></script>
+<script src="../../js/plan.js?v=579"></script>
+<script src="../../js/browse.js?v=579"></script>
+<script src="../../js/site.js?v=579"></script>
+<script src="../../js/assistant.js?v=579"></script>
+<script src="../../js/size.js?v=579"></script>
+<script src="../../js/product.js?v=579"></script>
+<script src="../../js/footer.js?v=579"></script>
+<script src="../../js/names.js?v=579"></script>
+<script src="../../js/cart.js?v=579"></script>
+<script src="../../js/showcase.js?v=579"></script>
+<script src="../../js/media-fx.js?v=579"></script>
+<script src="../../js/landing.js?v=579"></script>
+<script src="../../js/layout.js?v=579"></script>
+<script src="../../js/media.js?v=579"></script>
+<script src="../../js/flow.js?v=579"></script>
+<script src="../../js/hover.js?v=579"></script>
+<script src="../../js/thread.js?v=579"></script>
+<script src="../../js/forms.js?v=579"></script>
+<script src="sklep.js?v=579"></script>
+<script>
+(() => {
+  const D = DSC, { h } = D, S = SEK;
+
+  /* ===== WARIANT Z ADRESU: produkt.html?p=sek-01-orzech (kafel katalogu); nieznany id = dąb naturalny, niski ===== */
+  const start = S.byId(new URLSearchParams(location.search).get('p')) || S.PRODUCTS[0];
+  let fin = start.finishKey, hk = start.height;
+  const cur = () => S.find(fin, hk);                       /* null = takiego połączenia nie robimy (barowy jest tylko w dębie naturalnym) */
+  const shown = () => cur() || S.find(fin, 'niski');        /* zdjęcia i cena, gdy wybrane połączenie nie istnieje */
+  const phone = matchMedia('(max-width: 599.98px)');
+  const finOf = (k) => S.FINISHES.find((f) => f.key === k);
+
+  const header = S.header();
+
+  /* ===== GALERIA: dwa ujęcia wariantu + dwa detale siedziska.
+     Komputer: Grid z liniami po 2 zdjęcia (ten sam układ linii co katalog); tablet: po jednym (siatka liczy progi od szerokości kolumny, nie okna).
+     Telefon: Gallery „product” (pasek ze snapem i licznikiem, podgląd na cały ekran) ===== */
+  const shots = () => { const p = shown(); return [
+    { src: p.front.src, alt: p.front.alt },
+    { src: p.side.src, alt: p.side.alt },
+    { src: 'img/detal-1.jpg', alt: S.ph('detal-1').alt, caption: 'Detal: blat z litego dębu' },
+    { src: 'img/detal-2.jpg', alt: S.ph('detal-2').alt, caption: 'Detal: krawędź siedziska' } ]; };
+  const galHost = h('div');
+  function paintGallery() {
+    const its = shots();
+    if (phone.matches) {
+      /* Gallery przełącza się na pasek tylko w rodzicu z data-form="mobile" (nie reaguje na szerokość okna): luka w REPORT.md */
+      galHost.replaceChildren(h('div', { 'data-form': 'mobile' }, D.gallery({ items: its, layout: 'product', ratio: '3:4', radius: 'none', label: `Zdjęcia: Sęk 01, ${finOf(fin).label.toLowerCase()}` })));
+    } else {
+      galHost.replaceChildren(D.grid({ gap: 0, divided: true, items: its.map((x) => ({ node: D.image({ src: x.src, alt: x.alt, ratio: '3:4', radius: 'none' }), span: { base: 12, md: 6, lg: 6 } })) }));
+    }
+  }
+
+  /* ===== PANEL ZAKUPU ===== */
+  const crumbs = D.breadcrumbs({ items: [{ label: 'Sklep', href: 'katalog.html' }, { label: 'Stołki', href: 'katalog.html' }], current: 'Sęk 01', size: 'sm' });
+  const titleHost = h('div'), priceHost = h('div'), heightHost = h('div');
+  const finVal = h('b', {}), finLab = h('p', { class: 'pl-lab t-label-2', id: 'pl-fin' }, 'Wykończenie: ', finVal);
+  const sw = D.swatches({ label: 'Wykończenie', value: fin, options: S.FINISHES.map((f) => ({ value: f.key, color: f.color, label: f.label })), onChange: (v) => { fin = v; paint(true); } });
+  sw.setAttribute('aria-labelledby', 'pl-fin'); sw.removeAttribute('aria-label');
+
+  const addBtn = D.button({ label: 'Dodaj do koszyka', icon: 'bag', variant: 'filled', size: 'lg', block: true, onClick: () => add() });
+  const facts = D.checkList({ size: 'sm', label: 'Dostawa i zwroty', items: ['Robiony na zamówienie w 3 tygodnie', `Darmowa dostawa od ${S.zl(S.SHIP.free)}`, '30 dni na zwrot'] });
+  const dims = () => D.dataList({ items: hk === 'barowy'
+    ? [{ label: 'Wysokość', value: '65 cm' }, { label: 'Średnica siedziska', value: '34 cm' }, { label: 'Podnóżek', value: 'na 25 cm' }, { label: 'Waga', value: '4,2 kg' }]
+    : [{ label: 'Wysokość', value: '45 cm' }, { label: 'Średnica siedziska', value: '32 cm' }, { label: 'Waga', value: '2,8 kg' }] });
+  const dimsHost = h('div');
+  const more = D.accordion({ items: [
+    { title: 'Opis', open: true, content: h('p', { class: 't-footnote', style: 'margin:0' }, 'Trzy nogi wpuszczone w lity blat na klin, bez śrub i kleju na widoku. Drewno olejowane, więc z czasem ciemnieje i nabiera połysku.') },
+    { title: 'Wymiary', content: dimsHost },
+    { title: 'Pielęgnacja', content: h('p', { class: 't-footnote', style: 'margin:0' }, 'Przecieraj wilgotną szmatką. Raz w roku olej do drewna, cienko, wzdłuż słojów.') } ] });
+
+  /* nazwa z wysokością i wykończeniem; plakietka Nowość jak na kaflu katalogu */
+  const paintTitle = () => { const p = shown(); titleHost.replaceChildren(D.heading({ title: `Sęk 01 ${HEIGHT().label.toLowerCase()}`, size: 'lg', level: 1, text: `${finOf(fin).label} · ${HEIGHT().cm}`, badge: cur() && p.badge ? p.badge : null })); };
+  const HEIGHT = () => S.HEIGHTS.find((x) => x.key === hk);
+  /* cena: przy obniżce Price z Badge i najniższą ceną z 30 dni (Omnibus). Price nie zmienia Omnibusa w set(), więc przy zmianie wariantu powstaje od nowa */
+  const paintPrice = () => { const p = cur(); priceHost.hidden = !p; if (p) priceHost.replaceChildren(D.price({ value: p.price, old: p.old, omnibus: p.omnibus, discount: true, size: 'lg' })); };
+  /* wysokość: Size picker „pills” (w „grid” pola mają stałe 60 px i „Barowy” wystaje: luka w REPORT.md); barowy w wykończeniu innym niż dąb naturalny jest niedostępny („Powiadom, gdy wróci”) */
+  const paintHeight = () => heightHost.replaceChildren(D.sizePicker({ look: 'pills', title: 'Wysokość', guide: false, label: 'Wysokość', value: HEIGHT().label,
+    sizes: S.HEIGHTS.map((x) => ({ label: x.label, sub: x.cm, state: S.find(fin, x.key) ? 'available' : 'out' })),
+    onChange: (v) => { hk = S.HEIGHTS.find((x) => x.label === v).key; paint(false); },
+    onNotify: () => D.toast({ text: 'To tylko test: zapis na powiadomienie nie istnieje', icon: 'check' }) }));
+
+  function paint(fromFinish) {
+    const p = cur();
+    finVal.textContent = finOf(fin).label;
+    paintTitle(); paintPrice(); paintGallery(); dimsHost.replaceChildren(dims());
+    if (fromFinish) paintHeight();
+    addBtn.disabled = !p; addBtn.setLabel(p ? 'Dodaj do koszyka' : 'Niedostępny w tym wykończeniu');
+    document.title = `Sęk 01 ${HEIGHT().label.toLowerCase()}, ${finOf(fin).label.toLowerCase()}`;
+    /* adres idzie za wyborem (do udostępnienia i powrotu), bez nowego wpisu w historii */
+    if (p) history.replaceState(null, '', S.href(p));
+  }
+
+  function add() {
+    const p = cur(); if (!p) return;
+    S.store.add(p.id); const n = S.store.count(); header.setCart(n);
+    const line = S.lineOf(p);
+    /* potwierdzenie: Toast z „Zobacz koszyk” na każdej szerokości. Forma „popover” (okienko pod ikoną) psuje nagłówek: Popover dopisuje ikonie aria-haspopup="dialog",
+       a reguła .ds-site__tools > [aria-haspopup="dialog"] { display: none } (dla przycisku menu) chowa wtedy ikonę koszyka. Błąd systemu w REPORT.md */
+    D.addFeedback({ mode: 'classic', cartIcon: header.cartIcon(), count: n, subtotal: S.store.subtotal(), shipping: S.SHIP,
+      item: { name: line.name, image: line.image, meta: line.meta, price: line.price, qty: 1 },
+      onView: () => (location.href = 'index.html'), onCheckout: () => (location.href = 'index.html') });
+  }
+
+  const buy = h('div', { class: 'pl-buy' }, D.stack({ gap: 6, children: [
+    crumbs,
+    D.stack({ gap: 3, children: [titleHost, priceHost] }),
+    h('div', {}, finLab, sw),
+    heightHost,
+    addBtn,
+    facts,
+    more ] }));
+
+  /* ===== POWŁOKA: Section na 100% ekranu, Grid z liniami: komputer 9 + 3 (pion w tym samym miejscu co kolumna koszyka w katalogu), tablet 7 + 5, telefon jedno pod drugim ===== */
+  const shell = D.grid({ gap: 0, divided: true, items: [{ node: galHost, span: { base: 12, md: 7, lg: 9 } }, { node: buy, span: { base: 12, md: 5, lg: 3 } }] });
+  const main = D.section({ as: 'main', bleed: 'full', width: 'full', pad: false, space: 'none', label: 'Produkt', children: shell });
+
+  document.getElementById('app').append(header, main, S.footer());
+  paint(true);
+  phone.addEventListener('change', paintGallery);
+  /* koszyk zmieniony w innej karcie albo powrót Wstecz: licznik w nagłówku */
+  S.store.subscribe(() => header.setCart(S.store.count()));
+  window.PL = { get variant() { return { fin, hk, id: cur() && cur().id }; } };
+})();
+</script>
+</body>
+</html>

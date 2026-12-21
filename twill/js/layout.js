@@ -36,14 +36,15 @@
     const cellOf = (it, max) => {
       const x = it instanceof Node ? { node: it } : it, sp = typeof x.span === 'object' ? x.span : { lg: x.span ?? max };
       const lg = sp.lg ?? max, md = sp.md ?? lg, base = sp.base ?? max;
-      const c = h('div', { class: 'ds-lay-grid__c' + (x.subgrid ? ' ds-lay-grid__c--sub' : ''), 'data-align': x.align || null, 'data-shift': x.shift ? '' : null, 'data-layer': x.layer ? String(x.layer) : null }, ...(x.subgrid ? x.subgrid.map((y) => cellOf(y, Math.min(lg, max))) : kids(x.node)));
+      const c = h('div', { class: 'ds-lay-grid__c' + (x.subgrid ? ' ds-lay-grid__c--sub' : ''), 'data-align': x.align || null, 'data-shift': x.shift ? '' : null, 'data-layer': x.layer ? String(x.layer) : null }, ...(x.subgrid ? x.subgrid.flatMap((y) => [cellOf(y, Math.min(lg, max)), ' ']) : kids(x.node)));
       const set = (k, v) => v != null && c.style.setProperty(k, String(v));
       set('--sb', Math.min(base, max)); set('--sm', Math.min(md, max)); set('--sl', Math.min(lg, max));
       set('--stm', by(x.start, 'md') ?? by(x.start, 'lg')); set('--stl', by(x.start, 'lg')); set('--rwm', by(x.row, 'md') ?? by(x.row, 'lg')); set('--rwl', by(x.row, 'lg')); set('--rows', x.rows);
       if (x.layer != null) set('--layer', Math.max(0, Math.min(2, x.layer)));
       if (x.shift) { set('--sx', stepVar(x.shift.x || 0)); set('--sy', stepVar(x.shift.y || 0)); }
       return c; };
-    for (const it of o.items || []) inner.append(cellOf(it, cols));
+    // spacja między komórkami: siatka jej nie pokazuje, a tekst komórek nie skleja się przy kopiowaniu i w czytniku („Kafel 6 kolumnKafel”)
+    for (const it of o.items || []) inner.append(cellOf(it, cols), ' ');
     return root;
   }
 
@@ -90,7 +91,7 @@
     sidebar: () => [{ node: box('Filtry, 3 z 12', true), span: { md: 4, lg: 3 } }, { node: box('Wyniki, 9 z 12', true), span: { md: 8, lg: 9 } }],
     swiss: SW,
     /* mozaika: bez odstępów, na całą szerokość, kafle stykają się krawędziami (z liniami albo bez) */
-    mosaic: () => [{ node: box('Kafel 6 kolumn', true), span: { md: 6, lg: 6 }, rows: 2 }, { node: box('Kafel'), span: { md: 3, lg: 3 } }, { node: box('Kafel'), span: { md: 3, lg: 3 } }, { node: box('Kafel 6 kolumn'), span: { md: 6, lg: 6 } }, { node: box('Kafel'), span: { md: 4, lg: 4 } }, { node: box('Kafel'), span: { md: 4, lg: 4 } }, { node: box('Kafel'), span: { md: 4, lg: 4 } }],
+    mosaic: () => [{ node: box('1 · Kafel 6 kolumn', true), span: { md: 6, lg: 6 }, rows: 2 }, { node: box('2 · Kafel'), span: { md: 3, lg: 3 } }, { node: box('3 · Kafel'), span: { md: 3, lg: 3 } }, { node: box('4 · Kafel 6 kolumn'), span: { md: 6, lg: 6 } }, { node: box('5 · Kafel'), span: { md: 4, lg: 4 } }, { node: box('6 · Kafel'), span: { md: 4, lg: 4 } }, { node: box('7 · Kafel'), span: { md: 4, lg: 4 } }],
     /* łamanie siatki: zdjęcie i tekst w tych samych komórkach (warstwa), boks przesunięty poza linię */
     collage: () => [{ node: box('Zdjęcie, kolumny 1–7, wiersze 1–3', true), span: { md: 8, lg: 7 }, start: { lg: 1 }, row: { lg: 1 }, rows: 3, layer: 0 }, { node: box('Tekst na zdjęciu, warstwa 1'), span: { md: 6, lg: 5 }, start: { md: 6, lg: 6 }, row: { lg: 2 }, layer: 1, shift: { y: 7 } }, { node: box('Boks przesunięty w górę'), span: { md: 4, lg: 3 }, start: { lg: 10 }, row: { lg: 1 }, shift: { y: -7 } }, { node: box('Podpis pod spodem'), span: { md: 4, lg: 4 }, start: { lg: 9 }, row: { lg: 4 } }],
     /* wewnętrzna siatka: karta na 8 kolumn, w środku tytuł na 3 i treść na 5 kolumn tych samych linii co strona */

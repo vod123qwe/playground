@@ -1,0 +1,199 @@
+<!doctype html>
+<!-- Pełny: KOSZYK sklepu Sęk (ikona torby; do 21.12 był to index.html). Jedyna strona z bocznym panelem (Jarek 21.12): po lewej kafle Cart line „tile” w siatce z liniami
+     i „Dobierz do kompletu” (Carousel z małymi kartami poziomymi na tle lnu), pod nimi stopka; po prawej panel przyklejony na całą wysokość okna: baner Klubu Sęk ze zdjęciem i podsumowanie.
+     Landing: index.html, katalog: katalog.html, karta: produkt.html, pracownia: pracownia.html, stan wspólny: sklep.js (localStorage). Tokeny w bloku „TOKENY” (wspólne dla wszystkich stron). -->
+<html lang="pl" data-theme="light" data-type="100">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Koszyk. Sęk</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/twill-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="../../js/tokens.js?v=579"></script>
+<link rel="stylesheet" href="../../css/ds.css?v=579">
+<style id="tokeny">
+  /* ===== TOKENY: jedyne miejsce, gdzie zmieniamy wygląd systemu na tej stronie (zaokrąglenia, szerokość, krój, kolor marki). Wspólne dla wszystkich stron Sęka ===== */
+  :root {
+    /* role kształtu */
+    --radius-xs: 0px; --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px; --radius-xxl: 0px; --radius-pill: 0px;
+    /* prymitywy (część komponentów sięga po nie z pominięciem ról) */
+    --radius-0: 0px; --radius-4: 0px; --radius-8: 0px; --radius-12: 0px; --radius-16: 0px; --radius-20: 0px; --radius-24: 0px;
+    --radius-28: 0px; --radius-32: 0px; --radius-36: 0px; --radius-40: 0px; --radius-full: 0px;
+    /* szerokość strony: brak max-width (nagłówek i stopka też od krawędzi do krawędzi) */
+    --size-site: 100%;
+    /* krój (Jarek 21.12: wolno zmienić): Geist do tekstu, Fraunces (szeryf) dla marki, czyli nagłówków, cen i znaku */
+    --font-text: 'Geist', -apple-system, system-ui, sans-serif;
+    --font-brand: 'Fraunces', Georgia, 'Times New Roman', serif;
+  }
+  [data-theme="light"] {
+    /* tło: cała strona biała */
+    --c-bg: var(--p-neutral-0);
+    /* kolor marki (Jarek 21.12: wolno dodać): mahoń zamiast czerni Twilla w akcencie (przyciski filled, licznik, wybór) */
+    --c-accent: #5B2B1A; --c-on-accent: #FFF8F1; --c-accent-subtle: #F3E8E0; --c-on-accent-subtle: #5B2B1A;
+    /* zagłębione tło sekcji (Section tone sunken): len zamiast szarości */
+    --c-surface-sunken: #F4EFE7;
+  }
+</style>
+<style id="uklad">
+  /* ===== UKŁAD STRONY (nie komponenty): to, czego prymitywy układu nie dają. Każda reguła = luka w REPORT.md ===== */
+  /* 1. wysokość nagłówka nie jest tokenem: przepisuję wzór z .ds-site (--site-bar) */
+  :root { --pl-head: calc(var(--ctl-lg) + var(--space-6)); }
+  /* 2. panel z prawej: przyklejony pod nagłówkiem na całą wysokość okna, także przy stopce (stopka jest tylko w lewej kolumnie);
+        gdy treść panelu nie mieści się w oknie, przewija się w środku. Grid nie ma „sticky” ani wysokości komórki */
+  .pl-side { position: sticky; top: var(--pl-head); height: calc(100dvh - var(--pl-head)); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: var(--space-6) var(--space-6) var(--space-8); box-sizing: border-box; }
+  /* 3. wewnętrzny margines komórek (brak prymitywu Box / padding); karuzela ma margines tylko z lewej, żeby następna karta wystawała do krawędzi */
+  .pl-pad { padding: var(--space-4) var(--space-5) var(--space-6); }
+  .pl-intro { padding: var(--space-8) var(--space-5) var(--space-6); }
+  .pl-rec { padding: var(--space-8) 0 var(--space-8) var(--space-5); }
+  .pl-rec > .ds-sec { padding-inline-end: var(--space-5); }
+  /* 5. PROTOTYP wariantu Bannera „photo” (koszyk.html?baner=foto; Banner w DS nie umie pokazać zdjęcia, luka 18). Złożony z Image i Button, kolory z tokenów zdjęcia
+        (--c-image-ink, --c-on-image), krój marki z --font-brand. Do przeniesienia do DS jako Banner { type: 'promo', media: { photo } } po decyzji Jarka */
+  .pl-ban-photo { position: relative; isolation: isolate; overflow: hidden; color: var(--c-on-image); }
+  .pl-ban-photo > .ds-img { position: absolute; inset: 0; z-index: -2; height: 100%; }
+  .pl-ban-photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, color-mix(in oklab, var(--c-image-ink) 82%, transparent) 0%, color-mix(in oklab, var(--c-image-ink) 55%, transparent) 55%, transparent 100%); }
+  .pl-ban-photo__x { display: grid; gap: var(--space-3); padding: calc(var(--space-10) * 2) var(--space-6) var(--space-6); }
+  .pl-ban-photo__t { margin: 0; font: var(--fw-semibold) var(--t-title-3-size)/var(--t-title-3-lh) var(--font-brand); }
+  .pl-ban-photo__d { margin: 0; font: var(--fw-regular) var(--t-footnote-size)/var(--t-footnote-lh) var(--font-text); }
+  .pl-ban-photo .ds-btn { justify-self: start; margin-top: var(--space-2); }
+  /* 4. poniżej progu komputera panel idzie do lewej kolumny nad stopkę (JS) i przestaje być przyklejony */
+  @media (max-width: 899.98px) { .pl-side { position: static; height: auto; overflow: visible; padding: var(--space-6) var(--space-5) var(--space-8); } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-host"></div>
+<script src="../../js/icons.js?v=579"></script>
+<script src="../../js/pattern.js?v=579"></script>
+<script src="../../js/components.js?v=579"></script>
+<script src="../../js/nav.js?v=579"></script>
+<script src="../../js/more.js?v=579"></script>
+<script src="../../js/password.js?v=579"></script>
+<script src="../../js/command.js?v=579"></script>
+<script src="../../js/status.js?v=579"></script>
+<script src="../../js/panel.js?v=579"></script>
+<script src="../../js/pick.js?v=579"></script>
+<script src="../../js/cell.js?v=579"></script>
+<script src="../../js/text.js?v=579"></script>
+<script src="../../js/plan.js?v=579"></script>
+<script src="../../js/browse.js?v=579"></script>
+<script src="../../js/site.js?v=579"></script>
+<script src="../../js/assistant.js?v=579"></script>
+<script src="../../js/size.js?v=579"></script>
+<script src="../../js/product.js?v=579"></script>
+<script src="../../js/footer.js?v=579"></script>
+<script src="../../js/names.js?v=579"></script>
+<script src="../../js/cart.js?v=579"></script>
+<script src="../../js/showcase.js?v=579"></script>
+<script src="../../js/media-fx.js?v=579"></script>
+<script src="../../js/landing.js?v=579"></script>
+<script src="../../js/layout.js?v=579"></script>
+<script src="../../js/media.js?v=579"></script>
+<script src="../../js/flow.js?v=579"></script>
+<script src="../../js/hover.js?v=579"></script>
+<script src="../../js/thread.js?v=579"></script>
+<script src="../../js/forms.js?v=579"></script>
+<script src="sklep.js?v=579"></script>
+<script>
+(() => {
+  const D = DSC, { h } = D, S = SEK;
+  const narrow = matchMedia('(max-width: 899.98px)');
+  const header = S.header({ current: 'koszyk.html', onCart: () => (narrow.matches ? side.scrollIntoView({ behavior: 'smooth', block: 'start' }) : sum.querySelector('.ds-sum__cta')?.focus()) });
+
+  /* ===== STAN: pozycje z localStorage (klucz w sklep.js, wspólny z kartą produktu i katalogiem) ===== */
+  let items = S.store.lines();
+  const count = () => items.reduce((s, x) => s + x.qty, 0), sub = () => items.reduce((s, x) => s + x.price * x.qty, 0);
+  const label = (x) => `${x.name}, ${x.meta[0].toLowerCase()}`;
+
+  /* ===== LEWA: kafle koszyka (Cart line „tile”) w Grid z liniami; niepełny rząd zostawia białą lukę ===== */
+  const title = D.heading({ title: 'Koszyk', size: 'lg', level: 1, count: count() });
+  const intro = h('div', { class: 'pl-intro' }, title);
+  const empty = D.emptyState({ icon: 'bag', title: 'Koszyk jest pusty', text: 'Sęk 01 czeka w katalogu, w pięciu wykończeniach.', layout: 'stacked',
+    action: D.button({ label: 'Zobacz katalog', variant: 'tonal', href: 'katalog.html' }) });
+  const tilesHost = h('div');
+  /* Cart line jest elementem <li> i układa się zapytaniem kontenera „cart” z .ds-cart__list, a każdy kafel siedzi w osobnej komórce siatki: lista z jedną pozycją na komórkę (luka w REPORT.md) */
+  const tile = (x) => h('div', { class: 'pl-pad' }, h('ul', { class: 'ds-cart__list', role: 'list', 'aria-label': label(x) },
+    D.cartLine({ ...x, layout: 'tile', onQty: (q) => { x.qty = q; changed(); }, onRemove: (el) => remove(x, el) })));
+  function paintTiles() {
+    tilesHost.replaceChildren(D.grid({ gap: 0, divided: true, items: [{ node: intro, span: 12 },
+      ...(items.length ? items.map((x) => ({ node: tile(x), span: { base: 6, md: 4, lg: 3 } })) : [{ node: h('div', { class: 'pl-pad' }, empty), span: 12 }])] }));
+  }
+  function remove(x, el) {
+    const at = items.indexOf(x); if (at < 0) return; items.splice(at, 1); changed();
+    /* kafel gaśnie, potem siatka układa się od nowa (komórka nie może zostać pusta w środku rzędu) */
+    el.collapse(() => paintTiles());
+    D.toast({ text: `Usunięto: ${label(x)}`, action: 'Cofnij', ring: 'undo', onAction: () => { items.splice(Math.min(at, items.length), 0, x); paintTiles(); changed(); } });
+  }
+
+  /* pod kaflami: „Dobierz do kompletu” (Jarek 21.12: lepiej zaprojektować „Pasuje do tego”). Dokup nie może konkurować z koszykiem:
+     małe karty poziome (Product card horizontal: zdjęcie 1:1, nazwa, cena, plus) w Carousel, na tle lnu (Section tone sunken), tylko warianty, których nie ma w koszyku */
+  const recHost = h('div');
+  const recIn = h('div', { class: 'pl-rec' }, D.heading({ title: 'Dobierz do kompletu', size: 'sm', text: 'Ten sam Sęk 01 w drewnie albo wysokości, których jeszcze nie masz w koszyku.' }), recHost);
+  const rec = D.section({ as: 'section', width: 'full', pad: false, space: 'none', tone: 'sunken', label: 'Dobierz do kompletu', children: recIn });
+  let recKey = '';
+  function paintRec() {
+    const pick = S.PRODUCTS.filter((p) => !items.some((x) => x.id === p.id)), key = pick.map((p) => p.id).join();
+    if (key === recKey) return; recKey = key; rec.hidden = !pick.length; if (!pick.length) return recHost.replaceChildren();
+    recHost.replaceChildren(D.carousel({ label: 'Dobierz do kompletu', per: 'auto', items: pick.map((p) => D.productCard({ variant: 'minimal', layout: 'horizontal', name: p.finish, meta: `Sęk 01 ${p.size.split(',')[0].toLowerCase()}`, href: S.href(p),
+      media: { src: p.front.src, alt: p.front.alt, second: p.side.src }, price: { value: p.price, old: p.old, omnibus: p.omnibus }, badge: p.badge || null, wish: false, add: 'button', addLabel: 'Dodaj do koszyka',
+      onAdd: () => addRec(p) })) }));
+  }
+  function addRec(p) {
+    const x = S.lineOf(p); items.push(x); paintTiles(); changed();
+    D.addFeedback({ mode: 'classic', cartIcon: header.cartIcon(), count: count(), item: { name: label(x) }, onView: () => tilesHost.scrollIntoView({ behavior: 'smooth', block: 'start' }) });
+  }
+
+  /* ===== PRAWA: panel przyklejony na całą wysokość okna: baner klubu (Banner promo) i podsumowanie (Order summary z kodem i „Przejdź do kasy”) ===== */
+  /* baner klubu (Jarek 21.12: bardziej kontrastowy, z innej palety): Banner „fabric” w palecie mint z rombami. Ciemna zieleń to dopełnienie mahoniu i drewna,
+     więc baner odcina się od reszty strony (porównanie mint / sky / lilac / coral: shots/koszyk-baner-palety.png; stone, brąz z piaskiem, zlewał się z drewnem).
+     Zdjęcia w Bannerze się nie da: media { src } rysuje wzór z palety, a węzeł z Image dostaje szerokość 0 (luka w REPORT.md) */
+  const CLUB = { title: 'Klub Sęk: 10% na kolejne zamówienie', text: 'Dołącz za darmo, a rabat dostaniesz mailem po pierwszej dostawie.', action: 'Dołącz do klubu', onAction: () => D.toast({ text: 'To tylko test: klubu jeszcze nie ma', icon: 'check' }) };
+  /* prototyp wariantu ze zdjęciem (Jarek 21.12: „coś ze zdjęciem, jakiś wariant”): ?baner=foto; domyślnie Banner z DS */
+  const photoBanner = (o) => h('section', { class: 'pl-ban-photo', 'aria-label': o.title }, D.image({ src: 'img/detal-1.jpg', decorative: true, ratio: '4:3', radius: 'none' }),
+    h('div', { class: 'pl-ban-photo__x' }, h('h2', { class: 'pl-ban-photo__t' }, o.title), h('p', { class: 'pl-ban-photo__d' }, o.text), D.button({ label: o.action, variant: 'surface', size: 'sm', onClick: o.onAction })));
+  const club = new URLSearchParams(location.search).get('baner') === 'foto' ? photoBanner(CLUB) : D.banner({ type: 'promo', tone: 'fabric', palette: 'mint', motif: 'diamonds', ...CLUB });
+  const COUPONS = [
+    { code: 'SEK10', value: '−10%', title: '10% na pierwsze zamówienie', condition: 'bez progu', rate: 0.1 },
+    { code: 'DOSTAWA', value: '0 zł', note: 'za dostawę', title: 'Darmowa dostawa', condition: 'bez progu', ship: true },
+  ];
+  const sum = D.orderSummary({ subtotal: sub(), shipping: S.SHIP, goal: true, promo: true, coupons: COUPONS,
+    check: (c) => { const k = COUPONS.find((x) => x.code === String(c).trim().toUpperCase()); return k ? { ok: true, code: k.code, label: `${k.code} · ${k.value}`, rate: k.rate, ship: k.ship } : { ok: false }; },
+    onCheckout: () => D.toast({ text: 'To tylko test: kasa nie istnieje', icon: 'check' }) });
+  const side = h('aside', { class: 'pl-side', 'aria-label': 'Podsumowanie' }, D.stack({ gap: 6, children: [club, D.stack({ gap: 4, children: [D.heading({ title: 'Podsumowanie', size: 'sm' }), sum] })] }));
+
+  /* telefon i tablet: panel jest nad stopką, a na dole pasek z kwotą i „Do kasy” (Action bar) */
+  const barBtn = D.button({ label: 'Do kasy', variant: 'filled', size: 'md', onClick: () => side.scrollIntoView({ behavior: 'smooth', block: 'start' }) });
+  const bar = D.actionBar({ count: 0, text: 'w koszyku', label: 'Koszyk', actions: [barBtn] });
+
+  /* każda zmiana: zapis, kwoty, liczniki, karuzela */
+  function changed() {
+    S.store.save(items); const n = count(), s = sub();
+    sum.set({ subtotal: s }); title.count(n); header.setCart(n); paintRec();
+    bar.set(narrow.matches ? n : 0); barBtn.setLabel(`Do kasy · ${S.zl(s)}`);
+  }
+
+  /* ===== POWŁOKA: Section na 100% ekranu, Grid 9 + 3 z liniami. Stopka siedzi w lewej kolumnie, więc nie wypycha panelu.
+     Poniżej progu komputera: jedna kolumna, panel przed stopką ===== */
+  const footer = S.footer();
+  const left = h('div', {}, tilesHost, D.divider(), rec);
+  const main = D.section({ as: 'main', bleed: 'full', width: 'full', pad: false, space: 'none', label: 'Koszyk' });
+  function mount() {
+    const shell = narrow.matches
+      ? D.grid({ gap: 0, items: [{ node: h('div', {}, left, D.divider(), side, footer), span: 12 }] })
+      : D.grid({ gap: 0, divided: true, items: [{ node: h('div', {}, left, footer), span: 9 }, { node: side, span: 3 }] });
+    main.replaceChildren(shell);
+    /* Action bar tylko na tablecie i telefonie: zamknięty (schowany przesunięciem w dół) dalej dokłada ~86 px przewijania pod stopką i podsuwa przyklejony panel (luka w REPORT.md) */
+    if (narrow.matches) document.getElementById('app').append(bar); else bar.remove();
+    changed();
+  }
+
+  document.getElementById('app').append(header, main);
+  paintTiles(); mount();
+  narrow.addEventListener('change', mount);
+  /* koszyk zmieniony w innej karcie albo powrót Wstecz z karty produktu: kafle od nowa */
+  S.store.subscribe(() => { items = S.store.lines(); paintTiles(); changed(); });
+  window.PL = { get items() { return items; } };
+})();
+</script>
+</body>
+</html>

@@ -1,18 +1,18 @@
 <!doctype html>
-<!-- Pełny: test Twilla na stronie sklepu na 100% szerokości ekranu. Jedna linia produktu (stołek Sęk 01), siatka zdjęć od krawędzi do krawędzi, koszyk przyklejony z prawej.
-     Brak zaokrągleń tylko przez nadpisanie tokenów --radius-* (blok „TOKENY” niżej). Własny CSS poza tokenami jest opisany w REPORT.md jako luka systemu. -->
+<!-- Pełny: LANDING sklepu Sęk (index.html, Jarek 21.12). Hero, pięć drewien, detal połączenia, dwie wysokości, pracownia. Bez bocznego panelu: koszyk jest pod ikoną torby (koszyk.html).
+     Katalog: katalog.html, karta: produkt.html, pracownia: pracownia.html, stan wspólny: sklep.js. Tokeny w bloku „TOKENY” (wspólne dla wszystkich stron). -->
 <html lang="pl" data-theme="light" data-type="100">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sęk 01. Stołek z litego drewna</title>
+<title>Sęk. Stołek z litego drewna</title>
 <link rel="icon" type="image/svg+xml" href="../../assets/twill-mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="../../js/tokens.js?v=576"></script>
-<link rel="stylesheet" href="../../css/ds.css?v=576">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="../../js/tokens.js?v=579"></script>
+<link rel="stylesheet" href="../../css/ds.css?v=579">
 <style id="tokeny">
-  /* ===== TOKENY: jedyne miejsce, gdzie zabijamy zaokrąglenia ===== */
+  /* ===== TOKENY: jedyne miejsce, gdzie zmieniamy wygląd systemu na tej stronie (zaokrąglenia, szerokość, krój, kolor marki). Wspólne dla wszystkich stron Sęka ===== */
   :root {
     /* role kształtu */
     --radius-xs: 0px; --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px; --radius-xxl: 0px; --radius-pill: 0px;
@@ -21,152 +21,112 @@
     --radius-28: 0px; --radius-32: 0px; --radius-36: 0px; --radius-40: 0px; --radius-full: 0px;
     /* szerokość strony: brak max-width (nagłówek i stopka też od krawędzi do krawędzi) */
     --size-site: 100%;
-    /* krój: Geist w całym DS (tekst, marka, a display idzie za marką) */
+    /* krój (Jarek 21.12: wolno zmienić): Geist do tekstu, Fraunces (szeryf) dla marki, czyli nagłówków, cen i znaku */
     --font-text: 'Geist', -apple-system, system-ui, sans-serif;
-    --font-brand: 'Geist', -apple-system, system-ui, sans-serif;
+    --font-brand: 'Fraunces', Georgia, 'Times New Roman', serif;
   }
-  /* tło: cała strona biała (sekcje, siatka z liniami, panel koszyka biorą --c-bg albo --c-surface) */
-  [data-theme="light"] { --c-bg: var(--p-neutral-0); }
+  [data-theme="light"] {
+    /* tło: cała strona biała */
+    --c-bg: var(--p-neutral-0);
+    /* kolor marki (Jarek 21.12: wolno dodać): mahoń zamiast czerni Twilla w akcencie (przyciski filled, licznik, wybór) */
+    --c-accent: #5B2B1A; --c-on-accent: #FFF8F1; --c-accent-subtle: #F3E8E0; --c-on-accent-subtle: #5B2B1A;
+    /* zagłębione tło sekcji (Section tone sunken): len zamiast szarości */
+    --c-surface-sunken: #F4EFE7;
+  }
 </style>
 <style id="uklad">
-  /* ===== UKŁAD STRONY (nie komponenty): rzeczy, których prymitywy układu nie dają. Każda reguła = luka w REPORT.md ===== */
-  /* 1. wysokość nagłówka nie jest tokenem: przepisuję wzór z .ds-site (--site-bar) */
-  :root { --pl-head: calc(var(--ctl-lg) + var(--space-6)); }
-  /* 2. kolumna koszyka: przyklejona pod nagłówkiem, na wysokość okna (Grid nie ma „sticky” ani wysokości komórki) */
-  .pl-side { position: sticky; top: var(--pl-head); height: calc(100dvh - var(--pl-head)); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--space-5); padding: var(--space-6) var(--space-6) 0; border-inline-start: var(--bw-hairline) solid var(--c-divider); box-sizing: border-box; }
-  /* 3. wewnętrzny margines komórki siatki (brak prymitywu Box / padding) */
+  /* ===== UKŁAD STRONY (nie komponenty): wewnętrzne marginesy komórek i sekcji, których prymitywy nie dają (Box / padding). Luka w REPORT.md ===== */
+  .pl-head { padding: var(--space-10) var(--space-5) var(--space-6); }
   .pl-pad { padding: var(--space-4) var(--space-5) var(--space-6); }
-  .pl-intro { padding: var(--space-8) var(--space-5) var(--space-6); }
-  /* 4. ukrycie kolumny koszyka poniżej progu komputera (Grid nie ma „hide na progu”); pasek na dole steruje się z JS przez actionBar.set */
-  @media (max-width: 899.98px) { .pl-side { display: none; } }
+  .pl-cell { padding: var(--space-8) var(--space-6); }
+  .pl-text { margin: 0; max-width: 56ch; }
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div class="toast-host"></div>
-<script src="../../js/icons.js?v=576"></script>
-<script src="../../js/pattern.js?v=576"></script>
-<script src="../../js/components.js?v=576"></script>
-<script src="../../js/nav.js?v=576"></script>
-<script src="../../js/more.js?v=576"></script>
-<script src="../../js/password.js?v=576"></script>
-<script src="../../js/command.js?v=576"></script>
-<script src="../../js/status.js?v=576"></script>
-<script src="../../js/panel.js?v=576"></script>
-<script src="../../js/pick.js?v=576"></script>
-<script src="../../js/cell.js?v=576"></script>
-<script src="../../js/text.js?v=576"></script>
-<script src="../../js/plan.js?v=576"></script>
-<script src="../../js/browse.js?v=576"></script>
-<script src="../../js/site.js?v=576"></script>
-<script src="../../js/assistant.js?v=576"></script>
-<script src="../../js/size.js?v=576"></script>
-<script src="../../js/product.js?v=576"></script>
-<script src="../../js/footer.js?v=576"></script>
-<script src="../../js/names.js?v=576"></script>
-<script src="../../js/cart.js?v=576"></script>
-<script src="../../js/showcase.js?v=576"></script>
-<script src="../../js/media-fx.js?v=576"></script>
-<script src="../../js/landing.js?v=576"></script>
-<script src="../../js/layout.js?v=576"></script>
-<script src="../../js/media.js?v=576"></script>
-<script src="../../js/flow.js?v=576"></script>
-<script src="../../js/hover.js?v=576"></script>
-<script src="../../js/thread.js?v=576"></script>
-<script src="../../js/forms.js?v=576"></script>
+<script src="../../js/icons.js?v=579"></script>
+<script src="../../js/pattern.js?v=579"></script>
+<script src="../../js/components.js?v=579"></script>
+<script src="../../js/nav.js?v=579"></script>
+<script src="../../js/more.js?v=579"></script>
+<script src="../../js/password.js?v=579"></script>
+<script src="../../js/command.js?v=579"></script>
+<script src="../../js/status.js?v=579"></script>
+<script src="../../js/panel.js?v=579"></script>
+<script src="../../js/pick.js?v=579"></script>
+<script src="../../js/cell.js?v=579"></script>
+<script src="../../js/text.js?v=579"></script>
+<script src="../../js/plan.js?v=579"></script>
+<script src="../../js/browse.js?v=579"></script>
+<script src="../../js/site.js?v=579"></script>
+<script src="../../js/assistant.js?v=579"></script>
+<script src="../../js/size.js?v=579"></script>
+<script src="../../js/product.js?v=579"></script>
+<script src="../../js/footer.js?v=579"></script>
+<script src="../../js/names.js?v=579"></script>
+<script src="../../js/cart.js?v=579"></script>
+<script src="../../js/showcase.js?v=579"></script>
+<script src="../../js/media-fx.js?v=579"></script>
+<script src="../../js/landing.js?v=579"></script>
+<script src="../../js/layout.js?v=579"></script>
+<script src="../../js/media.js?v=579"></script>
+<script src="../../js/flow.js?v=579"></script>
+<script src="../../js/hover.js?v=579"></script>
+<script src="../../js/thread.js?v=579"></script>
+<script src="../../js/forms.js?v=579"></script>
+<script src="sklep.js?v=579"></script>
 <script>
 (() => {
-  const D = DSC, { h } = D;
+  const D = DSC, { h } = D, S = SEK;
+  /* ===== LANDING MARKI (index.html): po co ten stołek, z czego, jak zrobiony, gdzie kupić. Bez bocznego panelu; koszyk jest pod ikoną torby ===== */
+  const header = S.header({ current: 'index.html' });
+  const p = (t) => h('p', { class: 't-body pl-text' }, t);
+  const niski = S.PRODUCTS.filter((x) => x.height === 'niski'), barowy = S.find('dab', 'barowy');
+  const from = Math.min(...niski.map((x) => x.price));
 
-  /* ===== ZDJĘCIA: jedna tablica. Pliki w img/ (JPG 896×1152, stołek na jednolitym szarym tle). Podmiana = zmiana src, alt opisuje ujęcie.
-     (Pierwsza wersja miała tu wzory z DSC.mediaItems; z niej pochodzi tylko zrzut shots/bug-puste-komorki-18-produktow-1600.png) ===== */
-  const PHOTOS = [
-    { src: 'img/dab-1.jpg', alt: 'Stołek niski Sęk 01, dąb naturalny, na szarym tle w studiu, widok z przodu' },
-    { src: 'img/dab-2.jpg', alt: 'Stołek niski Sęk 01, dąb naturalny, na szarym tle w studiu, widok pod innym kątem' },
-    { src: 'img/orzech-1.jpg', alt: 'Stołek niski Sęk 01, orzech, na szarym tle w studiu, widok z przodu' },
-    { src: 'img/orzech-2.jpg', alt: 'Stołek niski Sęk 01, orzech, na szarym tle w studiu, widok pod innym kątem' },
-    { src: 'img/czarny-1.jpg', alt: 'Stołek niski Sęk 01, czarny dąb, na szarym tle w studiu, widok z przodu' },
-    { src: 'img/czarny-2.jpg', alt: 'Stołek niski Sęk 01, czarny dąb, na szarym tle w studiu, widok pod innym kątem' },
-    { src: 'img/jesion-1.jpg', alt: 'Stołek niski Sęk 01, bielony jesion, na szarym tle w studiu, widok z przodu' },
-    { src: 'img/jesion-2.jpg', alt: 'Stołek niski Sęk 01, bielony jesion, na szarym tle w studiu, widok pod innym kątem' },
-    { src: 'img/wedzony-1.jpg', alt: 'Stołek niski Sęk 01, dąb wędzony, na szarym tle w studiu, widok z przodu' },
-    { src: 'img/wedzony-2.jpg', alt: 'Stołek niski Sęk 01, dąb wędzony, na szarym tle w studiu, widok pod innym kątem' },
-    { src: 'img/barowy-1.jpg', alt: 'Stołek barowy Sęk 01, 65 cm, dąb naturalny, z podnóżkiem, na szarym tle w studiu, widok z przodu' },
-    { src: 'img/barowy-2.jpg', alt: 'Stołek barowy Sęk 01, 65 cm, dąb naturalny, z podnóżkiem, na szarym tle w studiu, widok pod innym kątem' },
-    { src: 'img/detal-1.jpg', alt: 'Detal siedziska Sęk 01: okrągły blat z widocznymi słojami dębu, z góry' },
-    { src: 'img/detal-2.jpg', alt: 'Detal siedziska Sęk 01 z bliska: krawędź blatu i słoje drewna' },
-  ];
-  const ph = (name) => PHOTOS.find((x) => x.src === `img/${name}.jpg`);
+  /* 1. Hero „split”: obietnica marki i dwa wyjścia: do sklepu i do pracowni. W osobnej Section z marginesem bocznym (reszta strony idzie od krawędzi) */
+  const hero = D.hero({ composition: 'split', eyebrow: 'Sęk 01 · stołek z litego drewna', title: 'Jeden stołek. Pięć drewien.',
+    text: `Trzy nogi wpuszczone w lity blat na klin. Niski do kuchni i przedpokoju, barowy do wyspy. Od ${S.zl(from)}, robiony na zamówienie w 3 tygodnie.`,
+    media: [{ src: 'img/dab-1.jpg', alt: S.ph('dab-1').alt }],
+    actions: [{ label: 'Zobacz stołki', href: 'katalog.html' }, { label: 'Pracownia', href: 'pracownia.html', variant: 'outline' }] });
 
-  /* ===== PRODUKTY: tylko to, co jest na zdjęciach (5 wykończeń wersji niskiej + barowy w dębie) ===== */
-  const PRODUCTS = [
-    ['dab', 'Dąb naturalny', 'Niski, 45 cm', 690], ['orzech', 'Orzech', 'Niski, 45 cm', 770], ['czarny', 'Czarny dąb', 'Niski, 45 cm', 730],
-    ['jesion', 'Bielony jesion', 'Niski, 45 cm', 730], ['wedzony', 'Dąb wędzony', 'Niski, 45 cm', 750], ['barowy', 'Dąb naturalny', 'Barowy, 65 cm', 890],
-  ].map(([key, finish, size, price], i) => {
-    const p = { id: `sek-01-${key}`, name: finish, finish, size, price, front: ph(`${key}-1`), side: ph(`${key}-2`) };
-    if (key === 'wedzony') p.badge = 'Nowość';
-    if (key === 'jesion') { p.old = 860; p.omnibus = 790; }
-    /* „druga linia” (wysokość pod nazwą) tylko w części kart: test, jak karta znosi różną wysokość treści */
-    p.second = i % 2 === 1 || key === 'barowy';
-    return p;
-  });
+  /* 2. Pięć drewien: Grid z liniami na 10 kolumnach (5 × 2), karta produktu bez szybkiego dodania: wybór drewna to wejście na kartę */
+  const woods = D.grid({ cols: 10, gap: 0, divided: true, items: [
+    { node: h('div', { class: 'pl-head' }, D.heading({ title: 'Pięć drewien', size: 'lg', text: 'Ten sam kształt, inny charakter. Każde drewno olejujemy, więc z czasem ciemnieje i nabiera połysku.' })), span: 10 },
+    ...niski.map((x) => ({ node: h('div', { class: 'pl-pad' }, D.productCard({ variant: 'minimal', name: x.finish, href: S.href(x), media: { src: x.front.src, alt: x.front.alt, second: x.side.src },
+      price: { value: x.price, old: x.old, omnibus: x.omnibus }, badge: x.badge || null, wish: false, add: 'none' })), span: { base: 5, md: 5, lg: 2 } })) ] });
 
-  /* ===== STAN ===== */
-  const state = { items: [] };
-  const zl = (v) => `${new Intl.NumberFormat('pl-PL').format(v)}\u00a0zł`;
-  const narrow = matchMedia('(max-width: 899.98px)');
-  const asLine = (p) => ({ id: p.id, name: `Sęk 01 ${p.size.split(',')[0].toLowerCase()}`, image: p.front.src, meta: [p.finish, p.size.split(', ')[1]], price: p.price, old: p.old, omnibus: p.omnibus, qty: 1 });
-  const SHIP = { cost: 49, free: 1500 };
+  /* 3. Detal: zdjęcie siedziska obok krótkiej opowieści o połączeniu, z wyjściem do pracowni */
+  const detail = D.grid({ gap: 0, divided: true, items: [
+    { node: D.image({ src: 'img/detal-2.jpg', alt: S.ph('detal-2').alt, ratio: '4:3', radius: 'none' }), span: { base: 12, md: 6, lg: 7 } },
+    { node: h('div', { class: 'pl-cell' }, D.stack({ gap: 6, children: [
+      D.heading({ title: 'Bez śrub na widoku', size: 'lg' }),
+      p('Nogi toczymy z jednej deski, a w blat wbijamy je na klin. Takie połączenie z latami siada coraz mocniej, zamiast się luzować.'),
+      D.checkList({ items: ['Lite drewno, bez okleiny', 'Klin zamiast śrub i kleju na widoku', 'Olej i wosk, bez lakieru'], size: 'md' }),
+      D.link({ label: 'Jak powstaje Sęk', href: 'pracownia.html', icon: 'arrow-right' }) ] })), span: { base: 12, md: 6, lg: 5 } } ] });
+  /* (bez align: 'center': w siatce z liniami wyśrodkowana komórka się kurczy i rysuje własne kreski nad i pod tekstem; luka w REPORT.md) */
 
-  /* ===== NAGŁÓWEK ===== */
-  const header = D.siteHeader({ variant: 'classic', search: 'none', brand: 'Sęk', hide: false, scroller: window,
-    links: [{ label: 'Stołki', href: '#' }, { label: 'Wykończenia', href: '#' }, { label: 'Pracownia', href: '#' }],
-    account: null, cart: { variant: 'plain', badge: 0 }, onTool: (ic) => ic === 'bag' && openCartAnywhere() });
-  const cartIcon = () => header.querySelector('.ds-iconbtn[aria-label="Koszyk"]');
+  /* 4. Dwie wysokości: dwa duże wejścia na kartę produktu */
+  const heightCell = (x, title, text) => h('div', { class: 'pl-cell' }, D.stack({ gap: 5, children: [
+    D.image({ src: x.front.src, alt: x.front.alt, ratio: '4:3', radius: 'none' }),
+    D.heading({ title, size: 'md', text }),
+    D.inline({ justify: 'between', align: 'center', children: [D.price({ value: x.price, size: 'md' }), D.button({ label: 'Zobacz', variant: 'outline', href: S.href(x) })] }) ] }));
+  const heights = D.grid({ gap: 0, divided: true, items: [
+    { node: h('div', { class: 'pl-head' }, D.heading({ title: 'Dwie wysokości', size: 'lg' })), span: 12 },
+    { node: heightCell(S.find('dab', 'niski'), 'Niski, 45 cm', 'Do kuchni, przedpokoju i przy łóżku. W pięciu drewnach.'), span: { base: 12, md: 6, lg: 6 } },
+    { node: heightCell(barowy, 'Barowy, 65 cm', 'Do wyspy i wysokiego blatu, z podnóżkiem. Na razie w dębie naturalnym.'), span: { base: 12, md: 6, lg: 6 } } ] });
 
-  /* ===== KOSZYK (kolumna z prawej): DSC.cart w formie panelu bocznego, bez Side panel ===== */
-  let sideCart;
-  const sync = (items) => { state.items = items.map((x) => ({ ...x })); const n = items.reduce((s, x) => s + (x.qty || 1), 0), sum = items.reduce((s, x) => s + x.price * (x.qty || 1), 0); header.setCart(n); bar.set(narrow.matches ? n : 0); barBtn.setLabel(`Koszyk · ${zl(sum)}`); };
-  const makeSideCart = () => D.cart({ form: 'drawer', items: state.items, shipping: SHIP, onCheckout: () => D.toast({ text: 'To tylko test: kasa nie istnieje', icon: 'check' }), onChange: (items) => sync(items) });
-  const sideHead = h('div');
-  const side = h('aside', { class: 'pl-side', 'aria-label': 'Koszyk' }, sideHead, h('div'));
-  const mountSide = () => { sideCart = makeSideCart(); side.lastChild.replaceWith(sideCart); sideHead.replaceChildren(D.inline({ justify: 'between', align: 'baseline', children: [D.heading({ title: 'Koszyk', size: 'sm' }), sideCart.head] })); };
+  /* 5. Pracownia: sekcja w odwróconym tonie, jedyne ciemne miejsce na stronie */
+  const workshop = D.section({ as: 'section', width: 'full', pad: false, space: 'none', tone: 'inverse', label: 'Pracownia', children: D.grid({ gap: 0, items: [
+    { node: h('div', { class: 'pl-cell' }, D.stack({ gap: 6, children: [
+      D.heading({ title: 'Pracownia pod Krakowem', size: 'lg', text: 'Robimy każdy stołek dopiero po zamówieniu. Możemy też dociąć wysokość pod Twój blat.' }),
+      D.inline({ gap: 3, children: [D.button({ label: 'Poznaj pracownię', href: 'pracownia.html' }), D.button({ label: 'Zamówienie na wymiar', variant: 'outline', href: 'pracownia.html#wymiar' })] }) ] })), span: { base: 12, md: 6, lg: 6 }, align: 'center' },
+    { node: D.image({ src: 'img/detal-1.jpg', alt: S.ph('detal-1').alt, ratio: '16:9', radius: 'none' }), span: { base: 12, md: 6, lg: 6 } } ] }) });
 
-  /* telefon i tablet: pasek na dole (Action bar) otwiera koszyk jako Side panel / Sheet */
-  const barBtn = D.button({ label: 'Koszyk', icon: 'bag', variant: 'filled', size: 'md', onClick: () => openCartAnywhere(barBtn) });
-  const bar = D.actionBar({ count: 0, text: 'w koszyku', label: 'Koszyk', actions: [barBtn] });
-  function openCartAnywhere(from) {
-    if (!narrow.matches) { const b = side.querySelector('.ds-sum__cta, .ds-btn'); b && b.focus(); return; }
-    /* dwie instancje koszyka, jeden stan strony: każda zmiana w panelu przebudowuje ukrytą kolumnę z prawej */
-    D.openCart({ items: state.items, shipping: SHIP, onChange: (items) => { sync(items); mountSide(); } }, from || cartIcon());
-  }
-
-  /* ===== SIATKA PRODUKTÓW: Grid gap 0 z liniami, 2 / 3 / 4 kolumny ===== */
-  const card = (p) => D.productCard({ variant: 'minimal', name: p.name, href: '#' + p.id, media: { src: p.front.src, alt: p.front.alt, second: p.side.src },
-    price: { value: p.price, old: p.old, omnibus: p.omnibus }, badge: p.badge || null, wish: false, add: 'button', addLabel: 'Dodaj do koszyka',
-    meta2: p.second ? () => h('span', { class: 't-caption-1', style: 'color:var(--c-text-muted)' }, p.size) : null,
-    onAdd: () => { sideCart.add(asLine(p)); if (narrow.matches) D.addFeedback({ mode: 'classic', cartIcon: cartIcon(), count: state.items.reduce((s, x) => s + x.qty, 0), item: { name: `Sęk 01, ${p.finish.toLowerCase()}` }, onView: () => openCartAnywhere() }); } });
-  const intro = h('div', { class: 'pl-intro' }, D.stack({ gap: 2, children: [
-    h('h1', { class: 't-title-2', style: 'margin:0' }, 'Sęk 01'),
-    h('p', { class: 't-footnote', style: 'margin:0;color:var(--c-text-muted);max-width:52ch' }, 'Stołek z litego drewna. Pięć wykończeń, wersja niska i barowa. Robiony na zamówienie w 3 tygodnie.') ] }));
-  const products = D.grid({ gap: 0, divided: true, items: [
-    { node: intro, span: 12 },
-    /* niepełny ostatni rząd zostawia lukę (Jarek 21.12): komputer 4 + 2, tablet 3 + 3, telefon po 2; zdjęcia detalu pójdą na kartę produktu */
-    ...PRODUCTS.map((p) => ({ node: h('div', { class: 'pl-pad' }, card(p)), span: { base: 6, md: 4, lg: 3 } })) ] });
-
-  /* ===== POWŁOKA: Section na 100% ekranu, w niej Grid 9 + 3 ===== */
-  const shell = D.grid({ gap: 0, items: [{ node: products, span: { base: 12, md: 12, lg: 9 } }, { node: side, span: { base: 12, md: 12, lg: 3 } }] });
-  const main = D.section({ as: 'main', bleed: 'full', width: 'full', pad: false, space: 'none', label: 'Sklep', children: shell });
-
-  const footer = D.siteFooter({ variant: 'classic', brand: 'Sęk', tagline: 'Meble z litego drewna. Pracownia pod Krakowem.', wordmark: false, newsletter: null, region: null, social: null,
-    columns: [{ title: 'Sklep', items: ['Stołki', 'Wykończenia', 'Próbki drewna'] }, { title: 'Pomoc', items: ['Dostawa', 'Zwroty', 'Pielęgnacja'] }], legal: ['Regulamin', 'Prywatność'] });
-
-  document.getElementById('app').append(header, main, footer, bar);
-  narrow.addEventListener('change', () => sync(state.items));
-  /* stan startowy: dwie pozycje w koszyku, żeby kolumna nie była pusta na zrzucie */
-  state.items = [asLine(PRODUCTS[0]), { ...asLine(PRODUCTS[1]), qty: 2 }];
-  mountSide(); sync(state.items);
-  window.PL = { state, PRODUCTS, PHOTOS };
+  const main = D.section({ as: 'main', bleed: 'full', width: 'full', pad: false, space: 'none', label: 'Sęk', children: D.stack({ gap: 0, children: [D.section({ as: 'div', width: 'full', space: 'sm', children: hero }), D.divider(), woods, D.divider(), detail, D.divider(), heights, workshop] }) });
+  document.getElementById('app').append(header, main, S.footer());
+  S.store.subscribe(() => header.setCart(S.store.count()));
 })();
 </script>
 </body>

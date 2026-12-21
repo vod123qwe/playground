@@ -185,7 +185,7 @@
   // (16.12, decyzja Jarka) promienie co 4 px, jak odstępy: zewnętrzny = wewnętrzny + odstęp zawsze trafia w skalę (12 + 8 = 20).
   // Prymitywy to cała skala; komponenty biorą ROLE, żeby nikt nie wybierał z jedenastu wartości na oko.
   const RADIUS = { 0: 0, 4: 4, 8: 8, 12: 12, 16: 16, 20: 20, 24: 24, 28: 28, 32: 32, 36: 36, 40: 40, full: 999 };
-  const RADIUS_ROLE = { xs: [8, 'Checkbox, znacznik w menu, przycisk w polu'], sm: [12, 'Wiersz menu i listy, Search field, kciuk Segmented'], md: [16, 'Pole formularza, Segmented, Snackbar'], lg: [20, 'Menu, obraz w karcie'], xl: [28, 'Card, panel, wątek komentarzy'], xxl: [32, 'Duże sceny i okna'], pill: ['full', 'Kształt pigułki: Size picker (dalej Chip, Badge, Counter do decyzji); kreator może zrobić z niego kwadrat'] };
+  const RADIUS_ROLE = { xs: [8, 'Checkbox, znacznik w menu, przycisk w polu'], sm: [12, 'Wiersz menu i listy, Search field, kciuk Segmented'], md: [16, 'Pole formularza, Segmented, Snackbar'], lg: [20, 'Menu, obraz w karcie'], xl: [28, 'Card, panel, wątek komentarzy'], xxl: [32, 'Duże sceny i okna'], pill: ['full', 'Pigułki i okrągłe kontrolki: Button, Chip, Badge, Counter, Icon button, Switch, Tabs pill, Size picker, paski postępu, tła ikon; kreator może zrobić z niego kwadrat. Kropki i Radio zostają kołem'], avatar: ['pill', 'Avatar i jego rodzina (grupa, kwiat, osoba w Cell, twarz Assistanta); domyślnie jak pill, kreator może go ustawić osobno (Jarek, 21.12.2026)'] };
   const MOTION = {
     // loop = jeden cykl zapętlonego oddechu w tle (puls kropki Badge, Skeleton, spokojny Loader). Przyda się przy trybie ograniczonego ruchu (Jarek, 18.12.2026)
     duration: { instant: 80, fast: 160, base: 260, slow: 420, slower: 620, loop: 1800 },
@@ -278,7 +278,7 @@
     out.collections.Color = { modes: MODES.map((m) => MODE_NAMES[m]), tokens: Object.fromEntries(Object.entries(COLOR).map(([role, mm]) => [role, { $type: 'color', $value: Object.fromEntries(MODES.map((m) => [MODE_NAMES[m], `{color.${mm[m]}}`])) }])) };
     out.collections.Primitives.tokens.blur = Object.fromEntries(Object.entries(BLUR).map(([k, [px, use]]) => [k, { $type: 'dimension', $value: `${px}px`, $description: use }]));
     out.collections.Primitives.tokens.glass = Object.fromEntries(Object.entries(GLASS).map(([k, [pc, use]]) => [k, { $type: 'number', $value: pc / 100, $description: use + '. Krycie powierzchni szklanej; przy „ogranicz przezroczystość” 1' }]));
-    out.collections.Shape = { modes: ['Value'], tokens: { radius: Object.fromEntries(Object.entries(RADIUS_ROLE).map(([k, [px, use]]) => [k, { $type: 'dimension', $value: `{radius.${px}}`, $description: use }])) } };
+    out.collections.Shape = { modes: ['Value'], tokens: { radius: Object.fromEntries(Object.entries(RADIUS_ROLE).map(([k, [px, use]]) => [k, { $type: 'dimension', $value: `{radius.${RADIUS_ROLE[px] ? RADIUS_ROLE[px][0] : px}}`, $description: use }]))   /* rola wskazująca na rolę (avatar → pill) idzie do Figmy jako alias prymitywu, bo kolekcja Shape aliasuje tylko Primitives */ } };
     // intent: 30 zmiennych w kolekcji Color (po 4 tryby); wariant Variant=Success ma podpięte intent/success/* (decyzja 17.12: wariant, nie mod)
     out.collections.Color.tokens.intent = Object.fromEntries(INTENTS.map((it) => [it, Object.fromEntries(INTENT_KEYS.map((k) => [k, { $type: 'color', $value: Object.fromEntries(MODES.map((m) => [MODE_NAMES[m], `{color.${intentRole(it, m)[k]}}`])) }]))]));
     out.collections.Type = { modes: TYPE_MODES.map((t) => TYPE_MODE_NAMES[t]), tokens: {} };

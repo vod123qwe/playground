@@ -1,0 +1,135 @@
+<!doctype html>
+<!-- Pełny: PRACOWNIA sklepu Sęk (pracownia.html, 21.12): opowieść o warsztacie, jak powstaje stołek, zamówienie na wymiar (formularz testowy) i pytania.
+     Landing: index.html, katalog: katalog.html, koszyk: koszyk.html, stan wspólny: sklep.js. Tokeny w bloku „TOKENY”. -->
+<html lang="pl" data-theme="light" data-type="100">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pracownia. Sęk</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/twill-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="../../js/tokens.js?v=579"></script>
+<link rel="stylesheet" href="../../css/ds.css?v=579">
+<style id="tokeny">
+  /* ===== TOKENY: jedyne miejsce, gdzie zmieniamy wygląd systemu na tej stronie (zaokrąglenia, szerokość, krój, kolor marki). Wspólne dla wszystkich stron Sęka ===== */
+  :root {
+    /* role kształtu */
+    --radius-xs: 0px; --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px; --radius-xxl: 0px; --radius-pill: 0px;
+    /* prymitywy (część komponentów sięga po nie z pominięciem ról) */
+    --radius-0: 0px; --radius-4: 0px; --radius-8: 0px; --radius-12: 0px; --radius-16: 0px; --radius-20: 0px; --radius-24: 0px;
+    --radius-28: 0px; --radius-32: 0px; --radius-36: 0px; --radius-40: 0px; --radius-full: 0px;
+    /* szerokość strony: brak max-width (nagłówek i stopka też od krawędzi do krawędzi) */
+    --size-site: 100%;
+    /* krój (Jarek 21.12: wolno zmienić): Geist do tekstu, Fraunces (szeryf) dla marki, czyli nagłówków, cen i znaku */
+    --font-text: 'Geist', -apple-system, system-ui, sans-serif;
+    --font-brand: 'Fraunces', Georgia, 'Times New Roman', serif;
+  }
+  [data-theme="light"] {
+    /* tło: cała strona biała */
+    --c-bg: var(--p-neutral-0);
+    /* kolor marki (Jarek 21.12: wolno dodać): mahoń zamiast czerni Twilla w akcencie (przyciski filled, licznik, wybór) */
+    --c-accent: #5B2B1A; --c-on-accent: #FFF8F1; --c-accent-subtle: #F3E8E0; --c-on-accent-subtle: #5B2B1A;
+    /* zagłębione tło sekcji (Section tone sunken): len zamiast szarości */
+    --c-surface-sunken: #F4EFE7;
+  }
+</style>
+<style id="uklad">
+  /* ===== UKŁAD STRONY (nie komponenty): wewnętrzne marginesy komórek (brak prymitywu Box / padding). Luka w REPORT.md ===== */
+  .pl-head { padding: var(--space-10) var(--space-5) var(--space-6); }
+  .pl-cell { padding: var(--space-8) var(--space-5); }
+  .pl-text { margin: 0; max-width: 56ch; }
+  /* kotwica #wymiar: nagłówek strony jest przyklejony, więc przewinięcie zatrzymuje się pod nim */
+  #wymiar { scroll-margin-top: calc(var(--ctl-lg) + var(--space-6)); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-host"></div>
+<script src="../../js/icons.js?v=579"></script>
+<script src="../../js/pattern.js?v=579"></script>
+<script src="../../js/components.js?v=579"></script>
+<script src="../../js/nav.js?v=579"></script>
+<script src="../../js/more.js?v=579"></script>
+<script src="../../js/password.js?v=579"></script>
+<script src="../../js/command.js?v=579"></script>
+<script src="../../js/status.js?v=579"></script>
+<script src="../../js/panel.js?v=579"></script>
+<script src="../../js/pick.js?v=579"></script>
+<script src="../../js/cell.js?v=579"></script>
+<script src="../../js/text.js?v=579"></script>
+<script src="../../js/plan.js?v=579"></script>
+<script src="../../js/browse.js?v=579"></script>
+<script src="../../js/site.js?v=579"></script>
+<script src="../../js/assistant.js?v=579"></script>
+<script src="../../js/size.js?v=579"></script>
+<script src="../../js/product.js?v=579"></script>
+<script src="../../js/footer.js?v=579"></script>
+<script src="../../js/names.js?v=579"></script>
+<script src="../../js/cart.js?v=579"></script>
+<script src="../../js/showcase.js?v=579"></script>
+<script src="../../js/media-fx.js?v=579"></script>
+<script src="../../js/landing.js?v=579"></script>
+<script src="../../js/layout.js?v=579"></script>
+<script src="../../js/media.js?v=579"></script>
+<script src="../../js/flow.js?v=579"></script>
+<script src="../../js/hover.js?v=579"></script>
+<script src="../../js/thread.js?v=579"></script>
+<script src="../../js/forms.js?v=579"></script>
+<script src="sklep.js?v=579"></script>
+<script>
+(() => {
+  const D = DSC, { h } = D, S = SEK;
+  /* ===== PRACOWNIA (pracownia.html): opowieść o warsztacie i zamówienie na wymiar. Treści fikcyjne (marka testowa) ===== */
+  const header = S.header({ current: 'pracownia.html' });
+  const p = (t) => h('p', { class: 't-body pl-text' }, t);
+
+  /* 1. Hero „type”: zdanie o tym, jak pracujemy, ze zdjęciem w linii tekstu */
+  const hero = D.hero({ composition: 'type', size: 'lg', eyebrow: 'Pracownia pod Krakowem', title: 'Robimy stołki po jednym, dopiero gdy ktoś je zamówi.',
+    inline: { src: 'img/detal-1.jpg', alt: S.ph('detal-1').alt }, at: 2,
+    text: 'Dwie osoby, tokarka i zapas suszonego drewna. Dlatego na Sęka czeka się 3 tygodnie, a wysokość możemy dociąć pod Twój blat.',
+    actions: [{ label: 'Zamówienie na wymiar', href: '#wymiar' }, { label: 'Zobacz stołki', href: 'katalog.html', variant: 'outline' }] });
+
+  /* 2. Jak powstaje: cztery kroki w siatce z liniami */
+  const STEPS = [['01', 'Deska', 'Wybieramy deskę bez pęknięć i sęków przy krawędzi. Suszy się u nas jeszcze miesiąc.'],
+    ['02', 'Nogi', 'Toczymy trzy nogi z jednej deski, żeby miały ten sam rysunek słojów.'],
+    ['03', 'Klin', 'Wbijamy nogi w blat na klin. Bez śrub i bez kleju na widoku.'],
+    ['04', 'Olej', 'Dwie warstwy oleju i wosk. Drewno oddycha i z czasem ciemnieje.']];
+  const steps = D.grid({ gap: 0, divided: true, items: [
+    { node: h('div', { class: 'pl-head' }, D.heading({ title: 'Jak powstaje Sęk', size: 'lg', text: 'Od deski do stołka mijają trzy tygodnie. Większość tego czasu to suszenie i olej.' })), span: 12 },
+    ...STEPS.map(([n, t, x]) => ({ node: h('div', { class: 'pl-cell' }, D.stack({ gap: 3, children: [h('span', { class: 't-label-2' }, n), D.heading({ title: t, size: 'md' }), p(x)] })), span: { base: 12, md: 6, lg: 3 } })) ] });
+
+  /* 3. Zdjęcia: detal, ujęcie z boku, barowy */
+  const photos = D.grid({ gap: 0, divided: true, items: ['detal-2', 'wedzony-2', 'barowy-2'].map((k) => ({ node: D.image({ src: `img/${k}.jpg`, alt: S.ph(k).alt, ratio: '3:4', radius: 'none' }), span: { base: 12, md: 4, lg: 4 } })) });
+
+  /* 4. Zamówienie na wymiar: opis z lewej, formularz z prawej (pola po dwa w Grid, żeby wypełniały szerokość), na tle lnu (Section tone sunken) */
+  const name = D.textField({ label: 'Imię' }), mail = D.textField({ label: 'E-mail', inputType: 'email' });
+  const wood = D.textField({ type: 'select', label: 'Drewno', options: S.FINISHES.map((f) => f.label), value: S.FINISHES[0].label });
+  const tall = D.textField({ label: 'Wysokość siedziska (cm)', inputType: 'number', placeholder: 'np. 58' });
+  const note = D.textArea({ label: 'Wiadomość', placeholder: 'Do czego ma być stołek, ile sztuk, wymiary blatu…', rows: 4 });
+  const send = D.button({ label: 'Wyślij zapytanie', size: 'lg', onClick: () => D.toast({ text: 'To tylko test: zapytanie nie zostało wysłane', icon: 'check' }) });
+  const custom = D.section({ as: 'section', width: 'full', pad: false, space: 'none', tone: 'sunken', label: 'Zamówienie na wymiar', children: D.grid({ gap: 0, items: [
+    { node: h('div', { class: 'pl-cell' }, D.stack({ gap: 6, children: [
+      D.heading({ title: 'Zamówienie na wymiar', size: 'lg', text: 'Wysokość od 40 do 75 cm, w każdym z pięciu drewien. Odpisujemy w dwa dni robocze z ceną i terminem.' }),
+      D.checkList({ items: ['Cena bez dopłaty do wysokości 65 cm', 'Podnóżek przy siedzisku od 60 cm', 'Próbki drewna wysyłamy za darmo'] }) ] })), span: { base: 12, md: 6, lg: 5 } },
+    { node: h('div', { class: 'pl-cell' }, D.stack({ gap: 4, children: [D.grid({ gap: 4, items: [name, mail, wood, tall].map((node) => ({ node, span: { base: 12, md: 6, lg: 6 } })) }), note, h('div', {}, send)] })), span: { base: 12, md: 6, lg: 7 } } ] }) });
+  custom.id = 'wymiar';
+
+  /* 5. Pytania: Accordion */
+  const faq = D.grid({ gap: 0, divided: true, items: [
+    { node: h('div', { class: 'pl-head' }, D.heading({ title: 'Pytania', size: 'lg' })), span: { base: 12, md: 4, lg: 4 } },
+    { node: h('div', { class: 'pl-cell' }, D.accordion({ single: true, items: [
+      { title: 'Ile czeka się na stołek?', content: p('Trzy tygodnie od zamówienia. Na wymiar zwykle tyle samo; termin podajemy w odpowiedzi na zapytanie.') },
+      { title: 'Jak dowozicie?', content: p('Kurierem, w kartonie z tektury i bez folii. Od 1500 zł dostawa jest za darmo.') },
+      { title: 'Jak dbać o olejowane drewno?', content: p('Przecieraj wilgotną szmatką. Raz w roku cienka warstwa oleju, wzdłuż słojów.') },
+      { title: 'Czy mogę oddać stołek?', content: p('Tak, w 30 dni od dostawy. Stołek na wymiar robimy tylko dla Ciebie, więc ten nie podlega zwrotowi.') } ] })), span: { base: 12, md: 8, lg: 8 } } ] });
+
+  const main = D.section({ as: 'main', bleed: 'full', width: 'full', pad: false, space: 'none', label: 'Pracownia', children: D.stack({ gap: 0, children: [
+    D.section({ as: 'div', width: 'full', space: 'md', children: hero }), D.divider(), steps, photos, custom, faq ] }) });
+  document.getElementById('app').append(header, main, S.footer());
+  if (location.hash === '#wymiar') requestAnimationFrame(() => custom.scrollIntoView());
+  S.store.subscribe(() => header.setCart(S.store.count()));
+})();
+</script>
+</body>
+</html>

@@ -86,8 +86,21 @@
   // W podglądzie dokumentacji zostaje w swojej ramce (data-form), na stronie w oknie. box = to, co mierzymy, gdy warstwa ma w sobie coś jeszcze (podmenu)
   function anchorTo(el, anchor, o = {}) {
     const f = anchor.closest('[data-form]'), inFrame = f && f !== document.documentElement; el.dataset.in = inFrame ? 'frame' : 'page'; el.dataset.align = o.align === 'end' ? 'end' : 'start'; (inFrame ? f : document.body).append(el);
-    const m = o.box || el, a = anchor.getBoundingClientRect(), b = inFrame ? f.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight }, w = m.offsetWidth, hh = m.offsetHeight, x = Math.max(b.left + 8, Math.min(o.align === 'end' ? a.right - w : a.left, b.right - 8 - w)), gap = DS.SPACE[3], up = a.bottom + gap + hh > b.bottom - gap && a.top - gap - hh > b.top + gap;
-    el.style.left = x - (inFrame ? b.left : 0) + 'px'; el.style.top = (up ? a.top - gap - hh : a.bottom + gap) - (inFrame ? b.top : 0) + 'px'; el.dataset.up = String(up); return up;
+    const up = place(el, anchor, o, inFrame ? f : null); follow(el, anchor, o, inFrame ? f : null); return up;
+  }
+  function place(el, anchor, o, f) {
+    const m = o.box || el, a = anchor.getBoundingClientRect(), b = f ? f.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight }, w = m.offsetWidth, hh = m.offsetHeight, x = Math.max(b.left + 8, Math.min(o.align === 'end' ? a.right - w : a.left, b.right - 8 - w)), gap = DS.SPACE[3], up = a.bottom + gap + hh > b.bottom - gap && a.top - gap - hh > b.top + gap;
+    el.style.left = x - (f ? b.left : 0) + 'px'; el.style.top = (up ? a.top - gap - hh : a.bottom + gap) - (f ? b.top : 0) + 'px'; el.dataset.up = String(up); return up;
+  }
+  /* przewijanie: warstwa przypięta do okna (position: fixed) jedzie za przyciskiem, dopóki jest otwarta; gdy przycisk wyjedzie poza okno, warstwa się chowa.
+     Tylko przestawia left/top, nie przenosi elementu w drzewie, więc fokus w menu zostaje (Sikorka, 21.12.2026: menu odjeżdżało od przycisku przy przewijaniu) */
+  function follow(el, anchor, o, f) {
+    if (el._unfollow) el._unfollow(); el.style.visibility = ''; if (f) return;
+    const stop = () => { removeEventListener('scroll', on, true); removeEventListener('resize', on); el._unfollow = null; };
+    // scroll przychodzi raz na klatkę, więc przestawiamy od razu (rAF spóźniał się o klatkę i menu drgało za przyciskiem)
+    const on = () => { if (!el.isConnected || el.dataset.open === 'false') return stop();
+      const r = anchor.getBoundingClientRect(), gone = r.bottom < 0 || r.top > innerHeight; el.style.visibility = gone ? 'hidden' : ''; if (!gone) place(el, anchor, o, null); };
+    el._unfollow = stop; addEventListener('scroll', on, { capture: true, passive: true }); addEventListener('resize', on);
   }
 
   // ---------- Menu akcji, opcjonalnie z podmenu ----------

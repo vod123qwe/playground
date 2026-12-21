@@ -154,7 +154,7 @@
     const logo = () => h('a', { class: 'ds-site__logo', href: o.home || HREF, 'aria-label': `${brand}, strona główna` }, o.logo ? o.logo() : null, h('span', { class: 'ds-site__word t-title-3' }, brand));
     const carts = [], tool = (spec, ic, label, badge) => { const b = D.iconButton({ icon: ic, label, variant: spec.variant || 'plain', size: spec.size || 'md', badge: badge ?? null }); b.addEventListener('click', () => o.onTool && o.onTool(ic)); return b; };
     const mkCart = () => { if (!o.cart) return null; const b = tool(o.cart, 'bag', 'Koszyk', o.cart.badge); carts.push(b); return b; }, mkAcct = () => (o.account ? tool(o.account, 'user', 'Konto') : null);
-    const burger = () => { const b = D.iconButton({ icon: 'menu', label: 'Menu', variant: 'plain', size: o.cart ? o.cart.size || 'md' : 'md' }); b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => (menuOpen ? closeMenu() : openMenu(b))); return b; };
+    const burger = () => { const b = D.iconButton({ icon: 'menu', label: 'Menu', variant: 'plain', size: o.cart ? o.cart.size || 'md' : 'md' }); b.classList.add('ds-site__burger'); b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => (menuOpen ? closeMenu() : openMenu(b))); return b; };
 
     /* Link w mega menu to zagnieżdżona instancja: rozmiar, ton i ikonę ustawia się w panelu */
     const ML = o.megaLink || {}, mlink = (it) => D.link({ label: it.label, size: ML.size || 'lg', tone: ML.tone === 'muted' ? 'muted' : null, icon: ML.icon && ML.icon !== 'none' ? ML.icon : null, href: it.href || HREF });
@@ -183,7 +183,7 @@
       li.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; clearTimeout(tOut); clearTimeout(tIn); if (findOpen) return; tIn = setTimeout(() => setMega(l.mega ? i : -1), cur >= 0 ? 0 : l.mega ? HOVER_IN : HOVER_OUT); });
       ul.append(li);
     });
-    D.hoverTrail(ul, '.ds-site__li > .ds-btn', { radius: 'var(--radius-full)' });
+    D.hoverTrail(ul, '.ds-site__li > .ds-btn', { radius: 'var(--radius-pill)' });
     /* ruch Morph: jedno tło pod wszystkimi panelami płynnie zmienia miejsce i rozmiar, a treść paneli przenika się nad nim (wzorzec ze Stripe) */
     const ddbg = h('span', { class: 'ds-site__ddbg', 'aria-hidden': 'true' }); ul.append(ddbg);
 
@@ -242,21 +242,21 @@
     function openSheet(from) {
       const items = [...links.map((l) => ({ label: l.label, href: l.mega ? null : l.href || HREF, end: l.mega ? h('span', { class: 'ds-li__meta' }, icon('chevron-right')) : null, onClick: (e) => { if (!l.mega) return; e.preventDefault(); s.push({ title: l.label, content: h('div', { class: 'ds-site__sub' }, navDropdown({ type: l.kind, groups: l.mega.groups, link: mlink, ...(o.dd || {}) })) }); } })),
         ...(o.account ? [{ label: 'Konto', icon: 'user' }] : []), ...(o.cart ? [{ label: 'Koszyk', icon: 'bag' }] : [])];
-      const s = D.sheet({ title: 'Menu', form: 'mobile', fixed: true, content: D.list({ items, select: false, label: 'Menu' }), onGone: () => { menuOpen = null; root.querySelectorAll('[aria-haspopup="dialog"]').forEach((b) => b.setAttribute('aria-expanded', 'false')); sync(); } });
-      menuOpen = s; s.open(from || root); root.querySelectorAll('[aria-haspopup="dialog"]').forEach((b) => b.setAttribute('aria-expanded', 'true')); sync();
+      const s = D.sheet({ title: 'Menu', form: 'mobile', fixed: true, content: D.list({ items, select: false, label: 'Menu' }), onGone: () => { menuOpen = null; root.querySelectorAll('.ds-site__burger').forEach((b) => b.setAttribute('aria-expanded', 'false')); sync(); } });
+      menuOpen = s; s.open(from || root); root.querySelectorAll('.ds-site__burger').forEach((b) => b.setAttribute('aria-expanded', 'true')); sync();
     }
     /* menu otwierane przyciskiem to Site menu (fullscreen, panel, split); nagłówek daje mu miejsce, przyciski i ich stan aria-expanded */
     const menuMore = () => (o.menuOpts && o.menuOpts.more === false ? false : o.more ? { title: 'Więcej', items: o.more } : undefined);
     function openPanel(from, quiet) {
       if (menuOpen) menuOpen.close(false);
-      const btns = [...root.querySelectorAll('[aria-haspopup="dialog"]')];
+      const btns = [...root.querySelectorAll('.ds-site__burger')];
       const m = siteMenu({ variant: 'panel', id: id + '-panel', links: links.map((l) => ({ label: l.label, href: l.href })), current: o.current, more: menuMore(), onNavigate: o.onNavigate,
         onToggle: (on, x) => { if (on) { tools.dataset.theme = x.theme; root.dataset.cp = ''; menuOpen = m; btns.forEach((b) => { b.setAttribute('aria-expanded', 'true'); b.setAttribute('aria-controls', x.el.id); }); } else { if (menuOpen === m) menuOpen = null; btns.forEach((b) => b.setAttribute('aria-expanded', 'false')); } sync(); } });
       m.open({ from, quiet, mount: bar, anchor: tools, triggers: btns, onGone: () => { if (!bar.querySelector('.ds-smenu-card')) { delete tools.dataset.theme; root.removeAttribute('data-cp'); } } });
     }
     function openFull(from, quiet) {
       const f = root.closest('[data-form]') || root.parentElement && root.parentElement.closest('[data-form]'), inFrame = f && f !== document.documentElement, host = inFrame ? f : document.body;
-      const btns = [...root.querySelectorAll('[aria-haspopup="dialog"]')];
+      const btns = [...root.querySelectorAll('.ds-site__burger')];
       const m = siteMenu({ variant: o.menu === 'split' ? 'split' : 'fullscreen', links: links.map((l, i) => ({ label: l.label, href: l.href, text: SPLIT_CAP[i % SPLIT_CAP.length] })), current: o.current, logo, closeSize: o.cart ? o.cart.size || 'md' : 'md', slot: o.menuSlot, banner: !!(o.menuOpts && o.menuOpts.banner), more: menuMore(), onNavigate: o.onNavigate,
         onToggle: (on) => { if (on) menuOpen = m; else if (menuOpen === m) menuOpen = null; btns.forEach((b) => b.setAttribute('aria-expanded', String(on))); sync(); } });
       m.open({ from: from || document.activeElement, quiet, host });
