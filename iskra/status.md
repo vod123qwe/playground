@@ -3,6 +3,22 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## wtorek, 22 grudnia 2026
+
+Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-22
+- Data z trzech bębnów: datę wybierasz, kręcąc bębenkami (rauno.me) · https://vod123qwe.github.io/playground/iskra/#2026-12-22/1
+- Rozerwij paczkę kart: paczka pęka pod palcem i składa się w karty (recent.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-22/2
+- Skopiowane, i widać to: kopiowanie z potwierdzeniem w miejscu kliknięcia (60fps.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-22/3
+- Kaskada zamiast tłumu: elementy wchodzą jeden po drugim (motion.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-22/4
+- Mozaika z dwóch podziałów: dwa podziały w jednym prostokącie (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-22/5
+- Figury Chladniego: piasek słucha: piasek układa się we wzór od dźwięku (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-22/6
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+
+Zmiany w Iskrze:
+- Nowy żywy obrazek „chladni” (piasek na płytce zbiera się na nieruchomych liniach, co kilka sekund inna figura).
+
 ## poniedziałek, 21 grudnia 2026
 
 Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-21

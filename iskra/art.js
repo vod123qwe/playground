@@ -83,6 +83,21 @@ window.ART = {
     x.restore(); x.beginPath(); x.arc(px, py, 3, 0, Math.PI * 2); x.fillStyle = '#17181a'; x.fill();
     if (p > backEnd && p < backEnd + .04) { x.strokeStyle = '#ff5a1f'; x.lineWidth = 2; const kx = px + L * .78, ky = py + h * .06;
       for (const s of [-1, 0, 1]) { x.beginPath(); x.moveTo(kx + s * 10, ky - 6); x.lineTo(kx + s * 16, ky - 14); x.stroke(); } } },
+  chladni(x, w, h, t) { const P = 6, cyc = Math.floor(t / P), p = (t % P) / P;   // (Chladni plate: scattered sand drifts onto the still nodal lines, one mode per cycle)
+    const modes = [[1, 3], [2, 3], [1, 4], [3, 4]], [n, m] = modes[cyc % modes.length], PI = Math.PI;
+    const S = Math.min(w, h) * .78, ox = (w - S) / 2, oy = (h - S) / 2;
+    const f = (u, v) => Math.cos(n * PI * u) * Math.cos(m * PI * v) - Math.cos(m * PI * u) * Math.cos(n * PI * v);
+    const rnd = (i) => { const s = Math.sin(i * 127.1 + cyc * 311.7) * 43758.5453; return s - Math.floor(s); };
+    const k = Math.min(1, p / .55), e = 1 - Math.pow(1 - k, 3), fade = p > .9 ? 1 - (p - .9) / .1 : 1;
+    x.strokeStyle = '#17181a'; x.lineWidth = 1.5; x.strokeRect(ox, oy, S, S);
+    x.fillStyle = '#ff5a1f'; x.beginPath(); x.arc(w / 2, h / 2, 3 + Math.sin(t * 30) * .6 * (1 - e), 0, PI * 2); x.fill();
+    x.fillStyle = '#17181a'; x.globalAlpha = fade;
+    for (let i = 0; i < 420; i++) { let u = .02 + rnd(i) * .96, v = .02 + rnd(i + 500) * .96; const u0 = u, v0 = v;
+      for (let j = 0; j < 8; j++) { const d = .001, fv = f(u, v), gu = (f(u + d, v) - fv) / d, gv = (f(u, v + d) - fv) / d, g2 = gu * gu + gv * gv || 1;
+        u -= fv * gu / g2 * .7; v -= fv * gv / g2 * .7; u = Math.min(.99, Math.max(.01, u)); v = Math.min(.99, Math.max(.01, v)); }
+      const jit = (1 - e) * Math.sin(t * 40 + i) * .004, X = ox + (u0 + (u - u0) * e + jit) * S, Y = oy + (v0 + (v - v0) * e - jit) * S;
+      x.fillRect(X - 1, Y - 1, 2, 2); }
+    x.globalAlpha = 1; },
 };
 // (fallbacks by kind, for days whose art has no picture of its own)
 window.ART_FALL = { pick: 'magnet', technique: 'spring', view: 'spiral', wild: 'kirigami' };

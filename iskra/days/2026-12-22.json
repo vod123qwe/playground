@@ -1,0 +1,145 @@
+{ "date": "2026-12-22", "cards": [
+{ "kind": "pick", "art": "detent", "title": "Data z trzech bębnów",
+  "tldr": "Datę wybierasz, kręcąc trzema bębenkami: miesiąc, dzień i rok, jak w starym liczniku.",
+  "image": "https://rauno.me/static/craft/og-wheel-input.png",
+  "what": "Wheel Input to szkic Rauno Freiberga: pole daty zrobione z trzech obrotowych kolumn, osobno na miesiąc, dzień i rok. Przewijasz albo ciągniesz każdą z nich, a wybrana wartość zawsze ląduje na środku, w jednym pasku odczytu.",
+  "body": [
+    "Pomysł znamy z telefonu, ale w przeglądarce rzadko jest dobrze zrobiony. Każda kolumna to zwykła przewijana lista, która po puszczeniu zawsze dojeżdża do pełnej pozycji. W czystym CSS daje to scroll-snap-type: y mandatory na kolumnie i scroll-snap-align: center na wierszach, więc przeglądarka sama dba o bezwładność i dociągnięcie.",
+    "Wrażenie bębna, a nie płaskiej listy, robi kilka drobnych rzeczy naraz: wiersze dalej od środka są mniejsze, bledsze i lekko obrócone (rotateX liczony z odległości od środka), a góra i dół kolumny znikają pod maską z gradientem. Wystarczy, że skala spada o kilka procent, a przezroczystość do mniej więcej 0.3, i oko już widzi walec.",
+    "Uważaj na dwie rzeczy. Dni muszą się przeliczać, gdy zmienisz miesiąc (luty ma ich mniej), i wtedy kolumna dni nie powinna skakać, tylko spokojnie dojechać do najbliższego dozwolonego dnia. Druga sprawa to klawiatura: strzałki góra i dół powinny przesuwać bęben o jeden krok, a czytnik ekranu dostać zwykłą wartość, nie trzy osobne listy."
+  ],
+  "examples": [
+    { "name": "Option Wheel", "text": "Bęben ze słowami zamiast liczb: wybrane słowo stoi w środku, reszta odchyla się i rozmywa, czyli ta sama iluzja walca w kolumnie tekstu.", "link": "https://bencho.dev/blocks/option-wheel", "source": "bencho.dev", "image": "https://bencho.dev/covers/option-wheel.jpg" },
+    { "name": "Country Wheel", "text": "Wybór kraju z flagami, który kręci się zamiast rozwijać; bęben toczy się po zakrzywionej linijce i osiada na wybranym kraju.", "link": "https://bencho.dev/blocks/country-wheel", "source": "bencho.dev", "image": "https://bencho.dev/covers/country-wheel.jpg" },
+    { "name": "scroll-snap-type", "text": "Dokumentacja właściwości, dzięki której kolumna po przewinięciu sama dociąga wiersz na środek.", "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-snap-type", "source": "MDN" }
+  ],
+  "you": "W flight-card data lotu mogłaby się wybierać trzema bębenkami zamiast kalendarza, a w control-studio taki bęben nadałby się do wyboru wartości z krótkiej listy.",
+  "use": "Wybór daty, godziny, ilości albo jednej opcji z krótkiej listy, zwłaszcza na dotyku, gdzie kalendarz albo lista rozwijana jest za drobna.",
+  "why": "Bęben pokazuje wybraną wartość razem z sąsiadami, więc widać, gdzie jesteś i co jest obok, a gest przewijania jest szybszy niż celowanie w małe pola.",
+  "ideas": [
+    "Dodaj ciche kliknięcie (dźwięk albo drgnięcie) przy każdym przeskoku wiersza.",
+    "Pozwól kręcić kółkiem myszy nad kolumną bez jej klikania.",
+    "Pokaż nad bębnami pełną datę słownie, na przykład „wtorek, 22 grudnia”."
+  ],
+  "task": "Zbuduj w labie jedną kolumnę-bęben z liczbami 1 do 31 na scroll-snap, z obrotem i bladnięciem wierszy liczonym z odległości od środka.",
+  "source": "rauno.me · Rauno Freiberg", "link": "https://rauno.me/craft/wheel-input" },
+{ "kind": "pick", "art": "peel", "title": "Rozerwij paczkę kart",
+  "tldr": "Przeciągasz palcem po paczce, ona się rozrywa, rozsypuje w piksele i składa w nowe karty.",
+  "image": "https://cdn.recent.design/posts/ys6jgvf/og/96322928034e476d41dcfebd82e6398012e1bc29c30681141bd9bcb926a14e62.png",
+  "what": "Koncept aplikacji do zbierania kart od Ayouba Kady: żeby otworzyć paczkę, trzeba ją rozerwać przeciągnięciem. Paczka wybucha chmurą pikseli (Three.js), które składają się z powrotem w błyszczące karty, a na koniec sypią się monety nagrody.",
+  "body": [
+    "Najciekawsze jest to, że zwykły przycisk „Otwórz” zamieniono na gest z oporem. Rozdarcie idzie za palcem, więc to Ty decydujesz, kiedy paczka pęknie, i ta chwila napięcia jest częścią nagrody. Gest ma próg: dopóki nie przejdziesz pewnej odległości, folia wraca na miejsce.",
+    "Przejście z paczki do kart to jedna ciągła animacja, a nie zmiana ekranu. Piksele rozlatują się z miejsca rozdarcia i wracają w kształt kart, więc oko widzi, że karty wyszły z tej paczki. Technicznie to zwykle chmura punktów, której pozycje płynnie przechodzą od losowych do pozycji w siatce karty.",
+    "Taki efekt łatwo przedobrzyć. Wybuch powinien być krótki (pół sekundy do sekundy), a przy kolejnych paczkach dobrze dać skrót albo przyspieszenie, żeby rytuał nie męczył przy dziesiątym otwarciu."
+  ],
+  "examples": [
+    { "name": "Tear-off Ticket", "text": "Odrywany odcinek biletu, który rwie się od rogu do rogu, staw po stawie, z galaretowatym rozciąganiem; ten sam gest rozdzierania w spokojniejszej wersji.", "link": "https://bencho.dev/blocks/ticket", "source": "bencho.dev", "image": "https://bencho.dev/covers/ticket.jpg" },
+    { "name": "Page Peel", "text": "Róg kartki, który odginasz przeciągnięciem, żeby odsłonić ukrytą notatkę; nagroda schowana pod warstwą do zerwania.", "link": "https://bencho.dev/blocks/page-peel", "source": "bencho.dev", "image": "https://bencho.dev/covers/page-peel.jpg" },
+    { "name": "Card Swap", "text": "Stos kart 3D, w którym rzucasz przednią kartę na koniec, a reszta przesuwa się o krok; dobre domknięcie po rozdaniu kart.", "link": "https://bencho.dev/blocks/card-swap", "source": "bencho.dev", "image": "https://bencho.dev/covers/card-swap.jpg" }
+  ],
+  "you": "W card-roll albo card-flow nowa karta mogłaby wychodzić z koperty, którą trzeba rozerwać, a cząstki dałoby się wziąć z physics-sketch.",
+  "use": "Odkrywanie nagród, nowych treści, podsumowań roku, kodów rabatowych: wszędzie tam, gdzie samo otwarcie ma być chwilą, a nie kliknięciem.",
+  "why": "Gest z oporem buduje oczekiwanie i daje poczucie, że to Ty coś otworzyłeś, a ciągła animacja tłumaczy, skąd wzięły się nowe rzeczy na ekranie.",
+  "ideas": [
+    "Zrób próg rozdarcia: poniżej niego folia sprężynuje z powrotem.",
+    "Niech piksele mają kolor tej części paczki, z której wyleciały.",
+    "Przy powtórce pozwól przytrzymać, żeby przewinąć wybuch szybciej."
+  ],
+  "task": "Narysuj na canvasie prostokąt-paczkę, która przy przeciąganiu w poziomie pęka wzdłuż linii palca i po przekroczeniu progu rozpada się na kilkaset kwadracików.",
+  "source": "recent.design · Ayoub Kada", "link": "https://recent.design/i/ys6jgvf-pixel-pack-opening-app" },
+{ "kind": "pick", "art": "magnet", "title": "Skopiowane, i widać to",
+  "tldr": "Po kliknięciu „kopiuj” kupka ikon zwija się w jedną kartkę, więc od razu wiesz, że tekst jest w schowku.",
+  "what": "Shot z aplikacji Wabi na 60fps.design: przycisk kopiowania gotowego promptu nie wyświetla zwykłego dymka „Skopiowano”. Tasujący się stosik ikon asystentów zwija się w jedną kartę ze schowkiem, a przyciski obok zmieniają się w tym samym ruchu.",
+  "body": [
+    "Kopiowanie to jedna z tych akcji, której skutku nie widać: tekst ląduje w schowku i nic się nie dzieje. Dlatego potwierdzenie musi być widoczne, ale nie natrętne. Tu potwierdzeniem jest zmiana kształtu samego przycisku: to, co było w ruchu, zatrzymuje się i składa w jeden znak „gotowe”.",
+    "Dobra zasada z takich animacji: potwierdzenie ma pojawić się tam, gdzie patrzysz, czyli w miejscu kliknięcia, a nie w rogu ekranu. Ikonę warto morfować (dwie kartki zlewają się w ptaszek) w 200 do 300 ms, a po 1,5 do 2 sekund spokojnie wrócić do stanu wyjściowego, żeby dało się skopiować jeszcze raz.",
+    "Sam zapis do schowka robi navigator.clipboard.writeText(), które zwraca obietnicę. Animację sukcesu odpal dopiero, gdy ta obietnica się spełni, a przy błędzie (brak zgody, niebezpieczna strona) pokaż inny stan, zamiast udawać, że się udało."
+  ],
+  "examples": [
+    { "name": "Copy Field", "text": "Pole z linkiem, w którym dwie kartki ikony kopiowania zlewają się w ptaszek, który sam się rysuje, a po polu przechodzi miękki połysk.", "link": "https://bencho.dev/blocks/copy-field", "source": "bencho.dev", "image": "https://bencho.dev/covers/copy-field.jpg" },
+    { "name": "Copy & Paste", "text": "Szkic Rauno Freiberga o kopiowaniu i wklejaniu jako geście, który zasługuje na własną, staranną odpowiedź interfejsu.", "link": "https://rauno.me/craft/copy-paste", "source": "rauno.me · Rauno Freiberg", "image": "https://rauno.me/static/craft/og-copy-paste.png" },
+    { "name": "Clipboard.writeText()", "text": "Dokumentacja zapisu do schowka: zwraca obietnicę, więc wiadomo, kiedy pokazać sukces, a kiedy błąd.", "link": "https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText", "source": "MDN" }
+  ],
+  "you": "W code-input albo split-bill przycisk „kopiuj kod” lub „kopiuj link do rozliczenia” mógłby zwijać się w ptaszek w miejscu kliknięcia zamiast pokazywać toast.",
+  "use": "Przyciski kopiowania linków, kodów, haseł, promptów i fragmentów kodu, a szerzej każda akcja, której skutek dzieje się poza ekranem.",
+  "why": "Bez widocznego potwierdzenia ludzie klikają kopiuj kilka razy albo nie są pewni, czy się udało; potwierdzenie w miejscu kliknięcia zamyka tę wątpliwość bez odrywania wzroku.",
+  "ideas": [
+    "Pokaż w potwierdzeniu, co skopiowano (np. pierwsze znaki kodu).",
+    "Daj osobny, wyraźny stan błędu, gdy przeglądarka odmówi schowka.",
+    "Przy drugim kliknięciu w ciągu sekundy zagraj krótsze potwierdzenie."
+  ],
+  "task": "Zrób w labie przycisk kopiowania, którego ikona dwóch kartek morfuje w ptaszek po spełnieniu obietnicy writeText() i po 2 sekundach wraca.",
+  "source": "60fps.design · Wabi", "link": "https://60fps.design/shots/wabi-assistant-icons-shuffle-copy-prompt-interaction" },
+{ "kind": "technique", "art": "flap", "title": "Kaskada zamiast tłumu",
+  "tldr": "Elementy listy pojawiają się jeden po drugim z małym opóźnieniem, jak domino, a nie wszystkie naraz.",
+  "image": "https://images.motion.dev/og/fresh/v1/site/docs-stagger-0kgwfr3rcogtn.png",
+  "what": "Stagger to rozłożenie startu tej samej animacji na wiele elementów: każdy kolejny zaczyna odrobinę później. Funkcja stagger() z biblioteki Motion robi to jedną linijką i pozwala wybrać, skąd fala ma ruszyć.",
+  "body": [
+    "W Motion piszesz animate(\"li\", { opacity: 1 }, { delay: stagger(0.1) }), i każdy kolejny element dostaje 0,1 s więcej opóźnienia. Opcja from ustala punkt startu fali: first, last, center, edges (od obu końców do środka), random albo konkretny numer elementu. Dla siatek jest opcja grid, wtedy fala rozchodzi się po kole od wybranej komórki, a ease pozwala, żeby odstępy między startami rosły albo malały.",
+    "Najważniejsza liczba to łączny czas. Przy 20 elementach i kroku 0,1 s ostatni ruszy po 2 sekundach, a to już czekanie. Dobry krok to zwykle 20 do 50 ms, a przy długich listach warto animować tylko to, co widać, albo ograniczyć opóźnienie do kilku pierwszych pozycji.",
+    "Ciekawa sztuczka to ujemny startDelay: elementy zaczynają w połowie animacji, przesunięte względem siebie, co przydaje się w kręciołkach ładowania, które od pierwszej klatki wyglądają na rozpędzone. W samym CSS to samo da się zrobić funkcją sibling-index(), np. transition-delay: calc(sibling-index() * 40ms), tam gdzie przeglądarka ją zna."
+  ],
+  "examples": [
+    { "name": "Text Rise", "text": "Akapit wjeżdża na miejsce w całości, linijka po linijce, słowo po słowie albo litera po literze; czysty przykład tego, jak krok kaskady zmienia charakter.", "link": "https://bencho.dev/blocks/text-rise", "source": "bencho.dev", "image": "https://bencho.dev/covers/text-rise.jpg" },
+    { "name": "sibling-index()", "text": "Funkcja CSS zwracająca numer elementu wśród rodzeństwa, dzięki której opóźnienie kaskady można policzyć bez JavaScriptu.", "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/sibling-index", "source": "MDN" },
+    { "name": "transition-delay", "text": "Właściwość, na której opiera się każda kaskada w CSS: ile czekać, zanim przejście ruszy (wartość ujemna startuje w środku).", "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/transition-delay", "source": "MDN" }
+  ],
+  "you": "W multiselect wybrane opcje mogłyby wskakiwać kaskadą od klikniętej pozycji (from: index), a w card-spiral karty mogłyby rozkładać się falą od środka.",
+  "use": "Wejście list, siatek kart, menu, wyników wyszukiwania, liter w nagłówku i segmentów w animacjach ładowania.",
+  "why": "Kaskada prowadzi wzrok po kolei i pokazuje porządek elementów, a tłum pojawiający się naraz wygląda jak skok; dobrze dobrany krok sprawia, że całość wydaje się lżejsza, a nie wolniejsza.",
+  "ideas": [
+    "Uruchom falę od elementu, który kliknięto, a nie zawsze od góry.",
+    "Przy zamykaniu listy odwróć kolejność i skróć krok o połowę.",
+    "Ogranicz łączne opóźnienie do 300 ms niezależnie od liczby elementów."
+  ],
+  "task": "Zrób siatkę 6 na 6 kwadratów, która po kliknięciu w dowolną komórkę rozjaśnia się falą od niej (stagger z grid i from), i porównaj krok 20, 40 i 80 ms.",
+  "source": "motion.dev · Motion", "link": "https://motion.dev/docs/stagger" },
+{ "kind": "view", "art": "kirigami", "title": "Mozaika z dwóch podziałów",
+  "tldr": "Prostokąt dzielisz najpierw w poziomie, potem każdy pasek w pionie, i od razu widać, jak dwie rzeczy dzielą się nawzajem.",
+  "image": "img/mosaic-plot.png",
+  "what": "Wykres mozaikowy (w biznesie zwany Marimekko) pokazuje dwie kategorie naraz. Szerokość kolumny mówi, jak duża jest grupa, wysokość kawałka w kolumnie, jaki ma udział w tej grupie, więc pole każdego prostokąta to po prostu jego część całości.",
+  "body": [
+    "Budowa jest prosta: najpierw dzielisz cały kwadrat pionowymi cięciami według pierwszej cechy (na przykład kanału sprzedaży), potem każdą kolumnę poziomymi cięciami według drugiej (na przykład kategorii produktu). W przeciwieństwie do zwykłych słupków ułożonych w stos kolumny mają różną szerokość, więc mała grupa nie udaje dużej.",
+    "Siła tego wykresu to porównanie kształtów. Gdy podziały w kolumnach wyglądają tak samo, cechy są od siebie niezależne; gdy schodki skaczą, między nimi jest zależność. Oko szybko łapie takie niedopasowania, nawet bez czytania liczb.",
+    "Słabe strony: pola trudniej porównać niż długości, a przy wielu kategoriach powstaje drobna kratka, której nie da się opisać. Dobrze działa do 4 lub 5 kolumn i kilku poziomów, z podpisem w środku większych pól i podpowiedzią po najechaniu dla małych."
+  ],
+  "examples": [
+    { "name": "Marimekko w katalogu", "text": "Opis wykresu Marimekko w Data Viz Catalogue: kiedy go używać, jak go czytać i w czym go zbudować.", "link": "https://datavizcatalogue.com/methods/marimekko_chart.html", "source": "datavizcatalogue.com · Severino Ribecca" },
+    { "name": "Treemapa", "text": "Bliski krewny mozaiki: prostokąt dzielony rekurencyjnie według hierarchii, gdzie pole znowu oznacza wielkość.", "link": "https://en.wikipedia.org/wiki/Treemapping", "source": "Wikipedia" },
+    { "name": "Stacked Bars", "text": "Słupki ułożone w stos z podpowiedzią po najechaniu; punkt wyjścia, z którego mozaika robi się, gdy kolumny dostają szerokość z danych.", "link": "https://bencho.dev/blocks/stacked-bars", "source": "bencho.dev", "image": "https://bencho.dev/covers/stacked-bars.jpg" }
+  ],
+  "you": "W split-bill mozaika pokazałaby rachunek naraz po osobach (szerokość) i po rodzajach wydatków (wysokość), a w twill-horizon-bars mogłaby być drugim widokiem tych samych danych.",
+  "use": "Podsumowania udziałów w dwóch wymiarach: budżet według działu i kategorii, sprzedaż według kanału i produktu, ankiety według grupy i odpowiedzi.",
+  "why": "Jeden obraz zastępuje kilka wykresów kołowych i od razu pokazuje, czy dwie cechy idą w parze, bez porównywania liczb w tabeli.",
+  "ideas": [
+    "Po najechaniu na kawałek podświetl cały jego wiersz w innych kolumnach.",
+    "Animuj przejście między podziałem po pierwszej i po drugiej cesze.",
+    "Pokaż obok mozaikę „oczekiwaną”, gdyby cechy były niezależne."
+  ],
+  "task": "Narysuj w SVG mozaikę 3 na 3 z przykładowego rachunku (osoby × rodzaj wydatku), z szerokością kolumn z sum na osobę i podpisami w polach większych niż 5% całości.",
+  "source": "Wikipedia", "link": "https://en.wikipedia.org/wiki/Mosaic_plot" },
+{ "kind": "wild", "art": "chladni", "title": "Figury Chladniego: piasek słucha",
+  "tldr": "Sypiesz piasek na metalową płytkę, grasz na niej smyczkiem, a piasek sam układa się we wzór zależny od dźwięku.",
+  "image": "img/chladni-soundboard.jpg",
+  "what": "Pod koniec XVIII wieku Ernst Chladni sypał piasek na metalowe płytki i pocierał ich krawędź smyczkiem. Płytka drży, piasek ucieka z miejsc, które drgają najmocniej, i zbiera się na liniach, które stoją w miejscu, tworząc wzory zależne od wysokości dźwięku.",
+  "body": [
+    "Gdy płytka drga w jednym tonie, powstaje fala stojąca: są miejsca, które skaczą najmocniej, i linie węzłowe, które się nie ruszają. Ziarnka podskakują, aż trafią na taką spokojną linię, i tam zostają. Wyższy ton to więcej węzłów, więc wzór robi się gęstszy i bardziej złożony.",
+    "Chladni opisał te figury w książce z 1787 roku, a lutnicy do dziś używają tej samej metody, żeby sprawdzić płyty skrzypiec i gitar przed sklejeniem. W XX wieku Hans Jenny nazwał całą dziedzinę oglądania dźwięku cymatyką.",
+    "Dla interfejsu ciekawa jest sama mechanika: niewidzialną wielkość (drganie) pokazuje się przez to, gdzie rzeczy przestają się ruszać. Wzór nie jest narysowany, tylko wyłania się z tysięcy prostych elementów, które szukają spokoju."
+  ],
+  "examples": [
+    { "name": "Ernst Chladni", "text": "Biogram fizyka i muzyka, który pierwszy systematycznie badał drgania płyt i zrobił z nich pokazy dla publiczności.", "link": "https://en.wikipedia.org/wiki/Ernst_Chladni", "source": "Wikipedia", "image": "img/ernst-chladni.jpg" },
+    { "name": "Rura Rubensa", "text": "Rura z rzędem płomyków, w której dźwięk ustawia falę stojącą gazu; płomienie rosną i maleją, pokazując dźwięk w jednym wymiarze.", "link": "https://en.wikipedia.org/wiki/Rubens_tube", "source": "Wikipedia", "image": "img/rubens-tube.png" },
+    { "name": "Fala stojąca", "text": "Zjawisko, które stoi za obiema figurami: dwie fale biegnące w przeciwnych kierunkach dają węzły, które się nie ruszają.", "link": "https://en.wikipedia.org/wiki/Standing_wave", "source": "Wikipedia", "image": "img/standing-wave.gif" }
+  ],
+  "you": "W instruments (bębny albo cymbałki) każdy dźwięk mógłby układać ziarenka na płytce w inną figurę, a w sluchawki-3d taka płytka mogłaby być wizualizacją tego, co grają słuchawki.",
+  "use": "Wizualizacje dźwięku i głosu (nagrywanie, rozmowa głosowa, wybór tonu dzwonka), stany ładowania, w których porządek wyłania się z szumu, ekrany powitalne.",
+  "why": "Pokazuje rzecz niewidoczną w sposób, który od razu się rozumie: chaos uspokaja się w kształt, a każdy dźwięk ma swój rozpoznawalny obraz.",
+  "ideas": [
+    "Wskaźnik nagrywania, w którym ziarenka układają się w figurę zależną od wysokości głosu.",
+    "Ładowanie jako piasek, który porządkuje się w logo, gdy dane są gotowe.",
+    "Wybór dzwonka, w którym każdy dźwięk ma własną miniaturę-figurę."
+  ],
+  "task": "Na canvasie rozsyp 500 kropek na kwadracie i przesuwaj je w stronę linii, gdzie cos(nπx)cos(mπy) − cos(mπx)cos(nπy) = 0; zmieniaj n i m suwakiem.",
+  "source": "Wikipedia", "link": "https://en.wikipedia.org/wiki/Cymatics" }
+] }
