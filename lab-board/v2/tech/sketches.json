@@ -151,5 +151,17 @@
   "thumb": "tech/thumbs/tear-off.webp",
   "play": "../pieces/teardown/",
   "notice": "The piece lifts a little and trembles just before it lets go (the hold is timed by the clock, 0.38 s, so a slow phone does not make it longer). In the hand it rides above the glass and leans into the drag; let go and the last tenth of a second of the drag is the throw, in Rapier. The inside is one drawing in code, lit through the hole, with tiny lights that blink now and then. Repair, or a shake, flies every piece back."
- }
+ },
+  {
+    "id": "depth-from-grey",
+    "name": "Depth from grey",
+    "cat": "Render",
+    "project": "depth-map",
+    "line": "A flat photo stands up by its grey map: black stays at the foot, white goes to the top",
+    "icon": "tech/icons/depth-from-grey.svg",
+    "thumb": "tech/thumbs/depth-from-grey.webp",
+    "play": "../pieces/depth-map/?tech=1",
+    "notice": "The scale beside the dish is the whole rule: height is grey. Point at a place and the blue line runs through everything of the same grey, so all of it stands at the same height. Cut the dish and it is filled with that very scale. Steep sides stretch the photo, because one picture from above never saw them.",
+    "loop": "tech/loops/depth-from-grey.mp4"
+  }
 ]

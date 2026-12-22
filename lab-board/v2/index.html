@@ -537,6 +537,7 @@ const ITEMS = [
   pj('skate-build', 'Skate Build', 'Put a board together on a workbench, grip tape first'),
   pj('skate-tricks', 'Skate Tricks', 'Draw tricks with a finger, ride a street for points'),
   sk('skate-explode', 'Explode', 'A board that comes apart and back together', 1.25, { old:true }),   // (a full-bleed close-up, cut at the top)
+  sk('depth-map', 'Depth Map', 'A grey picture that tells a photo how high to stand', .92, { cover:'covers/depth-map.webp?v=2', wip:true }),   // (2026-12-22: the plates from Lampka; read a grey, cut the dish open, paint with greys; the still is ?thumb&clear)
   sk('sigil', 'Sigil', 'Draw a shape in the air with your hand, it drops as a toy', 1.25, { cover:'covers/sigil.png?v=2' }),   // (2026-12-10: the hand game's lab piece: camera hand tracking, a drawn shape matched, toys on the lab's physics)
   sk('teardown', 'Teardown', 'Pull a piece off the screen and see inside the phone', 0.7, { cover:'covers/teardown.png?v=2' }),   // (2026-12-11: an app screen in 24 pieces of glass, the phone's inside under them, Rapier for the throw; a tall tile)
   sk('twill-horizon-bars', 'Daily Temperature', 'Seventy days of weather, five charts from the same bars', 1.4242),   // (2026-12-16: from Iskra and Twill; 470 x 330, live in the tile: stairs and a day's tooltip under the hand, the arrows change the chart)
@@ -1271,7 +1272,7 @@ async function loadTechs() {
   for (const it of ITEMS.filter(x => x.techniques)) it.techniques.forEach((T, k) =>
     list.push({ id: T.id, name: T.name, cat: TAGCAT[T.tag] || T.tag, line: T.line, project: it, icon: GLYPH[T.id], thumb: `tech/thumbs/${it.slug}-${T.id}.webp`, loop: FC_LOOPS.includes(T.id) ? `tech/loops/${it.slug}-${T.id}.mp4` : null, open: () => openPop(it, k) }));
   let more = [];
-  for (const f of ['tech/skate.json?v=1', 'tech/sketches.json?v=2']) try { more = more.concat(await (await fetch(f)).json()); } catch (e) {}   // (the skate thread's techniques, and one from each sketch: v2/tech/)
+  for (const f of ['tech/skate.json?v=1', 'tech/sketches.json?v=3']) try { more = more.concat(await (await fetch(f)).json()); } catch (e) {}   // (the skate thread's techniques, and one from each sketch: v2/tech/)
   const svgs = await Promise.all(more.map(t => fetch(t.icon).then(r => r.ok ? r.text() : '').catch(() => '')));
   const byProject = {};
   more.forEach((t, i) => {

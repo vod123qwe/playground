@@ -1,0 +1,28 @@
+{
+  "name": "Depth Map",
+  "tagline": "A grey picture that tells a photo how high to stand",
+  "description": "A flat photo of a dish and its grey depth map, with one rule between them: height is grey. Read any point and see the same grey light up everywhere, cut the dish open to find it filled with the scale from black to white, or paint with greys and watch the food rise and sink. Thirteen dishes from Lampka, three.js.",
+  "category": "experiment",
+  "status": "wip",
+  "type": "web-static",
+  "tags": [
+    "three.js",
+    "depth map",
+    "displacement",
+    "3d"
+  ],
+  "tech": [
+    "html",
+    "js",
+    "three.js",
+    "glsl"
+  ],
+  "launch": {
+    "devUrl": "http://localhost:8804/lab-board/pieces/depth-map/",
+    "file": "index.html"
+  },
+  "icon": "layers",
+  "accent": "#2457ff",
+  "size": "md",
+  "notes": "Photos and depth maps come from Lampka (assets/dishes, made there by tools/bake.py)."
+}

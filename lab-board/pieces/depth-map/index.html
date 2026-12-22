@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Depth Map · lab</title>
+<meta name="theme-color" content="#dededc">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
+<style>
+  /* Depth Map (22.12.2026, the plates from Lampka): a flat photo and a grey picture of the same dish. The grey picture lies on
+     the floor, the dish hangs over it, and the scale from black to white stands beside them as the height axis: one rule,
+     height = grey. Read a point, cut the dish open, or paint a grey and watch the food rise. The controls are the lab's own
+     (shared/lab-ui); only the scale, the pin and the brush ring are this piece's. */
+  :root { --page: #fff; --bg: #dededc; --pin: #2457ff; --morph: .55s cubic-bezier(.3,1.12,.4,1); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: #1b1c20; font-family: var(--lab-font); overflow: hidden; overscroll-behavior: none; -webkit-font-smoothing: antialiased; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: 0; cursor: grab; background: radial-gradient(120% 90% at 50% 42%, #ebebe9 0, #dededc 55%, #cfcfcd 100%); }
+  #view:active { cursor: grabbing; } #view.point { cursor: crosshair; } #view.cut { cursor: ns-resize; } #view.paint { cursor: none; }
+
+  /* the pin, the link to the scale and the brush: drawn over the picture */
+  #over { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+  #over .pin { stroke: var(--pin); stroke-width: 2.5; stroke-linecap: round; }
+  #over .fall { stroke: var(--pin); stroke-width: 1.5; stroke-dasharray: 1 6; stroke-linecap: round; }
+  #over .link { stroke: var(--pin); stroke-width: 1; opacity: .65; }
+  #over circle { fill: var(--pin); stroke: #fff; stroke-width: 2; }
+  #over .ring { fill: none; stroke: #fff; stroke-width: 2; } #over .ring.o { stroke: rgba(0,0,0,.45); stroke-width: 4; }
+
+  /* the grey of the point, by its dot on the map */
+  .tag { position: fixed; left: 0; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 11px 0 6px; border-radius: 99px; background: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; will-change: transform; }
+  .tag i { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(20,20,20,.16); }
+
+  /* the scale: black at the foot, white at the top, as tall as the dish is deep */
+  .scale { position: fixed; left: 0; top: 0; z-index: 2; width: 0; height: 0; will-change: transform; }
+  .scale > * { position: absolute; left: 0; bottom: 0; }
+  .bar { width: 18px; margin-left: -9px; border-radius: 4px; background: linear-gradient(to top, #000, #fff); box-shadow: 0 0 0 1px rgba(20,20,20,.14); touch-action: none; cursor: crosshair; }
+  .bar::after { content: ""; position: absolute; inset: 0 -14px; }
+  .end { width: 40px; margin-left: 17px; margin-bottom: -7px; font-size: 12px; line-height: 14px; font-weight: 500; color: rgba(20,20,20,.62); font-variant-numeric: tabular-nums; }
+  .grip { width: 44px; height: 30px; margin-left: -22px; padding: 0; border: 0; border-radius: 99px; background: #1b1c20; color: #fff; display: grid; place-items: center; cursor: ns-resize; touch-action: none; transition: scale .2s; }
+  .grip::after { content: ""; position: absolute; inset: -9px -6px; }
+  .grip svg { width: 18px; height: 18px; } .grip:hover { scale: 1.06; } .grip:active { scale: .96; }
+  .grip:focus-visible, .bar:focus-visible { outline: 2px solid var(--pin); outline-offset: 3px; }
+  .mark { height: 0; } .mark::before { content: ""; position: absolute; left: -13px; top: -1.5px; width: 26px; height: 3px; border-radius: 3px; background: var(--pin); box-shadow: 0 0 0 1.5px #fff; }
+  .mark b { position: absolute; left: 19px; top: -13px; height: 26px; padding: 0 9px; border-radius: 99px; background: var(--pin); color: #fff; font-size: 13px; line-height: 26px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mark, .end { pointer-events: none; }
+
+  .skeleton { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; transition: opacity .5s; }
+  .skeleton i { width: min(56vw, 48vh); aspect-ratio: 1 / .56; border-radius: 50%; background: #d0d0ce; }
+  .skeleton p { margin: 0; max-width: 320px; padding: 0 24px; text-align: center; font-size: 14px; line-height: 1.5; color: rgba(20,20,20,.72); }
+  .skeleton.gone { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) { .skeleton i { animation: breathe 1.8s ease-in-out infinite; } @keyframes breathe { 50% { opacity: .55; } } }
+  body:not(.on) :is(#tune, #tool, #dock, #hint, #over, .tag, .scale) { opacity: 0; visibility: hidden; }
+
+  /* the page's chrome, placed as in the other pieces */
+  .back, .tune { position: fixed; top: calc(16px + env(safe-area-inset-top)); z-index: 6; transition: top var(--morph), left var(--morph), opacity .3s, visibility .3s; } .back { left: 16px; } .tune { right: 16px; }
+  .mode { position: fixed; top: calc(16px + env(safe-area-inset-top)); left: 50%; z-index: 6; transform: translateX(-50%); transition: left var(--morph), top var(--morph), opacity .3s, visibility .3s; }
+  .dock { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); translate: -50% 0; z-index: 6; display: flex; align-items: center; gap: 10px; transition: left var(--morph), bottom var(--morph), opacity .3s, visibility .3s; }
+  .hint { position: fixed; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 5; translate: -50% 0; width: max-content; margin: 0; font-size: 13.5px; font-weight: 500; color: rgba(20,20,20,.68); white-space: nowrap; pointer-events: none; transition: left var(--morph), opacity .4s; }
+  .hint.off { opacity: 0; }
+  body.tuning .tune { opacity: 0; pointer-events: none; }
+  body.tuning .back, body.tuning .mode { top: 30px; } body.tuning .back { left: 30px; }
+  .panel { z-index: 5; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
+  body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
+  @media (min-width: 761px) { body.tuning :is(.mode, .dock, .hint) { left: calc(50% - 176px); } body.tuning .dock { bottom: 38px; } body.tuning .hint { bottom: 98px; } }
+  @media (max-width: 760px) {
+    .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); }
+    body.tuning .panel { translate: 0 0; } body.tuning :is(.dock, .hint) { display: none; }
+    body.tuning .back, body.tuning .mode { top: 18px; } body.tuning .back { left: 18px; }
+  }
+  @media (max-width: 520px) {
+    .dock { flex-direction: column-reverse; gap: 8px; } .hint { bottom: calc(136px + env(safe-area-inset-bottom)); }
+    .mode { top: calc(72px + env(safe-area-inset-top)); } body.tuning .mode { top: 72px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .back, .tune, .mode, .dock, .hint, .panel, .skeleton { transition: none !important; } }
+  body.bare :is(.back, .tune, .mode, .dock, .panel, .hint, .skeleton, .grip) { display: none !important; }
+  html.clear, html.clear body, html.clear #view { background: transparent; } html.clear .end { display: none; }   /* (&clear: the board's still, cut out of its ground) */
+  body.hosted :is(.back, .tune, .panel) { display: none !important; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.module.min.js" } }</script>
+<script src="../../shared/lab-ui.js?v=38"></script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="A dish raised from a photo by its grey depth map. Move the pointer, or use the arrow keys, to read the grey and the height of a point."></canvas>
+<svg id="over" aria-hidden="true">
+  <g id="gPin"><line class="fall" id="lFall"/><line class="link" id="lLink"/><line class="pin" id="lPin"/><circle id="cMap" r="5"/><circle id="cTop" r="5"/></g>
+  <g id="gRing"><polygon class="ring o" id="rTopO"/><polygon class="ring" id="rTop"/><polygon class="ring o" id="rMapO"/><polygon class="ring" id="rMap"/></g>
+</svg>
+<div class="lab-frame"></div>
+<div class="tag" id="tag"><i id="tagSw"></i><span id="tagTx"></span></div>
+<div class="scale" id="scale">
+  <div class="bar" id="bar"></div>
+  <span class="end" id="e0">0</span><span class="end" id="e1">255</span>
+  <div class="mark" id="mark"><b id="markTx"></b></div>
+  <button class="grip" id="grip" type="button" role="slider" aria-label="Depth" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="160"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></button>
+</div>
+<div class="skeleton" id="skeleton" role="status" aria-label="Loading the dish"><i></i></div>
+
+<a class="back lab-back" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+<button class="tune lab-tune" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
+<div class="mode lab-seg lab-mode" id="tool" role="radiogroup" aria-label="What the pointer does"><button type="button" role="radio" data-v="read" aria-checked="true">Read</button><button type="button" role="radio" data-v="cut" aria-checked="false">Cut</button><button type="button" role="radio" data-v="paint" aria-checked="false">Paint</button></div>
+<p class="hint" id="hint" role="status"></p>
+
+<div class="dock" id="dock">
+  <div class="vars" id="vars" role="group" aria-label="Dishes">
+    <button type="button" id="prev" aria-label="Previous dish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+    <span class="vn" id="nm">Poke</span>
+    <button type="button" id="next" aria-label="Next dish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="lab-seg lab-mode" id="rise" role="radiogroup" aria-label="Flat or raised"><button type="button" role="radio" data-v="0" aria-checked="false">Flat</button><button type="button" role="radio" data-v="1" aria-checked="true">Raised</button></div>
+</div>
+<aside class="panel lab-ui soft lab-panel" id="panel" aria-label="Customize the depth map"></aside>
+<script type="module" src="main.js"></script>
+</body>
+</html>
