@@ -4,21 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kryształ</title>
-<meta name="description" content="Zielony kwarc z błyskawicą w środku. Obróć go palcem.">
+<meta name="description" content="Zielony kwarc, ametyst i akwamaryn ze światłem w środku. Obróć je palcem i przybliż.">
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Kryształ"><meta property="og:image" content="https://vod123qwe.github.io/playground/krysztal/poster.jpg">
 <link rel="icon" href="icon.png">
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none;opacity:0;transition:opacity 1.1s ease;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-canvas.on{opacity:1}canvas.drag{cursor:grabbing}
-canvas:focus-visible{box-shadow:inset 0 0 0 2px #7fe3a5}
-p{position:fixed;inset:auto 24px 40px;margin:0;color:#b9c9bf;font:15px/1.5 system-ui,sans-serif;text-align:center}
+body{font:500 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#e9eef0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+canvas.drag{cursor:grabbing}
+canvas:focus-visible{box-shadow:inset 0 0 0 2px #dfe7ea}
+nav{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+body.on nav{opacity:1;transform:none}
+body.near nav{opacity:0;transform:translateY(8px)}
+nav button{pointer-events:auto;all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;width:84px;height:88px;display:grid;justify-items:center;align-content:end;gap:7px;padding-bottom:4px;touch-action:manipulation}
+body.near nav button{pointer-events:none}
+nav img{width:56px;height:56px;display:block;opacity:.42;transform:scale(.8);transition:opacity .3s,transform .45s cubic-bezier(.2,1.3,.4,1);mix-blend-mode:screen}
+nav span{color:#8d979b;transition:color .3s;white-space:nowrap}
+nav button:hover img{opacity:.75}
+nav button[aria-checked=true] img{opacity:1;transform:none}
+nav button[aria-checked=true] span{color:#fff}
+nav button:focus-visible{outline:2px solid #dfe7ea;outline-offset:-2px;border-radius:8px}
+#zoom{all:unset;position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:#c5ced2;opacity:0;transition:opacity .45s,color .2s;touch-action:manipulation}
+body.on #zoom{opacity:1}#zoom:hover{color:#fff}
+#zoom:focus-visible{outline:2px solid #dfe7ea;border-radius:8px}
+.back{position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));width:48px;height:48px;display:none;place-items:center;color:#c5ced2;transition:color .2s}body.lab .back{display:grid}.back:hover{color:#fff}.back:focus-visible{outline:2px solid #dfe7ea;border-radius:8px}
+.back svg,#zoom svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+#zoom path.v{transition:transform .25s;transform-origin:10.5px 10.5px}body.near #zoom path.v{transform:scaleY(0)}
+p{position:fixed;inset:auto 24px 45%;margin:0;color:#c5ced2;font:15px/1.5 system-ui,sans-serif;text-align:center}
+@media (prefers-reduced-motion:reduce){nav,nav img,#zoom,#zoom path.v{transition:none}}
 </style>
 </head>
 <body>
-<canvas tabindex="0" role="img" aria-label="Zielony kryształ ze świecącą błyskawicą w środku. Obracaj przeciąganiem albo strzałkami, przybliżaj szczypaniem albo klawiszami plus i minus."></canvas>
-<script type="module" src="main.js?v=2"></script>
+<canvas tabindex="0" role="img"></canvas>
+<a class="back" href="../lab-board/v2/" aria-label="Wróć do labu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.5M11 6l-6 6 6 6"/></svg></a>
+<button id="zoom" aria-label="Przybliż"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.75"/><path d="M15.5 15.5 20 20M7.75 10.5h5.5"/><path class="v" d="M10.5 7.75v5.5"/></svg></button>
+<nav role="radiogroup" aria-label="Kamień"></nav>
+<script type="module" src="main.js?v=3"></script>
 </body>
 </html>
