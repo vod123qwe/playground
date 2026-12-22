@@ -56,6 +56,7 @@ jobs:
           cp -r aura/dist _site/aura
           cp -r lab-board _site/lab-board
           cp -r nitka _site/nitka
+          cp -r krysztal _site/krysztal
           cp -r twill _site/twill   # Twill DS: storybook i ekrany próbne (statyczna kopia z prywatnego repo vod123qwe/twill)
           cp -r iskra _site/iskra && rm -rf _site/iskra/api   # Iskra dnia; its save service lives on Netlify
 
