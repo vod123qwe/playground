@@ -1218,6 +1218,10 @@ window.LabHost = {
     f.textContent = ''; f._win = win;
     return f;
   },
+  looks(win) {   // the piece has a new look (a photo of the visitor's own): the list is drawn again
+    const fr = $('stage').querySelector('iframe'); if (mode !== 'sk' || !fr || fr.contentWindow !== win) return;
+    const pill = fr.contentDocument.querySelector('.vars'); if (pill && pill._lab) renderOpts(skList[si], pill._lab);
+  },
 };
 function openSketches(it) {
   mode = 'sk'; lastFocus = document.activeElement;

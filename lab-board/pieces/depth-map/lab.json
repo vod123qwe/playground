@@ -1,7 +1,7 @@
 {
   "name": "Depth Map",
   "tagline": "A grey picture that tells a photo how high to stand",
-  "description": "A flat photo of a dish and its grey depth map, with one rule between them: height is grey. Read any point and see the same grey light up everywhere, cut the dish open to find it filled with the scale from black to white, or paint with greys and watch the food rise and sink. Thirteen dishes from Lampka, three.js.",
+  "description": "A flat photo of a dish and its grey depth map, with one rule between them: height is grey. Read any point and see the same grey light up everywhere, cut the dish open to find it filled with the scale from black to white, or paint with greys and watch the food rise and sink. Thirteen dishes from Lampka, or a photo of your own: its depth is worked out in the browser. Three.js.",
   "category": "experiment",
   "status": "wip",
   "type": "web-static",
