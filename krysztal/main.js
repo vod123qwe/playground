@@ -137,7 +137,7 @@ cv.addEventListener('pointerdown',e=>{if(e.button>0)return;cv.setPointerCapture(
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;
   if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zt=Math.max(1,Math.min(2.6,zt*d/pd));pd=d;moved=99;wake();return}
   const k=150/Math.min(innerWidth,innerHeight*.62), n=performance.now(), dt=Math.max(4,n-lt)/1000; lt=n; moved+=Math.abs(dx)+Math.abs(dy);
-  const out=ti>B1?ti-B1:ti<B0?B0-ti:0, r=1/(1+out*.5); const da=dx*k, dtg=dy*k*r; az+=da; ti+=dtg; vaz=vaz*.7+.3*da/dt; vti=vti*.7+.3*dtg/dt; wake()});
+  const out=ti>B1?ti-B1:ti<B0?B0-ti:0, r=1/(1+out*1.4); const da=dx*k, dtg=dy*k*r; az+=da; ti+=dtg; vaz=vaz*.7+.3*da/dt; vti=vti*.7+.3*dtg/dt; wake()});
 const up=e=>{if(!ptr.delete(e.pointerId))return;pd=0;idle=0;const n=performance.now();if(!ptr.size)cv.classList.remove('drag');if(n-lt>70)vaz=vti=0;vaz=Math.max(-420,Math.min(420,vaz));vti=Math.max(-200,Math.min(200,vti));
   if(moved<6&&!ptr.size&&e.type==='pointerup'){if(n-tap<320){zt=zt>1.05?1:1.9;tap=0}else tap=n}wake()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
