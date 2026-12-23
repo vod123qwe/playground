@@ -98,6 +98,17 @@ window.ART = {
       const jit = (1 - e) * Math.sin(t * 40 + i) * .004, X = ox + (u0 + (u - u0) * e + jit) * S, Y = oy + (v0 + (v - v0) * e - jit) * S;
       x.fillRect(X - 1, Y - 1, 2, 2); }
     x.globalAlpha = 1; },
+  mimosa(x, w, h, t) { const P = 7, p = (t % P) / P, N = 9, y0 = h * .5, x0 = w * .14, x1 = w * .86;   // (mimosa: a touch at the tip, leaflets fold pair by pair along the stem, then slowly open again)
+    x.strokeStyle = '#17181a'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y0); x.stroke();
+    const touch = .08, wave = .32, open = .62;
+    for (let i = 0; i < N; i++) { const q = i / (N - 1), lx = x1 - (x1 - x0) * (.06 + q * .88);
+      const tf = touch + q * (wave - touch), to = open + q * .2;
+      let c = 0; if (p > tf) c = Math.min(1, (p - tf) / .05); if (p > to) c = Math.max(0, 1 - (p - to) / .16);
+      c = c * c * (3 - 2 * c); const ang = 1.15 * (1 - c) + .12, L = h * .2;
+      for (const s of [-1, 1]) { x.save(); x.translate(lx, y0); x.rotate(Math.PI + s * ang);
+        x.beginPath(); x.ellipse(L / 2, 0, L / 2, h * .028, 0, 0, Math.PI * 2); if (c > .5) { x.fillStyle = '#17181a'; x.fill(); } x.stroke(); x.restore(); } }
+    if (p > touch - .05 && p < touch + .1) { const a = 1 - Math.abs(p - touch) / .1; x.globalAlpha = Math.max(0, a); x.fillStyle = '#ff5a1f';
+      x.beginPath(); x.arc(x1 + 8, y0, 5, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1; } },
 };
 // (fallbacks by kind, for days whose art has no picture of its own)
 window.ART_FALL = { pick: 'magnet', technique: 'spring', view: 'spiral', wild: 'kirigami' };

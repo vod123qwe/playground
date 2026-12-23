@@ -3,6 +3,21 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## środa, 23 grudnia 2026
+
+Nowe w Iskrze (5): https://vod123qwe.github.io/playground/iskra/?day=2026-12-23
+- Pokrętło z rozmytą liczbą: liczba rozmywa się przy szybkim kręceniu (60fps.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-23/1
+- Dymek, który płynie: podpowiedź płynie za kursorem (bencho.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-23/2
+- Ruch, który czuje prędkość: wygląd zależy od tempa ruchu (motion.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-23/3
+- Mapa, która puchnie od danych: kraje rosną od liczby ludzi (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-23/4
+- Mimoza: liście, które się chowają: listki składają się falą po dotyku (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-23/5
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+
+Zmiany w Iskrze:
+- Nowy żywy obrazek „mimosa” (dotyk na końcu łodygi, listki składają się parami falą i powoli otwierają).
+
 ## wtorek, 22 grudnia 2026
 
 Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-22

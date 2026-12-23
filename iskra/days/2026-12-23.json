@@ -1,0 +1,233 @@
+{
+  "date": "2026-12-23",
+  "cards": [
+    {
+      "kind": "pick",
+      "art": "detent",
+      "title": "Pokrętło z rozmytą liczbą",
+      "tldr": "Kręcisz metalowym pokrętłem, a liczba nad nim rozmywa się, gdy kręcisz szybko, i ostrzy, gdy zwalniasz.",
+      "what": "W aplikacji Baristro ustawienie młynka do kawy wybiera się wielkim, metalowym pokrętłem jak w prawdziwym ręcznym młynku. Najciekawsza jest liczba kliknięć nad nim: przy szybkim obrocie przewija się z pionowym rozmyciem ruchu, a po zatrzymaniu wraca ostra i dokładna.",
+      "body": [
+        "Pokrętło obraca się za palcem: kąt liczy się z położenia palca względem środka (Math.atan2(dy, dx)), a różnica kątów między klatkami daje obrót. Każde kilka stopni to jedno kliknięcie, więc liczba nad pokrętłem zmienia się skokowo, choć sam ruch ręki jest płynny.",
+        "Trik siedzi w rozmyciu. Liczba to pionowy bęben cyfr, a siła rozmycia zależy od prędkości obrotu, nie od tego, czy coś się dzieje. Wolno: zero rozmycia, widać każdą cyfrę. Szybko: filter: blur() tylko w pionie (w praktyce kilka przesuniętych kopii albo SVG feGaussianBlur ze stdDeviation=\"0 4\"), jak smuga na zdjęciu.",
+        "Uważaj na koniec ruchu: rozmycie musi zejść do zera razem z zatrzymaniem, inaczej ostatnia liczba wygląda na niepewną. Dobrze działa krótkie wygaszanie (około 120 ms) i dociągnięcie bębna do najbliższej pełnej cyfry."
+      ],
+      "examples": [
+        {
+          "name": "Baristro: obrót bębna",
+          "text": "Ta sama aplikacja w innym ujęciu: cylindryczne pokrętło 3D i licznik z rozmyciem ruchu, widać, jak skala zawija się na walcu.",
+          "link": "https://60fps.design/shots/baristro-grind-dial-rotation-interaction",
+          "source": "60fps.design · Baristro (iOS)"
+        },
+        {
+          "name": "Math.atan2",
+          "text": "Funkcja, która z położenia palca względem środka daje kąt. Bez niej nie ma pokrętła, które idzie za ręką.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/atan2",
+          "source": "MDN"
+        },
+        {
+          "name": "setPointerCapture",
+          "text": "Przypina wskaźnik do pokrętła, więc obrót trwa, nawet gdy palec zjedzie poza jego obrys.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture",
+          "source": "MDN"
+        }
+      ],
+      "you": "W `thermostat` masz już pokrętło: dodaj nad nim temperaturę na bębnie cyfr, która rozmywa się przy szybkim kręceniu i ostrzy po zatrzymaniu.",
+      "use": "Pokrętła, suwaki i bębny wyboru, wszędzie tam, gdzie wartość zmienia się szybko pod palcem, a na końcu musi być pewna.",
+      "why": "Rozmycie mówi \"jedziesz szybko, nie czytaj\", a ostrość po zatrzymaniu mówi \"to jest twoja wartość\". Użytkownik czuje tempo i wie, kiedy wynik jest gotowy.",
+      "ideas": [
+        "Rozmycie proporcjonalne do prędkości na liczniku kroków w krokomierzu.",
+        "Pokrętło głośności, którego podziałka rozmywa się przy szybkim obrocie.",
+        "Skok do pełnej wartości z cichym stuknięciem dźwięku po zatrzymaniu."
+      ],
+      "task": "W `thermostat` dorób bęben cyfr nad pokrętłem i podłącz jego pionowe rozmycie (0 do 4 px) do prędkości obrotu, z wygaszaniem po puszczeniu.",
+      "source": "60fps.design · Baristro (iOS)",
+      "link": "https://60fps.design/shots/baristro-grind-dial-adjustment-interaction"
+    },
+    {
+      "kind": "pick",
+      "art": "magnet",
+      "title": "Dymek, który płynie",
+      "tldr": "Podpowiedź nad ikonami nie skacze z jednej na drugą, tylko płynie za kursorem jak kropla.",
+      "image": "https://bencho.dev/covers/glide-tip.jpg",
+      "what": "Glide Tip to dymek z podpowiedzią dla rzędu ikon. Wyrasta z przycisku, nad którym jest kursor, przesuwa się płynnie do następnego, a gdy kursor odejdzie, spływa i znika.",
+      "body": [
+        "Zwykłe podpowiedzi przy szybkim przejeżdżaniu po pasku migają: znikają i pojawiają się przy każdej ikonie. Tu jest jeden dymek dla całego rzędu. Zmienia tylko pozycję, szerokość i tekst, więc oko śledzi jedną rzecz zamiast serii błysków.",
+        "Da się to zbudować na jednym elemencie z pozycją liczoną z getBoundingClientRect() aktualnej ikony i sprężyną na x oraz width. Efekt \"kropli\" daje kształt: przy starcie dymek jest wąski i przyklejony do przycisku, rośnie w górę, a przy przejściu lekko się rozciąga w stronę ruchu. Tekst warto przenikać (krótki crossfade), bo zmiana słowa w miejscu jest bardziej szarpana niż ruch.",
+        "Ważne: pierwsza podpowiedź może mieć małe opóźnienie (około 300 ms), ale kolejne w tym samym rzędzie powinny pojawiać się od razu. Tak samo dla klawiatury: dymek musi jechać za fokusem, nie tylko za myszą."
+      ],
+      "examples": [
+        {
+          "name": "Peek Rating",
+          "text": "Gwiazdki unoszą się pod kursorem, a ta pod nim rośnie najmocniej. Ta sama myśl: jeden ciągły ruch po rzędzie zamiast osobnych stanów.",
+          "link": "https://bencho.dev/blocks/peek-rating",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/peek-rating.jpg"
+        },
+        {
+          "name": "Dock",
+          "text": "Pasek ikon, które powiększają się falą wokół kursora. Dobry partner dla płynącej podpowiedzi.",
+          "link": "https://bencho.dev/blocks/dock",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/dock.jpg"
+        },
+        {
+          "name": "CSS anchor positioning",
+          "text": "Przyczepia dymek do elementu samym CSS (anchor-name, position-anchor), bez liczenia pozycji w JS.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning",
+          "source": "MDN"
+        }
+      ],
+      "you": "Pasek narzędzi w `line-studio` albo `control-studio` dostałby jeden płynący dymek zamiast osobnych podpowiedzi przy każdej ikonie.",
+      "use": "Paski narzędzi, docki, nawigacja z samych ikon, edytory z rzędem przycisków formatowania.",
+      "why": "Przy przeglądaniu ikon jeden płynący dymek męczy mniej niż seria błysków i pozwala szybko przeczytać kilka nazw pod rząd.",
+      "ideas": [
+        "Dymek, który zmienia kolor zależnie od rodzaju akcji (zwykła, niebezpieczna).",
+        "Ten sam dymek pokazuje skrót klawiszowy, gdy przytrzymasz kursor dłużej.",
+        "Podświetlenie tła pod ikonami, które płynie razem z dymkiem."
+      ],
+      "task": "Zbuduj w labie rząd 5 ikon z jednym dymkiem: pozycja i szerokość na sprężynie, tekst z crossfade, bez opóźnienia przy przejściu między ikonami.",
+      "source": "bencho.dev",
+      "link": "https://bencho.dev/blocks/glide-tip"
+    },
+    {
+      "kind": "technique",
+      "art": "spring",
+      "title": "Ruch, który czuje prędkość",
+      "tldr": "Element zmienia wygląd zależnie od tego, jak szybko go ciągniesz, a nie tylko gdzie jest.",
+      "what": "useVelocity z biblioteki Motion daje wartość, która na bieżąco mówi, jak szybko zmienia się inna wartość. Dzięki temu rozciąganie, przechylenie czy rozmycie mogą zależeć od tempa ruchu.",
+      "body": [
+        "Bierzesz wartość ruchu, na przykład x z przeciągania, i podajesz ją do useVelocity(x). Dostajesz nową wartość z prędkością w pikselach na sekundę, dodatnią albo ujemną zależnie od kierunku. Można ją podać jeszcze raz do useVelocity i mieć przyspieszenie.",
+        "Prędkość sama w sobie to duże, skaczące liczby, więc mapuje się ją przez useTransform: na przykład useTransform(v, [-3000, 0, 3000], [1.3, 1, 1.3]) daje lekkie rozciągnięcie przy szybkim ruchu w obie strony. Opcja clamp: false pozwala wyjść poza zakres, a zwykle lepiej zostawić ograniczenie, żeby nic nie wybuchło przy szarpnięciu.",
+        "Żeby efekt nie drżał, przepuść wynik przez useSpring (miękka sprężyna, na przykład stiffness 300, damping 30). Pamiętaj też, że prędkość wraca do zera dopiero po zatrzymaniu, więc wszystko, co od niej zależy, samo wraca do spoczynku, bez osobnej animacji końca."
+      ],
+      "examples": [
+        {
+          "name": "useTransform",
+          "text": "Przekłada jeden zakres na drugi: prędkość na skalę, kąt, kolor albo rozmycie.",
+          "link": "https://motion.dev/docs/react-use-transform",
+          "source": "motion.dev"
+        },
+        {
+          "name": "useSpring",
+          "text": "Wygładza skaczącą wartość sprężyną, więc efekt od prędkości nie drga przy nierównym ruchu ręki.",
+          "link": "https://motion.dev/docs/react-use-spring",
+          "source": "motion.dev"
+        },
+        {
+          "name": "filter: blur()",
+          "text": "Najprostszy cel dla prędkości: rozmycie, które rośnie przy szybkim ruchu, jak smuga na zdjęciu.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/filter-function/blur",
+          "source": "MDN"
+        }
+      ],
+      "you": "W `card-flow` albo `card-roll` karty mogłyby się lekko przechylać (skewX) i rozmywać przy szybkim przeciąganiu, a w spoczynku wracać do prostych.",
+      "use": "Karuzele, przeciągane karty, listy przewijane gestem, suwaki: wszędzie, gdzie ruch ma tempo, które warto pokazać.",
+      "why": "Interfejs, który reaguje na tempo, wydaje się mieć masę i wiarygodność. Szybki gest wygląda szybko, wolny spokojnie, bez dopisywania osobnych stanów.",
+      "ideas": [
+        "Karta, która rozciąga się w kierunku szybkiego rzutu.",
+        "Pasek przewijania, który grubieje przy szybkim scrollu.",
+        "Kursor, który zostawia dłuższy ślad, gdy ruszasz nim szybciej."
+      ],
+      "task": "Weź `card-roll` i podłącz przechylenie kart (od -8 do 8 stopni) do prędkości przeciągania przez useVelocity, useTransform i useSpring.",
+      "source": "motion.dev",
+      "link": "https://motion.dev/docs/react-use-velocity"
+    },
+    {
+      "kind": "view",
+      "art": "spiral",
+      "title": "Mapa, która puchnie od danych",
+      "tldr": "Kraje na mapie rosną albo kurczą się zależnie od liczby, na przykład ludzi, a nie od swojej powierzchni.",
+      "image": "img/cartogram.png",
+      "what": "Anamorfoza kartograficzna (po angielsku cartogram) to mapa, w której wielkość regionu oznacza jakąś wartość zamiast hektarów. Kraj z dużą liczbą ludzi puchnie, pusty kraj chudnie, i nagle widać to, czego zwykła mapa nie pokazuje.",
+      "body": [
+        "Na zwykłej mapie największe plamy to duże, często prawie puste obszary, więc oko przecenia je w każdej statystyce. Anamorfoza odwraca to: pole regionu jest proporcjonalne do liczby, a kształt jest tylko tak bardzo zniekształcony, jak trzeba.",
+        "Są różne odmiany: ciągłe (granice się rozciągają, sąsiedzi dalej się stykają), Dorlinga (każdy region to koło o polu równym wartości) i siatkowe (każdy region to tyle samo kwadracików na wartość). Im prostsza forma, tym łatwiej porównać, ale tym trudniej rozpoznać kraj po kształcie.",
+        "Kłopot jest jeden i duży: czytelnik musi rozpoznać miejsce mimo zniekształcenia. Pomaga płynne przejście ze zwykłej mapy w anamorfozę (ten sam region morfuje), podpisy przy największych zmianach i kolor, który niesie drugą zmienną."
+      ],
+      "examples": [
+        {
+          "name": "Worldmapper",
+          "text": "Projekt, który pokazał setki takich map świata: od ludności po emisje, każdy temat to inaczej napuchnięta mapa.",
+          "link": "https://en.wikipedia.org/wiki/Worldmapper",
+          "source": "Wikipedia"
+        },
+        {
+          "name": "Cartogram w Data to Viz",
+          "text": "Krótko o tym, kiedy taka mapa ma sens, jakie są typowe błędy i jak go zbudować.",
+          "link": "https://www.data-to-viz.com/graph/cartogram.html",
+          "source": "data-to-viz.com",
+          "image": "https://www.data-to-viz.com/img/section/CartogramSmall.png"
+        },
+        {
+          "name": "Human Terrain",
+          "text": "The Pudding zamienia liczbę ludzi w wysokość: miasta stają się górami. Bliski krewny anamorfozy, tylko w trzecim wymiarze.",
+          "link": "https://pudding.cool/2018/10/city_3d/",
+          "source": "pudding.cool",
+          "image": "https://pudding.cool/2018/10/city_3d/assets/social/social_facebook.png"
+        },
+        {
+          "name": "Kartogram (choropleth)",
+          "text": "Dla porównania: tu kształty zostają, a wartość niesie tylko kolor. Uwaga na nazwy: po polsku to właśnie jest \"kartogram\", a mapa z tej kartki to anamorfoza.",
+          "link": "https://en.wikipedia.org/wiki/Choropleth_map",
+          "source": "Wikipedia"
+        }
+      ],
+      "you": "W `seat-map` sektory mogłyby puchnąć od liczby wolnych miejsc albo ceny, z płynnym przejściem ze zwykłego planu w anamorfozę.",
+      "use": "Mapy wyników, dashboardy regionalne, plany pięter i sal, wszędzie, gdzie powierzchnia mapy myli z ważnością danych.",
+      "why": "Zwykła mapa przecenia duże, puste obszary. Anamorfoza pokazuje, gdzie naprawdę jest dużo ludzi, pieniędzy czy zdarzeń.",
+      "ideas": [
+        "Przełącznik \"powierzchnia / ludzie\", który morfuje mapę na żywo.",
+        "Kalendarz, w którym dni puchną od liczby spotkań.",
+        "Plan mieszkania z pokojami wielkości czasu, jaki w nich spędzasz."
+      ],
+      "task": "Narysuj w labie 6 kół Dorlinga (pole równe wartości) dla wymyślonych regionów i dodaj przycisk, który płynnie zamienia je w równe kwadraty i z powrotem.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Cartogram"
+    },
+    {
+      "kind": "wild",
+      "art": "mimosa",
+      "title": "Mimoza: liście, które się chowają",
+      "tldr": "Dotykasz roślinkę, a jej listki składają się jeden po drugim, jak fala, i po chwili powoli wracają.",
+      "image": "img/mimosa.jpg",
+      "what": "Mimoza wstydliwa (Mimosa pudica) składa listki w kilka sekund po dotknięciu, potrząśnięciu albo ogrzaniu. Ruch biegnie wzdłuż liścia od miejsca dotyku, a powrót trwa kilka minut.",
+      "body": [
+        "Za ruch odpowiadają małe zgrubienia u nasady listków (pulvinusy). Po bodźcu komórki z jednej strony szybko tracą wodę, ciśnienie spada i listek opada albo się zamyka. Sygnał wędruje dalej, więc składają się kolejne pary, jak domino.",
+        "Ciekawa jest asymetria czasu: zamknięcie trwa sekundy, otwarcie kilka do kilkunastu minut. Roślina reaguje szybko na zagrożenie, a do spokoju wraca ostrożnie. Badacze pokazali też, że po wielu niegroźnych dotknięciach mimoza przestaje się składać, jakby się przyzwyczajała.",
+        "Dla interfejsu to gotowy wzorzec: szybka, lokalna reakcja, która rozchodzi się falą od miejsca dotyku, i powolny, spokojny powrót. Plus pamięć: powtarzany bodziec daje coraz słabszą odpowiedź."
+      ],
+      "examples": [
+        {
+          "name": "Pulvinus",
+          "text": "Zgrubienie u nasady liścia, które działa jak hydrauliczny zawias. To ono porusza listkami mimozy.",
+          "link": "https://en.wikipedia.org/wiki/Pulvinus",
+          "source": "Wikipedia"
+        },
+        {
+          "name": "Nyktynastia",
+          "text": "Rośliny, które same składają liście na noc i otwierają rano. Ten sam mechanizm, tylko zegarem jest światło.",
+          "link": "https://en.wikipedia.org/wiki/Nyctinasty",
+          "source": "Wikipedia"
+        },
+        {
+          "name": "Muchołówka",
+          "text": "Pułapka zamyka się dopiero po dwóch dotknięciach włosków w krótkim czasie. Naturalne potwierdzenie przed nieodwracalną akcją.",
+          "link": "https://en.wikipedia.org/wiki/Venus_flytrap",
+          "source": "Wikipedia"
+        }
+      ],
+      "you": "Nowy kawałek do labu: lista albo siatka, która przy dotyku składa się falą od palca i powoli rozkłada, a przy częstym dotykaniu reaguje coraz słabiej.",
+      "use": "Gesty chowania (zwijanie panelu, ukrywanie treści), reakcje na dotyk w siatkach i listach, animacje z opóźnieniem zależnym od odległości od palca.",
+      "why": "Fala od miejsca dotyku pokazuje, skąd wyszła akcja, a szybkie chowanie z wolnym powrotem daje poczucie kontroli i spokoju zamiast szarpaniny.",
+      "ideas": [
+        "Opóźnienie kaskady liczone od odległości od palca, nie od kolejności w DOM.",
+        "Zamknięcie w 200 ms, otwarcie w 2 s, celowo nierówno.",
+        "Reakcja, która słabnie przy powtarzanym klikaniu, jak przyzwyczajona roślina."
+      ],
+      "task": "Zrób w labie łodygę z 10 parami listków na SVG: kliknięcie składa je falą od miejsca kliknięcia (około 40 ms na parę), a otwarcie trwa 2 s.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Mimosa_pudica"
+    }
+  ]
+}
