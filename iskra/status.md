@@ -3,6 +3,22 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## czwartek, 24 grudnia 2026
+
+Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-24
+- Linijka, która rośnie pod kursorem: kreski rosną falą pod kursorem (rauno.me) · https://vod123qwe.github.io/playground/iskra/#2026-12-24/1
+- Kula śniegowa pełna prezentów: kula rozwija się w listę prezentów (60fps.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-24/2
+- Karta, która się ugina: karta wgniata się pod kursorem (bencho.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-24/3
+- Animacja z JS bez biblioteki: animacje sterowane z JS jak odtwarzacz (MDN) · https://vod123qwe.github.io/playground/iskra/#2026-12-24/4
+- Strumień zamiast słupków: kategorie jako wstęgi jednej rzeki (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-24/5
+- Płatek śniegu jako zapis pogody: kształt płatka zapisuje jego drogę (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-24/6
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+
+Zmiany w Iskrze:
+- Nowy żywy obrazek „snowflake” (z sześciokąta rosną ramiona z gałązkami, niebieski znacznik sunie po skali mrozu, potem płatek topnieje).
+
 ## środa, 23 grudnia 2026
 
 Nowe w Iskrze (5): https://vod123qwe.github.io/playground/iskra/?day=2026-12-23

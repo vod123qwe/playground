@@ -1,0 +1,283 @@
+{
+  "date": "2026-12-24",
+  "cards": [
+    {
+      "kind": "pick",
+      "art": "vernier",
+      "title": "Linijka, która rośnie pod kursorem",
+      "tldr": "Rząd cienkich kresek, które wydłużają się falą tam, gdzie trzymasz kursor, jak ikony w Docku na Macu.",
+      "image": "img/rauno-minimap.png",
+      "what": "Minimapa Rauno Freiberga to pozioma linijka z kilkudziesięciu cienkich kresek i czerwoną linią, która pokazuje, gdzie jesteś. Gdy przesuwasz kursor nad kreskami, te najbliższe rosną w górę i w dół, a sąsiednie coraz mniej, więc pod palcem pojawia się miękka fala. Spokojny pasek zamienia się w lupę dokładnie tam, gdzie patrzysz.",
+      "body": [
+        "To ten sam pomysł co powiększanie ikon w Docku, tylko zamiast ikon są kreski. Każda kreska liczy swoją odległość od kursora (wystarczy różnica w osi x) i z tej odległości wylicza wysokość. Najprościej przez krzywą dzwonową: wysokość = baza + wzrost · exp(-(d / zasięg)²). Przy zasięgu około 3 do 4 kresek fala jest czytelna i nie zalewa całego paska.",
+        "Kilka kresek jest ciemniejszych od reszty: to stałe znaczniki, coś jak pełne centymetry na linijce, które dają oparcie wzrokowi. Fala nie zmienia ich roli, tylko je podnosi razem z sąsiadami, więc wciąż widać rytm całej skali. Czerwona linia stoi osobno i nie bierze udziału w powiększeniu, dzięki czemu \"tu jesteś\" nie miesza się z \"tu patrzę\".",
+        "Uwaga na skakanie: jeśli wysokość ustawiasz wprost z pozycji myszy, fala drga przy każdym ruchu. Lepiej wygładzić ją sprężyną albo prostym lerpem co klatkę i zmieniać tylko transform: scaleY, nie height, żeby nie przeliczać układu. Po zjechaniu kursorem fala powinna łagodnie opaść, a nie zniknąć w jednej klatce."
+      ],
+      "examples": [
+        {
+          "name": "Line Sidebar",
+          "text": "Spis treści narysowany jak linijka: najbliższe kreski wysuwają się w stronę kursora, a nazwy sekcji lekko się do niego nachylają. Ten sam efekt fali, ale pionowo i z podpisami.",
+          "link": "https://bencho.dev/blocks/line-sidebar",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/line-sidebar.jpg"
+        },
+        {
+          "name": "Dock w macOS",
+          "text": "Pierwowzór tego ruchu: ikony pod kursorem rosną, a sąsiednie robią im miejsce. Dobrze widać, jak powiększenie pomaga trafić w mały element.",
+          "link": "https://en.wikipedia.org/wiki/Dock_(macOS)",
+          "source": "Wikipedia"
+        },
+        {
+          "name": "Minimapa w VS Code",
+          "text": "Pasek z boku edytora pokazuje cały plik w miniaturze i zaznacza widoczny fragment. To ten sam cel co u Rauno: mapa całości, po której można skakać.",
+          "link": "https://code.visualstudio.com/docs/getstarted/userinterface#_minimap",
+          "source": "code.visualstudio.com"
+        }
+      ],
+      "you": "W card-flow albo w flight-card taka linijka mogłaby być osią czasu: kreski to kolejne kroki, a fala pod kursorem pokazuje, w który krok zaraz wskoczysz.",
+      "use": "Osie czasu w odtwarzaczach, spisy treści długich stron, paski przewijania galerii, wszędzie tam, gdzie wiele małych celów stoi w jednym rzędzie.",
+      "why": "Małe elementy trudno trafić, a duże zajmują miejsce; powiększenie tylko w okolicy kursora daje jedno i drugie naraz.",
+      "ideas": [
+        "Kreski o różnej długości bazowej jako mini wykres (np. ruch w danym dniu), który rośnie pod kursorem.",
+        "Delikatny klik dźwiękowy przy przejściu kursora przez ciemny znacznik.",
+        "Ta sama fala na telefonie: palec przesuwany po krawędzi ekranu jako szybkie przewijanie."
+      ],
+      "task": "Zbuduj w labie pasek 40 kresek z falą exp(-(d/zasięg)²) wygładzoną lerpem i suwakiem zasięgu; porównaj, przy jakim zasięgu fala wygląda najspokojniej.",
+      "source": "rauno.me · Rauno Freiberg",
+      "link": "https://rauno.me/craft/minimap"
+    },
+    {
+      "kind": "pick",
+      "art": "peel",
+      "title": "Kula śniegowa pełna prezentów",
+      "tldr": "Klikasz \"zaskocz mnie\", kamera wlatuje w kręcącą się kulę śniegową oklejoną produktami, a kula rozwija się w płaską listę prezentów.",
+      "what": "W aplikacji Shop przycisk \"Surprise me\" pokazuje szklaną kulę śniegową, której powierzchnię pokrywają małe kafelki z produktami. Po dotknięciu kamera wjeżdża w kulę, a jej kulista powierzchnia rozwija się w zwykłą siatkę kart z propozycjami prezentów. Losowanie wygląda jak potrząśnięcie zabawką, a nie jak przeładowanie listy.",
+      "body": [
+        "Sekwencja ma trzy kroki: kula kręci się powoli w stanie spoczynku, po dotknięciu kamera robi zbliżenie, a w trakcie zbliżenia kulista projekcja rozwija się w płaską siatkę. Kluczowe jest to, że kafelki na kuli i karty w siatce to te same obiekty. Oko śledzi jeden kafelek od kuli aż do jego miejsca w siatce, więc przejście nie urywa wątku.",
+        "Prośba o nowe propozycje odwraca ruch: siatka zwija się z powrotem w kulę, kamera się oddala, kula błyszczy i kamera wpada w nią znowu, już po inną kategorię. Ta pętla zamienia czekanie na wyniki w krótki rytuał, a cząsteczki śniegu i połysk szkła dodają przedmiotowi wagi.",
+        "W przeglądarce da się to naszkicować bez silnika 3D: kafelki rozmieszczone na sferze przez transform: rotateY() rotateX() translateZ(r) w kontenerze z perspective około 800px i transform-style: preserve-3d. Rozwinięcie to animacja każdego kafelka z pozycji na sferze do pozycji w siatce (FLIP albo interpolacja kątów do zera). Pilnuj, żeby kafelki z tyłu kuli miały backface-visibility: hidden albo przyciemnienie, inaczej kula wygląda jak płaski wachlarz."
+      ],
+      "examples": [
+        {
+          "name": "Kula w spoczynku",
+          "text": "Ta sama kula z Shop w stanie bezczynności: obraca się powoli i pozwala obejrzeć kafelki z każdej strony. Dobre źródło do podejrzenia samego obrotu i odbić na szkle.",
+          "link": "https://60fps.design/shots/shop-3d-snow-globe-spin-look-around-animation",
+          "source": "60fps.design"
+        },
+        {
+          "name": "Orbit Cards",
+          "text": "Karuzela kart na obracającej się obręczy: karta z przodu patrzy na ciebie, boczne odchylają się w głąb. To połowa kuli w wersji płaskiego pasa.",
+          "link": "https://bencho.dev/blocks/orbit-cards",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/orbit-cards.jpg"
+        },
+        {
+          "name": "perspective w CSS",
+          "text": "Dokumentacja właściwości, która nadaje głębię scenie 3D; od jej wartości zależy, czy kula wygląda na bliską i wypukłą, czy daleką i płaską.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/perspective",
+          "source": "MDN"
+        }
+      ],
+      "you": "W card-spiral już układasz karty w przestrzeni; ten sam zestaw kart rozmieszczony na kuli i rozwijany w siatkę dałby świąteczny wariant losowania.",
+      "use": "Losowanie i polecanie (\"zaskocz mnie\", losowy przepis, prezent), ekrany startowe kolekcji, przejście z widoku przeglądu do listy.",
+      "why": "Losowanie w zwykłej liście wygląda jak odświeżenie strony; zamknięte w przedmiocie staje się małą zabawą i daje czas na załadowanie wyników.",
+      "ideas": [
+        "Potrząśnięcie telefonem (devicemotion) jako gest losowania zamiast przycisku.",
+        "Śnieg w kuli opada tym wolniej, im dłużej trzymasz palec na szkle.",
+        "Kafelek, który był wylosowany ostatnio, świeci lekko przy następnym obrocie."
+      ],
+      "task": "Rozmieść 24 kafelki na sferze w CSS 3D (preserve-3d, translateZ) i dodaj przycisk, który animuje je do płaskiej siatki 6 × 4 i z powrotem.",
+      "source": "60fps.design · Shop",
+      "link": "https://60fps.design/shots/shop-surprise-me-gift-globe-interaction"
+    },
+    {
+      "kind": "pick",
+      "art": "magnet",
+      "title": "Karta, która się ugina",
+      "tldr": "Zdjęcie na karcie wgniata się pod kursorem, zamiast podskakiwać mu na spotkanie, jakbyś naciskał je palcem.",
+      "image": "https://bencho.dev/covers/tilt.jpg",
+      "what": "Większość efektów 3D tilt przechyla kartę tak, że róg pod kursorem unosi się do ciebie. Blok Tilt z bencho robi odwrotnie: miejsce pod kursorem zapada się, w punkcie nacisku pojawia się cień, a światło łapie przeciwną krawędź. Karta zachowuje się jak coś miękkiego, co naciskasz, a nie jak tabliczka, która cię śledzi.",
+      "body": [
+        "Mechanika jest ta sama co w klasycznym tilcie, różni się tylko znak. Z pozycji kursora liczysz przesunięcie od środka karty (od -1 do 1 w obu osiach) i ustawiasz rotateX oraz rotateY. W zwykłym tilcie róg pod kursorem idzie do przodu; tutaj odwracasz znaki, więc ten róg ucieka w głąb. Blok ma trzy pokrętła: tilt (domyślnie 10, zakres 0 do 20) mówi, jak mocno karta się obraca, shade (60) jak głęboko czyta się wgniecenie, a corner (20) to promień narożników.",
+        "Wrażenie nacisku robi światło, nie sam obrót. Cień w punkcie kursora to radial-gradient przyklejony do jego pozycji, a jasny pas na przeciwnej krawędzi udaje odbicie. Bez tych dwóch warstw odwrócony tilt wygląda po prostu jak źle ustawiony efekt.",
+        "Uważaj na granice: obrót powyżej około 15 stopni zaczyna zniekształcać zdjęcie, a powrót po zjechaniu kursorem powinien być krótką sprężyną, nie natychmiastowym zerem. Na dotyku nie ma hover, więc wgniecenie warto pokazać na naciśnięcie (pointerdown) i puścić przy pointerup."
+      ],
+      "examples": [
+        {
+          "name": "vanilla-tilt.js",
+          "text": "Klasyczny tilt, w którym karta wychodzi kursorowi na spotkanie, z opcjami max (kąt), perspective i połyskiem glare. Dobry punkt odniesienia, żeby poczuć, jak bardzo zmienia się wrażenie po odwróceniu kierunku.",
+          "link": "https://micku7zu.github.io/vanilla-tilt.js/",
+          "source": "micku7zu.github.io"
+        },
+        {
+          "name": "Ikona Face ID w Wabi",
+          "text": "Błyszcząca ikona 3D, która sama lekko się przechyla na ekranie zgody. Pokazuje tilt bez kursora, jako ciche życie przedmiotu.",
+          "link": "https://60fps.design/shots/wabi-enable-face-id-icon-tilt-animation",
+          "source": "60fps.design"
+        },
+        {
+          "name": "perspective-origin",
+          "text": "Właściwość, która przesuwa punkt widzenia sceny 3D; ustawiona na pozycję kursora wzmacnia wrażenie, że naciskasz właśnie w tym miejscu.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/perspective-origin",
+          "source": "MDN"
+        }
+      ],
+      "you": "Przycisk w glass-button albo like-button mógłby wgniatać się w miejscu kliknięcia, z cieniem pod palcem, zanim wystrzeli animacja polubienia.",
+      "use": "Karty zdjęć, kafelki produktów, duże przyciski i karty płatnicze, czyli powierzchnie, które mają wyglądać na fizyczne i naciskalne.",
+      "why": "Wgniecenie mówi \"to da się nacisnąć\" wyraźniej niż podskok; ruch pasuje do intencji kliknięcia, a nie tylko do ruchu myszy.",
+      "ideas": [
+        "Głębokość wgniecenia zależna od długości przytrzymania, jak siła nacisku.",
+        "Po puszczeniu krótkie odbicie sprężyny, jak gumowa powierzchnia.",
+        "Dwa tryby w jednym komponencie: unoszenie przy hover, wgniecenie przy pointerdown."
+      ],
+      "task": "Weź kartę z flight-card i dodaj jej odwrócony tilt (rotateX/rotateY ze znakiem minus) z cieniem radial-gradient pod kursorem; porównaj obok wersję klasyczną.",
+      "source": "bencho.dev",
+      "link": "https://bencho.dev/blocks/tilt"
+    },
+    {
+      "kind": "technique",
+      "art": "spring",
+      "title": "Animacja z JS bez biblioteki",
+      "tldr": "Przeglądarka sama umie animować elementy z poziomu JavaScriptu jednym poleceniem, a potem pozwala animację zatrzymać, cofnąć albo przewinąć.",
+      "what": "Web Animations API to wbudowany w przeglądarkę silnik, na którym stoją animacje i przejścia CSS, tylko wystawiony do JavaScriptu. Jedno wywołanie element.animate() daje płynną animację, a w zamian dostajesz obiekt, którym możesz sterować jak odtwarzaczem.",
+      "body": [
+        "Podstawa to element.animate(klatki, opcje), np. el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }). Klatki to te same właściwości co w @keyframes, a opcje to duration, easing, delay, iterations, direction i fill. Wywołanie zwraca obiekt Animation z metodami play(), pause(), reverse(), cancel() i polami currentTime oraz playbackRate.",
+        "Najbardziej przydaje się sterowanie w trakcie. animation.finished to obietnica, więc kolejne kroki piszesz przez await, bez nasłuchiwania zdarzeń. Ustawienie currentTime pozwala przewijać animację palcem (np. przy przeciąganiu szuflady), a playbackRate = -1 odtwarza ją w tył od miejsca, w którym była, bez skoku. element.getAnimations() zwraca wszystko, co aktualnie gra na elemencie, także przejścia z CSS.",
+        "Dwie pułapki. Po zakończeniu animacja z fill: 'forwards' trzyma styl, ale go nie zapisuje; lepiej wywołać animation.commitStyles(), a potem cancel(), żeby styl stał się zwykłym stylem elementu. Druga: płynność gwarantują tylko transform i opacity, bo te przeglądarka może liczyć poza głównym wątkiem; animowanie width czy top wraca do przeliczania układu w każdej klatce."
+      ],
+      "examples": [
+        {
+          "name": "Element.animate()",
+          "text": "Opis samej metody z pełną listą opcji czasu; tu najszybciej sprawdzisz, co znaczą fill, composite i iterationStart.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/API/Element/animate",
+          "source": "MDN"
+        },
+        {
+          "name": "Animation.finished",
+          "text": "Obietnica, która spełnia się po końcu animacji; dzięki niej sekwencję kroków piszesz jak zwykły kod z await.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/API/Animation/finished",
+          "source": "MDN"
+        },
+        {
+          "name": "Animation.commitStyles()",
+          "text": "Zapisuje końcowy stan animacji do stylu elementu, żeby można było ją bezpiecznie usunąć i nie trzymać fill: forwards.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/API/Animation/commitStyles",
+          "source": "MDN"
+        },
+        {
+          "name": "animate() w Motion",
+          "text": "Funkcja biblioteki Motion, która w wersji podstawowej korzysta właśnie z Web Animations API i dodaje do niego sprężyny oraz animowanie wielu elementów naraz.",
+          "link": "https://motion.dev/docs/animate",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/docs-animate-1hwthprji78q1.png"
+        }
+      ],
+      "you": "W like-button czy variant-pill krótkie animacje mogłyby iść przez element.animate() zamiast przełączania klas, z await animation.finished między krokami.",
+      "use": "Mikroanimacje przycisków, sekwencje kilku kroków, animacje sterowane gestem (currentTime z pozycji palca) i odwracanie w połowie.",
+      "why": "Dostajesz płynność animacji CSS i kontrolę JavaScriptu bez dokładania biblioteki, a animację da się przerwać i cofnąć bez skoku.",
+      "ideas": [
+        "Przeciąganie szuflady, które ustawia currentTime jednej animacji zamiast liczyć style ręcznie.",
+        "Przycisk \"cofnij\" w animacji: playbackRate = -1 w dowolnym momencie.",
+        "Debugowy suwak w labie, który przewija wszystkie animacje z document.getAnimations()."
+      ],
+      "task": "Przepisz jedną animację z like-button na element.animate() z sekwencją przez await animation.finished i dodaj suwak, który przewija ją przez currentTime.",
+      "source": "MDN",
+      "link": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API"
+    },
+    {
+      "kind": "view",
+      "art": "spiral",
+      "title": "Strumień zamiast słupków",
+      "tldr": "Wykres, w którym każda kategoria to kolorowa wstęga płynąca w czasie, a wszystkie razem tworzą jedną falującą rzekę.",
+      "image": "img/streamgraph.png",
+      "what": "Streamgraph to odmiana wykresu warstwowego (stacked area), w której warstwy nie leżą na płaskiej osi, tylko są rozłożone wokół środka. Spopularyzowali go Lee Byron i Martin Wattenberg, a w 2008 roku New York Times pokazał w tej formie przychody 7500 filmów z 21 lat.",
+      "body": [
+        "W zwykłym wykresie warstwowym wszystkie warstwy stoją na zerze, więc górne falują tym mocniej, im więcej jest warstw pod nimi. Streamgraph przesuwa linię bazową tak, żeby zmiany rozkładały się po obu stronach. Autorzy opisują to jako wybór \"funkcji energii\": linię bazową dobiera się tak, by warstwy jak najmniej się kołysały (w d3 to d3.stackOffsetWiggle).",
+        "Ważna jest kolejność warstw. Najlepiej czyta się układ \"od środka na zewnątrz\": warstwy, które pojawiają się wcześnie, w środku, późniejsze dokładane na brzegach (d3.stackOrderInsideOut). Dzięki temu nowe tematy wyrastają z krawędzi rzeki, a nie rozpychają środka.",
+        "Uczciwie trzeba powiedzieć, czego ten wykres nie umie: dokładnych wartości nie odczytasz, bo nie ma wspólnej osi zero, a cienkie warstwy giną. To forma do pokazania kształtu zmian i \"kiedy co było modne\", nie do porównań co do sztuki. Podpisy najlepiej kłaść w najgrubszym miejscu każdej wstęgi."
+      ],
+      "examples": [
+        {
+          "name": "Strona Byrona i Wattenberga",
+          "text": "Opis pracy o geometrii i estetyce wykresów warstwowych, z wykresem filmów NYT i odnośnikami do kodu w Processing i d3.",
+          "link": "https://leebyron.com/streamgraph/",
+          "source": "leebyron.com · Lee Byron, Martin Wattenberg"
+        },
+        {
+          "name": "Streamgraph w D3",
+          "text": "Galeria gotowych przykładów, od podstawowego wykresu po wersję z podświetlaniem warstwy pod kursorem.",
+          "link": "https://d3-graph-gallery.com/streamgraph.html",
+          "source": "d3-graph-gallery.com"
+        },
+        {
+          "name": "Kiedy go używać",
+          "text": "Krótki przewodnik po zaletach i pułapkach tej formy, z porównaniem do zwykłego wykresu warstwowego.",
+          "link": "https://www.data-to-viz.com/graph/streamgraph.html",
+          "source": "data-to-viz.com",
+          "image": "https://www.data-to-viz.com/img/section/StreamSmall.png"
+        }
+      ],
+      "you": "W instruments można by narysować sesję gry jako streamgraph: każdy instrument to wstęga, której grubość to liczba uderzeń w danej chwili.",
+      "use": "Historia aktywności (słuchane gatunki, tematy, kategorie wydatków), podsumowania roku, ekrany \"jak zmieniały się Twoje nawyki\".",
+      "why": "Pokazuje naraz całość i jej skład w czasie w jednym spokojnym kształcie, który chętnie się ogląda nawet bez czytania liczb.",
+      "ideas": [
+        "Podświetlenie jednej wstęgi pod kursorem, reszta przygasa.",
+        "Wstęgi rysujące się od lewej przy wejściu, jak rzeka wypełniająca koryto.",
+        "Ten sam zbiór danych przełączany między streamgraphem a zwykłymi słupkami, żeby pokazać różnicę."
+      ],
+      "task": "Narysuj w labie streamgraph z 6 losowych serii przez d3.stack() z offsetem Wiggle i porządkiem InsideOut, z podpisem w najgrubszym miejscu każdej warstwy.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Streamgraph"
+    },
+    {
+      "kind": "wild",
+      "art": "snowflake",
+      "title": "Płatek śniegu jako zapis pogody",
+      "tldr": "Kształt płatka śniegu zależy od temperatury i wilgotności, przez które spadał, więc każdy płatek to mały zapis jego drogi.",
+      "image": "img/snowflake.jpg",
+      "what": "Płatek zaczyna jako maleńki sześciokąt lodu, a z jego rogów rosną ramiona. To, czy wyrośnie płytka, igła, słupek czy gwiazda z gałązkami, zależy od temperatury i wilgotności powietrza, co japoński fizyk Ukichiro Nakaya opisał w swoim diagramie. Na Wigilię idealny przykład interfejsu, który sam pokazuje, skąd się wziął.",
+      "body": [
+        "Diagram Nakai to w gruncie rzeczy mapa dwóch parametrów: od 0 do około -3 °C rosną płytki, od -3 do -10 °C słupki i igły, od -10 do -22 °C znów płytki i rozgałęzione gwiazdy (dendryty), a niżej płytki lub słupki. Im wilgotniej, tym kształt bardziej koronkowy i rozgałęziony; w suchym powietrzu płatki są zwarte. Płatek, który przelatuje przez różne strefy, nosi ślad każdej z nich, np. słupek z płytkami na końcach.",
+        "Sześć ramion wygląda podobnie, bo każde rośnie w prawie tych samych warunkach w tej samej chwili. Ale nie są identyczne: idealna symetria zdarza się rzadko, w mniej niż 0,1 procent płatków. Wilson Bentley sfotografował pod mikroskopem tysiące płatków od 1885 roku i to jego zdjęcia ukształtowały nasz obraz \"typowej\" śnieżynki.",
+        "Dla interfejsu to piękny wzór: forma jako zapis historii. Zamiast pokazywać wynik i osobno log zdarzeń, można pozwolić, żeby kształt rósł warstwami zgodnie z tym, co się działo, tak jak płatek nosi w sobie trasę przez chmurę."
+      ],
+      "examples": [
+        {
+          "name": "Ukichiro Nakaya",
+          "text": "Fizyk, który pierwszy wyhodował sztuczne płatki w laboratorium i powiązał ich kształt z temperaturą i wilgotnością.",
+          "link": "https://en.wikipedia.org/wiki/Ukichiro_Nakaya",
+          "source": "Wikipedia"
+        },
+        {
+          "name": "Wilson Bentley",
+          "text": "Farmer z Vermontu, który przez dziesięciolecia fotografował płatki śniegu; jego archiwum pokazuje, jak ogromna jest różnorodność kształtów.",
+          "link": "https://en.wikipedia.org/wiki/Wilson_Bentley",
+          "source": "Wikipedia"
+        },
+        {
+          "name": "Agregacja ograniczona dyfuzją",
+          "text": "Prosty model komputerowy, w którym cząstki błądzą losowo i przyklejają się do rosnącej struktury; daje rozgałęzione kształty podobne do szronu i dendrytów.",
+          "link": "https://en.wikipedia.org/wiki/Diffusion-limited_aggregation",
+          "source": "Wikipedia"
+        },
+        {
+          "name": "SnowCrystals.com",
+          "text": "Strona fizyka Kennetha Libbrechta z galerią zdjęć płatków i objaśnieniem, jak warunki w chmurze zmieniają ich wzrost.",
+          "link": "http://www.snowcrystals.com/",
+          "source": "snowcrystals.com · Kenneth Libbrecht"
+        }
+      ],
+      "you": "Nowy kawałek do labu: generator płatków, w którym przeciągasz punkt po mapie temperatura × wilgotność, a płatek dorasta warstwami w kształcie z danej strefy.",
+      "use": "Podsumowania aktywności i postępów (kształt rosnący z każdą sesją), awatary generowane z danych, ekrany \"Twój rok\".",
+      "why": "Forma, która sama zapisuje swoją historię, jest osobista i zapamiętywalna; użytkownik widzi w niej własną drogę, a nie tylko wynik.",
+      "ideas": [
+        "Odznaka w kształcie płatka, któremu przybywa gałązka za każdy dzień serii.",
+        "Dwa suwaki (temperatura, wilgotność) jako zabawka do wybierania stylu ikony.",
+        "Lekko niesymetryczne ramiona, żeby każdy wygenerowany płatek był naprawdę jedyny."
+      ],
+      "task": "Naszkicuj w canvasie płatek z sześciu ramion, w którym długość i gęstość gałązek zależą od dwóch suwaków (temperatura, wilgotność), z progami jak w diagramie Nakai.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Snowflake"
+    }
+  ]
+}

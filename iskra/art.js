@@ -109,6 +109,18 @@ window.ART = {
         x.beginPath(); x.ellipse(L / 2, 0, L / 2, h * .028, 0, 0, Math.PI * 2); if (c > .5) { x.fillStyle = '#17181a'; x.fill(); } x.stroke(); x.restore(); } }
     if (p > touch - .05 && p < touch + .1) { const a = 1 - Math.abs(p - touch) / .1; x.globalAlpha = Math.max(0, a); x.fillStyle = '#ff5a1f';
       x.beginPath(); x.arc(x1 + 8, y0, 5, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1; } },
+  snowflake(x, w, h, t) { const P = 9, p = (t % P) / P, cx = w * .5, cy = h * .44, R = Math.min(w, h) * .34;   // (snowflake: six arms grow from a small hexagon, side branches sprout as the marker drifts along the cold scale below, then it melts back)
+    let g = p < .75 ? p / .75 : 1 - (p - .75) / .25; g = g * g * (3 - 2 * g); const L = R * (.12 + .88 * g);
+    x.strokeStyle = '#17181a'; x.lineWidth = 1.5; x.lineCap = 'round';
+    x.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 - Math.PI / 2; const px = cx + Math.cos(a) * R * .1, py = cy + Math.sin(a) * R * .1; k ? x.lineTo(px, py) : x.moveTo(px, py); } x.closePath(); x.stroke();
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 - Math.PI / 2, ux = Math.cos(a), uy = Math.sin(a);
+      x.beginPath(); x.moveTo(cx + ux * R * .1, cy + uy * R * .1); x.lineTo(cx + ux * L, cy + uy * L); x.stroke();
+      for (let j = 1; j <= 3; j++) { const d = R * (.25 + j * .19); if (d > L) break; const b = Math.min(1, (L - d) / (R * .3)) * R * (.24 - j * .05);
+        const bx = cx + ux * d, by = cy + uy * d;
+        for (const s of [-1, 1]) { const ba = a + s * Math.PI / 3; x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + Math.cos(ba) * b, by + Math.sin(ba) * b); x.stroke(); } } }
+    const sy = h * .9, sx0 = w * .2, sx1 = w * .8; x.lineWidth = 1; x.beginPath(); x.moveTo(sx0, sy); x.lineTo(sx1, sy); x.stroke();
+    for (let i = 0; i <= 4; i++) { const tx = sx0 + (sx1 - sx0) * i / 4; x.beginPath(); x.moveTo(tx, sy - 4); x.lineTo(tx, sy + 4); x.stroke(); }
+    x.fillStyle = '#2f5bea'; x.beginPath(); x.arc(sx0 + (sx1 - sx0) * g, sy, 4.5, 0, Math.PI * 2); x.fill(); },
 };
 // (fallbacks by kind, for days whose art has no picture of its own)
 window.ART_FALL = { pick: 'magnet', technique: 'spring', view: 'spiral', wild: 'kirigami' };
