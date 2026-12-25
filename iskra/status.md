@@ -3,6 +3,19 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## piątek, 25 grudnia 2026
+
+Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-25
+- Miejsce w cieniu czy w słońcu: suwak pokazuje słońce na fotelach (recent.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-25/1
+- Nożyczki, które słyszą ciszę: brzegi cięcia przyklejają się do mowy (bencho.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-25/2
+- Miniatura, która staje się stroną: zdjęcie płynie na nowe miejsce (MDN) · https://vod123qwe.github.io/playground/iskra/#2026-12-25/3
+- Wysokość auto, wreszcie płynnie: panele płynnie rosną do treści (developer.chrome.com) · https://vod123qwe.github.io/playground/iskra/#2026-12-25/4
+- Pasek zamiast zegara: wynik, cel i ocena w jednym pasku (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-25/5
+- Zoetrop: ruch przez szczeliny: obrazki ożywają w kręconym bębnie (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-25/6
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+
 ## czwartek, 24 grudnia 2026
 
 Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-24

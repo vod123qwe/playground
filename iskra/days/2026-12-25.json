@@ -1,0 +1,272 @@
+{
+ "date": "2026-12-25",
+ "cards": [
+  {
+   "kind": "pick",
+   "art": "magnet",
+   "title": "Miejsce w cieniu czy w słońcu",
+   "tldr": "Wybierając miejsce w pociągu, przesuwasz czas podróży i widzisz, które fotele będzie grzało słońce.",
+   "image": "https://cdn.recent.design/posts/o0itf4o/og/7b66588b28e97e0e1f1d89ec4fa94f6819421c3ebd820f8ff42c793ea697464b.png",
+   "what": "Koncept wyboru miejsca w pociągu: wagon widać z góry jak miękką makietę 3D, a pod nim jest suwak czasu podróży. Przesuwasz go i po fotelach wędruje plama słońca, więc od razu wiesz, gdzie będzie jasno i ciepło, a gdzie cień przez całą drogę.",
+   "body": [
+    "Zwykła mapa miejsc odpowiada tylko na pytanie \"co jest wolne\". Tu dochodzi pytanie, które pasażer i tak zadaje sobie w głowie: po której stronie będzie słońce. Zamiast ikonki czy opisu \"strona słoneczna\" projekt pokazuje światło wprost, jako jaśniejszą plamę z miękką krawędzią na siedzeniach.",
+    "Kluczowy jest suwak czasu. Trasa ma kierunek, który się zmienia, a słońce idzie po niebie, więc plama przesuwa się z jednej strony wagonu na drugą. Wystarczy policzyć azymut słońca dla danej godziny i miejsca (biblioteki typu SunCalc robią to w kilku liniach), odjąć kierunek jazdy pociągu i z tej różnicy ustawić kąt i siłę światła na fotelach.",
+    "Na co uważać: plama nie może przykryć stanu miejsca. Zajęte, wolne i wybrane muszą być czytelne także w pełnym słońcu, więc światło lepiej kłaść jako osobną, półprzezroczystą warstwę (np. radialny gradient z mix-blend-mode: soft-light) niż zmieniać kolor samych foteli. Suwak dobrze, gdy startuje na godzinie odjazdu i ma zaznaczone stacje."
+   ],
+   "examples": [
+    {
+     "name": "Seat Map",
+     "text": "Wybór miejsca w kabinie samolotu: dotyk zaznacza fotel, a cena liczy się na bieżąco. Ta sama baza, do której koncept z pociągiem dokłada warstwę światła.",
+     "link": "https://bencho.dev/blocks/seat-map",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/seat-map.jpg"
+    },
+    {
+     "name": "Shadowmap",
+     "text": "Mapa 3D, na której przesuwasz datę i godzinę i patrzysz, jak cienie budynków chodzą po ulicach. Ten sam pomysł suwaka czasu, tylko w skali miasta.",
+     "link": "https://shadowmap.org",
+     "source": "shadowmap.org",
+     "image": "https://framerusercontent.com/images/tjgwRULYOnwENIN8HWqqXxzZ60.jpg"
+    },
+    {
+     "name": "Droga słońca",
+     "text": "Hasło o tym, jak słońce zmienia wysokość i kierunek w ciągu dnia i roku. Dobra ściąga, skąd bierze się ruch plamy po wagonie.",
+     "link": "https://en.wikipedia.org/wiki/Sun_path",
+     "source": "Wikipedia"
+    }
+   ],
+   "you": "W seat-map w labie można dodać właśnie taką warstwę słońca z suwakiem godziny; to mały dodatek, który zmienia zwykły wybór miejsca w opowieść o podróży.",
+   "use": "Wybór miejsc w pociągu, samolocie, kinie na wolnym powietrzu, rezerwacja stolika na tarasie, wszędzie tam, gdzie warunki zmieniają się w czasie.",
+   "why": "Ludzie wybierają miejsce nie tylko po numerze, ale po tym, jak będzie się w nim siedziało; pokazanie światła odpowiada na to pytanie bez czytania.",
+   "ideas": [
+    "Przycisk \"zawsze w cieniu\", który podświetla fotele bez słońca przez całą trasę.",
+    "Zamiast słońca ruch i hałas: plama przy drzwiach i toalecie, która gęstnieje na postojach.",
+    "Suwak z małymi kropkami stacji, do których przeskakuje jak zapadka."
+   ],
+   "task": "W seat-map dodaj półprzezroczystą plamę światła (radial-gradient) sterowaną suwakiem godziny, która przechodzi z lewej strony wagonu na prawą; sprawdź, czy stan zajętych miejsc nadal jest czytelny.",
+   "source": "recent.design · Peter (peterdev934)",
+   "link": "https://recent.design/i/o0itf4o-train-sun-seat-picker"
+  },
+  {
+   "kind": "pick",
+   "art": "vernier",
+   "title": "Nożyczki, które słyszą ciszę",
+   "tldr": "Przycinasz nagranie, przeciągając brzegi ramki po fali dźwięku, a one same przyklejają się tam, gdzie zaczyna się albo kończy mowa.",
+   "image": "https://bencho.dev/covers/wave-trim.jpg",
+   "what": "Wave Trim to przycinanie nagrania głosowego: fala dźwięku narysowana słupkami i ramka, której brzegi przeciągasz. Sztuczka polega na tym, że brzeg nie staje dokładnie pod palcem, tylko przyskakuje do miejsca, gdzie zaczyna się albo kończy mówienie. Potem odsłuchujesz wybrany kawałek słupek po słupku.",
+   "body": [
+    "Przyciąganie to stary trik z narzędzi do rysowania (snap do siatki), tylko tu siatką jest treść. Program dzieli nagranie na krótkie okna (np. po 20 do 50 ms), liczy w każdym głośność (średnią z kwadratów próbek, czyli RMS) i oznacza okna poniżej progu jako ciszę. Granice między ciszą a mową stają się punktami, do których brzeg ramki przyciąga się w promieniu kilku słupków.",
+    "Ważne, żeby przyciąganie było miękkie. Jeśli brzeg jest blisko granicy mowy, przeskakuje do niej z krótką sprężyną; jeśli daleko, idzie wiernie za palcem. Dzięki temu nie walczysz z narzędziem, gdy naprawdę chcesz uciąć w środku słowa. Przy przeskoku warto dać mały sygnał: drgnięcie słupka albo lekkie kliknięcie.",
+    "Na co uważać: próg ciszy zależy od nagrania. Szum w tle podnosi całą falę, więc stały próg w jednym pliku działa, a w innym nie. Lepiej liczyć go względnie (np. 10 do 15% najgłośniejszego okna) i zostawić krótki zapas przed mową (100 do 200 ms), żeby nie obciąć pierwszej głoski."
+   ],
+   "examples": [
+    {
+     "name": "Voice Note",
+     "text": "Nagrywanie notatki głosowej przez przytrzymanie: pigułka rozwija się w żywą falę, a po puszczeniu klip można przewijać palcem. Naturalny krok przed przycinaniem.",
+     "link": "https://bencho.dev/blocks/voice-note",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/voice-note.jpg"
+    },
+    {
+     "name": "Wykrywanie mowy",
+     "text": "Opis tego, jak programy odróżniają mowę od ciszy i szumu (VAD). Tu jest teoria pod przyciąganiem brzegów ramki.",
+     "link": "https://en.wikipedia.org/wiki/Voice_activity_detection",
+     "source": "Wikipedia"
+    },
+    {
+     "name": "AnalyserNode",
+     "text": "Węzeł Web Audio, który daje próbki i widmo dźwięku na żywo. Z niego narysujesz falę i policzysz głośność okien w przeglądarce.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode",
+     "source": "MDN"
+    }
+   ],
+   "you": "Ten sam pomysł przyciągania do treści pasuje do line-studio: punkt rysowanej linii mógłby przyskakiwać do zgięć i końców innych linii, a nie do sztywnej siatki.",
+   "use": "Edytory audio i wideo, notatki głosowe, podcasty, ale też każdy suwak zakresu nad danymi (wykresy, osie czasu), gdzie warto trafiać w ważne punkty.",
+   "why": "Precyzyjne cięcie na małym ekranie jest męczące; przyciąganie do granic mowy robi trudną część za użytkownika, a jemu zostaje decyzja.",
+   "ideas": [
+    "Na osi czasu wideo brzeg przyklejony do cięć między ujęciami.",
+    "W wykresie zakresu dat brzegi przyciągane do początków tygodni i miesięcy.",
+    "Krótka wibracja w telefonie przy każdym przyklejeniu brzegu."
+   ],
+   "task": "Wczytaj w labie krótkie nagranie przez decodeAudioData, narysuj 60 słupków RMS i zrób ramkę z brzegami, które przyciągają się do granicy ciszy w promieniu 3 słupków.",
+   "source": "bencho.dev",
+   "link": "https://bencho.dev/blocks/wave-trim"
+  },
+  {
+   "kind": "technique",
+   "art": "lowfps",
+   "title": "Miniatura, która staje się stroną",
+   "tldr": "Gdy otwierasz szczegóły, zdjęcie z listy samo płynie i rośnie na swoje nowe miejsce, zamiast znikać i pojawiać się od nowa.",
+   "what": "View Transitions API pozwala zrobić przejście współdzielonego elementu prawie bez kodu animacji: przeglądarka robi zrzut starego i nowego stanu, a elementy z tą samą nazwą łączy w jeden płynny ruch. Miniatura z listy przelatuje w duże zdjęcie na stronie szczegółów.",
+   "body": [
+    "Zasada jest prosta: wywołujesz document.startViewTransition(() => zmienStan()), a w CSS dajesz miniaturze i dużemu zdjęciu tę samą wartość view-transition-name (np. hero). Przeglądarka zapamiętuje pozycję i rozmiar elementu przed zmianą, potem po zmianie, i animuje pomiędzy nimi. Reszta strony domyślnie robi łagodne przenikanie.",
+    "Ruch stroisz pseudo-elementami: ::view-transition-group(hero) odpowiada za przesunięcie i rozmiar, a ::view-transition-old i ::view-transition-new za przenikanie obrazków. Dobre ustawienie na start to animation-duration około 300 do 400 ms i krzywa, która szybko rusza i miękko hamuje, np. cubic-bezier(0.2, 0, 0, 1). Przy przejściu między osobnymi stronami wystarczy w obu dodać @view-transition { navigation: auto; }.",
+    "Na co uważać: nazwa musi być unikalna na stronie w chwili przejścia, więc na liście nadaj ją tylko klikniętemu elementowi (np. ustaw style.viewTransitionName tuż przed startem). Jeśli proporcje miniatury i dużego zdjęcia są różne, obrazek się rozciąga; pomaga object-fit: cover na pseudo-elementach. I zawsze uszanuj prefers-reduced-motion, skracając albo wyłączając ruch."
+   ],
+   "examples": [
+    {
+     "name": "view-transition-name",
+     "text": "Właściwość, która łączy dwa elementy w jeden ruch. Opis wartości i zasady unikalności nazwy.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/view-transition-name",
+     "source": "MDN"
+    },
+    {
+     "name": "Przejścia w jednym dokumencie",
+     "text": "Przewodnik Chrome krok po kroku: od przenikania całej strony do osobnych ruchów dla wybranych elementów, z wieloma demami.",
+     "link": "https://developer.chrome.com/docs/web-platform/view-transitions/same-document",
+     "source": "developer.chrome.com"
+    },
+    {
+     "name": "::view-transition-group",
+     "text": "Pseudo-element, przez który zmieniasz czas i krzywą ruchu jednego elementu, nie ruszając reszty przejścia.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/::view-transition-group",
+     "source": "MDN"
+    }
+   ],
+   "you": "W card-flow kliknięta karta mogłaby przelatywać w widok szczegółów przez view-transition-name, zamiast ręcznie liczonego ruchu; dobre porównanie z obecną animacją.",
+   "use": "Galerie, listy produktów, karty z podglądem, odtwarzacze (mini player w pełny ekran), zmiana widoku z siatki na listę.",
+   "why": "Gdy element zostaje na ekranie i tylko zmienia miejsce, użytkownik nie gubi wątku; wie, że patrzy na to samo, tylko bliżej.",
+   "ideas": [
+    "Awatar z listy kontaktów, który przelatuje w nagłówek profilu.",
+    "Przełącznik siatka/lista, w którym każdy kafelek płynie na nowe miejsce.",
+    "Ikona w doku, która rozwija się w okno, jak w systemie."
+   ],
+   "task": "Zrób w labie siatkę 6 zdjęć i widok szczegółu przełączany przez startViewTransition; nadaj nazwę tylko klikniętemu zdjęciu i dostrój ::view-transition-group do 350 ms.",
+   "source": "MDN",
+   "link": "https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition"
+  },
+  {
+   "kind": "technique",
+   "art": "spring",
+   "title": "Wysokość auto, wreszcie płynnie",
+   "tldr": "Rozwijane panele mogą wreszcie płynnie rosnąć do takiej wysokości, jakiej potrzebuje ich treść, bez sztuczek w JavaScript.",
+   "image": "https://developer.chrome.com/static/docs/css-ui/animate-to-height-auto/image/animate-to-height-auto.png",
+   "what": "Przez lata CSS nie umiał animować do height: auto, więc akordeony albo skakały, albo udawały ruch przez max-height. Nowa właściwość interpolate-size i funkcja calc-size() pozwalają przejść płynnie od 0 do naturalnej wysokości treści.",
+   "body": [
+    "Najprościej dodać na górze arkusza :root { interpolate-size: allow-keywords; }. Od tej chwili transition: height 300ms działa także między 0 a auto (oraz min-content, max-content, fit-content). Jeśli chcesz to włączyć tylko w jednym miejscu, użyj height: calc-size(auto, size) w docelowym stanie; calc-size pozwala też liczyć, np. calc-size(auto, size + 16px).",
+    "Ładnie łączy się to z elementem details: pseudo-element ::details-content da się animować razem z content-visibility i transition-behavior: allow-discrete, więc natywny akordeon rozwija się płynnie bez jednej linii JS. Przy zamykaniu dodaj overflow: clip, żeby treść nie wystawała w trakcie ruchu.",
+    "Na co uważać: animowanie wysokości zmienia układ w każdej klatce, więc przy dużych listach może być ciężkie; dla wielu elementów naraz lepszy bywa transform i FLIP. Starsze przeglądarki po prostu przeskoczą do końca bez animacji, co jest bezpiecznym zachowaniem, więc nie trzeba osobnego zabezpieczenia."
+   ],
+   "examples": [
+    {
+     "name": "interpolate-size",
+     "text": "Opis właściwości i jej dwóch wartości: numeric-only (domyślna) i allow-keywords, która odblokowuje słowa kluczowe.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/interpolate-size",
+     "source": "MDN"
+    },
+    {
+     "name": "calc-size()",
+     "text": "Funkcja do liczenia na wewnętrznych rozmiarach, np. połowa naturalnej wysokości albo auto plus margines.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/calc-size",
+     "source": "MDN"
+    },
+    {
+     "name": "::details-content",
+     "text": "Pseudo-element treści w details, dzięki któremu natywny akordeon może się płynnie rozwijać.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/::details-content",
+     "source": "MDN"
+    }
+   ],
+   "you": "W multiselect w labie lista opcji mogłaby rozwijać się do height: auto przez interpolate-size, zamiast stałej wysokości; prosty test na żywym kawałku.",
+   "use": "Akordeony, FAQ, rozwijane menu, karty z \"pokaż więcej\", panele filtrów, komunikaty walidacji pod polem formularza.",
+   "why": "Treść ma różną długość, a sztywne wysokości albo ją ucinają, albo psują rytm ruchu; płynne rośnięcie do auto mówi, skąd wzięła się nowa treść.",
+   "ideas": [
+    "FAQ na samym details i ::details-content, bez JavaScript.",
+    "Karta, która rośnie do calc-size(auto, size + 12px) z lekkim przestrzeleniem sprężyny.",
+    "Pole z błędem, pod którym komunikat płynnie się rozsuwa zamiast wskakiwać."
+   ],
+   "task": "Przerób w labie akordeon z 4 sekcjami na details z interpolate-size: allow-keywords i ::details-content; porównaj na nagraniu z wersją na max-height.",
+   "source": "developer.chrome.com · Bramus Van Damme",
+   "link": "https://developer.chrome.com/docs/css-ui/animate-to-height-auto"
+  },
+  {
+   "kind": "view",
+   "art": "vernier",
+   "title": "Pasek zamiast zegara",
+   "tldr": "Zamiast okrągłego licznika jeden cienki pasek pokazuje wynik, cel i to, czy jest źle, średnio czy dobrze.",
+   "what": "Bullet graph wymyślił Stephen Few jako zamiennik zegarów na dashboardach. To jeden poziomy pasek: gruba kreska to wynik, cienka poprzeczka to cel, a tło w trzech odcieniach jednego koloru mówi, gdzie zaczyna się wynik słaby, przeciętny i dobry.",
+   "body": [
+    "Zegar na dashboardzie zajmuje dużo miejsca, a mówi mało: jedna wskazówka i ozdobna tarcza. Bullet graph mieści w wąskim pasku trzy informacje naraz: wartość, porównanie z celem i ocenę. Dzięki temu dziesięć takich wskaźników da się ułożyć jeden pod drugim i porównać wzrokiem w sekundę.",
+    "Szczegóły robią robotę: zakresy w tle to odcienie jednej barwy (od ciemnego do jasnego), więc wykres działa też dla osób, które nie rozróżniają kolorów, i nie zalewa ekranu czerwienią i zielenią. Kreska wyniku jest węższa od tła i wyraźnie ciemniejsza, a cel to krótka pionowa linia, którą łatwo zauważyć nawet przy małym rozmiarze.",
+    "Na co uważać: skala musi zaczynać się od zera, bo długość paska jest tu miarą. Etykiety warto trzymać z lewej (nazwa i jednostka), a liczby w osi zostawić skromne. Pasek można też postawić pionowo, gdy w rzędzie jest mało miejsca."
+   ],
+   "examples": [
+    {
+     "name": "Specyfikacja Stephena Few",
+     "text": "Oryginalny dokument z rozmiarami, proporcjami i wariantami wykresu. Krótki i bardzo konkretny.",
+     "link": "https://www.perceptualedge.com/articles/misc/Bullet_Graph_Design_Spec.pdf",
+     "source": "perceptualedge.com · Stephen Few"
+    },
+    {
+     "name": "Katalog wizualizacji",
+     "text": "Prosty opis budowy wykresu i lista narzędzi, w których go zrobisz.",
+     "link": "https://datavizcatalogue.com/methods/bullet_graph.html",
+     "source": "datavizcatalogue.com"
+    },
+    {
+     "name": "Credit Score Gauge",
+     "text": "Ładny zegar z kreskami i lupą pod palcem. Warto zestawić go z bullet graph i zobaczyć, ile miejsca kosztuje półokrąg.",
+     "link": "https://bencho.dev/blocks/gauge",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/gauge.jpg"
+    }
+   ],
+   "you": "W thermostat w labie obok pokrętła mógłby stać mały bullet graph: aktualna temperatura, cel i zakresy chłodno, komfort, ciepło, czytelne nawet w rogu ekranu.",
+   "use": "Dashboardy z wieloma wskaźnikami, karty KPI, postęp względem budżetu, limity w planach abonamentu, zdrowie i sport (cel dzienny).",
+   "why": "Daje ocenę wyniku w ułamku miejsca zegara i pozwala porównać wiele wskaźników naraz bez ozdobników.",
+   "ideas": [
+    "Lista budżetów domowych, każdy jako bullet graph z celem na koniec miesiąca.",
+    "Bullet graph, który pod kursorem rozwija się w mały wykres historii.",
+    "Cel jako uchwyt, który można przeciągnąć, by ustawić nowy próg."
+   ],
+   "task": "Narysuj w labie w SVG 5 bullet graphów jeden pod drugim (trzy odcienie tła, kreska wyniku, linia celu) i dodaj przeciąganie linii celu.",
+   "source": "Wikipedia",
+   "link": "https://en.wikipedia.org/wiki/Bullet_graph"
+  },
+  {
+   "kind": "wild",
+   "art": "lowfps",
+   "title": "Zoetrop: ruch przez szczeliny",
+   "tldr": "Bęben ze szczelinami, w który zaglądasz podczas kręcenia, a narysowane w środku obrazki zaczynają się ruszać.",
+   "image": "img/zoetrope.jpg",
+   "what": "Zoetrop to XIX-wieczna zabawka optyczna: otwarty bęben z pionowymi szczelinami, a w środku pasek z kolejnymi fazami ruchu. Gdy bęben się kręci i patrzysz przez szczeliny, obrazki zlewają się w płynną animację. Pomysł opisał William Horner w 1834 roku.",
+   "body": [
+    "Cała magia siedzi w szczelinach. Bez nich zobaczysz tylko rozmazaną smugę; szczelina działa jak migawka, która pokazuje każdy obrazek przez krótką chwilę, a potem zasłania widok. Oko dostaje serię ostrych klatek i składa je w ruch. To ten sam mechanizm, co w kinie i w ekranie odświeżanym kilkadziesiąt razy na sekundę.",
+    "Zoetrop ma też ciekawą cechę: im szybciej kręcisz, tym płynniej, ale liczba klatek jest stała (zwykle 12 do 13 na pasku). Pętla jest więc krótka i rytmiczna, jak dzisiejsze animowane ikonki. Ponieważ bęben jest otwarty, patrzy kilka osób naraz, a pasek łatwo wymienić na inny.",
+    "Dla interfejsu to lekcja o tym, że ruch nie potrzebuje wielu klatek, tylko dobrze dobranych faz i równego tempa. Krótka pętla 8 do 12 klatek, pokazywana ostro (steps() w CSS zamiast płynnego przejścia), potrafi mieć więcej charakteru niż gładka animacja."
+   ],
+   "examples": [
+    {
+     "name": "Fenakistiskop",
+     "text": "Starszy brat zoetropu: tarcza z obrazkami i szczelinami, którą kręcisz przed lustrem. Tylko jedna osoba może patrzeć naraz.",
+     "link": "https://en.wikipedia.org/wiki/Phenakistiscope",
+     "source": "Wikipedia"
+    },
+    {
+     "name": "Praksinoskop",
+     "text": "Wersja Émile'a Reynauda z lusterkami zamiast szczelin, dzięki czemu obraz jest jaśniejszy i ostrzejszy.",
+     "link": "https://en.wikipedia.org/wiki/Praxinoscope",
+     "source": "Wikipedia",
+     "image": "img/praxinoscope.png"
+    },
+    {
+     "name": "Efekt stroboskopowy",
+     "text": "Dlaczego koła w filmach kręcą się do tyłu: ta sama gra między ruchem a próbkowaniem obrazu, co w zoetropie.",
+     "link": "https://en.wikipedia.org/wiki/Stroboscopic_effect",
+     "source": "Wikipedia"
+    }
+   ],
+   "you": "W card-roll w labie karty mogłyby przewijać się jak pasek w zoetropie: przy szybkim kręceniu widać tylko co którąś kartę, ostro, a reszta znika w szczelinie.",
+   "use": "Loadery, animowane ikony, ekrany startowe, podgląd sekwencji klatek w narzędziach (sprite, onboarding), efekty przy szybkim przewijaniu.",
+   "why": "Pokazuje, że czytelny ruch to kwestia faz i rytmu, a nie liczby klatek; to oszczędza pracę i daje animacjom charakter.",
+   "ideas": [
+    "Loader jako 12 klatek w steps(12), który przyspiesza, gdy dane się ładują.",
+    "Szczelinowa maska (repeating-linear-gradient) nad obracającym się paskiem obrazków.",
+    "Przewijanie listy, które przy dużej prędkości przechodzi w ostre klatki zamiast rozmycia."
+   ],
+   "task": "Zrób w labie zoetrop w canvasie: pasek 12 faz skaczącej piłki w bębnie i suwak prędkości; sprawdź, przy jakiej prędkości ruch wydaje się najpłynniejszy.",
+   "source": "Wikipedia",
+   "link": "https://en.wikipedia.org/wiki/Zoetrope"
+  }
+ ]
+}
