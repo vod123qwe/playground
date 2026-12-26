@@ -3,6 +3,22 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## sobota, 26 grudnia 2026
+
+Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-26
+- Linijka pod nieruchomą kropką: miarka jedzie pod stojącą kropką (rauno.me) · https://vod123qwe.github.io/playground/iskra/#2026-12-26/1
+- Atrament, który czuje tempo: podpis cienieje przy szybkim pisaniu (bencho.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-26/2
+- Ilustracja, która odpowiada: obrazek zmienia się z odpowiedzią (60fps.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-26/3
+- Linia, która się rysuje: kreska SVG rysuje się sama (motion.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-26/4
+- Rój zamiast średniej: każda wartość to kropka w roju (flourish.studio) · https://vod123qwe.github.io/playground/iskra/#2026-12-26/5
+- Kipu: liczby zawiązane w sznurkach: liczby zapisane węzłami na sznurkach (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-26/6
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+
+Zmiany w Iskrze:
+- Nowy żywy obrazek „quipu” (sznurki zwisają z głównego i lekko się kołyszą, węzły zawiązują się jeden po drugim, pomarańczowy sznurek sumy, potem węzły się luzują).
+
 ## piątek, 25 grudnia 2026
 
 Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-25

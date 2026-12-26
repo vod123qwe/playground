@@ -109,6 +109,15 @@ window.ART = {
         x.beginPath(); x.ellipse(L / 2, 0, L / 2, h * .028, 0, 0, Math.PI * 2); if (c > .5) { x.fillStyle = '#17181a'; x.fill(); } x.stroke(); x.restore(); } }
     if (p > touch - .05 && p < touch + .1) { const a = 1 - Math.abs(p - touch) / .1; x.globalAlpha = Math.max(0, a); x.fillStyle = '#ff5a1f';
       x.beginPath(); x.arc(x1 + 8, y0, 5, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1; } },
+  quipu(x, w, h, t) { const P = 8, p = (t % P) / P, N = 7, y0 = h * .2, x0 = w * .12, x1 = w * .88;   // (quipu: cords hang from a main cord and sway; knots tie on one by one, a coloured cord marks the total, then they loosen)
+    x.strokeStyle = '#17181a'; x.lineCap = 'round'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(x0 - 6, y0); x.quadraticCurveTo(w * .5, y0 - 8, x1 + 6, y0); x.stroke();
+    const tie = p < .7 ? Math.min(1, p / .6) : 1 - (p - .7) / .3;
+    for (let i = 0; i < N; i++) { const cx = x0 + (x1 - x0) * (i + .5) / N, L = h * (.5 + .18 * Math.sin(i * 1.7)), sw = Math.sin(t * .9 + i * .8) * 6;
+      const acc = i === N - 1; x.strokeStyle = acc ? '#ff5a1f' : '#17181a'; x.lineWidth = 1.5;
+      x.beginPath(); x.moveTo(cx, y0 - 2); x.quadraticCurveTo(cx + sw * .4, y0 + L * .5, cx + sw, y0 + L); x.stroke();
+      const k = 1 + (i * 3) % 4; for (let j = 0; j < k; j++) { const q = (j + 1) / (k + 1), on = Math.max(0, Math.min(1, tie * (k + 1) - j - i * .15));
+        if (on <= 0) continue; const ky = y0 + L * (.25 + q * .6), kx = cx + sw * ((ky - y0) / L) * ((ky - y0) / L) * .9 + sw * .1 * (1 - (ky - y0) / L);
+        x.fillStyle = acc ? '#ff5a1f' : '#17181a'; x.beginPath(); x.ellipse(kx, ky, 3.2 * on, 4.2 * on, 0, 0, Math.PI * 2); x.fill(); } } },
   snowflake(x, w, h, t) { const P = 9, p = (t % P) / P, cx = w * .5, cy = h * .44, R = Math.min(w, h) * .34;   // (snowflake: six arms grow from a small hexagon, side branches sprout as the marker drifts along the cold scale below, then it melts back)
     let g = p < .75 ? p / .75 : 1 - (p - .75) / .25; g = g * g * (3 - 2 * g); const L = R * (.12 + .88 * g);
     x.strokeStyle = '#17181a'; x.lineWidth = 1.5; x.lineCap = 'round';

@@ -1,0 +1,275 @@
+{
+ "date": "2026-12-26",
+ "cards": [
+  {
+   "kind": "pick",
+   "art": "vernier",
+   "title": "Linijka pod nieruchomą kropką",
+   "tldr": "Zamiast przesuwać gałkę po suwaku, przesuwasz całą miarkę pod stojącą kropką, a odcinek od zera do wybranej wartości się podświetla.",
+   "image": "https://rauno.me/static/craft/og-fractional-slider.png",
+   "what": "Suwak do kątów od -90 do 90 stopni, który odwraca zwykły układ: kropka wskazująca wartość stoi na środku, a pod nią przewija się gęsta miarka z kreską na każdy stopień. Działa przewijaniem kółkiem albo przeciąganiem i od razu pokazuje, jak daleko jesteś od zera.",
+   "body": [
+    "To ten sam wzorzec, który znasz z prostowania zdjęć w telefonie. Wartość czyta się zawsze w jednym miejscu, pod kropką, więc oko nie musi gonić za gałką. Miarka ma kreskę co stopień i dłuższą kreskę z liczbą co 5 stopni, a jej końce gasną ku brzegom, więc wygląda jak bęben, który ucieka za horyzont.",
+    "Najciekawszy detal to kolor. Kreski między zerem a bieżącą wartością robią się niebieskie, w obie strony: przy -25 świeci odcinek od -25 do 0. Dzięki temu suwak dwukierunkowy od razu mówi, w którą stronę i jak mocno coś obróciłeś, bez czytania liczby. Etykiety bliżej środka są jaśniejsze, dalsze przygaszone.",
+    "Technicznie to pasek przesuwany przez transform: translateX, a wartość to przesunięcie podzielone przez odstęp między kreskami. Kółko myszy (zdarzenie wheel, deltaX i deltaY) i przeciąganie zmieniają tę samą liczbę, a wygaszanie brzegów daje mask-image z liniowym gradientem. Uważaj na dostępność: element ma role=\"slider\" i aria-valuenow, więc musi też reagować na strzałki."
+   ],
+   "examples": [
+    {
+     "name": "Wake Slider",
+     "text": "Suwak bez gałki zbudowany z cienkich kresek; przy szybkim przeciąganiu kreski podskakują jak kilwater za łodzią. Ten sam pomysł miarki zamiast uchwytu, tylko z fizyką.",
+     "link": "https://bencho.dev/blocks/wake-slider",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/wake-slider.jpg"
+    },
+    {
+     "name": "Zdarzenie wheel",
+     "text": "Opis zdarzenia kółka i gładzika, z deltaX, deltaY i deltaMode. Przyda się, żeby miarka przewijała się gestem dwóch palców tak samo płynnie jak przeciąganiem.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/API/Element/wheel_event",
+     "source": "MDN"
+    },
+    {
+     "name": "mask-image",
+     "text": "Maska z gradientem, która gasi brzegi elementu bez dokładania nakładek w kolorze tła. Dzięki niej miarka znika miękko na krawędziach na każdym tle.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/mask-image",
+     "source": "MDN"
+    }
+   ],
+   "you": "W control-studio taka miarka mogłaby zastąpić zwykły suwak obrotu: kropka stoi, skala jedzie, a podświetlony odcinek od zera pokazuje kierunek zmiany.",
+   "use": "Obrót i prostowanie zdjęć, korekta ekspozycji, balans dźwięku, każda wartość z zerem pośrodku i dwoma kierunkami.",
+   "why": "Wartość zawsze w tym samym miejscu i kolorowy odcinek od zera dają odczyt jednym spojrzeniem, nawet w wąskim pasku na telefonie.",
+   "ideas": [
+    "Lekki przeskok jak zapadka na każdej liczbie co 5 stopni.",
+    "Dwuklik na kropkę wraca płynnie do zera.",
+    "Pionowa wersja do głośności, z podświetleniem rosnącym od dołu."
+   ],
+   "task": "W control-studio zbuduj miarkę od -90 do 90 z kreską co stopień, przesuwaną przez translateX pod stałą kropką, z niebieskim odcinkiem od zera i obsługą wheel oraz strzałek.",
+   "source": "rauno.me · Rauno Freiberg",
+   "link": "https://rauno.me/craft/fractional-slider"
+  },
+  {
+   "kind": "pick",
+   "art": "spring",
+   "title": "Atrament, który czuje tempo",
+   "tldr": "Pole do podpisu, w którym kreska cienieje, gdy piszesz szybko, i gęstnieje, gdy zwalniasz, jak prawdziwe pióro.",
+   "image": "https://bencho.dev/covers/signature.jpg",
+   "what": "Pole na podpis, które udaje stalówkę: grubość linii zależy od prędkości ręki. Gdy przestaniesz pisać, pojawia się \"Signed\", a przycisk czyszczenia nie kasuje wszystkiego naraz, tylko cofa podpis kreska po kresce.",
+   "body": [
+    "Zwykły podpis w przeglądarce to linia o stałej grubości, która wygląda jak narysowana myszką, bo tak właśnie jest. Tu każdy odcinek dostaje szerokość z prędkości: odległość między kolejnymi punktami podzielona przez czas. Szybki ruch daje cienką nitkę, wolny łuk i zatrzymanie robią kałużę atramentu, i nagle podpis ma charakter.",
+    "Trik polega na wygładzaniu dwóch rzeczy naraz. Punkty z palca są poszarpane, więc trzeba je przepuścić przez krzywe (np. quadraticCurveTo przez środki odcinków), a prędkość też trzeba uśrednić, inaczej grubość skacze z punktu na punkt. Blok ma do tego osobne pokrętła: ciężar stalówki, siła wygładzania i tempo cofania.",
+    "Na co uważać: przeglądarka łączy szybkie ruchy w jedno zdarzenie, więc bez getCoalescedEvents() szybkie zawijasy wychodzą kanciaste. Na tablecie z rysikiem warto zmieszać prędkość z PointerEvent.pressure. I pamiętaj o touch-action: none na polu, żeby pisanie nie przewijało strony."
+   ],
+   "examples": [
+    {
+     "name": "perfect-freehand",
+     "text": "Biblioteka Steve'a Ruizoka, która z listy punktów robi obrys kreski o zmiennej grubości, z wygładzaniem i zwężeniem na końcach. Na tej stronie można od razu pobazgrać i pokręcić parametrami.",
+     "link": "https://perfect-freehand-example.vercel.app",
+     "source": "perfect-freehand · Steve Ruiz"
+    },
+    {
+     "name": "getCoalescedEvents()",
+     "text": "Zwraca wszystkie pośrednie punkty, które przeglądarka połączyła w jedno pointermove. To one robią różnicę między gładkim a kanciastym podpisem.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/getCoalescedEvents",
+     "source": "MDN"
+    },
+    {
+     "name": "PointerEvent.pressure",
+     "text": "Siła nacisku rysika od 0 do 1. Połączona z prędkością daje kreskę, która reaguje i na tempo, i na docisk.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/pressure",
+     "source": "MDN"
+    }
+   ],
+   "you": "W split-bill można zamknąć podział rachunku podpisem palcem, z kreską zależną od tempa i cofaniem kreska po kresce zamiast twardego \"Wyczyść\".",
+   "use": "Potwierdzenie dostawy, podpis umowy, notatki odręczne, każde miejsce, gdzie odręczny ślad ma wyglądać jak ludzki, a nie jak linia z Painta.",
+   "why": "Kreska o zmiennej grubości wygląda jak prawdziwy podpis, więc ludzie traktują ją poważniej, a cofanie po kresce pozwala poprawić jeden zawijas bez zaczynania od nowa.",
+   "ideas": [
+    "Niebieski atrament, który po sekundzie lekko ciemnieje, jakby wysychał.",
+    "Cień kreski przesunięty o 1 px przy wolnych fragmentach, jak wsiąkający tusz.",
+    "Podpis zapisany jako lista punktów z czasem, żeby dało się go odtworzyć w tym samym tempie."
+   ],
+   "task": "W physics-sketch zrób pole, w którym szerokość odcinka liczysz z uśrednionej prędkości (np. lineWidth = 6 / (1 + v * 0.8)), użyj getCoalescedEvents() i dodaj cofanie ostatniej kreski.",
+   "source": "bencho.dev",
+   "link": "https://bencho.dev/blocks/signature"
+  },
+  {
+   "kind": "pick",
+   "art": "mimosa",
+   "title": "Ilustracja, która odpowiada",
+   "tldr": "W ankiecie o śnie obrazek łóżka zmienia się przy każdej odpowiedzi: postać śpi zwinięta, siada albo wstaje wyspana.",
+   "image": "https://video.gumlet.io/66b49d08225b7b88f78b7b44/6b2b8c0c57ca6a51aba287d9/thumbnail-1-0.png?width=800",
+   "what": "Ekran z aplikacji Zdrowie na iOS pyta, jak często budzisz się wypoczęty, i daje cztery przyciski. Nad nimi jest łóżko widziane z góry, z plamą światła z okna, a postać w nim przechodzi do innej pozy po każdym wyborze.",
+   "body": [
+    "Zwykle ilustracja na ekranie ankiety to dekoracja, która stoi w miejscu. Tu jest lustrem odpowiedzi. Przy \"prawie nigdy\" postać leży wtulona w kołdrę, przy kolejnych opcjach siada i w końcu wychodzi z łóżka i się przeciąga. Wybór dostaje twarz, zanim jeszcze klikniesz Dalej.",
+    "Ważne, że to płynne przejścia między pozami, a nie podmiana obrazka. Gdy skaczesz z czwartej odpowiedzi na drugą, postać wraca do łóżka tą samą drogą. Takie coś najłatwiej zbudować jako maszynę stanów: każda opcja to stan, a animacja zna przejścia między sąsiednimi stanami (Rive i dotLottie mają to wbudowane).",
+    "Na co uważać: reakcja nie może oceniać. Pytanie o sen jest osobiste, więc przy złej odpowiedzi postać nie smuci się teatralnie, po prostu śpi dalej. Ilustracja nie może też opóźniać wyboru: przycisk zaznacza się od razu, a animacja dogrywa się w tle i daje się przerwać kolejnym kliknięciem."
+   ],
+   "examples": [
+    {
+     "name": "Rive State Machine",
+     "text": "Narzędzie do łączenia osi czasu w logikę stanów: wejście zmienia stan, a przejścia między pozami są zaprojektowane wprost. Dokładnie tak da się zbudować postać z ankiety.",
+     "link": "https://rive.app/docs/editor/state-machine/state-machine",
+     "source": "rive.app"
+    },
+    {
+     "name": "dotLottie State Machines",
+     "text": "Stany i przejścia dla animacji Lottie, ustawiane bez kodu. Inna droga do tej samej reakcji ilustracji na kliknięcie.",
+     "link": "https://lottiefiles.com/interactivity",
+     "source": "lottiefiles.com"
+    },
+    {
+     "name": "Eye Tracker",
+     "text": "Miękka kostka z oczami, które wodzą za kursorem i przechylają się przy krawędziach. Mniejsza skala tej samej idei: postać, która zauważa, co robisz.",
+     "link": "https://bencho.dev/blocks/eye-tracker",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/eye-tracker.jpg"
+    }
+   ],
+   "you": "ai-blob w labie mógłby reagować na wybór w multiselect: każda opcja to inna poza bloba, a przejścia idą płynnie między sąsiednimi stanami.",
+   "use": "Onboarding, ankiety, ustawienia z kilkoma poziomami (intensywność, częstotliwość, nastrój), ekrany wyboru planu.",
+   "why": "Obrazek, który odpowiada na wybór, potwierdza go bez słów i zamienia nudne pytanie w krótką rozmowę, więc mniej ludzi porzuca ankietę.",
+   "ideas": [
+    "Plama światła z okna, która jaśnieje razem z lepszą odpowiedzią.",
+    "Krótki dźwięk ziewnięcia przy pierwszej opcji, wyłączony przy trybie cichym.",
+    "Ta sama postać wraca na końcu ankiety w pozie, która streszcza wszystkie odpowiedzi."
+   ],
+   "task": "Dla ai-blob przygotuj cztery pozy (np. skala, zgniecenie, przechył) przypięte do czterech przycisków i animuj przejścia sprężyną tak, by kolejne kliknięcie przerywało poprzednie bez skoku.",
+   "source": "60fps.design · Health (iOS)",
+   "link": "https://60fps.design/shots/health-sleep-feeling-rested-option-selection-interaction"
+  },
+  {
+   "kind": "technique",
+   "art": "lowfps",
+   "title": "Linia, która się rysuje",
+   "tldr": "Kreska na obrazku SVG może narysować się sama na oczach widza, od początku do końca, jakby ktoś ją właśnie kreślił.",
+   "image": "https://images.motion.dev/og/fresh/v1/site/docs-react-svg-animation-2pfu37vnn0qvg.png",
+   "what": "Klasyczny trik z rysowaniem ścieżek SVG i to, jak Motion zamienia go w jedną właściwość: pathLength od 0 do 1. Przydaje się do ikon potwierdzenia, tras na mapie, wykresów i podpisów.",
+   "body": [
+    "Pod spodem jest przerywana linia. Ustawiasz stroke-dasharray na długość całej ścieżki (jedna kreska i jedna przerwa, obie tak długie jak linia), a potem animujesz stroke-dashoffset od tej długości do zera. Przerwa ucieka, kreska wjeżdża i wygląda to jak rysowanie. Długość daje getTotalLength(), a jeszcze prościej ustawić atrybut pathLength=\"1\", wtedy wszystko liczy się w ułamkach.",
+    "Motion robi z tego trzy właściwości: pathLength (ile linii jest narysowane), pathOffset (skąd zaczyna) i pathSpacing. initial={{ pathLength: 0 }} i animate={{ pathLength: 1 }} rysują ikonę, a para pathLength: 0.25 z animowanym pathOffset daje krótki odcinek biegnący wzdłuż ścieżki, jak światełko po torze.",
+    "Na co uważać: tempo. Linia, która rysuje się ze stałą prędkością, wygląda mechanicznie, więc lepiej ease-out i czas zależny od długości (dłuższa trasa trochę dłużej, ale nie proporcjonalnie). Przy stroke-linecap: round na starcie widać kropkę mimo zerowej długości, więc ukryj ją przez opacity. I pamiętaj o prefers-reduced-motion: wtedy pokaż linię od razu."
+   ],
+   "examples": [
+    {
+     "name": "SVG: SMIL, CSS czy JS",
+     "text": "Porównanie trzech sposobów animowania SVG w dokumentacji Motion, z tym, kiedy wystarczy CSS, a kiedy potrzebny jest JavaScript.",
+     "link": "https://motion.dev/docs/svg-animation",
+     "source": "motion.dev",
+     "image": "https://images.motion.dev/og/fresh/v1/site/docs-svg-animation-0yha01tzo3ggz.png"
+    },
+    {
+     "name": "How SVG Line Animation Works",
+     "text": "Krok po kroku pokazany trik z dasharray i dashoffset, z wyjaśnieniem, dlaczego przerwa musi być tak długa jak cała linia.",
+     "link": "https://css-tricks.com/svg-line-animation-works/",
+     "source": "CSS-Tricks · Chris Coyier",
+     "image": "https://css-tricks.com/wp-content/uploads/2014/02/svg-shape.png"
+    },
+    {
+     "name": "pathLength",
+     "text": "Atrybut, który mówi przeglądarce, ile ma wynosić długość ścieżki. Z pathLength=\"1\" dasharray i dashoffset ustawiasz w ułamkach, bez mierzenia.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/pathLength",
+     "source": "MDN"
+    }
+   ],
+   "you": "W flight-card trasa lotu mogłaby się dorysowywać od lotniska do lotniska, a mały samolot jechać po niej jako odcinek z animowanym pathOffset.",
+   "use": "Ptaszek potwierdzenia, trasy i mapy, wykresy liniowe przy wejściu, ilustracje w onboardingu, logo na ekranie startowym.",
+   "why": "Rysowana linia pokazuje kierunek i kolejność (skąd dokąd, co najpierw), a przy okazji kieruje wzrok tam, gdzie powinien patrzeć.",
+   "ideas": [
+    "Wykres, który dorysowuje się do punktu pod kursorem.",
+    "Ptaszek po zapisie: kółko w 300 ms, potem ptaszek w 200 ms.",
+    "Ikona, która przy wyjściu \"wymazuje się\" w odwrotnym kierunku."
+   ],
+   "task": "W flight-card narysuj trasę jako ścieżkę z pathLength=\"1\", animuj stroke-dashoffset od 1 do 0 z ease-out, a po niej puść krótki jasny odcinek, który powtarza drogę.",
+   "source": "motion.dev",
+   "link": "https://motion.dev/docs/react-svg-animation"
+  },
+  {
+   "kind": "view",
+   "art": "spiral",
+   "title": "Rój zamiast średniej",
+   "tldr": "Każda wartość to osobna kropka na jednej osi, a kropki, które by się nałożyły, rozsuwają się na boki, więc kształt roju pokazuje, gdzie jest najwięcej danych.",
+   "image": "https://flourish.studio/images/blog/beeswarm-blog-meta.png",
+   "what": "Wykres typu beeswarm (rój pszczół): jedna oś liczbowa i jedna kropka na każdy element. Daje widok całego rozkładu i jednocześnie zostawia każdy punkt do kliknięcia, czego nie umie ani średnia, ani wykres pudełkowy.",
+   "body": [
+    "Kropki stawia się na osi według wartości, a te, które wpadłyby na siebie, przesuwa w bok. Tam, gdzie wartości jest dużo, rój puchnie, a tam, gdzie mało, robi się cienki. Od razu widać skupiska, dziury i odstające punkty, a kolor może dodać drugą informację, np. branżę firmy albo kontynent.",
+    "Układ liczy się algorytmem zderzeń albo symulacją sił: kropka chce stać w swojej wartości na osi X, a jednocześnie odpycha sąsiadów (w d3 to forceX, forceY i forceCollide). Dlatego rój świetnie się animuje: zmień wartość i kropki same przepłyną na nowe miejsca, rozpychając się po drodze.",
+    "Na co uważać: liczba punktów. Rój działa najlepiej dla kilkudziesięciu do kilkuset kropek, przy tysiącach kropki robią się za małe i warto przejść na wykres skrzypcowy. Zaokrąglone dane (np. pensje do tysiąca) układają się w sztuczne słupki, więc lepiej pokazywać dokładne wartości. A mediany z roju nie odczytasz, więc dorysuj ją cienką linią."
+   ],
+   "examples": [
+    {
+     "name": "Beeswarm w amCharts",
+     "text": "Interaktywne demo z 500 kropkami upakowanymi wzdłuż jednej osi z wykrywaniem zderzeń. Dobrze widać, jak rój rośnie tam, gdzie wartości gęstnieją.",
+     "link": "https://www.amcharts.com/demos/beeswarm/",
+     "source": "amcharts.com",
+     "image": "https://www.amcharts.com/static/demo-images/beeswarm-share.jpg?v=e58baa9f"
+    },
+    {
+     "name": "Wykresy paskowe i rozkład",
+     "text": "Przewodnik po wizualizacji danych UE o wykresach jednej zmiennej: od prostych kropek na osi przez roztrzęsienie (jitter) po rój. Pomaga wybrać wariant.",
+     "link": "https://data.europa.eu/apps/data-visualisation-guide/beeswarm-plots",
+     "source": "data.europa.eu"
+    },
+    {
+     "name": "Rozkład, skupiska, odstające",
+     "text": "Historia danych o ludności świata opowiedziana rojem kropek, kraj po kraju. Pokazuje, jak rój prowadzi przez dane krok po kroku.",
+     "link": "https://wpds.prb.org/2024/stories/en/beeswarm-distribution",
+     "source": "Population Reference Bureau"
+    }
+   ],
+   "you": "W gravity rój dałby się zbudować dosłownie: kulki spadają na oś do swoich wartości i fizyka sama je rozpycha, tworząc kształt rozkładu.",
+   "use": "Porównanie wyników, cen, czasów odpowiedzi czy ocen, panele analityczne, raporty, gdzie każdy element ma nazwę i warto go wskazać.",
+   "why": "Średnia ukrywa kształt danych; rój pokazuje i całość, i pojedyncze przypadki, więc łatwiej znaleźć wyjątek, którego nikt by nie zauważył.",
+   "ideas": [
+    "Hover na kropce podświetla ten sam element w drugim roju obok.",
+    "Przełącznik osi: kropki przepływają z wartości \"przed\" do \"po\".",
+    "Rój pionowy w wąskiej kolumnie zamiast słupka w tabeli."
+   ],
+   "task": "W gravity zrób rój z 80 kulek: każda ciągnie do swojej wartości na osi X, a kolizje je rozsuwają; dodaj przycisk, który zmienia dane i patrz, jak rój przepływa.",
+   "source": "Flourish · Joseph Witcombe, Simona Tselova",
+   "link": "https://flourish.studio/blog/what-is-a-beeswarm-plot/"
+  },
+  {
+   "kind": "wild",
+   "art": "quipu",
+   "title": "Kipu: liczby zawiązane w sznurkach",
+   "tldr": "Inkowie zapisywali liczby i rachunki węzłami na sznurkach, gdzie miejsce węzła na sznurku mówiło, czy to jedności, dziesiątki czy setki.",
+   "image": "img/quipu.jpg",
+   "what": "Kipu to wiązka kolorowych sznurków zwisających z jednego głównego, używana w państwie Inków do zapisywania danych: podatków, spisów, zapasów. Nie ma tu pisma, jest dotyk, kolor i położenie, a mimo to działa jak arkusz kalkulacyjny.",
+   "body": [
+    "Liczby zapisywano w systemie dziesiętnym, pozycyjnie. Najniżej na sznurku są jedności, wyżej dziesiątki, jeszcze wyżej setki. Jedności wiąże się długim węzłem z kilkoma zwojami (liczba zwojów to cyfra), wyższe rzędy grupami prostych węzłów, a puste miejsce na swojej wysokości to zero.",
+    "Struktura też niesie informację. Kolor sznurka mówi, czego dotyczy liczba, kolejność sznurków to kolejne wiersze, a dodatkowy sznurek doczepiony do innych potrafi trzymać ich sumę, jak wiersz \"razem\" w tabeli. Odczytujący (kipukamayuq) przesuwał palcami po węzłach, więc dane czytało się także dotykiem.",
+    "Dla interfejsu to lekcja o kodowaniu przez położenie. Ta sama kropka znaczy co innego zależnie od wysokości, a cały zapis da się ogarnąć jednym spojrzeniem: gęste węzły to duże liczby, puste odcinki to zera. Wiele kipu wciąż czeka na odczytanie, bo część z nich zapisywała chyba nie tylko liczby."
+   ],
+   "examples": [
+    {
+     "name": "Karby na kiju",
+     "text": "Średniowieczne kije z nacięciami, rozłupywane wzdłuż na dwie połowy dla dłużnika i wierzyciela. Też zapis liczby w fizycznym przedmiocie, z wbudowaną kontrolą, bo połówki muszą do siebie pasować.",
+     "link": "https://en.wikipedia.org/wiki/Tally_stick",
+     "source": "Wikipedia",
+     "image": "img/tally-stick.jpg"
+    },
+    {
+     "name": "Mapy z patyków z Wysp Marshalla",
+     "text": "Konstrukcje z patyków i muszelek, którymi żeglarze zapamiętywali fale i położenie wysp. Dane zapisane kształtem i położeniem, bez słów, jak w kipu.",
+     "link": "https://en.wikipedia.org/wiki/Marshall_Islands_stick_chart",
+     "source": "Wikipedia"
+    },
+    {
+     "name": "Liczydło",
+     "text": "Koraliki na prętach, gdzie każdy pręt to rząd dziesiętny. Ta sama zasada pozycyjna co węzły na sznurku, tylko z ruchem zamiast wiązania.",
+     "link": "https://en.wikipedia.org/wiki/Abacus",
+     "source": "Wikipedia"
+    }
+   ],
+   "you": "W split-bill każda osoba mogłaby być sznurkiem, a jej udział zapisany węzłami (duże dla dziesiątek, małe dla złotówek), z czerwonym sznurkiem sumy na końcu.",
+   "use": "Liczniki i stany w małej skali, dane pokazywane jako obiekty, wizualizacje hierarchii (sznurek główny, odgałęzienia, podsumowanie), interfejsy dotykowe i haptyczne.",
+   "why": "Kodowanie położeniem i gęstością pozwala porównać wartości bez czytania liczb, a struktura z sumą na końcu od razu pokazuje, z czego składa się całość.",
+   "ideas": [
+    "Postęp zadania jako sznurek, na którym każdy krok zawiązuje węzeł.",
+    "Wibracja przy przesuwaniu palcem po węzłach, żeby dało się liczyć dotykiem.",
+    "Historia wydatków jako kipu: kolor sznurka to kategoria, a węzły to kwoty."
+   ],
+   "task": "W split-bill narysuj na canvasie kipu: jeden sznurek na osobę z węzłami dla dziesiątek i jedności jej części oraz sznurek sumy w kolorze akcentu, który zawiązuje się na końcu animacji.",
+   "source": "Wikipedia",
+   "link": "https://en.wikipedia.org/wiki/Quipu"
+  }
+ ]
+}
