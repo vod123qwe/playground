@@ -130,6 +130,18 @@ window.ART = {
     const sy = h * .9, sx0 = w * .2, sx1 = w * .8; x.lineWidth = 1; x.beginPath(); x.moveTo(sx0, sy); x.lineTo(sx1, sy); x.stroke();
     for (let i = 0; i <= 4; i++) { const tx = sx0 + (sx1 - sx0) * i / 4; x.beginPath(); x.moveTo(tx, sy - 4); x.lineTo(tx, sy + 4); x.stroke(); }
     x.fillStyle = '#2f5bea'; x.beginPath(); x.arc(sx0 + (sx1 - sx0) * g, sy, 4.5, 0, Math.PI * 2); x.fill(); },
+  miura(x, w, h, t) { const P = 7, p = (t % P) / P, C = 8, R = 4;   // (miura: a sheet of zigzag parallelograms opens and closes in one motion, pulled by two orange corners)
+    let o = p < .45 ? p / .45 : p < .55 ? 1 : p < .95 ? 1 - (p - .55) / .4 : 0; o = o * o * (3 - 2 * o);
+    const s = .22 + .78 * o, W = w * .7 * s, H = h * .5 * (.72 + .28 * o), x0 = w * .5 - W / 2, y0 = h * .48 - H / 2, cw = W / C, rh = H / R, z = rh * .32 * (1.15 - .4 * o);
+    const P2 = (i, j) => [x0 + i * cw, y0 + j * rh + (i % 2 ? z : 0)];
+    for (let i = 0; i < C; i++) for (let j = 0; j < R; j++) { if ((i + j) % 2) continue; const a = P2(i, j), b = P2(i + 1, j), c = P2(i + 1, j + 1), d = P2(i, j + 1);
+      x.fillStyle = 'rgba(23,24,26,' + (.05 + .1 * (1 - o)) + ')'; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.lineTo(c[0], c[1]); x.lineTo(d[0], d[1]); x.closePath(); x.fill(); }
+    x.strokeStyle = '#17181a'; x.lineWidth = 1.2; x.lineJoin = 'round';
+    for (let j = 0; j <= R; j++) { x.beginPath(); for (let i = 0; i <= C; i++) { const q = P2(i, j); i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); } x.stroke(); }
+    for (let i = 0; i <= C; i++) { const a = P2(i, 0), b = P2(i, R); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
+    const L = P2(0, 0), Rr = P2(C, R); x.fillStyle = '#ff5a1f';
+    for (const [q, d] of [[L, -1], [Rr, 1]]) { x.beginPath(); x.arc(q[0], q[1], 4.5, 0, Math.PI * 2); x.fill();
+      const pull = p < .45 ? 1 : 0; if (pull) { x.strokeStyle = '#ff5a1f'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(q[0] + d * 8, q[1] - d * 5); x.lineTo(q[0] + d * 20, q[1] - d * 12); x.stroke(); x.strokeStyle = '#17181a'; x.lineWidth = 1.2; } } },
 };
 // (fallbacks by kind, for days whose art has no picture of its own)
 window.ART_FALL = { pick: 'magnet', technique: 'spring', view: 'spiral', wild: 'kirigami' };

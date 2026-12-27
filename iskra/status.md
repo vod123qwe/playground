@@ -3,6 +3,22 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## niedziela, 27 grudnia 2026
+
+Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-27
+- Zdjęcie wylewa się z doku: miniatura wypływa lejkiem i wraca (bencho.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-27/1
+- Serce, które sypie płatkami: polubienie wypuszcza płatki (60fps.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-27/2
+- Gesty pokazane na balonach: balony same pokazują gesty (recent.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-27/3
+- Lista, którą układasz palcem: przeciągasz, reszta robi miejsce (motion.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-27/4
+- Rzeka, która się rozdziela: wstęgi grube jak ich udział (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-27/5
+- Fałd Miury: jeden ruch: kartka rozkłada się jednym pociągnięciem (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-27/6
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+
+Zmiany w Iskrze:
+- Nowy żywy obrazek „miura” (siatka zygzakowatych równoległoboków składa się i rozkłada jednym ruchem, ciągnięta za dwa pomarańczowe rogi).
+
 ## sobota, 26 grudnia 2026
 
 Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-26

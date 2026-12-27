@@ -1,0 +1,305 @@
+{
+  "date": "2026-12-27",
+  "cards": [
+    {
+      "kind": "pick",
+      "art": "peel",
+      "title": "Zdjęcie wylewa się z doku",
+      "tldr": "Miniatura nie powiększa się zwyczajnie, tylko wylewa się ze swojego miejsca jak dżin z lampy i potem wraca tą samą drogą.",
+      "image": "https://bencho.dev/covers/genie.jpg",
+      "what": "Bencho pokazuje efekt dżina dla galerii: kliknięta miniatura w doku płynie w górę do podglądu, zwężając się u dołu jak lejek, a zamknięta spływa z powrotem do swojej szczeliny. To znany ruch z minimalizowania okien w macOS, przeniesiony do zwykłej przeglądarki zdjęć.",
+      "body": [
+        "Siła tego ruchu polega na tym, że obraz przez cały czas jest przyczepiony do miejsca, z którego wyszedł. Dolna krawędź zostaje wąska przy miniaturze, górna już się rozkłada w pełny podgląd, więc oko bez wysiłku łączy jedno z drugim. Po zamknięciu widać dokładnie, gdzie zdjęcie wróciło.",
+        "Na webie nie ma gotowego zniekształcenia siatki, więc taki efekt buduje się zwykle z wielu cienkich poziomych pasków obrazu: każdy pasek dostaje własne przesunięcie i szerokość wyliczone z krzywej lejka, a pasek wyżej rusza trochę wcześniej niż niższy. Da się to zrobić na canvasie (drawImage z wycinkiem źródła dla każdego paska) albo prościej, przez clip-path: polygon(), który zwęża dół, połączony z transform. Komponent ma jeden parametr tempa: domyślnie 600 ms na jedno przelanie, w zakresie od 300 do 1400 ms.",
+        "Uwaga na długość: dżin jest efektowny, ale przy częstym otwieraniu męczy, więc trzymaj go blisko dolnej granicy czasu i daj skrót, który go pomija. Przy prefers-reduced-motion zostaw zwykłe przenikanie."
+      ],
+      "examples": [
+        {
+          "name": "Dżin w zwolnionym tempie",
+          "text": "Opis, jak w macOS zobaczyć minimalizowanie okna w zwolnionym tempie (Shift przy żółtym przycisku). Dobrze widać, że okno wygina się jak lejek, a nie tylko maleje.",
+          "link": "https://eclecticlight.co/2026/04/27/the-minimise-easter-egg-lives-on/",
+          "source": "eclecticlight.co · Howard Oakley",
+          "image": "https://eclecticlight.co/wp-content/uploads/2026/04/screenshotgenie.jpg"
+        },
+        {
+          "name": "Ukryte ustawienie Docka",
+          "text": "Krótka notka o tym, że zwolniony dżin wciąż siedzi w systemie i da się go przywrócić. Przypomina, że ten ruch od lat uczy ludzi, gdzie znika okno.",
+          "link": "https://daringfireball.net/linked/2024/09/28/hidden-pref-to-restore-slow-motion-dock-minimizing-on-macos",
+          "source": "daringfireball.net · John Gruber"
+        },
+        {
+          "name": "Folder, z którego wychodzą zdjęcia",
+          "text": "Inny komponent z Bencho: po najechaniu zdjęcia wysuwają się z folderu w wachlarz. Ten sam pomysł, że obraz wychodzi z pojemnika i do niego wraca.",
+          "link": "https://bencho.dev/blocks/folder",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/folder.jpg"
+        },
+        {
+          "name": "clip-path na MDN",
+          "text": "Dokumentacja właściwości, którą najłatwiej zwęzić dół obrazka do lejka, bez canvasu. Kształty polygon() da się płynnie animować, jeśli mają tyle samo punktów.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/clip-path",
+          "source": "MDN"
+        }
+      ],
+      "you": "W „card-flow” karta mogłaby wylewać się z wąskiego paska na dole i wracać do niego lejkiem, zamiast po prostu rosnąć. Dobry też pomysł na podgląd zdjęć w nowym, małym kawałku labu.",
+      "use": "Galerie, przeglądarki plików, dok z miniaturami, wszędzie tam, gdzie podgląd otwiera się z małej ikonki i ma do niej wrócić.",
+      "why": "Ruch pokazuje związek między miniaturą a podglądem, więc po zamknięciu użytkownik wie, gdzie szukać zdjęcia. Zmniejsza poczucie, że coś „zniknęło”.",
+      "ideas": [
+        "Lejek, którego szerokość dołu zależy od tego, jak daleko w doku leży miniatura.",
+        "Przeciągnięcie podglądu w dół, które steruje dżinem palcem zamiast odtwarzać go od razu.",
+        "Dżin dla powiadomień: dymek spływa do ikonki dzwonka zamiast znikać."
+      ],
+      "task": "Na canvasie potnij jedno zdjęcie na 40 poziomych pasków i przesuń je wzdłuż krzywej lejka z małym opóźnieniem na pasek, tak by obraz spłynął do kwadratu 48 px na dole.",
+      "source": "bencho.dev",
+      "link": "https://bencho.dev/blocks/genie"
+    },
+    {
+      "kind": "pick",
+      "art": "spring",
+      "title": "Serce, które sypie płatkami",
+      "tldr": "Po kliknięciu serca wylatują z niego płatki kwiatów, a licznik lekko podskakuje, więc polubienie jest małym świętem.",
+      "what": "Na 60fps.design jest nagranie reakcji z Threads na iOS: dotknięcie serca wypuszcza wybuch drobnych płatków, ikona zmienia się w pełną czerwoną, a liczba obok rośnie z delikatnym odbiciem. Drugie dotknięcie cofa wszystko.",
+      "body": [
+        "To trzy małe ruchy złożone w jeden: ikona, cząstki i licznik. Każdy mówi co innego: ikona pokazuje nowy stan, cząstki dają radość z chwili, a licznik potwierdza, że coś się naprawdę zmieniło. Razem trwają ułamek sekundy, więc nie przeszkadzają w przewijaniu.",
+        "Cząstek jest niewiele i lecą krótko, od środka ikony na zewnątrz, z rozrzutem kąta i prędkości, a potem gasną i maleją. Najprościej zrobić je jako kilka elementów z losowym kierunkiem i animacją transform: translate i scale z ease-out, albo na canvasie z prostą grawitacją. Licznik dostaje sprężynę: skala na chwilę 1.15 i powrót do 1, bez długiego drgania.",
+        "Ważna jest asymetria: polubienie jest głośne, cofnięcie ciche. Usunięcie serca nie powinno sypać płatkami, wystarczy szybkie przejście do pustej ikony i spadek licznika."
+      ],
+      "examples": [
+        {
+          "name": "Serce z licznikiem jak drogomierz",
+          "text": "Bencho łączy wybuch cząstek wokół serca z licznikiem, w którym obracają się tylko zmieniające się cyfry. Dobry wzór, jak zgrać cząstki z liczbą.",
+          "link": "https://bencho.dev/blocks/like",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/like.jpg"
+        },
+        {
+          "name": "Świąteczny przycisk w stylu X",
+          "text": "Odtworzony przycisk polubienia z X, w którym serce zastąpiono choinką: kropki rozpryskują się, a wokół rozchodzi się okrąg. Widać, jak bardzo motyw cząstek zmienia charakter.",
+          "link": "https://recent.design/i/ecytld1-x-christmas-like-button",
+          "source": "recent.design",
+          "image": "https://cdn.recent.design/posts/ecytld1/og/169a951224aa1c514065c6159b8b992d551ffde03db319b5529a9277135fb5ba.png"
+        },
+        {
+          "name": "Konfetti z fizyką papieru",
+          "text": "Większa wersja tego samego pomysłu: kawałki papieru wznoszą się, rozchodzą i opadają, obracając się. Przydaje się, gdy sukces jest rzadki i zasługuje na więcej.",
+          "link": "https://bencho.dev/blocks/confetti",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/confetti.jpg"
+        }
+      ],
+      "you": "Twój „like-button” może dostać własny motyw cząstek zamiast kropek, na przykład płatki albo iskry, i asymetrię: głośne polubienie, ciche cofnięcie.",
+      "use": "Przyciski reakcji, ulubione, zapisywanie, oznaczanie zadania jako zrobione, wszystkie szybkie przełączniki, które ktoś klika wiele razy dziennie.",
+      "why": "Mała nagroda sprawia, że prosty gest jest przyjemny i wyraźnie potwierdzony. Licznik z odbiciem pokazuje, że akcja doszła, nawet kątem oka.",
+      "ideas": [
+        "Kształt cząstek zależny od kontekstu: płatki w ogrodzie, gwiazdki w nocnym trybie.",
+        "Im dłużej przytrzymasz serce, tym więcej płatków wylatuje.",
+        "Cząstki, które lecą w stronę licznika i „wpadają” do liczby."
+      ],
+      "task": "W „like-button” dodaj 8 płatków lecących od środka pod losowymi kątami (300 ms, ease-out, zanikanie) i sprężynkę licznika; przy cofnięciu zostaw tylko szybką zmianę ikony.",
+      "source": "60fps.design · Threads (iOS)",
+      "link": "https://60fps.design/shots/threads-custom-reactions-preview-animation"
+    },
+    {
+      "kind": "pick",
+      "art": "mobile",
+      "title": "Gesty pokazane na balonach",
+      "tldr": "Zamiast tłumaczyć gesty tekstem, wprowadzenie pokazuje balonowe rzeźby, które same się ciągną, skręcają i rysują ślad.",
+      "image": "https://cdn.recent.design/posts/z3duoyy/og/f9fb4734f02733903265c973a42a5a551826273c0a78288626fd16f7af2babc6.png",
+      "what": "Na recent.design jest wprowadzenie do wieloosobowego narzędzia do rysowania, w którym trójwymiarowe balonowe rzeźby zmieniają kształt, by pokazać gesty: pociągnij, skręć, obrysuj i zostaw ślad. Każdy gest ma swój przedmiot, który go odgrywa.",
+      "body": [
+        "Typowe wprowadzenie to ekran z napisem i ikonką dłoni. Tu nauka jest w samym obiekcie: balon rozciąga się, gdy chodzi o pociąganie, i skręca, gdy chodzi o obrót. Taki materiał wygląda, jakby go można dotknąć, więc gest wydaje się oczywisty jeszcze zanim ktoś go spróbuje.",
+        "Klucz to jeden obiekt przechodzący płynnie przez stany, a nie osobne filmiki. Zmiana kształtu z jednego gestu w drugi pokazuje, że to wciąż ta sama rzecz, tylko robisz z nią coś innego. W praktyce taki obiekt najłatwiej zbudować jako maszynę stanów (Rive, Lottie z interakcją albo własny model 3D), gdzie każdy stan to jeden gest z krótką pętlą.",
+        "Badania nad samouczkami mówią, że ludzie szybko je pomijają i zapominają. Dlatego taki pokaz działa najlepiej krótko i w kontekście: przy pierwszym użyciu narzędzia, a nie jako pięć ekranów na starcie."
+      ],
+      "examples": [
+        {
+          "name": "Samouczki a podpowiedzi w kontekście",
+          "text": "Nielsen Norman Group opisuje, że samouczki na starcie przerywają i szybko się zapominają, a podpowiedzi w chwili użycia działają lepiej. Wskazówka, kiedy pokazać balonowy gest.",
+          "link": "https://www.nngroup.com/articles/onboarding-tutorials/",
+          "source": "nngroup.com",
+          "image": "https://media.nngroup.com/media/articles/opengraph_images/Contextualhelp_36.jpg"
+        },
+        {
+          "name": "Nakładki z instrukcją",
+          "text": "Tekst o nakładkach, które pokazują gesty na ekranie: ludzie je zamykają, nie czytając, więc muszą być bardzo krótkie. Animowany obiekt omija ten problem.",
+          "link": "https://www.nngroup.com/articles/mobile-instructional-overlay/",
+          "source": "nngroup.com",
+          "image": "https://media.nngroup.com/media/articles/opengraph_images/Slide56articlesmobile-instructional-overlay.png"
+        },
+        {
+          "name": "Gesty w wytycznych Apple",
+          "text": "Spis standardowych gestów i rada, by własne gesty uzupełniały, a nie zastępowały te znane. Dobre tło do decyzji, którego gestu w ogóle trzeba uczyć.",
+          "link": "https://developer.apple.com/design/human-interface-guidelines/gestures",
+          "source": "developer.apple.com"
+        },
+        {
+          "name": "Wprowadzenie Dayrise",
+          "text": "Wieloetapowe okno z animowanymi wykresami i pierścieniami, które pokazują funkcje w ruchu. Ten sam pomysł: pokaż działanie zamiast je opisywać.",
+          "link": "https://60fps.design/shots/dayrise-onboarding-animation",
+          "source": "60fps.design · Dayrise"
+        }
+      ],
+      "you": "W „physics-sketch” albo „dragon-brush” pierwszy pędzel mógłby sam narysować krótki ślad i rozciągnąć się, zanim pojawi się kursor, zamiast napisu „przeciągnij”.",
+      "use": "Narzędzia z niestandardowymi gestami: edytory, rysowanie, mapy, aplikacje z gestami wielopalcowymi, pierwsze użycie nowej funkcji.",
+      "why": "Gest, który widać w działaniu na przedmiocie, rozumie się szybciej niż opis słowami. Ludzie uczą się przez naśladowanie, nie przez czytanie.",
+      "ideas": [
+        "Obiekt powtarza gest tylko do chwili, gdy użytkownik zrobi go pierwszy raz.",
+        "Ten sam przedmiot jako ikona narzędzia, który ożywa przy najechaniu.",
+        "Zły gest powoduje, że balon „kręci głową” i pokazuje dobry jeszcze raz."
+      ],
+      "task": "Zrób w „physics-sketch” mały obiekt, który przy pierwszym wejściu sam pokazuje gest przeciągnięcia (pętla 1,5 s) i milknie po pierwszym prawdziwym ruchu myszy.",
+      "source": "recent.design · Leo (@zygat3r)",
+      "link": "https://recent.design/i/z3duoyy-balloon-art-tool-onboarding"
+    },
+    {
+      "kind": "technique",
+      "art": "flap",
+      "title": "Lista, którą układasz palcem",
+      "tldr": "Chwytasz element listy, przesuwasz go, a reszta płynnie robi mu miejsce, i to działa też z klawiatury.",
+      "image": "https://images.motion.dev/og/fresh/v1/site/docs-react-reorder-2h1guck7ojwob.png",
+      "what": "Motion ma dwa komponenty, Reorder.Group i Reorder.Item, które zamieniają zwykłą listę w listę do przeciągania. Pod spodem łączą gest przeciągania z animacją układu, więc sąsiednie elementy same odsuwają się w nowe miejsca.",
+      "body": [
+        "Grupa dostaje tablicę values i funkcję onReorder, która wraca z nową kolejnością; wystarczy podać tam setter stanu. Każdy Reorder.Item ma value pasujące do wpisu w tablicy i key. Oś (axis) wykrywa się sama z ułożenia: wiersz to x, kolumna to y, siatka to xy, ale przy dziwnym układzie lepiej ją podać ręcznie.",
+        "Najciekawsze jest to, czego nie trzeba pisać: przewijanie, gdy przeciągasz przy krawędzi przewijanego kontenera (tym szybciej, im bliżej brzegu), i obsługa klawiatury: Tab do elementu, spacja chwyta, strzałki przesuwają, Escape cofa. whileDrag działa też przy chwycie z klawiatury, więc podniesiony element może urosnąć i dostać cień w obu przypadkach.",
+        "Na co uważać: jeśli onReorder nie zmienia stanu, nic się nie ruszy. z-index działa tylko przy position relative lub absolute, inaczej przeciągany element schowa się pod sąsiadem. Gdy chcesz chwytać tylko za uchwyt, ustaw dragListener={false} i uruchamiaj przeciąganie z useDragControls w onPointerDown uchwytu."
+      ],
+      "examples": [
+        {
+          "name": "dnd kit: sortowanie",
+          "text": "Biblioteka do przeciągania z gotowym zestawem do list sortowanych, czujnikami myszy, dotyku i klawiatury. Więcej kontroli niż Reorder, kosztem większej ilości kodu.",
+          "link": "https://docs.dndkit.com/presets/sortable",
+          "source": "dndkit.com"
+        },
+        {
+          "name": "Pragmatic drag and drop",
+          "text": "Lekki zestaw od Atlassiana, na którym stoją tablice w Trello i Jirze. Pokazuje, jak przeciąganie działa na dużych, prawdziwych listach.",
+          "link": "https://atlassian.design/components/pragmatic-drag-and-drop/about",
+          "source": "atlassian.design",
+          "image": "https://atlassian.design/assets/eef1679c475b/static/0b4e62efc0d2c7d917e11f3860855c05/meta.png"
+        },
+        {
+          "name": "Tablica zadań z Bencho",
+          "text": "Karty przenoszone między kolumnami „Do zrobienia”, „W toku” i „Zrobione” na miękkich sprężynach. Ten sam ruch układu, tylko między listami.",
+          "link": "https://bencho.dev/blocks/task-board",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/task-board.jpg"
+        },
+        {
+          "name": "HTML Drag and Drop API",
+          "text": "Wbudowane przeciąganie przeglądarki: dobre do upuszczania plików, gorsze do płynnych list, bo nie daje kontroli nad ruchem. Warto wiedzieć, czemu biblioteki go omijają.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API",
+          "source": "MDN"
+        }
+      ],
+      "you": "W „multiselect” wybrane pigułki dałoby się układać przeciąganiem, a w „control-studio” kolejność warstw albo kontrolek mogłaby być listą Reorder z uchwytem.",
+      "use": "Kolejność zadań, playlisty, warstwy w edytorze, ulubione, kroki formularza, kolumny tabeli, wszędzie tam, gdzie użytkownik sam ustala porządek.",
+      "why": "Bezpośrednie przesuwanie jest szybsze i bardziej zrozumiałe niż strzałki „w górę, w dół”. Płynne odsuwanie sąsiadów pokazuje, gdzie element wyląduje, zanim go puścisz.",
+      "ideas": [
+        "Podniesiony element lekko się przechyla w stronę ruchu, jak kartka trzymana za róg.",
+        "Po upuszczeniu krótki błysk na elemencie, który zmienił miejsce.",
+        "Przytrzymanie przez 300 ms na dotyku zanim zacznie się przeciąganie, by nie mylić go z przewijaniem."
+      ],
+      "task": "Zbuduj listę 6 kart z Reorder.Group, uchwytem (dragListener={false} i useDragControls) i whileDrag ze skalą 1.03 i cieniem; sprawdź, czy da się ją ułożyć samą klawiaturą.",
+      "source": "motion.dev",
+      "link": "https://motion.dev/docs/react-reorder"
+    },
+    {
+      "kind": "view",
+      "art": "spiral",
+      "title": "Rzeka, która się rozdziela",
+      "tldr": "Wykres pokazuje, dokąd płynie całość: szeroka wstęga dzieli się na węższe, a grubość każdej to jej udział.",
+      "image": "img/sankey-diagram.png",
+      "what": "Diagram Sankeya rysuje przepływ jako wstęgi, których szerokość odpowiada ilości. Nazwę wziął od irlandzkiego inżyniera Matthew Sankeya, który w 1898 roku pokazał tak, ile energii maszyny parowej ginie po drodze.",
+      "body": [
+        "Po lewej stoją źródła, po prawej cele, a pomiędzy nimi węzły pośrednie. Każda wstęga ma szerokość proporcjonalną do wartości, więc suma szerokości wchodzących do węzła równa się sumie wychodzących. Od razu widać, gdzie płynie najwięcej i gdzie coś się „gubi”.",
+        "Najczęstszy kłopot to plątanina: przy wielu węzłach wstęgi się krzyżują i obraz robi się nieczytelny. Pomaga dobra kolejność węzłów (biblioteki jak d3-sankey ją układają), kolor według źródła i podświetlenie całej ścieżki po najechaniu na jedną wstęgę.",
+        "Sankey dobrze opowiada o podziale i stratach, ale słabo o czasie. Gdy chcesz pokazać zmianę z miesiąca na miesiąc, lepiej postawić kilka małych diagramów obok siebie albo przejść do innego wykresu."
+      ],
+      "examples": [
+        {
+          "name": "Mapa Minarda",
+          "text": "Słynna mapa z 1869 roku: szerokość wstęgi to liczba żołnierzy Napoleona w drodze na Moskwę i z powrotem, a pod spodem temperatura. Przepływ na prawdziwej mapie.",
+          "link": "https://en.wikipedia.org/wiki/Charles_Joseph_Minard",
+          "source": "Wikipedia",
+          "image": "img/minard-map.png"
+        },
+        {
+          "name": "Pieniądze roku w Bencho",
+          "text": "Przychód wpływa w jedną wstęgę i dzieli się na zysk, podatek i koszty, a najechanie podświetla całą drogę pieniędzy. Wzorcowy Sankey w interfejsie.",
+          "link": "https://bencho.dev/blocks/money-flow",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/money-flow.jpg"
+        },
+        {
+          "name": "SankeyMATIC",
+          "text": "Prosty kreator w przeglądarce: wpisujesz przepływy jako tekst, a diagram rysuje się od razu. Dobry do szybkiego sprawdzenia, czy twoje dane w ogóle nadają się na Sankeya.",
+          "link": "https://sankeymatic.com",
+          "source": "sankeymatic.com"
+        },
+        {
+          "name": "Sankey w Data to Viz",
+          "text": "Opis, kiedy ten wykres pomaga, a kiedy szkodzi, z typowymi błędami i przykładami kodu. Przydatne przed decyzją o formie.",
+          "link": "https://www.data-to-viz.com/graph/sankey.html",
+          "source": "data-to-viz.com"
+        }
+      ],
+      "you": "Obok „twill-horizon-bars” mógłby powstać mały Sankey na tych samych kreskach Twilla, na przykład dokąd idzie czas w tygodniu; „split-bill” to też naturalny przepływ pieniędzy od osób do pozycji rachunku.",
+      "use": "Budżety i wydatki, lejki konwersji, zużycie energii, ścieżki użytkowników między ekranami, podział czasu.",
+      "why": "Pokazuje jednocześnie całość, jej podział i straty po drodze, czego słupki ani koło nie robią naraz. Szerokość czyta się szybciej niż liczby w tabeli.",
+      "ideas": [
+        "Wstęgi, które płyną animowanym gradientem, by było widać kierunek.",
+        "Kliknięcie węzła zwija go, a wstęgi płynnie się łączą.",
+        "Sankey rachunku: od osób do dań, z szerokością równą kwocie."
+      ],
+      "task": "Narysuj w SVG Sankey dla „split-bill”: trzy osoby po lewej, pięć pozycji rachunku po prawej, wstęgi jako krzywe Béziera o szerokości równej kwocie, z podświetleniem ścieżki po najechaniu.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Sankey_diagram"
+    },
+    {
+      "kind": "wild",
+      "art": "miura",
+      "title": "Fałd Miury: jeden ruch",
+      "tldr": "Kartkę złożoną w specjalny zygzak rozkładasz jednym pociągnięciem za dwa rogi i tak samo jednym ruchem składasz z powrotem.",
+      "image": "img/miura-fold.png",
+      "what": "Fałd Miury to sposób składania płaskiej powierzchni wymyślony przez japońskiego astrofizyka Kōryō Miurę. Siatka równoległoboków ma jedną cechę, którą chciałby mieć każdy interfejs: cała kartka otwiera się i zamyka jednym ruchem.",
+      "body": [
+        "Zgięcia tworzą mozaikę z równoległoboków: w jednym kierunku biegną proste linie, w drugim zygzaki, a góry i doliny przeplatają się według stałej reguły. Dzięki temu wszystkie pola ruszają się razem, jak jeden mechanizm, a ciągnięcie za przeciwne końce rozkłada całość.",
+        "To tak zwane sztywne origami: przez cały ruch każde pole pozostaje płaskie, zgina się tylko na krawędziach. Dlatego da się tak składać nawet sztywne płyty, i właśnie tak japońskie misje kosmiczne pakowały panele słoneczne, które w kosmosie rozkładał jeden prosty mechanizm zamiast wielu silników.",
+        "Złożona kartka jest grubości samego materiału razy liczba warstw, bez pustych miejsc. Dla interfejsu to lekcja: jeden gest, jedna oś ruchu, a wiele części zmienia się w zgodzie, bo są ze sobą powiązane, a nie sterowane osobno."
+      ],
+      "examples": [
+        {
+          "name": "Sztywne origami",
+          "text": "Dział origami, w którym pola nie mogą się wyginać, tylko obracać na zgięciach. Tłumaczy, czemu jeden ruch może poruszyć całą konstrukcję.",
+          "link": "https://en.wikipedia.org/wiki/Rigid_origami",
+          "source": "Wikipedia",
+          "image": "img/rigid-origami.jpg"
+        },
+        {
+          "name": "Książka z wyskakującymi obrazkami",
+          "text": "Otwarcie strony stawia całą scenę z papieru, bo każdy element jest połączony z grzbietem. Ten sam pomysł: jeden ruch użytkownika, wiele zależnych części.",
+          "link": "https://en.wikipedia.org/wiki/Pop-up_book",
+          "source": "Wikipedia",
+          "image": "img/popup-book.gif"
+        },
+        {
+          "name": "Składanie map",
+          "text": "Matematyczny problem, na ile sposobów da się złożyć kartkę z siatką zgięć. Pokazuje, ile jest złych sposobów i czemu fałd Miury jest tak wyjątkowy.",
+          "link": "https://en.wikipedia.org/wiki/Map_folding",
+          "source": "Wikipedia"
+        }
+      ],
+      "you": "W „fold” albo „screen-fold” panel mógłby składać się zygzakiem Miury: jeden uchwyt w rogu, a wszystkie pola zginają się razem, każde trochę inaczej.",
+      "use": "Rozwijane panele, szuflady z wieloma sekcjami, mapy i plany do rozłożenia, akordeony, karty, które z małej formy rosną w pełny widok.",
+      "why": "Gdy wiele części jest powiązanych z jednym gestem, użytkownik steruje całością bez myślenia o szczegółach. Ruch jest przewidywalny, bo każda część podąża za tą samą regułą.",
+      "ideas": [
+        "Ustawienia złożone w siatkę, która rozkłada się jednym przeciągnięciem za róg.",
+        "Pasek postępu jako zygzak, który prostuje się z postępem.",
+        "Mapa trasy w „poranna-trasa” rozkładana jak papierowa mapa."
+      ],
+      "task": "W „fold” narysuj siatkę 6×3 równoległoboków i zrób jeden uchwyt w rogu, którego przesunięcie (0 do 1) składa i rozkłada całą siatkę z zygzakiem; każde pole liczy kształt z tej jednej wartości.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Miura_fold"
+    }
+  ]
+}
