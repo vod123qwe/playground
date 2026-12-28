@@ -3,6 +3,22 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## poniedziałek, 28 grudnia 2026
+
+Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-28
+- Logotypy, które się podmieniają: logo wymieniają się kolumna po kolumnie (rauno.me) · https://vod123qwe.github.io/playground/iskra/#2026-12-28/1
+- Wybierz charakter trenera: środkowa kulka rośnie i opowiada (60fps.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-28/2
+- Taśmy, które brzmią jak struny: papier drga i brzmi pod kursorem (Codrops) · https://vod123qwe.github.io/playground/iskra/#2026-12-28/3
+- Element, który umie odejść: ładne wyjście zamiast zniknięcia (motion.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-28/4
+- Dane jako twarze: wiersz tabeli jako buzia (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-28/5
+- Stado bez przywódcy: każdy ptak patrzy na kilku sąsiadów (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-28/6
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+
+Zmiany w Iskrze:
+- Nowy żywy obrazek „flock” (małe ptaki lecą za pomarańczowym przewodnikiem po leniwej ósemce, na zakrętach stado się zagęszcza, na prostych rozluźnia).
+
 ## niedziela, 27 grudnia 2026
 
 Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-27

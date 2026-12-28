@@ -1,0 +1,265 @@
+{
+  "date": "2026-12-28",
+  "cards": [
+    {
+      "kind": "pick",
+      "art": "flap",
+      "title": "Logotypy, które się podmieniają",
+      "tldr": "Rząd logo co chwilę wymienia się kolumna po kolumnie, a stare logo odpływa we mgle.",
+      "image": "https://rauno.me/static/craft/og-logo-carousel.png",
+      "what": "Rauno Freiberg pokazuje inną wersję paska „ufają nam”: zamiast przesuwać taśmę w nieskończoność, każda kolumna sama podmienia swoje logo na następne. Stare logo zjeżdża w dół i się rozmywa, nowe wpada z góry i się wyostrza.",
+      "body": [
+        "Zwykła taśma logo jedzie cały czas i oko nie ma się na czym zatrzymać. Tu układ stoi w miejscu: cztery kolumny, w każdej jedno logo, a co kilka sekund następuje wymiana. Dzięki temu każde logo ma chwilę, żeby je przeczytać, a ruch pojawia się tylko w momencie zmiany.",
+        "Sedno to trzy rzeczy zrobione naraz: przesunięcie w pionie o kilkanaście pikseli, przezroczystość i rozmycie (filter: blur od około 8px do 0). Rozmycie maskuje skok kształtu między dwoma bardzo różnymi znakami, bo przez ułamek sekundy oba są tylko plamą. Kolumny nie zmieniają się jednocześnie: każda startuje z małym opóźnieniem, więc wymiana przechodzi przez rząd jak fala.",
+        "Uważaj na dwie rzeczy. Rozmycie jest kosztowne, więc trzymaj je na małych elementach i tylko na czas przejścia. Logo różnią się szerokością, więc kolumny powinny mieć stałą szerokość i wyśrodkowaną zawartość, inaczej rząd zacznie skakać."
+      ],
+      "examples": [
+        {
+          "name": "Przycisk z rolującym tekstem",
+          "text": "Ten sam pomysł w małej skali: litery napisu wyjeżdżają w górę i wracają od dołu, jedna po drugiej z opóźnieniem.",
+          "link": "https://motion.dev/examples/react-rolling-text-button-stagger",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/examples-react-rolling-text-button-stagger-28636hq55wlgs.png"
+        },
+        {
+          "name": "Ticker",
+          "text": "Klasyczna taśma bez końca, dobra do porównania: tu ruch jest ciągły, u Rauno pojawia się tylko przy zmianie.",
+          "link": "https://motion.dev/examples/react-ticker",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/examples-react-ticker-3jxyhtpq23zjq.png"
+        },
+        {
+          "name": "Funkcja blur()",
+          "text": "Opis rozmycia w CSS, czyli składnika, który skleja dwa różne logo w jedno płynne przejście.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/filter-function/blur",
+          "source": "MDN"
+        }
+      ],
+      "you": "W „variant-pill” możesz podmieniać nazwę wariantu tym samym ruchem: stara nazwa zjeżdża i się rozmywa, nowa wpada z góry.",
+      "use": "Paski klientów i partnerów, zmieniające się hasła w nagłówku, licznik statusu, który co chwilę pokazuje inną informację.",
+      "why": "Ruch tylko w chwili zmiany jest spokojniejszy niż ciągła taśma, a każda pozycja dostaje czas, żeby ją przeczytać.",
+      "ideas": [
+        "Kolejność kolumn losowa zamiast od lewej, żeby fala nie była przewidywalna.",
+        "Wymiana zatrzymuje się, gdy kursor jest nad rzędem.",
+        "Ta sama podmiana dla cyfr w liczniku, ale z kierunkiem zależnym od tego, czy liczba rośnie czy maleje."
+      ],
+      "task": "Zbuduj rząd czterech słów, które co 3 sekundy podmieniają się kolumna po kolumnie (przesunięcie 12px, blur 8px do 0, opóźnienie 80 ms między kolumnami).",
+      "source": "rauno.me · Rauno Freiberg",
+      "link": "https://rauno.me/craft/logo-carousel"
+    },
+    {
+      "kind": "pick",
+      "art": "mobile",
+      "title": "Wybierz charakter trenera",
+      "tldr": "Przesuwasz palcem rząd świecących kulek z buziami, a ta na środku rośnie i opowiada o sobie.",
+      "image": "https://framerusercontent.com/images/ICYS2f0rsJ9iOphXyUh94ULRS8Y.gif",
+      "what": "W aplikacji Bevel (zdrowie i trening) na starcie wybierasz osobowość swojego trenera AI. Każda osobowość to świecąca kula z twarzą i drobnym dodatkiem, na przykład aureolą albo okularami, ułożona w poziomej karuzeli.",
+      "body": [
+        "Wybór jest zrobiony jak przeglądanie postaci w grze, a nie jak lista opcji. Przesuwasz rząd, karuzela dociąga się sprężyście do najbliższej kuli, a ta na środku rośnie, podczas gdy sąsiednie maleją i bledną. Kolor poświaty zmienia się razem z wybraną postacią, więc cały ekran mówi, kogo masz przed sobą.",
+        "Pod kulą pojawia się cytat, imię, kilka etykiet z cechami i opis. Te elementy nie podmieniają się razem: wjeżdżają po kolei z lekkim przesunięciem i zanikaniem, więc tekst czyta się w ustalonej kolejności, od hasła do szczegółów.",
+        "Trik działa, bo skala zależy od odległości od środka, a nie od indeksu: każda kula w trakcie przesuwania płynnie przechodzi od małej do dużej. Uważaj, żeby tekst nie zmieniał się przy każdym drobnym ruchu palca, tylko po dociągnięciu do nowej pozycji, inaczej zacznie migać."
+      ],
+      "examples": [
+        {
+          "name": "Karuzela coverflow",
+          "text": "Element na środku jest duży i prosto, boczne odchylają się i maleją, czyli ta sama zasada skali od odległości.",
+          "link": "https://motion.dev/examples/react-carousel-coverflow",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/examples-react-carousel-coverflow-2k5jc38q4cs2p.png"
+        },
+        {
+          "name": "Kropki, które rosną",
+          "text": "Paginacja, w której kropka aktywnej strony płynnie się powiększa, gdy przewijasz karuzelę.",
+          "link": "https://motion.dev/examples/react-carousel-pagination-scaling",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/examples-react-carousel-pagination-scaling-05kmn6u0w7s0h.png"
+        },
+        {
+          "name": "scroll-snap-type",
+          "text": "Dociąganie przewijania do elementów w czystym CSS, dobra podstawa dla takiej karuzeli bez biblioteki.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-snap-type",
+          "source": "MDN"
+        }
+      ],
+      "you": "Twój „ai-blob” aż prosi się o taki wybór: kilka wersji bloba z innym kolorem i zachowaniem w rzędzie, środkowy rośnie i pokazuje swój opis.",
+      "use": "Onboarding z wyborem stylu, motywu, awatara, planu albo głosu asystenta, wszędzie tam, gdzie opcja ma charakter, a nie tylko nazwę.",
+      "why": "Wybór osobowości jako postaci jest przyjemniejszy niż lista z radiobuttonami, a jednoczesna zmiana koloru i tekstu od razu pokazuje różnicę między opcjami.",
+      "ideas": [
+        "Kula na środku lekko reaguje na palec, na przykład mruga, gdy ją puścisz.",
+        "Poświata tła przechodzi płynnie między kolorami sąsiednich postaci w trakcie przesuwania.",
+        "Krótki dźwięk albo wibracja przy dociągnięciu do nowej postaci."
+      ],
+      "task": "Zrób poziomy rząd pięciu kół, w którym skala każdego zależy od odległości od środka ekranu (1 na środku, 0.6 na brzegu), a opis pod spodem zmienia się dopiero po zatrzymaniu przewijania.",
+      "source": "60fps.design · Bevel",
+      "link": "https://60fps.design/shots/bevel-personality-picker-dark-mode-interaction"
+    },
+    {
+      "kind": "pick",
+      "art": "spring",
+      "title": "Taśmy, które brzmią jak struny",
+      "tldr": "Przesuwasz myszką po papierowych taśmach, a one zaczepiają się, napinają i puszczają z dźwiękiem jak struny gitary.",
+      "what": "Strona główna aplikacji Clipo (zbieranie inspiracji dla projektantów) to scena 3D z papierowymi taśmami, które przechodzą przez wałki i owijają się wokół laptopa. Codrops opisał, jak ją zbudowano, i najciekawsze są w niej drobne reakcje na kursor.",
+      "body": [
+        "Kursor nie tylko podświetla rzeczy, ale ich dotyka. Wałki blisko kursora dają się pociągnąć w stronę ruchu i wracają sprężyście. Taśmy zachowują się jak struny: kursor je zaczepia, naciąga, a gdy puszczą, drgają i wygasają, a do tego słychać dźwięk. Obrazki na ekranie laptopa zawijają się na rogu pod kursorem i można je zerwać z szyby.",
+        "Od strony technicznej scena powstała w Blenderze, ale do przeglądarki trafiają tylko małe przepisy w JSON (punkty, parametry, klatki kluczowe), a kształty są odtwarzane w Three.js i React Three Fiber. Własny solver pilnuje, żeby papier był napięty na wałkach i nigdy przez nie nie przechodził. Dźwięk robi Tone.js.",
+        "Najwięcej da się nauczyć z pracy nad płynnością: sześć scen rysowanych na jednym płótnie, scalona geometria (z około 180 wywołań rysowania zostało jedno), cienie liczone tylko wtedy, gdy scena stoi. Taka fizyka cieszy tylko wtedy, gdy nie gubi klatek."
+      ],
+      "examples": [
+        {
+          "name": "Zaparowana szyba",
+          "text": "Inna powierzchnia, która reaguje na kursor jak materiał: przecierasz parę, a napis pod spodem się odsłania.",
+          "link": "https://bencho.dev/blocks/foggy-word",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/foggy-word.jpg"
+        },
+        {
+          "name": "Web Audio API",
+          "text": "Podstawa dźwięku w przeglądarce, na której stoi Tone.js, wystarczy do prostego „brzdęku” struny bez biblioteki.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API",
+          "source": "MDN"
+        }
+      ],
+      "you": "W „physics-sketch” albo „instruments” możesz rozciągnąć kilka linii jak struny: kursor je zaczepia, a po puszczeniu drgają i wydają krótki ton.",
+      "use": "Strony produktów i kampanii, puste stany, ekrany powitalne, czyli miejsca, gdzie zabawa kursorem może być powodem, by zostać dłużej.",
+      "why": "Gdy kursor może czegoś dotknąć i usłyszeć odpowiedź, strona przestaje być plakatem i staje się przedmiotem, a to zostaje w pamięci.",
+      "ideas": [
+        "Wysokość dźwięku zależna od długości struny, jak w prawdziwym instrumencie.",
+        "Struny jako separator sekcji na stronie, który brzdąka przy przewijaniu.",
+        "Siła drgania zależna od szybkości kursora w chwili puszczenia."
+      ],
+      "task": "Narysuj na canvasie jedną poziomą linię, którą kursor może zaczepić i naciągnąć; po puszczeniu niech drga jak tłumiona sprężyna i zagra krótki ton przez Web Audio.",
+      "source": "Codrops",
+      "link": "https://tympanus.net/codrops/2026/12/23/clipo/"
+    },
+    {
+      "kind": "technique",
+      "art": "peel",
+      "title": "Element, który umie odejść",
+      "tldr": "Zanim coś zniknie ze strony, dostaje chwilę, żeby ładnie wyjść, a nie zniknąć w pół klatki.",
+      "image": "https://images.motion.dev/og/fresh/v1/site/docs-react-animate-presence-22dnbb2l7vyde.png",
+      "what": "W React element usunięty ze stanu znika natychmiast, więc nie ma czego animować. AnimatePresence z biblioteki Motion trzyma go na stronie tak długo, aż skończy animację wyjścia, a dopiero potem pozwala go usunąć.",
+      "body": [
+        "Owijasz elementy w AnimatePresence i dajesz im prop exit, na przykład { opacity: 0, y: 12 }. Gdy element znika ze stanu, Motion odtwarza wyjście i dopiero potem usuwa go z DOM. Ważne: śledzone są bezpośrednie dzieci i każde musi mieć stały, unikalny key (identyfikator, nie indeks z tablicy).",
+        "Najprzydatniejszy trik to podmiana przez zmianę key. Jeden element z key równym na przykład nazwie obrazka: zmieniasz nazwę, React tworzy nowy element, stary wychodzi, nowy wchodzi. Tak robi się pokazy slajdów, liczniki i podmieniane logo. Prop mode decyduje o kolejności: sync (wejście i wyjście naraz), wait (nowy czeka, aż stary wyjdzie) i popLayout (stary wypada z układu, więc reszta od razu się przesuwa).",
+        "Pułapki: nie wstawiaj AnimatePresence do warunku, który go usuwa, warunek ma być w środku. Przy popLayout rodzic musi mieć position inne niż static. Element, który wychodzi, nie dostaje już nowych propsów, więc kierunek przesunięcia (na przykład w lewo czy w prawo) przekazuje się przez custom i usePresenceData."
+      ],
+      "examples": [
+        {
+          "name": "Tryby AnimatePresence",
+          "text": "Jedno demo z przełącznikiem sync, wait i popLayout, najszybciej widać na nim różnicę między trybami.",
+          "link": "https://motion.dev/examples/react-animate-presence-modes",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/examples-react-animate-presence-modes-1zr695woufmqe.png"
+        },
+        {
+          "name": "Kierunek wyjścia",
+          "text": "Slajdy, które wyjeżdżają w lewo albo w prawo zależnie od przycisku, dzięki usePresenceData.",
+          "link": "https://motion.dev/examples/react-use-presence-data",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/examples-react-use-presence-data-2dlf0c45i04yy.png"
+        },
+        {
+          "name": "Najprostsze wyjście",
+          "text": "Przycisk pokazuje i chowa kwadrat, a ten przy chowaniu maleje i znika, czyli minimum, od którego warto zacząć.",
+          "link": "https://motion.dev/examples/react-exit-animation",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/examples-react-exit-animation-0h9371o5rxkcf.png"
+        }
+      ],
+      "you": "W „multiselect” usuwane chipsy mogą wychodzić w trybie popLayout: chip maleje i blednie, a sąsiednie od razu zsuwają się na jego miejsce.",
+      "use": "Toasty, chipsy i tagi, elementy listy po usunięciu, modale, podmieniane treści w kartach i pokazy slajdów.",
+      "why": "Element, który znika bez wyjścia, wygląda jak błąd; krótka animacja mówi, co się stało i gdzie to poszło.",
+      "ideas": [
+        "Licznik, w którym stara cyfra wychodzi w górę, a nowa wchodzi od dołu, przez zmianę key.",
+        "Lista zadań, w której odhaczone zadanie wychodzi w prawo, a reszta podjeżdża w trybie popLayout.",
+        "Porównaj ten sam efekt w czystym CSS z @starting-style i zobacz, czego brakuje."
+      ],
+      "task": "Zrób w labie podmieniany napis z trzema przyciskami trybu (sync, wait, popLayout) i sprawdź, który najlepiej pasuje do podmiany jednego słowa.",
+      "source": "motion.dev",
+      "link": "https://motion.dev/docs/react-animate-presence"
+    },
+    {
+      "kind": "view",
+      "art": "quipu",
+      "title": "Dane jako twarze",
+      "tldr": "Każdy wiersz tabeli zamienia się w buzię, a różnice w liczbach widać jako inne oczy, nosy i uśmiechy.",
+      "image": "img/chernoff-faces.png",
+      "what": "Twarze Chernoffa to pomysł statystyka Hermana Chernoffa z 1973 roku: każda zmienna steruje jedną cechą rysunkowej twarzy, na przykład szerokością głowy, wielkością oczu albo wygięciem ust. Ludzie świetnie odróżniają twarze, więc kilkanaście liczb naraz da się porównać jednym spojrzeniem.",
+      "body": [
+        "Jeden rekord to jedna twarz. Do każdej cechy przypisujesz jedną kolumnę danych i skalujesz ją do sensownego zakresu, na przykład usta od smutnych do uśmiechniętych. Potem stawiasz twarze w siatce i od razu widać, które są do siebie podobne, a która wyraźnie odstaje. Na obrazku powyżej to oceny sędziów w USA, każda twarz to jeden sędzia.",
+        "Słabość jest równie ciekawa jak sam pomysł. Nie każda cecha jest tak samo widoczna: uśmiech i oczy przyciągają uwagę bardziej niż kształt uszu, więc wynik zależy od tego, która zmienna trafi do której cechy. Twarz niesie też emocje, a smutna mina dla wysokiej wartości może źle się czytać.",
+        "Dlatego najlepiej sprawdza się tam, gdzie chodzi o szybkie porównanie i wyłapanie odstępstw, a nie o odczyt dokładnych wartości. Najważniejszą zmienną daj najbardziej widocznej cesze, a mapowanie opisz w legendzie."
+      ],
+      "examples": [
+        {
+          "name": "Wykres radarowy",
+          "text": "Bliski krewny: wiele zmiennych na osiach wychodzących ze środka, każdy rekord to jeden kształt gwiazdy do porównania.",
+          "link": "https://en.wikipedia.org/wiki/Radar_chart",
+          "source": "Wikipedia"
+        },
+        {
+          "name": "Małe wielokrotności",
+          "text": "Siatka małych, jednakowych wykresów, czyli ten sam układ, w którym twarze Chernoffa działają najlepiej.",
+          "link": "https://en.wikipedia.org/wiki/Small_multiple",
+          "source": "Wikipedia"
+        }
+      ],
+      "you": "W „split-bill” każdy uczestnik może dostać małą buzię: im więcej dopłaca, tym szerszy uśmiech, im więcej jest winien, tym bardziej zmartwiona mina.",
+      "use": "Przeglądy wielu podobnych obiektów (serwery, zespoły, produkty, mieszkania), gdzie trzeba szybko znaleźć ten, który odstaje.",
+      "why": "Kilkanaście liczb w tabeli trudno porównać, a twarze porównujemy bez wysiłku, więc odstępstwa wyskakują same.",
+      "ideas": [
+        "Status serwisów jako twarze: czas odpowiedzi to oczy, błędy to usta, obciążenie to szerokość głowy.",
+        "Twarz, która płynnie zmienia minę, gdy przesuwasz suwak czasu.",
+        "Zamiast twarzy inny znany kształt, na przykład dom albo roślina, z tą samą zasadą."
+      ],
+      "task": "Narysuj w SVG prostą twarz sterowaną trzema liczbami (szerokość głowy, wielkość oczu, wygięcie ust) i pokaż w siatce dziewięć twarzy z losowych danych.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Chernoff_face"
+    },
+    {
+      "kind": "wild",
+      "art": "flock",
+      "title": "Stado bez przywódcy",
+      "tldr": "Tysiące ptaków lecą jak jedna chmura, choć każdy patrzy tylko na kilku sąsiadów obok.",
+      "image": "img/flocking.jpg",
+      "what": "Stada ptaków i ławice ryb poruszają się jak jedna całość, ale nikt nimi nie kieruje. Każde zwierzę stosuje kilka prostych zasad wobec najbliższych sąsiadów, a kształt całego stada wyłania się sam.",
+      "body": [
+        "W 1986 roku Craig Reynolds pokazał, że wystarczą trzy zasady, żeby komputer narysował wiarygodne stado, które nazwał boids. Rozdzielenie: nie wpadaj na sąsiadów. Wyrównanie: leć w podobnym kierunku co oni. Spójność: trzymaj się blisko środka swojej grupki. Żadna z zasad nie mówi nic o całym stadzie.",
+        "Badania szpaków pokazały ciekawy szczegół: ptak nie patrzy na wszystkich w określonym promieniu, tylko na mniej więcej sześciu, siedmiu najbliższych, niezależnie od tego, jak gęste jest stado. Dzięki temu zmiana kierunku przechodzi przez chmurę jak fala i stado nie rozpada się, gdy się rozrzedza.",
+        "Dla interfejsu to przepis na ruch wielu elementów bez sztywnej choreografii: każdy element liczy tylko siły od sąsiadów i kursora, a całość wygląda na żywą. Wagi trzech sił decydują o charakterze, od luźnego roju po zwartą ławicę."
+      ],
+      "examples": [
+        {
+          "name": "Boids",
+          "text": "Opis modelu Reynoldsa z trzema zasadami i jego zastosowań w filmie i grach.",
+          "link": "https://en.wikipedia.org/wiki/Boids",
+          "source": "Wikipedia"
+        },
+        {
+          "name": "Strona Reynoldsa o boids",
+          "text": "Oryginalne objaśnienie autora z rysunkami każdej z trzech zasad i listą późniejszych prac.",
+          "link": "https://www.red3d.com/cwr/boids/",
+          "source": "red3d.com · Craig Reynolds"
+        },
+        {
+          "name": "Wykres z roju kropek",
+          "text": "Aktywność godzinowa narysowana jako roje kropek wokół linii, czyli stado użyte do pokazania danych.",
+          "link": "https://bencho.dev/blocks/dot-swarm",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/dot-swarm.jpg"
+        }
+      ],
+      "you": "Twoje „cursors” mogą zamienić się w stado: kilkanaście kursorów leci za Twoim według trzech zasad i rozstępuje się, gdy szybko skręcisz.",
+      "use": "Tła i puste stany, wizualizacja wielu użytkowników lub procesów naraz, ładowanie, w którym elementy zbierają się w kształt.",
+      "why": "Ruch z prostych zasad wygląda żywo i nigdy się nie powtarza, a nie wymaga ręcznej animacji każdego elementu.",
+      "ideas": [
+        "Tagi na ekranie, które jak stado omijają kursor i wracają na miejsce.",
+        "Kropki postępu, które z rozproszonego roju zbierają się w pasek.",
+        "Suwak „charakter stada” zmieniający wagi trzech sił na żywo."
+      ],
+      "task": "Napisz na canvasie 60 kropek z trzema zasadami boids (każda patrzy na 7 najbliższych) i dodaj czwartą siłę: lekkie przyciąganie do kursora.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Flocking"
+    }
+  ]
+}

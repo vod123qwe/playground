@@ -142,6 +142,17 @@ window.ART = {
     const L = P2(0, 0), Rr = P2(C, R); x.fillStyle = '#ff5a1f';
     for (const [q, d] of [[L, -1], [Rr, 1]]) { x.beginPath(); x.arc(q[0], q[1], 4.5, 0, Math.PI * 2); x.fill();
       const pull = p < .45 ? 1 : 0; if (pull) { x.strokeStyle = '#ff5a1f'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(q[0] + d * 8, q[1] - d * 5); x.lineTo(q[0] + d * 20, q[1] - d * 12); x.stroke(); x.strokeStyle = '#17181a'; x.lineWidth = 1.2; } } },
+  flock(x, w, h, t) { const N = 26, cx = w * .5, cy = h * .5, A = w * .3, B = h * .24;   // (flock: small birds follow an orange leader along a slow figure eight, the group tightens on turns and loosens on straights)
+    const path = (s) => [cx + A * Math.sin(s), cy + B * Math.sin(2 * s)];
+    const rnd = (i, k) => { const v = Math.sin(i * 91.7 + k * 47.3) * 43758.5453; return v - Math.floor(v); };
+    const draw = (px, py, a, sz) => { x.save(); x.translate(px, py); x.rotate(a); x.beginPath(); x.moveTo(sz, 0); x.lineTo(-sz * .8, sz * .55); x.lineTo(-sz * .4, 0); x.lineTo(-sz * .8, -sz * .55); x.closePath(); x.fill(); x.restore(); };
+    for (let i = 0; i <= N; i++) { const lead = i === 0, lag = lead ? 0 : .08 + rnd(i, 1) * .5, s = t * .45 - lag;
+      const [px0, py0] = path(s), [qx, qy] = path(s + .01), a = Math.atan2(qy - py0, qx - px0);
+      const turn = Math.abs(Math.cos(2 * s)), spread = lead ? 0 : (6 + 18 * (1 - turn * .6)) * (.4 + rnd(i, 2) * .6);
+      const side = (rnd(i, 3) - .5) * 2, wob = Math.sin(t * 1.3 + i) * 2.5;
+      const px = px0 - Math.sin(a) * (spread * side + wob), py = py0 + Math.cos(a) * (spread * side + wob);
+      if (px < 6 || px > w - 6 || py < 6 || py > h - 6) continue;
+      x.fillStyle = lead ? '#ff5a1f' : '#17181a'; draw(px, py, a, lead ? 7 : 4.5); } },
 };
 // (fallbacks by kind, for days whose art has no picture of its own)
 window.ART_FALL = { pick: 'magnet', technique: 'spring', view: 'spiral', wild: 'kirigami' };
