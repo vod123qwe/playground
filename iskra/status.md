@@ -3,6 +3,23 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## wtorek, 29 grudnia 2026
+
+Nowe w Iskrze (7): https://vod123qwe.github.io/playground/iskra/?day=2026-12-29
+- Lista, która wyrasta z wyboru: opcje rozkładają się z wybranej wartości (bencho.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-29/1
+- Przytrzymaj i jedź po zakładkach: przeciągasz po pasku, nazwy wyskakują nad palcem (60fps.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-29/2
+- Słuchanie, które widać: głos jako górka z liter lub kropek (recent.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-29/3
+- Krzywa, która nadaje charakter: ten sam ruch, inny rozkład prędkości (motion.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-29/4
+- Select, który wreszcie da się ubrać: natywny select ostylowany w CSS (developer.chrome.com) · https://vod123qwe.github.io/playground/iskra/#2026-12-29/5
+- Wiele osi obok siebie: każda cecha ma swoją linijkę, rekord to linia (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-29/6
+- Klepsydra: czas, który widać: upływ czasu jako przesypujący się piasek (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-29/7
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+
+Zmiany w Iskrze:
+- Nowy żywy obrazek „hourglass” (piasek sypie się pomarańczową strużką przez szyjkę, góra pustoszeje, dół się zapełnia, potem klepsydra powoli się odwraca).
+
 ## poniedziałek, 28 grudnia 2026
 
 Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-28

@@ -153,6 +153,17 @@ window.ART = {
       const px = px0 - Math.sin(a) * (spread * side + wob), py = py0 + Math.cos(a) * (spread * side + wob);
       if (px < 6 || px > w - 6 || py < 6 || py > h - 6) continue;
       x.fillStyle = lead ? '#ff5a1f' : '#17181a'; draw(px, py, a, lead ? 7 : 4.5); } },
+  hourglass(x, w, h, t) { const cx = w * .5, cy = h * .5, H = h * .36, W = h * .24, P = 11, q = (t % P) / P, run = .86;   // (hourglass: sand runs through the neck in a thin orange stream, the top empties, the bottom fills, then the glass turns over slowly)
+    const f = Math.min(1, q / run), turn = q > run ? (q - run) / (1 - run) : 0, ang = Math.PI * (turn < .5 ? 2 * turn * turn : 1 - Math.pow(-2 * turn + 2, 2) / 2);
+    const S = .62, d = H * Math.sqrt(S * (1 - f)), k = H - Math.sqrt(Math.max(0, H * H - S * f * H * H));
+    x.save(); x.translate(cx, cy); x.rotate(ang);
+    x.fillStyle = '#17181a';
+    if (d > .5) { x.beginPath(); x.moveTo(0, 0); x.lineTo(-W * d / H, -d); x.lineTo(W * d / H, -d); x.closePath(); x.fill(); }
+    if (k > .5) { const hw = W * (H - k) / H, mound = Math.min(6, k * .4) * (turn ? 0 : 1); x.beginPath(); x.moveTo(-W, H); x.lineTo(W, H); x.lineTo(hw, H - k); x.quadraticCurveTo(0, H - k - mound * 2, -hw, H - k); x.closePath(); x.fill(); }
+    if (!turn && f < 1) { x.strokeStyle = '#ff5a1f'; x.lineWidth = 1.6; x.setLineDash([3, 4]); x.lineDashOffset = -t * 40; x.beginPath(); x.moveTo(0, 2); x.lineTo(0, H - k - 1); x.stroke(); x.setLineDash([]); }
+    x.strokeStyle = '#17181a'; x.lineWidth = 1.8; x.beginPath(); x.moveTo(-W, -H); x.lineTo(W, -H); x.lineTo(2, -2); x.quadraticCurveTo(0, 0, 2, 2); x.lineTo(W, H); x.lineTo(-W, H); x.lineTo(-2, 2); x.quadraticCurveTo(0, 0, -2, -2); x.closePath(); x.stroke();
+    x.lineWidth = 3; x.beginPath(); x.moveTo(-W - 8, -H - 4); x.lineTo(W + 8, -H - 4); x.moveTo(-W - 8, H + 4); x.lineTo(W + 8, H + 4); x.stroke();
+    x.restore(); },
 };
 // (fallbacks by kind, for days whose art has no picture of its own)
 window.ART_FALL = { pick: 'magnet', technique: 'spring', view: 'spiral', wild: 'kirigami' };

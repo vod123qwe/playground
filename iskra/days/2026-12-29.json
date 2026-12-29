@@ -1,0 +1,314 @@
+{
+ "date": "2026-12-29",
+ "cards": [
+  {
+   "kind": "pick",
+   "art": "miura",
+   "title": "Lista, która wyrasta z wyboru",
+   "tldr": "Rozwijana lista nie wyskakuje z boku, tylko rozkłada się z tego, co już wybrałeś, i składa się z powrotem w nowy wybór.",
+   "image": "https://bencho.dev/covers/fold-dropdown.jpg",
+   "what": "Bencho pokazuje listę wyboru, w której obecna wartość zostaje na miejscu, a pozostałe opcje wysuwają się spod niej na sprężynie. Kliknięta opcja jedzie w górę na miejsce przycisku, a reszta chowa się w nią jak w harmonijkę.",
+   "body": [
+    "Zwykła lista rozwijana to dwa osobne byty: przycisk i pływające pudełko, które pojawia się znikąd. Tu jest jeden obiekt, który rośnie. Oko nie musi szukać, gdzie jest aktualny wybór, bo on się nie rusza, a nowe opcje wychodzą z niego.",
+    "Trik polega na tym, że przycisk i lista dzielą tę samą ramkę. Przy otwarciu ramka rośnie w dół (wysokość i zaokrąglenie animowane sprężyną), a opcje pojawiają się z małym opóźnieniem jedna po drugiej. Przy wyborze kliknięta pozycja przejmuje miejsce wartości (wspólny układ, tak jak layoutId w Motion), a pozostałe opcje zjeżdżają do niej, zanim ramka się zamknie. Bencho pozwala stroić odbicie sprężyny i promień narożnika.",
+    "Uważaj na długie listy: rozkładanie w miejscu działa dla kilku opcji, przy kilkunastu ramka zasłoni pół ekranu. Pilnuj też klawiatury: strzałki, Enter i Escape muszą działać jak w zwykłym select, a fokus wraca na przycisk po zamknięciu."
+   ],
+   "examples": [
+    {
+     "name": "Przycisk pop-up w macOS",
+     "text": "Apple od dawna otwiera menu tak, że zaznaczona pozycja wypada dokładnie w miejscu przycisku. Ten sam pomysł: wybór się nie przesuwa, opcje rosną wokół niego.",
+     "link": "https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons",
+     "source": "Apple · Human Interface Guidelines"
+    },
+    {
+     "name": "Select z Base UI i Motion",
+     "text": "Gotowy, dostępny komponent wyboru z animacją otwierania, dobry punkt startu, jeśli chcesz zbudować podobny efekt w React.",
+     "link": "https://motion.dev/examples/react-base-select",
+     "source": "motion.dev",
+     "image": "https://images.motion.dev/og/fresh/v1/site/examples-react-base-select-0oeo8jvtu27df.png"
+    },
+    {
+     "name": "Wybór statusu z odznaki",
+     "text": "Inny blok Bencho z tą samą zasadą: rząd statusów otwiera się z małej odznaki na awatarze, czyli z miejsca, gdzie wynik potem zostanie.",
+     "link": "https://bencho.dev/blocks/status-picker",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/status-picker.jpg"
+    }
+   ],
+   "you": "W „variant-pill” albo „multiselect” lista wariantów może wyrastać z samej pigułki i składać się w nią po wyborze, zamiast otwierać osobne menu.",
+   "use": "Sortowanie, filtry, wybór jednostki lub języka, ustawienia z kilkoma opcjami, wszędzie tam, gdzie lista ma od trzech do sześciu pozycji.",
+   "why": "Użytkownik widzi ciągłość: wybrana wartość nie znika i nie skacze, więc łatwiej zrozumieć, co się zmieniło po kliknięciu.",
+   "ideas": [
+    "Opcje rozkładają się w górę, gdy pod przyciskiem brakuje miejsca.",
+    "Przy przewijaniu kółkiem na zamkniętym przycisku opcje przewijają się w miejscu bez otwierania.",
+    "Krótkie dźwiękowe kliknięcie w chwili, gdy wybór wskakuje na swoje miejsce."
+   ],
+   "task": "Zbuduj listę czterech opcji sortowania, w której otwarcie animuje wysokość jednej ramki, a wybrana opcja jedzie na miejsce przycisku (wspólny layoutId, sprężyna z bounce 0.2).",
+   "source": "bencho.dev · Bencho",
+   "link": "https://bencho.dev/blocks/fold-dropdown"
+  },
+  {
+   "kind": "pick",
+   "art": "magnet",
+   "title": "Przytrzymaj i jedź po zakładkach",
+   "tldr": "Przytrzymujesz palec na dolnym pasku i suniesz nim w bok, a nad każdą ikoną wyskakuje jej nazwa, aż puścisz na tej, której chcesz.",
+   "image": "https://video.gumlet.io/66b49d08225b7b88f78b7b44/6b2bd70c57ca6a51aba50506/thumbnail-1-0.png?width=800",
+   "what": "W aplikacji Claude na iOS dolny pasek nawigacji ma ukryty gest: długie przytrzymanie i przeciągnięcie. Podświetlenie płynnie jedzie pod palcem, a nad aktywną ikoną unosi się mała pigułka z nazwą zakładki.",
+   "body": [
+    "Pasek z samymi ikonami jest ładny, ale nie mówi, co jest czym. Zamiast dokładać stałe podpisy, aplikacja pokazuje nazwę dopiero wtedy, gdy palec jest nad ikoną. To jak przeglądanie klawiszy bez naciskania: najpierw sprawdzasz, potem decydujesz.",
+    "Mechanika ma trzy części. Najpierw próg czasu (około 300 do 500 ms przytrzymania), żeby zwykłe stuknięcie dalej działało normalnie. Potem śledzenie palca: pozycja X jest przeliczana na najbliższą zakładkę, a podświetlenie dojeżdża do niej sprężyną, więc nie skacze między polami. Na koniec pigułka z nazwą siedzi nad palcem, a nie pod nim, bo pod palcem nic nie widać. Zmiana zakładki następuje przy puszczeniu.",
+    "W przeglądarce kluczowe jest przechwycenie wskaźnika na czas gestu (pointer capture) i wyłączenie przewijania strony na pasku (touch-action: none). Daj też lekką wibrację lub klik przy przejściu na kolejną ikonę, inaczej gest jest cichy i łatwo przestrzelić."
+   ],
+   "examples": [
+    {
+     "name": "Gładkie zakładki",
+     "text": "Podświetlenie, które przesuwa się pod wybraną zakładkę, a treść wjeżdża z kierunku kliknięcia. To ta sama płynność, tylko uruchamiana kliknięciem zamiast przeciągnięcia.",
+     "link": "https://motion.dev/examples/react-smooth-tabs",
+     "source": "motion.dev",
+     "image": "https://images.motion.dev/og/fresh/v1/site/examples-react-smooth-tabs-0wlvlnnw7jovr.png"
+    },
+    {
+     "name": "Pasek z rozwijaną nazwą",
+     "text": "Ikony same w sobie, a wybrana rozszerza się i pokazuje podpis, podczas gdy jasny kafelek jedzie pod nią.",
+     "link": "https://bencho.dev/blocks/tab-bar",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/tab-bar.jpg"
+    },
+    {
+     "name": "Wybór zakładki ze wspólnym układem",
+     "text": "Prosty przykład, jak jedno podświetlenie dzieli układ między zakładkami i działa także z klawiatury.",
+     "link": "https://motion.dev/examples/react-tab-select",
+     "source": "motion.dev",
+     "image": "https://images.motion.dev/og/fresh/v1/site/examples-react-tab-select-17fgpz2c9u94y.png"
+    }
+   ],
+   "you": "W „control-studio” albo „instruments” rząd przełączników może dostać tryb przeciągania: przytrzymujesz i przejeżdżasz po instrumentach, a nad palcem pokazuje się nazwa i krótki dźwięk.",
+   "use": "Dolne paski nawigacji, paski narzędzi z samymi ikonami, wybór reakcji, przełączniki trybu w edytorach.",
+   "why": "Ikony oszczędzają miejsce, ale bywają niejasne. Podpis na żądanie daje pewność bez zaśmiecania interfejsu i pozwala zmienić zakładkę jednym ciągłym ruchem.",
+   "ideas": [
+    "Pigułka z nazwą lekko przechyla się w stronę ruchu palca.",
+    "Na komputerze ten sam podgląd po przytrzymaniu klawisza Alt nad paskiem.",
+    "Przy szybkim przeciągnięciu nazwy nie pokazują się wcale, dopiero gdy palec zwalnia."
+   ],
+   "task": "Zrób pasek z pięcioma ikonami: po 400 ms przytrzymania włącza się tryb przeciągania z pointer capture, podświetlenie jedzie sprężyną do najbliższej ikony, a nad nią pojawia się pigułka z nazwą.",
+   "source": "60fps.design · Claude na iOS",
+   "link": "https://60fps.design/shots/claude-bottom-nav-title-long-press-drag-animation"
+  },
+  {
+   "kind": "pick",
+   "art": "chladni",
+   "title": "Słuchanie, które widać",
+   "tldr": "Karta nagrywania głosu pokazuje twój głos jako górkę z liter albo z kropek, która rośnie, gdy mówisz głośniej.",
+   "image": "https://cdn.recent.design/posts/ym5nt9b/og/f6fbd49c4353523a0f7f95bfad42fef8074bb753216d8ee8b5b480395af29b50.png",
+   "what": "Na recent.design wisi porównanie dwóch kart „Listening…” dla asystenta głosowego. W wersji A fala dźwięku jest narysowana znakami ASCII, w wersji B siatką świecących kropek, a pod spodem na żywo spisuje się wypowiedź.",
+   "body": [
+    "Przy nagrywaniu głosu najważniejsze pytanie użytkownika brzmi: czy ono mnie słyszy? Prosty licznik czasu nie odpowiada na nie. Tu karta reaguje na każdy dźwięk, więc od pierwszej sekundy wiadomo, że mikrofon działa i jak głośno mówisz.",
+    "Obie wersje robią to samo: dzielą głośność na kilkadziesiąt kolumn i każdą rysują jako słupek. Różnica jest w materiale. Znaki ASCII mają różną gęstość (od kropki do @), więc dają miękką górkę i trochę cyfrowy charakter. Kropki w siatce mają stałe miejsca i zmieniają tylko jasność, co wygląda spokojniej i czytelniej przy małym rozmiarze. Środek fali jest najwyższy, bo kolumny są ważone, a nie ułożone według częstotliwości.",
+    "Uważaj, żeby wizualizacja nie skakała nerwowo: wygładzaj wartości (na przykład średnia z kilku klatek) i daj im szybko rosnąć, a wolno opadać. W ciszy karta nie powinna być martwa, delikatny oddech kropek mówi, że nadal słucha."
+   ],
+   "examples": [
+    {
+     "name": "Asystent z trybem głosowym",
+     "text": "Blok Bencho z całym przepływem rozmowy: podpowiedzi, świecący tryb głosowy, stan myślenia i odpowiedź, która wpływa słowo po słowie.",
+     "link": "https://bencho.dev/blocks/listen",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/listen.jpg"
+    },
+    {
+     "name": "Kursor zostawia ślad w ASCII",
+     "text": "Sześcian narysowany kropkami, przez który kursor ciągnie ślad gęstniejących znaków. Dobra ściąga, jak ASCII może reagować na wejście.",
+     "link": "https://bencho.dev/blocks/ascii-wake",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/ascii-wake.jpg"
+    },
+    {
+     "name": "Web Speech API",
+     "text": "Przeglądarkowe rozpoznawanie mowy, które daje tekst na żywo, czyli to, co karta spisuje pod falą.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API",
+     "source": "MDN"
+    }
+   ],
+   "you": "Do „ai-blob” możesz dodać tryb słuchania: kulka zamienia się w siatkę kropek, które jaśnieją od głosu z mikrofonu.",
+   "use": "Notatki głosowe, dyktowanie, asystenci, wyszukiwanie głosem, każda chwila, w której aplikacja nagrywa.",
+   "why": "Widoczna reakcja na głos uspokaja: użytkownik wie, że jest słyszany, i sam koryguje głośność albo odległość od mikrofonu.",
+   "ideas": [
+    "Kropki gasną od krawędzi, gdy zbliża się limit czasu nagrania.",
+    "Słowa, które rozpoznawanie uznało za niepewne, są bledsze w zapisie.",
+    "Fala zamarza w kształt, który staje się miniaturą notatki na liście."
+   ],
+   "task": "Narysuj na canvasie siatkę 40 × 8 kropek, której jasność steruje głośność z mikrofonu (szybki wzrost, wolne opadanie, delikatny oddech w ciszy).",
+   "source": "recent.design",
+   "link": "https://recent.design/i/ym5nt9b-voice-ai-input-concepts"
+  },
+  {
+   "kind": "technique",
+   "art": "spring",
+   "title": "Krzywa, która nadaje charakter",
+   "tldr": "Ten sam ruch może być ospały, zwinny albo zabawny, a decyduje o tym tylko to, jak rozłożysz prędkość w czasie.",
+   "image": "https://images.motion.dev/og/fresh/v1/site/examples-react-bounce-easing-2t1u7yfh0h18m.png",
+   "what": "Dokumentacja Motion zbiera w jednym miejscu wszystkie wbudowane krzywe: od zwykłych easeIn i easeOut, przez backOut i anticipate, po schodki steps i własne cubicBezier. Do tego dwa sprytne modyfikatory, które z jednej krzywej robią kolejne.",
+   "body": [
+    "Czas trwania mówi, jak długo trwa ruch, a krzywa mówi, jak ten czas jest rozłożony. Każda funkcja w Motion przyjmuje postęp od 0 do 1 i oddaje postęp przetworzony, więc easeIn(0.75) da mniej niż 0.75, bo ruch dopiero się rozpędza. Dzięki temu krzywych możesz używać nie tylko w animacji, ale wszędzie, gdzie mapujesz jedną wartość na drugą, na przykład pozycję scrolla na przezroczystość.",
+    "Kilka krzywych z charakterem: backOut lekko przelatuje za cel i wraca (dobre na pojawianie się), anticipate najpierw cofa się, a potem wystrzeliwuje (jak zamach przed rzutem), steps(4) robi ruch skokowy jak w starych zegarach. Własną krzywą zapiszesz jako tablicę czterech liczb, na przykład [0.39, 0.24, 0.3, 1]. Modyfikator reverseEasing zamienia easeIn w easeOut, a mirrorEasing robi z niej easeInOut.",
+    "Prosta zasada na start: rzeczy, które wchodzą, zwalniają na końcu (ease out), rzeczy, które wychodzą, przyspieszają (ease in), a ruch z miejsca na miejsce na ekranie dostaje ease in-out. Unikaj liniowego ruchu poza obrotem w pętli i paskiem postępu, bo wygląda mechanicznie."
+   ],
+   "examples": [
+    {
+     "name": "Własna krzywa odbicia",
+     "text": "Przykład z Motion, który pokazuje, jak napisać własną funkcję odbicia i podać ją jako ease.",
+     "link": "https://motion.dev/examples/react-bounce-easing",
+     "source": "motion.dev"
+    },
+    {
+     "name": "Ściąga krzywych",
+     "text": "Katalog popularnych krzywych z wykresami i podglądem ruchu, dobry, żeby porównać je obok siebie.",
+     "link": "https://easings.net",
+     "source": "easings.net"
+    },
+    {
+     "name": "Edytor cubic-bezier",
+     "text": "Przeciągasz dwa uchwyty i od razu widzisz, jak kwadrat jedzie po twojej krzywej w porównaniu z gotowymi.",
+     "link": "https://cubic-bezier.com",
+     "source": "cubic-bezier.com · Lea Verou"
+    }
+   ],
+   "you": "W „card-flow” możesz dać wejściu kart backOut, a wyjściu easeIn, i porównać z obecnym ruchem, czy karty nie zyskają na wadze.",
+   "use": "Każda animacja wejścia i wyjścia, modale, tosty, menu, liczniki, a także mapowanie scrolla lub przeciągania na inne wartości.",
+   "why": "Dobrze dobrana krzywa sprawia, że interfejs wydaje się szybszy i bardziej fizyczny przy tym samym czasie trwania.",
+   "ideas": [
+    "Jedna strona w labie z siatką tego samego ruchu w dziesięciu krzywych.",
+    "steps(8) do licznika, który ma tykać jak mechaniczny zegar.",
+    "anticipate na przycisku „wyślij”, który bierze zamach przed odlotem."
+   ],
+   "task": "Zrób planszę sześciu kwadratów jadących tę samą drogę w 400 ms z różnymi krzywymi (linear, easeOut, easeInOut, backOut, anticipate, steps(5)) i zapisz, która pasuje do jakiego zadania.",
+   "source": "motion.dev · Motion",
+   "link": "https://motion.dev/docs/easing-functions"
+  },
+  {
+   "kind": "technique",
+   "art": "flap",
+   "title": "Select, który wreszcie da się ubrać",
+   "tldr": "Zwykłą listę wyboru z HTML można teraz ostylować w CSS od stóp do głów, łącznie z obrazkami w opcjach, bez pisania własnego komponentu.",
+   "image": "https://developer.chrome.com/static/blog/a-customizable-select/thumb.png",
+   "what": "Od Chrome 135 element select ma nowy tryb włączany jedną linijką CSS: appearance: base-select. W tym trybie lista opcji jest zwykłym HTML, który można ostylować i animować, a dostępność i obsługa klawiatury zostają za darmo.",
+   "body": [
+    "Przez lata każdy ładny dropdown był pisany od zera w JavaScripcie, bo natywny select nie dawał się stylować. Teraz wystarczy ustawić appearance: base-select na samym select i na jego liście ::picker(select). Wtedy w option można wstawić ikonę SVG albo obrazek, a przeglądarka ich nie wyrzuci.",
+    "Nowe części do stylowania to ::picker(select) (pudełko z opcjami), ::picker-icon (strzałka), ::checkmark (znaczek przy wybranej opcji) oraz element selectedcontent, który kopiuje treść wybranej opcji do przycisku, razem z ikoną. Lista otwiera się w warstwie najwyższej, jak popover, i jest przyczepiona do przycisku przez anchor positioning, więc nie przycina jej overflow rodzica.",
+    "Ograniczenia: w trybie base lista nie wychodzi poza okno przeglądarki i na telefonie nie włącza systemowego koła wyboru. Przeglądarki bez wsparcia pokażą zwykły select, więc to bezpieczne ulepszenie, ale sprawdzaj wartości, jeśli wkładasz do opcji bogatą treść, i używaj atrybutu value."
+   ],
+   "examples": [
+    {
+     "name": "Poradnik customizable select",
+     "text": "Pełny przewodnik krok po kroku: od włączenia trybu base po animowanie otwierania listy.",
+     "link": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Customizable_select",
+     "source": "MDN"
+    },
+    {
+     "name": "::picker()",
+     "text": "Opis pseudo-elementu, który łapie pudełko z opcjami, czyli miejsce na tło, cień, zaokrąglenia i animację.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/::picker",
+     "source": "MDN"
+    },
+    {
+     "name": "selectedcontent",
+     "text": "Element, który powiela wybraną opcję w przycisku, dzięki czemu ikona z listy zostaje widoczna po wyborze.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/selectedcontent",
+     "source": "MDN"
+    }
+   ],
+   "you": "W „furniture-configurator” wybór materiału może być natywnym selectem z próbkami koloru w opcjach, ostylowanym w CSS zamiast własnego komponentu.",
+   "use": "Formularze, konfiguratory, filtry, ustawienia, wszędzie, gdzie potrzebna jest lista wyboru z ikonami, kolorami albo opisami.",
+   "why": "Dostajesz wygląd na miarę i natywną dostępność (klawiatura, czytniki ekranu, formularze) bez setek linii JavaScriptu do utrzymania.",
+   "ideas": [
+    "Opcje jako próbki kolorów z nazwą, a w przycisku tylko kółko z kolorem.",
+    "Lista otwiera się z animacją przez @starting-style na ::picker(select).",
+    "Separator hr między grupami opcji, teraz dozwolony w select."
+   ],
+   "task": "Ostyluj natywny select z czterema opcjami z ikonami SVG: appearance: base-select, własny ::picker-icon, ::checkmark i selectedcontent w przycisku.",
+   "source": "developer.chrome.com · Adam Argyle",
+   "link": "https://developer.chrome.com/blog/a-customizable-select"
+  },
+  {
+   "kind": "view",
+   "art": "vernier",
+   "title": "Wiele osi obok siebie",
+   "tldr": "Każda cecha dostaje swoją pionową linijkę, a każdy rekord to łamana linia, która przechodzi przez wszystkie, więc od razu widać, co idzie w parze.",
+   "image": "img/parallel-coordinates.png",
+   "what": "Współrzędne równoległe to sposób na pokazanie danych z wieloma kolumnami naraz. Zamiast dwóch osi pod kątem prostym stawiasz kilka osi pionowych obok siebie i łączysz wartości każdego wiersza jedną linią.",
+   "body": [
+    "Wykres punktowy pokazuje dwie cechy, a co, jeśli masz ich osiem? Tu każda cecha to pionowa oś, a każdy wiersz tabeli to łamana, która przecina wszystkie osie na wysokości swoich wartości. Jako układ współrzędnych rozwijał je Alfred Inselberg od 1977 roku, a spopularyzował artykułem z 1985.",
+    "Wzory czyta się z kształtu linii między sąsiednimi osiami. Linie biegnące równolegle znaczą, że dwie cechy rosną razem. Linie krzyżujące się w jednym punkcie, jak w klepsydrze, znaczą zależność odwrotną. Grupy podobnych rekordów układają się w wiązki, jak w klasycznym zbiorze irysów, gdzie jeden gatunek wyraźnie odstaje.",
+    "Prawdziwa siła jest w interakcji. Zaznaczasz przedział na jednej osi (brushing) i wszystkie linie spoza niego bledną, więc filtrujesz dane, nie pisząc zapytania. Kolejność osi ma znaczenie, bo widać tylko relacje sąsiadów, dlatego osie warto móc przeciągać. Przy tysiącach linii pomaga przezroczystość albo kolor według grupy."
+   ],
+   "examples": [
+    {
+     "name": "HiPlot",
+     "text": "Narzędzie od Meta do przeglądania wyników eksperymentów: osie można filtrować, przestawiać i kolorować, wszystko w przeglądarce.",
+     "link": "https://facebookresearch.github.io/hiplot/",
+     "source": "facebookresearch.github.io"
+    },
+    {
+     "name": "Parallel Coordinates w d3",
+     "text": "Biblioteka Kaia Changa z przykładami brushingu, przeciągania osi i tysięcy linii rysowanych na canvasie.",
+     "link": "https://syntagmatic.github.io/parallel-coordinates/",
+     "source": "syntagmatic.github.io · Kai Chang"
+    }
+   ],
+   "you": "W „furniture-configurator” albo „skate-build” można pokazać wszystkie warianty jako linie przez osie (cena, waga, sztywność, czas dostawy) i filtrować je przeciąganiem po osi.",
+   "use": "Porównywarki produktów, panele wyników testów, konfiguratory z wieloma parametrami, analiza zbiorów danych z kilkoma kolumnami.",
+   "why": "Pozwala zobaczyć zależności między wieloma cechami naraz i filtrować dane gestem, zamiast przeskakiwać między wieloma wykresami.",
+   "ideas": [
+    "Oś z przedziałem, który można złapać i przesuwać jak suwak z dwoma uchwytami.",
+    "Linia pod kursorem pogrubia się i pokazuje wartości przy każdej osi.",
+    "Przeciągnięcie osi na sąsiada zamienia je miejscami z animacją."
+   ],
+   "task": "Narysuj na canvasie współrzędne równoległe dla 30 wymyślonych desek (5 osi) z brushingiem na jednej osi: linie spoza zaznaczenia bledną do 10% krycia.",
+   "source": "Wikipedia",
+   "link": "https://en.wikipedia.org/wiki/Parallel_coordinates"
+  },
+  {
+   "kind": "wild",
+   "art": "hourglass",
+   "title": "Klepsydra: czas, który widać",
+   "tldr": "Klepsydra pokazuje upływ czasu jako piasek, który przesypuje się z góry na dół, więc od razu widać, ile minęło i ile zostało.",
+   "image": "img/hourglass.jpg",
+   "what": "Klepsydra to dwie szklane bańki połączone wąską szyjką, przez którą sypie się piasek. Nie pokazuje godziny, tylko jedną odmierzoną porcję czasu, i robi to w całości na oko.",
+   "body": [
+    "Od XV wieku klepsydry odmierzały czas na statkach, w kościołach, w warsztatach i w kuchni, gdzie do dziś liczą minuty do jajek. Siła klepsydry polega na tym, że pokazuje naraz trzy rzeczy: ile czasu upłynęło (piasek na dole), ile zostało (piasek na górze) i że czas właśnie płynie (strużka w szyjce).",
+    "Ciekawy szczegół fizyczny: piasek sypie się prawie ze stałą prędkością, niezależnie od tego, ile go zostało na górze. W zegarze wodnym jest odwrotnie, bo ciśnienie wody spada razem z poziomem. Ziarna opierają się o ścianki i o siebie, więc o tempie decyduje głównie szerokość szyjki, a nie ciężar piasku nad nią.",
+    "Dla interfejsu ważny jest też gest: klepsydrę się odwraca, żeby zacząć od nowa. To fizyczny, jednoznaczny reset, który trudno zrobić przez przypadek. A ponieważ piasek na dole usypuje się w stożek, nawet bez skali widać, czy minęła mniej więcej połowa."
+   ],
+   "examples": [
+    {
+     "name": "Zegar wodny",
+     "text": "Starszy kuzyn klepsydry: woda wypływa przez otwór, ale coraz wolniej, więc dawni zegarmistrzowie musieli kształtować naczynie, żeby skala była równa.",
+     "link": "https://en.wikipedia.org/wiki/Water_clock",
+     "source": "Wikipedia"
+    },
+    {
+     "name": "Kąt usypu",
+     "text": "Najbardziej stromy kąt, pod jakim może leżeć sypki materiał. To on daje stożek piasku na dole klepsydry i dobrą regułę do animacji kopczyków.",
+     "link": "https://en.wikipedia.org/wiki/Angle_of_repose",
+     "source": "Wikipedia"
+    },
+    {
+     "name": "Zegar kadzidłowy",
+     "text": "Czas mierzony spalaniem ścieżki kadzidła, czasem z różnymi zapachami na kolejne godziny. Ten sam pomysł: postęp jako materiał, który znika.",
+     "link": "https://en.wikipedia.org/wiki/Incense_clock",
+     "source": "Wikipedia"
+    }
+   ],
+   "you": "W „physics-sketch” albo „gravity” zbuduj minutnik z ziarnami, które przesypują się przez szyjkę, a obrócenie telefonu lub przeciągnięcie w dół zaczyna odliczanie od nowa.",
+   "use": "Minutniki, odliczanie do końca oferty lub sesji, przerwy w pracy (pomodoro), ładowanie z określonym czasem trwania.",
+   "why": "Pokazuje postęp jako ilość, a nie liczbę, więc czyta się go kątem oka, bez przeliczania sekund.",
+   "ideas": [
+    "Pasek postępu, w którym ukończona część usypuje się w kopczyk zamiast rosnąć prostokątem.",
+    "Reset licznika gestem obrotu karty o 180 stopni.",
+    "Strużka w szyjce przyspiesza, gdy aplikacja wie, że zadanie skończy się szybciej."
+   ],
+   "task": "Narysuj na canvasie klepsydrę z około 300 ziarnami: górny poziom opada, dolny stożek rośnie pod kątem około 34 stopni, a kliknięcie obraca całość i zaczyna od nowa.",
+   "source": "Wikipedia",
+   "link": "https://en.wikipedia.org/wiki/Hourglass"
+  }
+ ]
+}
