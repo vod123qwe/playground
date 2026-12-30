@@ -1,0 +1,272 @@
+{
+  "date": "2026-12-30",
+  "cards": [
+    {
+      "kind": "pick",
+      "art": "peel",
+      "title": "Pociągnij, żeby cofnąć",
+      "tldr": "Wysłaną wiadomość ściągasz palcem w dół, a jej tekst wraca do pola pisania, gotowy do poprawki.",
+      "image": "https://cdn.recent.design/posts/f8kfvsu/og/cc08960c49a97a234e9ee12bee9ea6b0b347dff412f69ebcba9f10f1ed40191d.png",
+      "what": "Prototyp wiadomości w stylu iMessage, w którym cofnięcie wysłania to nie pozycja w menu, tylko gest: chwytasz dymek i ciągniesz go w dół. Dymek znika z rozmowy, a jego treść ląduje z powrotem w polu pisania.",
+      "body": [
+        "Dziś cofnięcie wiadomości zwykle wymaga przytrzymania dymka, odszukania opcji w menu i potwierdzenia. Ten szkic odwraca kolejność: gest jest od razu odpowiedzią na pytanie „dokąd to idzie”. Dymek jedzie w stronę pola pisania, czyli tam, skąd przyszedł, więc ruch sam tłumaczy, co się stanie.",
+        "Kluczem jest próg. Dopóki ciągniesz krótko, dymek tylko się napina i wraca na miejsce (opór rośnie z odległością, jak guma). Po przekroczeniu progu zmienia się stan: dymek odrywa się, a puszczenie palca kończy akcję. Dobrze, gdy ten moment ma wyraźny sygnał, na przykład lekką wibrację albo zmianę koloru dymka, żeby było wiadomo, że już „zaskoczyło”.",
+        "Uważaj na konflikt z przewijaniem: pionowe przeciąganie w rozmowie to przecież scroll. Gest musi zaczynać się na samym dymku, najlepiej po krótkim przytrzymaniu albo tylko dla ostatniej wysłanej wiadomości. Przewidź też wyjście awaryjne, bo nie każdy znajdzie gest: ta sama akcja powinna być dostępna w menu."
+      ],
+      "examples": [
+        {
+          "name": "Cofanie w Wiadomościach na iPhonie",
+          "text": "Oficjalna wersja tej samej potrzeby: przytrzymanie dymka i opcja cofnięcia w krótkim oknie czasu po wysłaniu. Dobrze widać, ile kroków zastępuje gest z prototypu.",
+          "link": "https://support.apple.com/guide/iphone/unsend-or-edit-messages-iphe67195653/ios",
+          "source": "Apple · Wsparcie"
+        },
+        {
+          "name": "Cofnij wysłanie w Gmailu",
+          "text": "Klasyka: po wysłaniu przez kilka sekund widać pasek z przyciskiem cofnięcia. Wiadomość tak naprawdę czeka, zanim naprawdę wyjdzie, i ten sam trik przyda się przy geście.",
+          "link": "https://support.google.com/mail/answer/2819488",
+          "source": "Google · Pomoc Gmail"
+        },
+        {
+          "name": "Pociągnij, żeby odświeżyć",
+          "text": "Blok Bencho z tym samym schematem progu: krótkie pociągnięcie tylko napina, dłuższe przełącza stan i uruchamia akcję po puszczeniu.",
+          "link": "https://bencho.dev/blocks/pull",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/pull.jpg"
+        }
+      ],
+      "you": "W „split-bill” wpisaną pozycję rachunku można ściągnąć w dół z listy z powrotem do pola edycji, zamiast szukać przycisku „edytuj”.",
+      "use": "Czaty, komentarze, listy zadań, notatki, wszędzie tam, gdzie świeżo dodany element trzeba czasem cofnąć i poprawić.",
+      "why": "Cofnięcie przestaje być ukrytą opcją w menu i staje się ruchem, który pokazuje skutek, zanim go zatwierdzisz.",
+      "ideas": [
+        "Dymek po przekroczeniu progu lekko blednie i zmniejsza się, jakby był już w drodze do pola pisania.",
+        "Pole pisania lekko „łapie” wracający tekst sprężyną, żeby było widać, gdzie wylądował.",
+        "Gest działa tylko przez kilkanaście sekund po wysłaniu, a cienki pasek na dymku pokazuje, ile czasu zostało."
+      ],
+      "task": "Zbuduj dymek, który przy ciągnięciu w dół stawia opór (przesunięcie = odległość × 0.4), po 80 px zmienia kolor, a puszczony za progiem przelatuje do pola tekstowego i wstawia tam swój tekst.",
+      "source": "recent.design",
+      "link": "https://recent.design/i/f8kfvsu-pull-to-unsend-gesture"
+    },
+    {
+      "kind": "pick",
+      "art": "magnet",
+      "title": "Przesuń, żeby zareagować",
+      "tldr": "Przesuwasz wpis w bok i spod spodu wychodzą szybkie reakcje, a dłuższe przesunięcie od razu jedną z nich wybiera.",
+      "image": "https://video.gumlet.io/66b49d08225b7b88f78b7b44/6b2fbe6b57ca6a51abcc9aa3/thumbnail-1-0.png?width=800",
+      "what": "W aplikacji X na iOS wpis w osi czasu można przesunąć poziomo. Spod niego wyłaniają się akcje takie jak polubienie czy udostępnienie, więc reagujesz bez celowania w małe ikonki pod tekstem.",
+      "body": [
+        "To ten sam wzór co akcje w poczcie, ale przeniesiony do strumienia treści. Palec i tak jest na wpisie, więc zamiast sięgać do rzędu ikon, wystarczy ruch w bok. Ikony pojawiają się stopniowo: najpierw rosną i nabierają koloru, a gdy przesunięcie przekroczy próg, aktywna ikona wskakuje na swoje miejsce z krótkim odbiciem.",
+        "Ważny szczegół to blokada kierunku. Na początku gestu aplikacja sprawdza, czy ruch jest bardziej poziomy czy pionowy, i dopiero wtedy decyduje, czy to scroll, czy przesuwanie wpisu. W Motion robi to dragDirectionLock, w czystym JS porównujesz |dx| i |dy| po pierwszych kilku pikselach. Bez tego każdy krzywy scroll uruchamiałby reakcje.",
+        "Uważaj, by akcje pod spodem nie były jedyną drogą do reakcji, bo gest jest niewidoczny. Daj też wyraźny powrót: po puszczeniu wpis wraca na miejsce sprężyną, a wybrana reakcja zostaje potwierdzona małą animacją na samym wpisie, nie gdzieś w rogu ekranu."
+      ],
+      "examples": [
+        {
+          "name": "Wiersz do przesunięcia",
+          "text": "Blok Bencho z dwiema stronami: w prawo usuwa, w lewo oznacza jako przeczytane. Ten sam próg i powrót na sprężynie, tylko w liście wiadomości.",
+          "link": "https://bencho.dev/blocks/swipe-row",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/swipe-row.jpg"
+        },
+        {
+          "name": "Akcje przesunięciem w Motion",
+          "text": "Gotowy przykład z kodem: wiersz odsłania przyciski pod spodem, a długie przesunięcie wykonuje główną akcję od razu.",
+          "link": "https://motion.dev/examples/react-swipe-actions",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/examples-react-swipe-actions-3nqyp6rao1u08.png"
+        }
+      ],
+      "you": "W „card-flow” kartę można przesunąć w bok, żeby szybko ją oznaczyć (ulubiona, do odłożenia), a ikony pod spodem rosną razem z przesunięciem.",
+      "use": "Listy wiadomości, osie czasu, skrzynki zadań, katalogi produktów, wszędzie tam, gdzie te same dwie lub trzy akcje powtarzają się na każdym elemencie.",
+      "why": "Częste akcje stają się szybsze i nie wymagają trafiania w małe ikony, a lista pozostaje czysta, bo przyciski chowają się pod spodem.",
+      "ideas": [
+        "Im dalej przesuwasz, tym ikona robi się większa i bardziej nasycona, a po progu zmienia kształt z obrysu na wypełnienie.",
+        "Przesunięcie w lewo i w prawo daje różne zestawy reakcji, każda strona ma swój kolor tła.",
+        "Krótka wibracja w chwili przekroczenia progu, druga przy cofnięciu się przed niego."
+      ],
+      "task": "Zrób kartę z blokadą kierunku: po pierwszych 8 px rozstrzygnij poziom czy pion, w poziomie odsłoń dwie ikony, które skalują się od 0.6 do 1, i wykonaj akcję po przekroczeniu 40% szerokości karty.",
+      "source": "60fps.design · X na iOS",
+      "link": "https://60fps.design/shots/x-post-swipe-gesture-reactions-interaction"
+    },
+    {
+      "kind": "pick",
+      "art": "hourglass",
+      "title": "Przytrzymaj, żeby usunąć",
+      "tldr": "Zamiast okienka „Czy na pewno?” przycisk trzeba przytrzymać, a on powoli się wypełnia, więc przypadkowe usunięcie jest prawie niemożliwe.",
+      "image": "https://bencho.dev/covers/hold-delete.jpg",
+      "what": "Bencho pokazuje przycisk usuwania, który działa dopiero po dłuższym wciśnięciu. Pigułka wypełnia się kolorem, kosz pod koniec zaczyna drżeć, a puszczenie za wcześnie spuszcza wypełnienie z powrotem.",
+      "body": [
+        "Okno potwierdzenia ma znany problem: ludzie klikają „OK” odruchowo, bo pojawia się za każdym razem. Przytrzymanie zamienia potwierdzenie w czas. Decyzja trwa półtorej sekundy i przez cały ten czas widzisz, co się dzieje, więc możesz się rozmyślić w pół drogi, po prostu puszczając palec.",
+        "Blok ma trzy ustawienia: czas trzymania (domyślnie 1.5 s, od 0.6 do 3 s), szybkość opadania po puszczeniu i promień narożnika. Ciekawe jest właśnie opadanie: wypełnienie nie znika od razu, tylko spływa, więc ponowne wciśnięcie zaczyna się od miejsca, w którym skończyłeś. Drżenie kosza w ostatnich chwilach to sygnał „za moment się stanie”, dający ostatnią szansę na puszczenie.",
+        "Uważaj na dostępność i oczekiwania: długie przytrzymanie jest trudne dla części osób i niewidoczne na pierwszy rzut oka. Napis na przycisku powinien to mówić („Przytrzymaj, aby usunąć”), krótkie kliknięcie może pokazać podpowiedź, a z klawiatury Enter albo spacja przytrzymane tak samo powinny działać."
+      ],
+      "examples": [
+        {
+          "name": "Przytrzymaj, aby potwierdzić",
+          "text": "Przykład Motion z kodem: pasek wypełnia się podczas trzymania i cofa po puszczeniu, dobry punkt startu do własnej wersji.",
+          "link": "https://motion.dev/examples/react-hold-to-confirm",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/examples-react-hold-to-confirm-2zvpe3ugolhdt.png"
+        },
+        {
+          "name": "Przesuń, aby potwierdzić",
+          "text": "Inny sposób na to samo: zamiast czasu potrzebna jest droga. Uchwyt trzeba przeciągnąć do końca toru, co też trudno zrobić przypadkiem.",
+          "link": "https://bencho.dev/blocks/slide-confirm",
+          "source": "bencho.dev",
+          "image": "https://bencho.dev/covers/slide-confirm.jpg"
+        },
+        {
+          "name": "Kiedy okno potwierdzenia pomaga",
+          "text": "Artykuł Nielsen Norman Group o tym, dlaczego potwierdzenia przestają działać, gdy pojawiają się zbyt często, i kiedy lepsze jest cofnięcie.",
+          "link": "https://www.nngroup.com/articles/confirmation-dialog/",
+          "source": "NN/g · Nielsen Norman Group",
+          "image": "https://media.nngroup.com/media/articles/opengraph_images/confirmation-dialogs-error-prevention.png"
+        }
+      ],
+      "you": "W „like-button” albo „glass-button” dodaj tryb przytrzymania: szkło napełnia się światłem przez 1.5 s, a puszczone za wcześnie powoli gaśnie.",
+      "use": "Usuwanie konta, projektu lub pliku, anulowanie zamówienia, czyszczenie historii, każda akcja, której nie da się łatwo odwrócić.",
+      "why": "Chroni przed przypadkowym kliknięciem bez dodatkowego okna, a postęp na przycisku pokazuje, ile jeszcze trzeba trzymać i że można się wycofać.",
+      "ideas": [
+        "Wypełnienie przyspiesza na końcu (krzywa ease-in), żeby ostatnie ułamki sekundy czuć jak zbliżający się klik.",
+        "Po puszczeniu w połowie na przycisku na chwilę pojawia się napis „Trzymaj dłużej”.",
+        "Na telefonie co 25% wypełnienia delikatne stuknięcie wibracji."
+      ],
+      "task": "Zbuduj przycisk, który przy pointerdown wypełnia się w 1.5 s, przy pointerup przed końcem opada dwa razy szybciej, w ostatnich 300 ms drży (±2 px), a z klawiatury działa przytrzymaniem spacji.",
+      "source": "bencho.dev · Bencho",
+      "link": "https://bencho.dev/blocks/hold-delete"
+    },
+    {
+      "kind": "technique",
+      "art": "spring",
+      "title": "Przeciąganie z gumą i rozpędem",
+      "tldr": "Element, który ciągniesz palcem, stawia opór na krawędziach i po puszczeniu jeszcze chwilę jedzie, jak prawdziwy przedmiot.",
+      "image": "https://images.motion.dev/og/fresh/v1/site/docs-react-drag-1d2ixdiqbgl4s.png",
+      "what": "Przewodnik Motion o przeciąganiu pokazuje, jak z kilku ustawień zrobić gest, który ma fizykę: granice, gumowy opór poza nimi, rozpęd po puszczeniu i powrót na miejsce. Wszystkie dzisiejsze gesty (ściągnij, przesuń, puść) stoją właśnie na tym.",
+      "body": [
+        "Podstawą jest atrybut drag (drag=\"x\" albo \"y\" ogranicza ruch do jednej osi) i dragConstraints, czyli granice: liczby w pikselach albo referencja do elementu, w którym przedmiot ma zostać. Poza granicę element może wyjść tylko trochę, a o tym, jak bardzo, decyduje dragElastic: 0 to twarda ściana, 1 to pełny ruch za palcem, domyślnie 0.5. To jest ta „guma”, którą znasz z przewijania na iPhonie.",
+        "Po puszczeniu działa dragMomentum: element jedzie dalej z prędkością palca i hamuje. Charakter hamowania stroi się w dragTransition (power to jak daleko poleci, timeConstant to jak długo wyhamowuje, bounceStiffness i bounceDamping to sprężyna przy odbiciu od granicy). dragSnapToOrigin sprawia, że element zawsze wraca na start, a dragDirectionLock blokuje oś po pierwszym ruchu, co ratuje przed konfliktem ze scrollem.",
+        "Uważaj na dwie rzeczy z samej platformy. Ustaw w CSS touch-action (na przykład pan-y dla przeciągania w poziomie), bo inaczej przeglądarka zabierze gest na przewijanie. I pamiętaj, że gest kończy się często poza elementem: bez przechwycenia wskaźnika (setPointerCapture) pointerup może nigdy nie dotrzeć, a element zostanie „przyklejony” do palca."
+      ],
+      "examples": [
+        {
+          "name": "Granice przeciągania",
+          "text": "Krótki przykład Motion: kwadrat w ramce, który da się wyciągnąć poza nią tylko na gumie i który wraca z odbiciem.",
+          "link": "https://motion.dev/examples/react-drag-constraints",
+          "source": "motion.dev",
+          "image": "https://images.motion.dev/og/fresh/v1/site/examples-react-drag-constraints-050loifzk7xeu.png"
+        },
+        {
+          "name": "Przechwycenie wskaźnika",
+          "text": "Opis setPointerCapture w MDN: dzięki niemu element dostaje ruchy i puszczenie palca, nawet gdy kursor już z niego zjechał.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture",
+          "source": "MDN"
+        },
+        {
+          "name": "touch-action",
+          "text": "Właściwość CSS, która mówi przeglądarce, jakie gesty dotykowe ma obsłużyć sama, a które zostawić Twojemu kodowi.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/touch-action",
+          "source": "MDN"
+        }
+      ],
+      "you": "W „physics-sketch” albo „gravity” dodaj suwak z dragElastic i power, żeby na żywo porównywać przedmioty ciężkie i lekkie pod palcem.",
+      "use": "Szuflady, karty do odrzucania, suwaki, karuzele, wiersze z akcjami, mapy i płótna, które przesuwa się palcem.",
+      "why": "Gest z oporem i rozpędem czuje się jak dotykanie przedmiotu, a guma na krawędzi mówi „tu koniec” bez komunikatu.",
+      "ideas": [
+        "Guma rośnie z odległością nieliniowo (jak w iOS), więc im dalej ciągniesz poza granicę, tym trudniej.",
+        "Po rzucie element zatrzymuje się zawsze w najbliższym „gnieździe” (modifyTarget w dragTransition).",
+        "Cień pod elementem rośnie, gdy go podnosisz, i maleje przy odkładaniu."
+      ],
+      "task": "Zrób trzy karty w ramce z dragConstraints i porównaj dragElastic 0, 0.2 i 0.6 oraz power 0.2 i 0.8; zapisz, które ustawienie czuje się najbardziej jak papier, a które jak szkło.",
+      "source": "motion.dev · Motion",
+      "link": "https://motion.dev/docs/react-drag"
+    },
+    {
+      "kind": "view",
+      "art": "kirigami",
+      "title": "Prostokąty w prostokątach",
+      "tldr": "Całość to jeden prostokąt podzielony na mniejsze, a każdy kawałek jest tak duży, jak duża jest jego część.",
+      "image": "img/treemap.png",
+      "what": "Mapa drzewa (treemap) pokazuje dane, które mają hierarchię: kategorie, w nich podkategorie, w nich pozycje. Każda pozycja to prostokąt o polu proporcjonalnym do wartości, a prostokąty z tej samej grupy leżą razem.",
+      "body": [
+        "Pomysł wymyślił Ben Shneiderman na początku lat 90., gdy chciał zobaczyć, co zajmuje miejsce na zapełnionym dysku. Drzewo folderów na liście nic nie mówiło o rozmiarach, a mapa od razu pokazała największe pliki jako wielkie plamy. Ten sam trik działa dla budżetów, eksportu kraju, rynku akcji czy wielkości kodu.",
+        "Najważniejsza decyzja to sposób cięcia. Najprostszy algorytm tnie na przemian w poziomie i w pionie, ale daje długie, cienkie paski, których nie da się porównać. Dlatego popularny jest wariant squarified, który układa kawałki tak, żeby były jak najbliższe kwadratom. Kolor zwykle niesie drugą informację, na przykład zmianę od zeszłego roku, a obramowania pokazują granice grup.",
+        "Uważaj na granice tej formy: oko słabo porównuje pola, więc mapa drzewa dobrze pokazuje „co dominuje”, ale źle „o ile więcej”. Małe pozycje stają się okruchami bez podpisu, więc warto pozwolić na zoom w grupę (kliknięcie otwiera ją na cały prostokąt) i pokazywać wartość w dymku."
+      ],
+      "examples": [
+        {
+          "name": "Historia map drzewa",
+          "text": "Ben Shneiderman sam opisuje, jak doszedł do pomysłu przy porządkowaniu dysku i jak forma rozwijała się przez lata.",
+          "link": "https://www.cs.umd.edu/hcil/treemap-history/",
+          "source": "University of Maryland · Ben Shneiderman"
+        },
+        {
+          "name": "Mapa giełdy",
+          "text": "Spółki z indeksu S&P 500 jako prostokąty: wielkość to wartość firmy, kolor to dzisiejsza zmiana kursu, grupy to branże.",
+          "link": "https://finviz.com/map.ashx",
+          "source": "finviz"
+        },
+        {
+          "name": "Treemap w D3",
+          "text": "Dokumentacja układu w D3 z różnymi sposobami cięcia, w tym squarify, binary i slice-dice, dobra do własnych eksperymentów.",
+          "link": "https://d3js.org/d3-hierarchy/treemap",
+          "source": "D3 · Observable"
+        }
+      ],
+      "you": "W „furniture-configurator” pokaż cenę zestawu jako mapę drzewa: każdy element mebla to prostokąt, a zamiana materiału od razu zmienia jego pole.",
+      "use": "Budżety i wydatki, zajęte miejsce na dysku lub w chmurze, struktura sprzedaży, udział kategorii w koszyku, rozmiar paczek w kodzie.",
+      "why": "Na jednym ekranie mieści setki pozycji i od razu pokazuje, co jest największe, bez przewijania długiej listy.",
+      "ideas": [
+        "Kliknięcie w grupę płynnie powiększa ją na cały prostokąt, a ścieżka nad mapą pozwala wrócić.",
+        "Przy zmianie danych prostokąty przesuwają się sprężyną zamiast przeskakiwać.",
+        "Wersja dla budżetu domowego, w której przeciągasz granicę między prostokątami, żeby przesunąć pieniądze."
+      ],
+      "task": "Narysuj mapę drzewa wydatków z jednego miesiąca (kilkanaście pozycji w 4 grupach) algorytmem squarify z D3, kolorem pokaż zmianę od poprzedniego miesiąca, a kliknięcie w grupę niech ją powiększa.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Treemapping"
+    },
+    {
+      "kind": "wild",
+      "art": "mimosa",
+      "title": "Muchołówka liczy do dwóch",
+      "tldr": "Muchołówka zamyka się dopiero wtedy, gdy ofiara dotknie jej czułych włosków dwa razy, więc kropla deszczu jej nie oszuka.",
+      "image": "img/venus-flytrap.jpg",
+      "what": "Muchołówka amerykańska to roślina mięsożerna, której liście działają jak pułapka. Najciekawsze nie jest samo zatrzaśnięcie, tylko to, że roślina umie odróżnić prawdziwą ofiarę od przypadkowego dotyku.",
+      "body": [
+        "Na wewnętrznej stronie liścia rosną po trzy czułe włoski. Jedno dotknięcie nie wystarcza: pułapka zamyka się, gdy włoski zostaną poruszone dwa razy w ciągu mniej więcej 20 sekund. Roślina „pamięta” pierwszy dotyk przez chwilę, a potem zapomina. Dzięki temu pojedyncza kropla czy pyłek nie zmuszają jej do kosztownego zamknięcia.",
+        "Samo zamknięcie trwa około jednej dziesiątej sekundy, choć roślina nie ma mięśni. Liść jest wygięty jak napięta sprężynka i w jednej chwili przeskakuje z kształtu wypukłego na wklęsły (fizycy nazywają to przeskokiem przez niestabilność). To jak klik w zatrzasku: długie napinanie, potem natychmiastowa zmiana stanu.",
+        "Na tym nie koniec liczenia. Zamknięta pułapka trawi dopiero, gdy ofiara dalej porusza włoskami, około pięciu kolejnych bodźców. Jeśli w środku nic się nie rusza, liść po kilku godzinach się otwiera i nie traci energii na trawienie listka czy kamyka."
+      ],
+      "examples": [
+        {
+          "name": "Rosiczka",
+          "text": "Inna roślina mięsożerna, ale wolna: lepkie czułki powoli zawijają się wokół owada przez kilka minut lub godzin. Ten sam cel, zupełnie inne tempo.",
+          "link": "https://en.wikipedia.org/wiki/Drosera",
+          "source": "Wikipedia",
+          "image": "img/drosera.jpg"
+        },
+        {
+          "name": "Pływacz",
+          "text": "Podwodna pułapka z pęcherzykiem, który wsysa ofiarę w kilka milisekund po dotknięciu włosków przy wejściu. Jeszcze szybszy zatrzask niż u muchołówki.",
+          "link": "https://en.wikipedia.org/wiki/Utricularia",
+          "source": "Wikipedia",
+          "image": "img/utricularia.jpg"
+        },
+        {
+          "name": "Ruchy na dotyk",
+          "text": "Przegląd roślin, które reagują ruchem na dotknięcie, od mimozy po muchołówkę, z opisem, jak to robią bez mięśni.",
+          "link": "https://en.wikipedia.org/wiki/Thigmonasty",
+          "source": "Wikipedia"
+        }
+      ],
+      "you": "W „like-button” zrób polubienie, które „zatrzaskuje się” dopiero po dwóch stuknięciach w krótkim czasie, a po pierwszym serce tylko lekko się napina.",
+      "use": "Akcje, które nie powinny ruszać od przypadkowego dotyku: podwójne stuknięcie, zabezpieczenia przycisków w kieszeni, gesty na zablokowanym ekranie.",
+      "why": "Pokazuje, jak odróżniać zamiar od przypadku bez okien potwierdzenia: liczy się powtórzenie w krótkim oknie czasu, a nie jedna, silniejsza akcja.",
+      "ideas": [
+        "Pierwsze dotknięcie przycisku „napina” go wizualnie na kilka sekund, a drugie w tym czasie wykonuje akcję.",
+        "Zatrzask: długie, powolne napinanie stanu i bardzo szybkie przejście na drugi, bez fazy pośredniej.",
+        "Element, który sam się „otwiera” z powrotem, jeśli po akcji nic się dalej nie dzieje."
+      ],
+      "task": "Narysuj na canvasie liść muchołówki z trzema włoskami: pierwsze dotknięcie zapala włosek na 20 s, drugie w tym czasie zatrzaskuje pułapkę w 100 ms, a bez kolejnych dotknięć po kilku sekundach liść powoli się otwiera.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Venus_flytrap"
+    }
+  ]
+}

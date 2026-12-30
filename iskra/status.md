@@ -3,6 +3,19 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## środa, 30 grudnia 2026
+
+Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-30
+- Pociągnij, żeby cofnąć: ściągasz dymek, tekst wraca do pisania (recent.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-30/1
+- Przesuń, żeby zareagować: wpis w bok odsłania reakcje (60fps.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-30/2
+- Przytrzymaj, żeby usunąć: przycisk wypełnia się podczas trzymania (bencho.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-30/3
+- Przeciąganie z gumą i rozpędem: opór na krawędzi i rozpęd po puszczeniu (motion.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-30/4
+- Prostokąty w prostokątach: każdy kawałek tak duży jak jego część (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-30/5
+- Muchołówka liczy do dwóch: zamyka się dopiero po dwóch dotknięciach (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-30/6
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+
 ## wtorek, 29 grudnia 2026
 
 Nowe w Iskrze (7): https://vod123qwe.github.io/playground/iskra/?day=2026-12-29
