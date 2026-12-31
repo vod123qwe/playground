@@ -3,6 +3,22 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## czwartek, 31 grudnia 2026
+
+Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-31
+- Ustawienie wysłane w wiadomości: suwak ustawień w dymku czatu (recent.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-31/1
+- Zaparowana szyba: napis za mgłą, którą przecierasz kursorem (bencho.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-31/2
+- Pasek, który przestawia ekran: przewijasz pasek, zmienia się cały pulpit (60fps.design) · https://vod123qwe.github.io/playground/iskra/#2026-12-31/3
+- Animuj to, co tanie: przesunięcie i przezroczystość zamiast zmian układu (web.dev) · https://vod123qwe.github.io/playground/iskra/#2026-12-31/4
+- Cały rok w kratkach: każdy dzień to jedna kolorowa kratka (data.europa.eu) · https://vod123qwe.github.io/playground/iskra/#2026-12-31/5
+- Ósemka słońca: słońce o tej samej godzinie rysuje ósemkę (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2026-12-31/6
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+
+Zmiany w Iskrze:
+- Nowy żywy obrazek „analemma” (pomarańczowe słońce obchodzi ósemkę z tygodniowych kropek nad linią horyzontu, rok w czternaście sekund).
+
 ## środa, 30 grudnia 2026
 
 Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-30

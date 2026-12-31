@@ -164,6 +164,14 @@ window.ART = {
     x.strokeStyle = '#17181a'; x.lineWidth = 1.8; x.beginPath(); x.moveTo(-W, -H); x.lineTo(W, -H); x.lineTo(2, -2); x.quadraticCurveTo(0, 0, 2, 2); x.lineTo(W, H); x.lineTo(-W, H); x.lineTo(-2, 2); x.quadraticCurveTo(0, 0, -2, -2); x.closePath(); x.stroke();
     x.lineWidth = 3; x.beginPath(); x.moveTo(-W - 8, -H - 4); x.lineTo(W + 8, -H - 4); x.moveTo(-W - 8, H + 4); x.lineTo(W + 8, H + 4); x.stroke();
     x.restore(); },
+  analemma(x, w, h, t) { const cx = w * .5, cy = h * .46, sx = w * .018, sy = h * .0135, P = 14, N = 52;   // (analemma: the sun photographed at the same hour every week draws a figure eight; an orange sun walks the loop, a year in fourteen seconds)
+    const at = q => { const B = 2 * Math.PI * q, E = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B), D = 23.44 * Math.sin(B - 1.39); return [cx + E * sx, cy - D * sy]; };
+    x.strokeStyle = '#17181a'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(w * .12, h * .9); x.lineTo(w * .88, h * .9); x.stroke();
+    x.beginPath(); x.moveTo(w * .2, h * .9); x.lineTo(w * .2, h * .84); x.lineTo(w * .26, h * .84); x.lineTo(w * .26, h * .9); x.moveTo(w * .7, h * .9); x.lineTo(w * .7, h * .8); x.lineTo(w * .76, h * .8); x.lineTo(w * .76, h * .9); x.stroke();
+    const q = (t % P) / P; x.fillStyle = '#17181a';
+    for (let i = 0; i < N; i++) { const p = at(i / N), age = ((q - i / N) % 1 + 1) % 1, r = 1.4 + 1.6 * Math.max(0, 1 - age * 3); x.beginPath(); x.arc(p[0], p[1], r, 0, Math.PI * 2); x.fill(); }
+    const s = at(q); x.fillStyle = '#ff5a1f'; x.beginPath(); x.arc(s[0], s[1], 7, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#ff5a1f'; x.lineWidth = 1.2; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + t * .3; x.beginPath(); x.moveTo(s[0] + Math.cos(a) * 10, s[1] + Math.sin(a) * 10); x.lineTo(s[0] + Math.cos(a) * 13, s[1] + Math.sin(a) * 13); x.stroke(); } },
 };
 // (fallbacks by kind, for days whose art has no picture of its own)
 window.ART_FALL = { pick: 'magnet', technique: 'spring', view: 'spiral', wild: 'kirigami' };

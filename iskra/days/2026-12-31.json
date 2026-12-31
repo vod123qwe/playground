@@ -1,0 +1,273 @@
+{
+ "date": "2026-12-31",
+ "cards": [
+  {
+   "kind": "pick",
+   "art": "vernier",
+   "title": "Ustawienie wysłane w wiadomości",
+   "tldr": "Zamiast tłumaczyć mamie przez telefon, gdzie powiększyć litery, wysyłasz jej suwak w dymku czatu i ona po prostu go przesuwa.",
+   "image": "https://cdn.recent.design/posts/4iohzhn/og/645eb149e22758d45ee7e7d03558e1403352225a5b85c3a6c05b709200fb2add.png",
+   "what": "Koncept iOS, w którym ustawienie telefonu (tu: wielkość tekstu) da się wysłać jako żywą kontrolkę w wiadomości. Odbiorca nie szuka niczego w menu: dostaje gotowy suwak, przesuwa go i od razu widzi efekt na swoim ekranie.",
+   "body": [
+    "Pomysł odwraca zwykłą pomoc techniczną. Zamiast instrukcji typu \"wejdź w Ustawienia, potem Ekran, potem Tekst\" wysyłasz samą kontrolkę. Dymek w Wiadomościach wygląda jak mała karta ustawień: nazwa, aktualna wartość, suwak i podgląd zdania w nowym rozmiarze.",
+    "Kluczowy szczegół to podgląd na żywo wewnątrz dymka. Mama nie musi rozumieć, co znaczy \"rozmiar 3 z 7\", bo widzi przykładowy tekst, który rośnie pod palcem. Zmiana dotyczy jej telefonu, ale decyzję podejmuje ona sama, przesuwając suwak.",
+    "Na co uważać: taka kontrolka musi jasno mówić, czego dotyczy i czyje urządzenie zmienia, inaczej łatwo o poczucie, że ktoś grzebie w cudzym telefonie. Dobrze działa wyraźny przycisk \"Zastosuj\" i możliwość cofnięcia, a nie zmiana w tle."
+   ],
+   "examples": [
+    {
+     "name": "Live Activities w kartach",
+     "text": "Dziewięć koncepcji widżetów, które żyją na ekranie blokady i same się odświeżają. Ten sam kierunek: mały, samodzielny kawałek aplikacji poza aplikacją.",
+     "link": "https://recent.design/i/xba7tfx-ios-live-activities-design",
+     "source": "recent.design",
+     "image": "https://cdn.recent.design/posts/xba7tfx/og/5bcad30fb879252db7f8f365e7f5241411fa00927074e7ee372e97a5957893c8.png"
+    },
+    {
+     "name": "ActivityKit",
+     "text": "Dokumentacja Apple do Live Activities: jak wysłać aktualny stan aplikacji na Dynamic Island i ekran blokady. Dobry punkt wyjścia, żeby zobaczyć ograniczenia takich mini kontrolek.",
+     "link": "https://developer.apple.com/documentation/activitykit",
+     "source": "developer.apple.com · Apple"
+    },
+    {
+     "name": "Suwak czasu na linijce",
+     "text": "Blok, w którym przeciągasz linijkę pod znacznikiem, a cyfry przewijają się razem z nią. Przykład kontrolki, która tłumaczy wartość sama, bez etykiet.",
+     "link": "https://bencho.dev/blocks/time-scrubber",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/time-scrubber.jpg"
+    }
+   ],
+   "you": "W control-studio dorób tryb \"udostępnij\": jedna kontrolka wyjmowana z panelu jako osobna karta z podglądem, którą można by wkleić komuś do czatu.",
+   "use": "Wsparcie bliskich, onboarding, ustawienia dostępności, wspólne konta i rodzinne udostępnianie: wszędzie tam, gdzie jedna osoba wie co zmienić, a druga ma urządzenie.",
+   "why": "Usuwa najtrudniejszą część pomocy na odległość, czyli prowadzenie kogoś przez menu. Odbiorca dostaje jedną decyzję zamiast pięciu kroków.",
+   "ideas": [
+    "Wiadomość z gotowym motywem kolorów, który przyjaciel może przymierzyć jednym przesunięciem.",
+    "Link do ustawienia, które pokazuje podgląd przed i po, zanim cokolwiek zmieni.",
+    "Karta \"tak mam ja\": wysyłasz swoje ustawienia, druga osoba widzi różnice i bierze tylko wybrane."
+   ],
+   "task": "Zrób w labie kartę w kształcie dymka czatu z jednym suwakiem wielkości tekstu i zdaniem podglądu, które rośnie na żywo, plus przycisk Zastosuj i Cofnij.",
+   "source": "recent.design",
+   "link": "https://recent.design/i/4iohzhn-text-a-setting-to-mom"
+  },
+  {
+   "kind": "pick",
+   "art": "peel",
+   "title": "Zaparowana szyba",
+   "tldr": "Wielki napis schowany za zaparowanym szkłem: przecierasz go kursorem, a para powoli wraca.",
+   "image": "https://bencho.dev/covers/foggy-word.jpg",
+   "what": "Efekt dla Reacta, w którym słowo albo zdjęcie leży za zaparowaną szybą. Przesuwasz kursor i wycierasz pasy czystego szkła, po chwili mgła wraca, a kliknięcie to jak chuchnięcie na szybę.",
+   "body": [
+    "Siła tego efektu to znany z życia gest. Każdy kiedyś rysował palcem po zaparowanym oknie, więc nikt nie potrzebuje podpowiedzi. Kursor zostawia ślad o zadanej szerokości, a w śladzie widać ostry obraz pod spodem.",
+    "Technicznie to dwie warstwy: rozmyty, jaśniejszy obraz z szumem jako mgła i ostry obraz pod nią. Maskę wycierania najprościej trzymać w osobnym canvasie: każdy ruch rysuje miękkie kółko trybem globalCompositeOperation = 'destination-out', a co klatkę cała maska dostaje lekko z powrotem trochę mgły (półprzezroczysty fillRect), więc ślady same zarastają. Spływające krople to drobny dodatek, który sprzedaje materiał.",
+    "Uważaj na tempo powrotu mgły: za szybko i użytkownik nie zdąży przeczytać, za wolno i efekt znika po pierwszym ruchu. Blok pozwala ustawić grubość mgły, szerokość wycierania i tempo zaparowania, warto zacząć od kilku sekund do pełnego zarośnięcia. Na dotyku trzeba pamiętać o touch-action, żeby wycieranie nie przewijało strony."
+   ],
+   "examples": [
+    {
+     "name": "Rozmaż jak mokrą farbę",
+     "text": "Inny blok z tej samej rodziny: obraz reaguje na kursor jak mokra farba, woda albo mozaika. Wspólne jest to, że to dłoń zmienia materiał.",
+     "link": "https://bencho.dev/blocks/smudge",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/smudge.jpg"
+    },
+    {
+     "name": "globalCompositeOperation",
+     "text": "Opis trybów łączenia w canvasie. Tryb destination-out to klucz do gumki: rysowanie wycina dziury w warstwie zamiast malować.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/globalCompositeOperation",
+     "source": "MDN"
+    },
+    {
+     "name": "Kropki, które się topią",
+     "text": "Pole szarych kropek zamienia się w mapę ciepła pod kursorem. Ten sam pomysł śladu, tylko zamiast mgły puchnące kropki.",
+     "link": "https://bencho.dev/blocks/heat-word",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/heat-word.jpg"
+    }
+   ],
+   "you": "Pasuje do glass-button: przycisk, który zaparowuje się, gdy długo nikt go nie dotyka, i robi się czysty pod palcem.",
+   "use": "Odsłanianie nagrody lub kodu, ekrany powitalne, hasła na stronach kampanii, zabawne portfolio, zdrapki i niespodzianki.",
+   "why": "Gest jest zrozumiały bez instrukcji, a to, że mgła wraca, zaprasza do ponownego dotyku. Treść staje się czymś, co się odkrywa, a nie tylko czyta.",
+   "ideas": [
+    "Ukryty spoiler w artykule, który odsłaniasz przecierając go palcem.",
+    "Pole hasła, które zaparowuje się po kilku sekundach bez pisania.",
+    "Zdjęcie z wakacji pod mrozem, który rozmrażasz trzymając palec."
+   ],
+   "task": "Zrób w canvasie dwie warstwy (ostry napis i rozmytą mgłę) i wycieranie trybem destination-out, z mgłą wracającą przez półprzezroczysty fillRect co klatkę.",
+   "source": "bencho.dev",
+   "link": "https://bencho.dev/blocks/foggy-word"
+  },
+  {
+   "kind": "pick",
+   "art": "flap",
+   "title": "Pasek, który przestawia ekran",
+   "tldr": "Przewijasz w bok rządek spółek u dołu, a cały ekran nad nim, wykres i liczby, płynnie przechodzi na wybraną.",
+   "what": "Nagranie z aplikacji Kuvera na iOS: poziomy pasek ze spółkami działa jak przełącznik całego pulpitu. Gdy przewijasz go palcem, wykres, statystyki i karty z wnioskami zmieniają się razem z nim, bez otwierania nowego ekranu.",
+   "body": [
+    "To odmiana zakładek, ale bez stukania. Pasek ma przyciąganie do pozycji (scroll snap), a element na środku jest aktualnym wyborem. Cała reszta ekranu słucha tylko jednej wartości: który element jest teraz w centrum.",
+    "Trik tkwi w tym, że zmiana treści nie czeka na koniec przewijania. Liczby przewijają się cyfra po cyfrze, linia wykresu przechodzi do nowego kształtu, a karty podmieniają tekst z krótkim przenikaniem. Dzięki temu palec ma poczucie, że ciągnie cały ekran, a nie tylko rządek ikon.",
+    "Do zrobienia tego w webie wystarczy scroll-snap-type: x mandatory na pasku i obserwacja, który element jest najbliżej środka (IntersectionObserver albo scrollLeft). Uważaj na mieszanie stanów: przy szybkim przewijaniu przez kilka pozycji ekran nie powinien mrugać każdą z nich, lepiej animować tylko do ostatniej."
+   ],
+   "examples": [
+    {
+     "name": "Karty zdrowia z wykresem",
+     "text": "W aplikacji Zdrowie przewijasz poziomo karty parametrów, a metryki nad nimi zmieniają się w zgodzie z przyciąganiem. Ten sam wzór: przewijanie jako wybór.",
+     "link": "https://60fps.design/shots/health-insights-vitals-chart-horizontal-scroll-interaction",
+     "source": "60fps.design"
+    },
+    {
+     "name": "scroll-snap-type",
+     "text": "Właściwość CSS, która zatrzymuje przewijanie na równych pozycjach. Bez niej pasek nie miałby wyraźnego elementu \"teraz wybrany\".",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-snap-type",
+     "source": "MDN"
+    },
+    {
+     "name": "Koło z krajami",
+     "text": "Bęben z flagami, który toczy się po zakrzywionej linijce i osiada na wybranym kraju. Kolejny przykład wyboru przez przewijanie zamiast listy.",
+     "link": "https://bencho.dev/blocks/country-wheel",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/country-wheel.jpg"
+    }
+   ],
+   "you": "W split-bill pasek z osobami u dołu mógłby przełączać cały widok: przewijasz na Anię, a kwoty i lista pozycji płynnie pokazują jej część rachunku.",
+   "use": "Pulpity finansowe, porównania produktów, profile z wieloma kontami, kalendarze z dniami w poziomie, karty urządzeń w smart home.",
+   "why": "Wybór i podgląd dzieją się w jednym ruchu, więc porównywanie kilku opcji jest szybkie i nie gubi kontekstu ekranu.",
+   "ideas": [
+    "Pasek miesięcy, który przewija wykres wydatków, a nie tylko podpis.",
+    "Rządek kolorów, przy którym zmienia się cały podgląd produktu.",
+    "Pasek pociągów na trasie, który przestawia mapę i czas dojazdu."
+   ],
+   "task": "Zbuduj poziomy pasek z 6 pozycjami na scroll-snap i jedną dużą liczbą nad nim, która przewija się do wartości elementu ze środka już w trakcie przewijania.",
+   "source": "60fps.design · Kuvera",
+   "link": "https://60fps.design/shots/kuvera-dashboard-screen-transition"
+  },
+  {
+   "kind": "technique",
+   "art": "lowfps",
+   "title": "Animuj to, co tanie",
+   "tldr": "Płynna animacja to głównie wybór, co ruszać: przesunięcie i przezroczystość są dla przeglądarki lekkie, a zmiana szerokości czy pozycji w układzie potrafi zaciąć całość.",
+   "what": "Artykuł web.dev o tym, jak pisać animacje CSS, które nie gubią klatek. Zasada jest krótka: ruszaj transform i opacity, unikaj właściwości, które zmuszają przeglądarkę do przeliczenia układu albo przemalowania.",
+   "body": [
+    "Każda klatka może przejść przez trzy etapy: układ (layout), malowanie (paint) i składanie warstw (composite). Zmiana width, height, top czy left uruchamia wszystkie trzy, i to dla wielu elementów naraz. Zmiana transform albo opacity zwykle dotyka tylko ostatniego etapu, który robi karta graficzna, nawet gdy główny wątek jest zajęty.",
+    "W praktyce: zamiast animować left, użyj transform: translateX(); zamiast width, scale(); zamiast pojawiania przez display lub height, opacity i clip-path tam, gdzie to możliwe. Właściwość will-change: transform podpowiada przeglądarce, żeby z góry dała elementowi własną warstwę, ale każda warstwa to pamięć, więc stosuj ją oszczędnie i tylko na czas ruchu.",
+    "Sprawdzaj, a nie zgaduj. W DevTools panel Performance pokazuje fioletowe (layout) i zielone (paint) paski w każdej klatce, a zakładka Rendering ma podświetlanie przemalowywanych obszarów. Pamiętaj też, że transform skalujący tekst może go rozmyć, a filtry jak blur() bywają drogie na dużych powierzchniach."
+   ],
+   "examples": [
+    {
+     "name": "will-change",
+     "text": "Opis podpowiedzi dla przeglądarki i ostrzeżenie przed jej nadużywaniem. Dobrze uzupełnia rozdział o warstwach.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/will-change",
+     "source": "MDN"
+    },
+    {
+     "name": "Wydajność animacji CSS i JS",
+     "text": "Porównanie animacji CSS, Web Animations i requestAnimationFrame pod kątem płynności i tego, co dzieje się na głównym wątku.",
+     "link": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/CSS_JavaScript_animation_performance",
+     "source": "MDN"
+    },
+    {
+     "name": "Wnętrze przeglądarki, część 3",
+     "text": "Ilustrowany tekst o tym, jak przeglądarka zamienia HTML w piksele: układ, malowanie, warstwy i składanie. Pomaga zrozumieć, skąd biorą się zacięcia.",
+     "link": "https://developer.chrome.com/blog/inside-browser-part3",
+     "source": "developer.chrome.com · Mariko Kosaka"
+    }
+   ],
+   "you": "Przejrzyj card-flow i card-roll w panelu Performance: jeśli karty jadą przez top lub width, przepisz ruch na translate i scale i porównaj klatki.",
+   "use": "Każda animacja w interfejsie: szuflady, karty, menu, tosty, karuzele, wskaźniki ładowania, a szczególnie na słabszych telefonach.",
+   "why": "Zacinająca się animacja wygląda gorzej niż jej brak. Dobór właściwości sprawia, że ruch zostaje płynny nawet wtedy, gdy strona coś liczy w tle.",
+   "ideas": [
+    "Przycisk w labie, który pokazuje ten sam ruch zrobiony na left i na transform obok siebie.",
+    "Licznik klatek w rogu każdego kawałka labu, włączany skrótem.",
+    "Rozwijanie panelu przez clip-path zamiast height."
+   ],
+   "task": "Weź jeden kawałek labu z ruchem, nagraj go w panelu Performance, znajdź klatki z layoutem i przepisz animację tak, żeby zostało tylko składanie warstw.",
+   "source": "web.dev",
+   "link": "https://web.dev/articles/animations-guide"
+  },
+  {
+   "kind": "view",
+   "art": "quipu",
+   "title": "Cały rok w kratkach",
+   "tldr": "Każdy dzień roku to jedna kratka, a kolor mówi, ile się działo, więc cały rok widać na jednym obrazku.",
+   "what": "Kalendarzowa mapa ciepła to siatka, w której dni ułożone są jak w kalendarzu (tygodnie w kolumnach, dni tygodnia w wierszach), a odcień pokazuje wartość. Najbardziej znana z wykresu aktywności na GitHubie, pasuje idealnie na ostatni dzień roku.",
+   "body": [
+    "Siła tej formy to gęstość: 365 wartości mieści się w pasku wielkości wizytówki, a oko od razu łapie wzory, których nie widać na linii. Weekendy robią się jaśniejszymi wierszami, wakacje dziurą, a sezonowość falą kolorów przez miesiące.",
+    "Ważne decyzje to układ i skala. Wiersze jako dni tygodnia pokazują rytm tygodnia, a podział na miesiące wymaga zaznaczenia ich granic grubszą linią lub odstępem. Kolor lepiej dzielić na 4 do 5 progów niż dawać ciągły gradient, bo odcienie trudno porównać, a puste dni powinny wyglądać inaczej niż dni z zerem.",
+    "Słabość: z koloru nie da się odczytać dokładnej liczby. Dlatego dobrze działa podpowiedź po najechaniu na kratkę i małe słupki z sumami tygodni lub dni tygodnia na krawędziach siatki, jak w przykładzie z europejskiego przewodnika."
+   ],
+   "examples": [
+    {
+     "name": "Kalendarz, który wstaje",
+     "text": "Pół roku commitów jako płaski kalendarz, który podnosi się w 3D w panoramę słupków, każdy tak wysoki jak dzień. Można obracać go przeciągnięciem.",
+     "link": "https://bencho.dev/blocks/standing-calendar",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/standing-calendar.jpg"
+    },
+    {
+     "name": "Wykres wkładu na GitHubie",
+     "text": "Opis kalendarza aktywności z profilu GitHub: co liczy się jako wkład i jak czytać kolory. To najpowszechniej widziany przykład tej formy.",
+     "link": "https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/viewing-contributions-on-your-profile",
+     "source": "docs.github.com"
+    },
+    {
+     "name": "Mapa ciepła",
+     "text": "Ogólny artykuł o mapach ciepła: skąd się wzięły i jak dobierać skalę barw. Kalendarzowa wersja to tylko jedna z nich.",
+     "link": "https://en.wikipedia.org/wiki/Heat_map",
+     "source": "Wikipedia"
+    }
+   ],
+   "you": "Zrób w labie kalendarz roku 2026 z kratkami na każdy dzień, w którym coś trafiło do labu, i z podpowiedzią z nazwą kawałka po najechaniu.",
+   "use": "Historia aktywności, nawyki i passy, obciążenie zespołu, sprzedaż dzienna, zużycie energii, dziennik treningów.",
+   "why": "Pokazuje rytm i przerwy w długim okresie na małej powierzchni, czego nie da się zrobić linią ani tabelą.",
+   "ideas": [
+    "Kalendarz, w którym kratka rośnie w słupek po przytrzymaniu palca.",
+    "Dwa lata jeden pod drugim, żeby porównać ten sam tydzień.",
+    "Kratki jako kropki, których wielkość, nie kolor, pokazuje wartość."
+   ],
+   "task": "Narysuj w SVG siatkę 53 na 7 dla 2026 roku z 5 progami koloru i podpowiedzią z datą, zasilaną datami commitów z tego repozytorium.",
+   "source": "data.europa.eu · Data Visualisation Guide",
+   "link": "https://data.europa.eu/apps/data-visualisation-guide/calendar-heatmap"
+  },
+  {
+   "kind": "wild",
+   "art": "analemma",
+   "title": "Ósemka słońca",
+   "tldr": "Gdy fotografujesz słońce o tej samej godzinie przez cały rok, jego pozycje układają się na niebie w wydłużoną ósemkę.",
+   "image": "img/analemma.jpg",
+   "what": "Analemma to krzywa, którą rysuje słońce, gdy patrzysz na nie każdego dnia o tej samej porze zegarowej. Wychodzi z niej ósemka: rok zapisany jednym kształtem, idealny na 31 grudnia.",
+   "body": [
+    "Ósemka ma dwie przyczyny. Nachylenie osi Ziemi (około 23,4°) sprawia, że słońce latem wspina się wyżej, a zimą chodzi nisko: to daje wysokość ósemki. Eliptyczna orbita i to samo nachylenie powodują, że słońce raz spieszy się, a raz spóźnia względem zegara, nawet o około 16 minut: to daje jej szerokość.",
+    "Ta różnica między czasem słonecznym a zegarowym ma swoją nazwę: równanie czasu. Dawniej rysowano analemmę na zegarach słonecznych i globusach, żeby odczytać poprawkę dla danego dnia. Zdjęcia analemmy robi się z jednego miejsca, z aparatem przykręconym na stałe, raz w tygodniu o tej samej godzinie.",
+    "Dla interfejsu to piękny przykład, jak dwie powolne zmiany złożone w osiach X i Y dają rozpoznawalny kształt. Zamiast dwóch wykresów w czasie dostajesz jedną pętlę, na której każdy dzień ma swoje miejsce, a rok wraca do punktu wyjścia."
+   ],
+   "examples": [
+    {
+     "name": "Równanie czasu",
+     "text": "Wykres tego, o ile słońce wyprzedza lub spóźnia się względem zegara w ciągu roku. To jedna z dwóch osi ósemki, rozpisana w czasie.",
+     "link": "https://en.wikipedia.org/wiki/Equation_of_time",
+     "source": "Wikipedia"
+    },
+    {
+     "name": "Solarografia",
+     "text": "Zdjęcia z puszki z otworkiem naświetlane przez pół roku: każdy dzień to łuk słońca na niebie, a całość pokazuje zmianę pór roku na jednej klatce.",
+     "link": "https://en.wikipedia.org/wiki/Solargraphy",
+     "source": "Wikipedia",
+     "image": "img/solargraphy.jpg"
+    },
+    {
+     "name": "Analemma, artykuł",
+     "text": "Wyjaśnienie kształtu, przykładowe zdjęcia i to, jak analemma wygląda na innych planetach (na Marsie przypomina łzę).",
+     "link": "https://en.wikipedia.org/wiki/Analemma",
+     "source": "Wikipedia"
+    }
+   ],
+   "you": "Nowa rzecz do labu: zegar roku, w którym kropka słońca jedzie po ósemce, a przeciągając ją wybierasz dzień i widzisz jego wschód, zachód i długość dnia.",
+   "use": "Wykresy cykliczne (rok, doba, sezon), wybór daty w kontekście pory roku, wizualizacje dwóch zmiennych zależnych od czasu naraz.",
+   "why": "Uczy, że ślad w przestrzeni dwóch zmiennych pokazuje związek i rytm, które na dwóch osobnych liniach czasu łatwo przeoczyć.",
+   "ideas": [
+    "Podsumowanie roku jako pętla z dwóch metryk zamiast dwóch wykresów.",
+    "Wybieracz daty, który przesuwa kropkę po krzywej sezonu.",
+    "Ślad kursora z całej sesji jako jedna krzywa na końcu."
+   ],
+   "task": "Narysuj w canvasie ósemkę ze wzorów (równanie czasu na X, deklinacja na Y), z kropką, którą przeciągasz po krzywej, i podpisem dnia roku pod nią.",
+   "source": "Wikipedia",
+   "link": "https://en.wikipedia.org/wiki/Analemma"
+  }
+ ]
+}
