@@ -1,0 +1,19 @@
+{
+  "name": "Wing Dust",
+  "tagline": "Touch the butterfly and it turns into small lights",
+  "description": "A common tiger butterfly in the dark, with veins, scales and fur. Under the pointer the whole of it turns into 260 thousand small amber and blue lights that keep its shape and can be pushed about. When the hand leaves, every light flies home and is a scale again. Three.js, the lights are moved by the graphics card.",
+  "category": "experiment",
+  "status": "wip",
+  "type": "web-static",
+  "tags": ["three.js", "particles", "hover", "3d"],
+  "tech": ["html", "js", "three.js", "glsl"],
+  "launch": {
+    "devUrl": "http://localhost:8804/lab-board/pieces/wing-dust/",
+    "file": "index.html",
+    "url": "https://vod123qwe.github.io/playground/lab-board/pieces/wing-dust/"
+  },
+  "icon": "sparkles",
+  "accent": "#f07a1a",
+  "size": "lg",
+  "notes": "Wersja nocna z panelem, kafel na tablicy labu i technika „A surface that comes apart” (shared/techniques/dissolve.js), online od 1.01.2027. Dalej: sprawdzenie na telefonie, pełny skan ze Sketchfab."
+}

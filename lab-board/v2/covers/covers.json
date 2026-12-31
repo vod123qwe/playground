@@ -437,5 +437,23 @@
    ]
   },
   "from": "?thumb=1&clear=1 at 900x700 (dpr 2), shot see-through (still.mjs CLEAR=1); the live tile lays the piece exactly on it, so you can add people and close the bill right on the board (04.12.2026)"
+ },
+ "wing-dust": {
+  "v": 1,
+  "live": {
+   "url": "wing-dust/?thumb=1",
+   "full": [
+    470,
+    465
+   ],
+   "crop": [
+    0,
+    0,
+    470
+   ],
+   "demo": true,
+   "hand": "#view"
+  },
+  "from": "?thumb=1 at 470x465, the caption stands on it (dpr 2), the still piece (pieces/wing-dust/tools/cover.mjs); on hover the live piece is laid on it at the tile's own size and gets the mouse (live.hand); it is let go once every light is home (window.__still)"
  }
 }

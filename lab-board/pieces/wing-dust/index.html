@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wing Dust · lab</title>
+<meta name="theme-color" content="#05080c">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/lab-ui.css?v=41">
+<style>
+  /* Wing Dust (31.12.2026): a butterfly of real matter. Under the pointer all of it turns into a butterfly of small lights that the hand can push
+     about; when the hand leaves, every light flies home and is a scale again. Close up, only what is under the hand turns. */
+  html, body { margin: 0; height: 100%; background: #05080c; overflow: hidden; overscroll-behavior: none; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: 0; opacity: 0; transition: opacity .7s ease; }
+  #view.drag { cursor: grabbing; } #view:focus-visible { outline: 2px solid #dfe8ff; outline-offset: -6px; border-radius: 10px; }
+  #view.on { opacity: 1; }
+
+  /* the page's chrome, placed as in the other pieces; every control is the lab's own (shared/lab-ui) */
+  :root { --morph: .55s cubic-bezier(.3,1.12,.4,1); } * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { color: #f2f2f0; font-family: var(--lab-font); -webkit-font-smoothing: antialiased; }
+  .back, .tune { position: fixed; top: 16px; z-index: 6; transition: top var(--morph), left var(--morph), opacity .3s, visibility .3s; } .back { left: 16px; } .tune { right: 16px; }
+  body.tuning .tune { opacity: 0; visibility: hidden; } body.tuning .back { top: 30px; left: 30px; }
+  .panel { z-index: 5; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
+  body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
+  @media (max-width: 760px) { .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); } body.tuning .panel { translate: 0 0; } body.tuning .back { top: 18px; left: 18px; } }
+  body:is(.bare, .hosted) :is(.back, .tune, .panel, .lab-frame) { display: none !important; } body.bare #view { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .back, .tune, .panel, body.tuning .panel { transition: none; } }
+</style>
+<script>window.__ready = false</script>
+<script src="../../shared/lab-ui.js?v=38"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.module.min.js" } }</script>
+</head>
+<body class="dark">
+<canvas id="view" tabindex="0" role="application" aria-label="A common tiger butterfly in the dark. When the pointer touches it, it turns into thousands of small amber and blue lights that keep its shape and follow the hand, then they settle back into wings. Wheel or plus and minus zoom, drag or the arrow keys move the view, 0 shows it whole, square brackets change the brush."></canvas>
+<div class="lab-frame dark"></div>
+<a class="back lab-back dark" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+<button class="tune lab-tune dark" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
+<aside class="panel lab-ui soft dark lab-panel" id="panel" aria-label="Customize the lights" inert></aside>
+<script type="module" src="main.js"></script>
+</body>
+</html>
