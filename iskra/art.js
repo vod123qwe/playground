@@ -172,6 +172,14 @@ window.ART = {
     for (let i = 0; i < N; i++) { const p = at(i / N), age = ((q - i / N) % 1 + 1) % 1, r = 1.4 + 1.6 * Math.max(0, 1 - age * 3); x.beginPath(); x.arc(p[0], p[1], r, 0, Math.PI * 2); x.fill(); }
     const s = at(q); x.fillStyle = '#ff5a1f'; x.beginPath(); x.arc(s[0], s[1], 7, 0, Math.PI * 2); x.fill();
     x.strokeStyle = '#ff5a1f'; x.lineWidth = 1.2; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + t * .3; x.beginPath(); x.moveTo(s[0] + Math.cos(a) * 10, s[1] + Math.sin(a) * 10); x.lineTo(s[0] + Math.cos(a) * 13, s[1] + Math.sin(a) * 13); x.stroke(); } },
+  barograph(x, w, h, t) { const L = w * .12, R = w * .88, T = h * .22, B = h * .74, px = w * .68, v = 18;   // (barograph: paper on a slowly turning drum, a fixed pen writes the air pressure; the trace drifts left as the week goes by)
+    const p = s => (T + B) / 2 + (B - T) * (.22 * Math.sin(s * .021) + .1 * Math.sin(s * .057 + 1.3) + .04 * Math.sin(s * .13 + .4));
+    x.strokeStyle = '#17181a'; x.lineWidth = 1.4; x.strokeRect(L, T - 10, R - L, B - T + 20);
+    x.lineWidth = .6; for (let i = 1; i < 6; i++) { const y = T - 10 + i * (B - T + 20) / 6; x.beginPath(); x.moveTo(L, y); x.lineTo(R, y); x.stroke(); }
+    const off = t * v; for (let gx = L - (off % 40) + 40; gx < R; gx += 40) { x.beginPath(); x.moveTo(gx, T - 10); x.lineTo(gx, B + 10); x.stroke(); }
+    x.lineWidth = 1.6; x.beginPath(); for (let X = L; X <= px; X += 2) { const y = p(off - (px - X)); X === L ? x.moveTo(X, y) : x.lineTo(X, y); } x.stroke();
+    const py = p(off); x.strokeStyle = '#ff5a1f'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(w * .95, h * .88); x.lineTo(px, py); x.stroke();
+    x.fillStyle = '#ff5a1f'; x.beginPath(); x.arc(px, py, 3.2, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(w * .95, h * .88, 4.5, 0, Math.PI * 2); x.fill(); },
 };
 // (fallbacks by kind, for days whose art has no picture of its own)
 window.ART_FALL = { pick: 'magnet', technique: 'spring', view: 'spiral', wild: 'kirigami' };

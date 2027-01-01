@@ -3,6 +3,22 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## piątek, 1 stycznia 2027
+
+Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2027-01-01
+- Parasol na powiadomienia: włączasz ciszę, powiadomienia chowają się pod parasol (recent.design) · https://vod123qwe.github.io/playground/iskra/#2027-01-01/1
+- Tagi, które spadają na kupkę: etykiety spadają na stos, kursor je rozpycha (bencho.dev) · https://vod123qwe.github.io/playground/iskra/#2027-01-01/2
+- Puste miejsca czekają na gości: puste sloty zapełniają się znajomymi (60fps.design) · https://vod123qwe.github.io/playground/iskra/#2027-01-01/3
+- Mniej ruchu, gdy ktoś prosi: spokojna wersja animacji dla tych, którzy o nią proszą (MDN) · https://vod123qwe.github.io/playground/iskra/#2027-01-01/4
+- Schody od startu do wyniku: każda zmiana kwoty to schodek w górę lub w dół (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2027-01-01/5
+- Barograf: pogoda pisze sama: pióro na bębnie zapisuje ciśnienie przez tydzień (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2027-01-01/6
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+
+Zmiany w Iskrze:
+- Nowy żywy obrazek „barograph” (pióro w stałym miejscu zapisuje falującą linię ciśnienia, a papier z siatką przesuwa się w lewo).
+
 ## czwartek, 31 grudnia 2026
 
 Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2026-12-31

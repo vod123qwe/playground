@@ -1,0 +1,264 @@
+{
+ "date": "2027-01-01",
+ "cards": [
+  {
+   "kind": "pick",
+   "art": "mimosa",
+   "title": "Parasol na powiadomienia",
+   "tldr": "Włączasz tryb „nie przeszkadzać” i telefon pokazuje to ruchem: powiadomienia odlatują, a aplikacje chowają się pod parasolem.",
+   "image": "https://cdn.recent.design/posts/t0eo4jp/og/6876986daa4aa5b8936c2d582d6dec7c069810114ef8e19cc7d27394c0675bbf.png",
+   "what": "Koncept ekranu blokady iPhone'a, w którym włączenie trybu „nie przeszkadzać” nie jest tylko ikonką księżyca w rogu. Stos powiadomień zostaje zmieciony z ekranu, a ikony aplikacji zbierają się pod szklanym, obracającym się parasolem, na tle deszczowej tapety.",
+   "body": [
+    "Zwykle zmiana trybu to przełącznik i drobna ikonka: stan zmienia się, ale nic tego nie tłumaczy. Tutaj animacja opowiada, co się właśnie stało. Powiadomienia znikają (nie będą cię teraz niepokoić), aplikacje są osłonięte (dalej są, tylko pod przykryciem), a deszcz za szybą zostaje na zewnątrz. Metafora jest jedna i spójna, więc nie trzeba czytać żadnego podpisu.",
+    "Sztuka polega na tym, że ruch pokazuje skutek, a nie ozdobę. Stos kart przesuwa się w jednym kierunku i blednie, ikony zbiegają się do jednego punktu, a parasol pojawia się dopiero, gdy wszystko jest już pod nim. Kolejność ma znaczenie: najpierw sprzątanie, potem osłona, na końcu spokój.",
+    "Uwaga na długość: taki pokaz ma sens przy pierwszym włączeniu lub raz na jakiś czas. Przy dziesiątym przełączeniu dziennie powinien się skracać do samego końcowego stanu, inaczej zamienia się w czekanie."
+   ],
+   "examples": [
+    {
+     "name": "Przełącznik z zaćmieniem",
+     "text": "Przełącznik jasny/ciemny, w którym gałka jest księżycem i słońcem, a zmiana motywu przechodzi przez krótką scenę zaćmienia. Ta sama myśl: zmiana stanu opowiedziana jedną metaforą.",
+     "link": "https://recent.design/i/dgvhs1a-dark-light-mode-toggle",
+     "source": "recent.design",
+     "image": "https://cdn.recent.design/posts/dgvhs1a/og/1dfeea06a3f30a9d84dadccb9641565e153b170efe30802af108d90e21244b8b.png"
+    },
+    {
+     "name": "Globus, który włącza tarczę",
+     "text": "Widżet VPN: wyłączony to przygaszony globus z kropek, po włączeniu obraca się do twojego serwera i podnosi osłonę. Ochrona pokazana jako coś, co się dzieje, a nie jako napis.",
+     "link": "https://bencho.dev/blocks/vpn",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/vpn.jpg"
+    },
+    {
+     "name": "Tryby skupienia w iPhonie",
+     "text": "Prawdziwy odpowiednik z systemu: tryby skupienia wyciszają powiadomienia i mogą zmieniać ekran blokady. Dobre tło, żeby zobaczyć, ile z tego dziś widać, a ile trzeba wiedzieć.",
+     "link": "https://support.apple.com/guide/iphone/set-up-a-focus-iphd6288a67f/ios",
+     "source": "support.apple.com · Apple"
+    }
+   ],
+   "you": "W labie pasuje do „control-studio”: przełączenie trybu mogłoby na chwilę pokazać, co się wyłącza, zamiast tylko zmieniać kolor przełącznika.",
+   "use": "Przełączniki trybów i ustawień o dużym skutku: cisza, tryb offline, prywatność, oszczędzanie baterii.",
+   "why": "Użytkownik od razu widzi, co zmiana zrobiła z resztą ekranu, więc nie musi zgadywać, czy powiadomienia przyjdą, czy nie.",
+   "ideas": [
+    "Tryb offline, w którym karty z danymi z sieci chowają się pod przezroczystą kopułą.",
+    "Skracaj animację przy kolejnych przełączeniach, pełny pokaz tylko za pierwszym razem.",
+    "Wyłączenie trybu jako ten sam ruch odtworzony wstecz, żeby było jasne, co wraca."
+   ],
+   "task": "Naszkicuj w labie przełącznik „cisza”, który po włączeniu zsuwa trzy karty powiadomień w jeden stos i przykrywa go kloszem, a po wyłączeniu rozkłada je z powrotem.",
+   "source": "recent.design",
+   "link": "https://recent.design/i/t0eo4jp-do-not-disturb-lock-screen"
+  },
+  {
+   "kind": "pick",
+   "art": "flock",
+   "title": "Tagi, które spadają na kupkę",
+   "tldr": "Etykiety sypią się z góry jak klocki, układają w stos, a kursor może je rozepchnąć albo rozrzucić.",
+   "image": "https://bencho.dev/covers/gravity-tags.jpg",
+   "what": "Komponent, w którym zwykłe pigułki z tagami nie stoją w rządku, tylko spadają do pudełka i zachowują się jak przedmioty: przechylają się, opierają o siebie, tworzą stos. Przeciągnięcie kursora przez stos je przesuwa, a szybki zamach rozrzuca.",
+   "body": [
+    "Pod spodem działa prosta fizyka ciał sztywnych: każdy tag to prostokąt z zaokrąglonymi rogami, z masą, tarciem i odbiciem. Autor wystawia trzy pokrętła: liczbę tagów, siłę grawitacji (domyślnie 1800 px/s²) i siłę pchnięcia kursora (domyślnie 50). Grawitacja liczona w pikselach na sekundę do kwadratu mówi wprost, jak szybko spadają, i łatwo ją dostroić do wielkości pudełka.",
+    "Kursor jest tu niewidzialnym ciałem. Jego prędkość decyduje, czy tagi tylko się odsuną, czy polecą: wolny ruch delikatnie rozpycha, szybki przekazuje dużo pędu. To ten sam trik, który sprawia, że przeciąganie wydaje się fizyczne, tylko odwrócony: to nie ty niesiesz rzecz, to rzecz reaguje na twoje przejście.",
+    "Na co uważać: stos musi się uspokoić. Silniki fizyczne lubią drobne drgania, więc warto usypiać ciała, które prawie się nie ruszają, i zatrzymać pętlę, gdy wszystko leży. Przy ograniczonym ruchu w systemie tagi powinny po prostu pojawić się już ułożone."
+   ],
+   "examples": [
+    {
+     "name": "Słowa, które się rozsypują",
+     "text": "Dwie linijki tekstu rozpadają się na słowa, gdy dotknie ich kursor, a słowa spadają na kupkę, którą można przesuwać. Ta sama fizyka, tylko na typografii.",
+     "link": "https://bencho.dev/blocks/falling-text",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/falling-text.jpg"
+    },
+    {
+     "name": "Matter.js",
+     "text": "Popularny silnik fizyki 2D dla przeglądarki: ciała, grawitacja, zderzenia, usypianie. Dobry punkt startu, żeby zbudować taki stos samemu.",
+     "link": "https://brm.io/matter-js/",
+     "source": "brm.io · Liam Brummitt"
+    },
+    {
+     "name": "Kulka, która się zgniata",
+     "text": "Jedno kółko podąża za palcem i zgniata się zgodnie z kierunkiem i prędkością ruchu. Mniejsza skala tej samej myśli: ruch kursora ma wagę.",
+     "link": "https://bencho.dev/blocks/drag-ball",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/drag-ball.jpg"
+    }
+   ],
+   "you": "Masz już w labie „gravity” i „physics-sketch”: stos tagów to naturalny następny krok, np. filtry, które po wybraniu spadają do koszyka na dole.",
+   "use": "Puste stany, ekrany powitalne, wybór zainteresowań, podsumowania (np. tagi z twojego roku), wszędzie tam, gdzie lista ma być przyjemna, a nie tylko czytelna.",
+   "why": "Fizyka daje rzeczom ciężar i sprawia, że kilka etykiet staje się zabawką, którą chce się dotknąć, a to zatrzymuje uwagę na treści.",
+   "ideas": [
+    "Wybrane tagi spadają do koszyka, odznaczone wyskakują z powrotem na górę.",
+    "Rozmiar tagu zależny od liczby elementów, więc popularne leżą na spodzie.",
+    "Potrząśnięcie telefonem przetasowuje stos."
+   ],
+   "task": "Zrób w „physics-sketch” wariant z dziesięcioma tagami spadającymi do pudełka i kursorem, który je rozpycha; dostrój grawitację tak, żeby stos uspokajał się w mniej niż sekundę.",
+   "source": "bencho.dev",
+   "link": "https://bencho.dev/blocks/gravity-tags"
+  },
+  {
+   "kind": "pick",
+   "art": "magnet",
+   "title": "Puste miejsca czekają na gości",
+   "tldr": "Zanim aplikacja znajdzie telefony znajomych, pokazuje wokół siebie puste, przerywane sloty, które zapełniają się jeden po drugim.",
+   "image": "https://video.gumlet.io/66b49d08225b7b88f78b7b44/6b288c2b3202e0e2cbc917fd/thumbnail-1-0.png?width=800",
+   "what": "Ekran szukania urządzeń w aplikacji Pour: w środku rysunkowy telefon-maskotka, wokół niego kilka pustych miejsc narysowanych przerywaną linią. Gdy w pobliżu pojawia się telefon znajomego, wskakuje w jedno z miejsc i łączy się z maskotką kropkowaną linią.",
+   "body": [
+    "Szukanie to zwykle kręcące się kółko i napis „szukam”. Tutaj czekanie ma kształt: widać, ile miejsc jest do zajęcia i które już są zajęte. Pusty slot z przerywaną ramką mówi „tu coś się pojawi”, więc ekran wygląda na gotowy, a nie na pusty.",
+    "Detal, który robi robotę: nowe urządzenie nie pojawia się po prostu, tylko wskakuje w slot z lekkim przeskokiem skali, a kropkowana linia do środka rysuje się za nim. Pod spodem jest jasny tekst i wyjście awaryjne („znajomy nie ma aplikacji?”), bo czekanie bez planu B frustruje.",
+    "Uważaj na liczbę slotów: jeśli zwykle przychodzą dwie osoby, sześć pustych miejsc wygląda jak porażka. Lepiej pokazać tyle, ile jest sensowne, i dodać kolejne, gdy się zapełnią."
+   ],
+   "examples": [
+    {
+     "name": "Wykres, który sam się wypełnia",
+     "text": "W aplikacji Zdrowie kropki wskakują jedna po drugiej, a potem każda przesuwa się na swój odczyt. To ta sama myśl: najpierw miejsca, potem treść.",
+     "link": "https://60fps.design/shots/health-vitals-insights-page-interaction",
+     "source": "60fps.design",
+     "image": "https://video.gumlet.io/66b49d08225b7b88f78b7b44/6b28f3373c0a061f29bf4c89/thumbnail-1-0.png?width=800"
+    },
+    {
+     "name": "Siatka narzędzi do podłączenia",
+     "text": "Karta z sześcioma narzędziami: każde po kliknięciu się łączy, a jego mini wykres zmienia się z kropkowanego w pełny. Kropkowane znaczy „jeszcze nie”, pełne znaczy „gotowe”.",
+     "link": "https://bencho.dev/blocks/connect-sources",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/connect-sources.jpg"
+    }
+   ],
+   "you": "W „split-bill” wokół rachunku mogłyby stać puste krzesła na osoby, które jeszcze nie dołączyły, zajmowane w miarę, jak znajomi wchodzą.",
+   "use": "Ekrany parowania i zapraszania, wspólne sesje, listy uczestników, ładowanie, gdy wiadomo, ile elementów ma przyjść.",
+   "why": "Czekanie z widocznym celem jest krótsze w odczuciu, a użytkownik wie, na co czeka i kiedy będzie koniec.",
+   "ideas": [
+    "Slot zajęty przez kogoś, kto odpadł, wraca do przerywanej ramki zamiast znikać.",
+    "Dźwięk lub wibracja przy każdym zajętym miejscu.",
+    "Po zapełnieniu wszystkich slotów cały układ zwija się w przycisk „zaczynamy”."
+   ],
+   "task": "Narysuj w „split-bill” wersję z czterema pustymi krzesłami z przerywanej linii, które po kliknięciu „dołącz” wypełniają się awatarem ze sprężystym przeskokiem.",
+   "source": "60fps.design",
+   "link": "https://60fps.design/shots/pour-finding-devices-nearby-animation"
+  },
+  {
+   "kind": "technique",
+   "art": "spring",
+   "title": "Mniej ruchu, gdy ktoś prosi",
+   "tldr": "Niektórzy ludzie źle znoszą animacje i mają to ustawione w telefonie, a strona może to sprawdzić i zamienić przesuwanie na spokojne przejścia.",
+   "what": "Zapytanie @media (prefers-reduced-motion: reduce) mówi, że użytkownik włączył w systemie ograniczenie ruchu. To nie jest prośba o zero animacji, tylko o brak ruchu, który może wywołać zawroty głowy lub rozprasza.",
+   "body": [
+    "W CSS to jedno zapytanie: w bloku @media (prefers-reduced-motion: reduce) nadpisujesz to, co się przesuwa, skaluje lub wiruje. W JS to samo daje window.matchMedia('(prefers-reduced-motion: reduce)'), a nasłuch na zdarzenie change pozwala zareagować, gdy ktoś zmieni ustawienie w trakcie. W bibliotece Motion jest gotowy hook useReducedMotion.",
+    "Najlepsza zasada: zamieniaj, a nie wyłączaj. Szuflada, która wjeżdża z boku, może się po prostu pojawić przez zmianę przezroczystości w 150 ms. Paralaksa, duże przesunięcia, powiększanie całego ekranu i autoodtwarzane pętle idą do wyłączenia, a drobne informacje zwrotne (zmiana koloru, krótki fade, odhaczenie) zostają, bo niosą sens.",
+    "Dobry nawyk to pisać odwrotnie: animacje dodawać w @media (prefers-reduced-motion: no-preference), więc bez wsparcia zostaje wersja spokojna. I pamiętaj o rzeczach w canvasie i WebGL: one nie słuchają CSS, więc pętla requestAnimationFrame też musi sprawdzić to ustawienie."
+   ],
+   "examples": [
+    {
+     "name": "Mniej ruchu bywa lepiej",
+     "text": "Artykuł z przykładami, jak wygląda ta sama strona z ruchem i bez niego, oraz jak pisać style, które domyślnie są spokojne.",
+     "link": "https://web.dev/articles/prefers-reduced-motion",
+     "source": "web.dev · Thomas Steiner"
+    },
+    {
+     "name": "useReducedMotion",
+     "text": "Hook z biblioteki Motion: zwraca prawdę, gdy ruch ma być ograniczony, więc możesz np. zamienić przesunięcie x na samą przezroczystość.",
+     "link": "https://motion.dev/docs/react-use-reduced-motion",
+     "source": "motion.dev"
+    },
+    {
+     "name": "WCAG 2.3.3",
+     "text": "Kryterium dostępności o animacjach wywołanych interakcją: ruch, który nie jest niezbędny, powinno się dać wyłączyć. Tu jest wyjaśnienie, komu to pomaga.",
+     "link": "https://www.w3.org/WAI/WCAG21/Understanding/animation-from-interactions.html",
+     "source": "w3.org · W3C WAI"
+    }
+   ],
+   "you": "Lab pełen jest ruchu, a „card-spiral”, „wing-dust” czy „ai-blob” to dobre miejsca, żeby dodać spokojną wersję, która zachowuje sens, a traci tylko wirowanie.",
+   "use": "Każda animacja wejścia i wyjścia, przejścia między ekranami, paralaksa, tła w ruchu, pętle w canvasie.",
+   "why": "Dla osób z zaburzeniami błędnika duży ruch to nie kwestia gustu, tylko mdłości; uszanowanie ustawienia nic nie kosztuje pozostałych.",
+   "ideas": [
+    "Jeden wspólny helper w labie, który każda pętla canvas pyta przed startem.",
+    "Zamiast wirującego wskaźnika ładowania pulsująca przezroczystość.",
+    "Przełącznik „mniej ruchu” w samym labie, niezależny od systemu."
+   ],
+   "task": "Wybierz jeden kawałek z labu (np. „card-spiral”), włącz w systemie ograniczenie ruchu i zrób mu spokojną wersję: bez wirowania, z krótkim fade, ale z tym samym wynikiem na końcu.",
+   "source": "MDN",
+   "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion"
+  },
+  {
+   "kind": "view",
+   "art": "vernier",
+   "title": "Schody od startu do wyniku",
+   "tldr": "Wykres, który pokazuje, jak z kwoty początkowej robi się końcowa: każdy plus i minus to osobny schodek w górę albo w dół.",
+   "image": "img/waterfall-chart.jpg",
+   "what": "Wykres kaskadowy (waterfall) zaczyna od słupka z wartością startową, potem rysuje każdą zmianę jako słupek wiszący w powietrzu, zaczynający się tam, gdzie skończył poprzedni, a kończy słupkiem z wynikiem. Widać nie tylko ile, ale też skąd się to wzięło.",
+   "body": [
+    "Trik jest w niewidzialnej podstawie: każdy środkowy słupek stoi na przezroczystym słupku równym sumie wszystkiego przed nim. Dzięki temu zmiany ustawiają się w schody, a oko śledzi poziom jak po stopniach. Wzrosty mają jeden kolor, spadki drugi, a słupki sum (start, wynik, czasem pośrednie) trzeci.",
+    "Cienkie poziome kreski łączące koniec jednego słupka z początkiem następnego bardzo pomagają: bez nich schody rozpadają się na luźne klocki. Kolejność ma znaczenie, bo ta sama suma może wyglądać jak równy spadek albo jak jedna katastrofa, zależnie od tego, jak ułożysz kroki.",
+    "Ograniczenia: przy kilkudziesięciu krokach robi się z tego grzebień, więc drobne pozycje warto zebrać w „inne”. I zawsze pokaż wartości na słupkach, bo długość zawieszonego słupka trudno ocenić bez wspólnej podstawy."
+   ],
+   "examples": [
+    {
+     "name": "Zysk i strata miesiąc po miesiącu",
+     "text": "Gotowy przykład kaskady w Vega-Lite: miesięczne zmiany, sumy w kolorze i kreski łączące stopnie. W specyfikacji widać, jak każdy słupek dostaje swój początek i koniec z sumy bieżącej.",
+     "link": "https://vega.github.io/vega-lite/examples/waterfall_chart.html",
+     "source": "vega.github.io · Vega-Lite",
+     "image": "https://vega.github.io/vega-lite/examples/waterfall_chart.png"
+    },
+    {
+     "name": "Wstęga miesięcy",
+     "text": "Wykres przychodów jako płynąca wstęga, która grubieje i chudnie z pieniędzmi. Inny sposób na to samo pytanie: co się działo po drodze do dzisiejszej sumy.",
+     "link": "https://bencho.dev/blocks/income-flow",
+     "source": "bencho.dev",
+     "image": "https://bencho.dev/covers/income-flow.jpg"
+    }
+   ],
+   "you": "„split-bill” prosi się o kaskadę: rachunek na start, potem napiwek w górę, rabat w dół, udziały każdej osoby w dół, aż zostaje zero.",
+   "use": "Budżety, rachunki, rozliczenia, wyjaśnienie zmiany ceny lub wyniku (skąd ta kwota na fakturze).",
+   "why": "Sama suma nic nie tłumaczy; kaskada odpowiada na „dlaczego tyle” bez tabeli i bez liczenia w głowie.",
+   "ideas": [
+    "Animowane schodki, które dochodzą do wyniku po kolei, jak wyliczanka.",
+    "Dotknięcie schodka pokazuje pozycje, z których się składa.",
+    "Pozioma kaskada w jednym wierszu jako podsumowanie pod rachunkiem."
+   ],
+   "task": "Dodaj do „split-bill” mały wykres kaskadowy: rachunek, napiwek, potem udział każdej osoby jako schodek w dół do zera, z kreskami łączącymi stopnie.",
+   "source": "Wikipedia",
+   "link": "https://en.wikipedia.org/wiki/Waterfall_chart"
+  },
+  {
+   "kind": "wild",
+   "art": "barograph",
+   "title": "Barograf: pogoda pisze sama",
+   "tldr": "Stary przyrząd, w którym pióro na wskazówce rysuje ciśnienie powietrza na papierze owiniętym wokół powoli obracającego się bębna, więc widać cały tydzień naraz.",
+   "image": "img/barograph.jpg",
+   "what": "Barograf to barometr, który zapisuje. Stos metalowych puszek (aneroidów) rozszerza się i kurczy z ciśnieniem, dźwignia wzmacnia ten ruch i prowadzi pióro po papierze na bębnie, który zegar obraca raz na tydzień.",
+   "body": [
+    "Genialne jest to, że przyrząd nie pokazuje tylko teraz. Zwykły barometr mówi „1012 hPa”, barograf pokazuje, że ciśnienie spada od wczoraj, a to już prognoza: szybki spadek zapowiada zmianę pogody. Kształt linii niesie więcej niż liczba.",
+    "Pióro stoi w miejscu, a papier jedzie pod nim. Dzięki temu teraźniejszość jest zawsze w jednym punkcie, a przeszłość ucieka w jedną stronę. Siatka na papierze daje skalę, a wymiana karty co tydzień zamyka okres, który można odłożyć do szuflady i porównać.",
+    "Ta sama konstrukcja jest w sejsmografach, rejestratorach temperatury i starych wykrywaczach kłamstw: stały rysik i przesuwające się podłoże. To prawie gotowy wzór na interfejs, który ma pokazywać trend, a nie tylko bieżącą wartość."
+   ],
+   "examples": [
+    {
+     "name": "Rejestrator taśmowy",
+     "text": "Ogólna rodzina takich urządzeń: pisaki na przesuwającym się papierze, czasem kilka naraz w różnych kolorach. Stąd wzięły się wykresy przewijane w monitorach aplikacji.",
+     "link": "https://en.wikipedia.org/wiki/Chart_recorder",
+     "source": "Wikipedia"
+    },
+    {
+     "name": "Sejsmograf",
+     "text": "Ten sam układ dla drgań ziemi: nieruchomy rysik i przesuwający się zapis, w którym trzęsienie widać jako nagły wybuch kresek.",
+     "link": "https://en.wikipedia.org/wiki/Seismometer",
+     "source": "Wikipedia"
+    },
+    {
+     "name": "Kymograf",
+     "text": "Obracający się bęben z okopconym papierem, na którym fizjolodzy zapisywali skurcze mięśni i oddech. Przodek wszystkich wykresów w czasie rzeczywistym.",
+     "link": "https://en.wikipedia.org/wiki/Kymograph",
+     "source": "Wikipedia"
+    }
+   ],
+   "you": "W „thermostat” obok pokrętła mógłby przesuwać się mały pasek papieru z piórem, które zapisuje temperaturę z ostatnich godzin.",
+   "use": "Widżety z bieżącą wartością (temperatura, kurs, tętno, obciążenie), monitoring, dashboardy, gdzie trend ważniejszy jest niż liczba.",
+   "why": "Liczba mówi, jak jest, a linia mówi, dokąd to idzie; użytkownik łapie kierunek zmiany jednym spojrzeniem.",
+   "ideas": [
+    "Pióro, które lekko drży przy gwałtownych zmianach, jak prawdziwa dźwignia.",
+    "Tygodniowa karta do „wyjęcia” i położenia obok poprzedniej.",
+    "Kolor atramentu zmienia się, gdy wartość przekracza próg."
+   ],
+   "task": "Zrób w „thermostat” pasek zapisu: pióro w stałym miejscu, papier z siatką przesuwa się w lewo, a linia rysuje symulowaną temperaturę z ostatniej doby.",
+   "source": "Wikipedia",
+   "link": "https://en.wikipedia.org/wiki/Barograph"
+  }
+ ]
+}
