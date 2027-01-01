@@ -455,5 +455,23 @@
    "hand": "#view"
   },
   "from": "?thumb=1 at 470x465, the caption stands on it (dpr 2), the still piece (pieces/wing-dust/tools/cover.mjs); on hover the live piece is laid on it at the tile's own size and gets the mouse (live.hand); it is let go once every light is home (window.__still)"
+ },
+ "forest-floor": {
+  "v": 2,
+  "live": {
+   "url": "forest-floor/?thumb=1",
+   "full": [
+    470,
+    465
+   ],
+   "crop": [
+    0,
+    0,
+    470
+   ],
+   "demo": true,
+   "hand": "#view"
+  },
+  "from": "?thumb=1 at 470x465 (dpr 2) with the page's own dark foot laid on it, the caption stands on it (pieces/forest-floor/tools/test.js); on hover the live piece is laid on it and the hand sweeps without pressing"
  }
 }

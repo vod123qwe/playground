@@ -1,0 +1,19 @@
+{
+  "name": "Forest Floor",
+  "tagline": "Dry beech leaves to sweep aside with your hand",
+  "description": "A patch of forest floor under thousands of dry beech leaves. The pointer is a broom: every leaf is a thin plate that touches the others, slides over stones and moss and comes to rest. Own small WebGPU engine, no library; the leaves, the soil and the settled litter come from the ray traced desktop version (sciolka).",
+  "category": "experiment",
+  "status": "wip",
+  "type": "web-static",
+  "tags": ["webgpu", "physics", "leaves", "3d"],
+  "tech": ["html", "js", "webgpu", "wgsl"],
+  "launch": {
+    "devUrl": "http://localhost:8804/lab-board/pieces/forest-floor/",
+    "file": "index.html",
+    "url": "https://vod123qwe.github.io/playground/lab-board/pieces/forest-floor/"
+  },
+  "icon": "sparkles",
+  "accent": "#a8703a",
+  "size": "lg",
+  "notes": "Wersja do przeglądarki (WebGPU) z kaflem na tablicy labu, online od 1.01.2027. Dalej: sprawdzenie na telefonie. Rozmiar i kadr kafla zatwierdzone przez Jarka (1.01.2027). Grzyby pod liśćmi dopiero na znak."
+}
