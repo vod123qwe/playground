@@ -145,7 +145,7 @@
   "id": "tear-off",
   "name": "Pulling a piece off",
   "cat": "Feel",
-  "project": "teardown",
+  "project": "teardown", "title": "Teardown",
   "line": "Hold a piece of the screen until it trembles loose, drag it and throw it; under it is the phone",
   "icon": "tech/icons/tear-off.svg",
   "thumb": "tech/thumbs/tear-off.webp",
