@@ -187,5 +187,41 @@
     "play": "../pieces/four-faces/wax/",
     "notice": "Hold on the forehead. The stream turns aside at the brow, wraps the lid and takes the side of the nose, because weight only pulls along the surface. Wrinkles fill and ridges stay thin. A layer moves only while its weight beats its own stiffness, and cold wax is stiff, so every stream slows down and stops as a drip. Warm it up and it runs again.",
     "loop": "tech/loops/wax.mp4"
+  },
+  {
+    "id": "sleeping-leaves",
+    "name": "Things that fall asleep",
+    "cat": "Motion",
+    "project": "forest-floor",
+    "line": "Six thousand leaves that really collide, and only the ones you touch are worked out",
+    "icon": "tech/icons/sleeping-leaves.svg",
+    "thumb": "tech/thumbs/sleeping-leaves.webp",
+    "play": "../pieces/forest-floor/?tech=sleep",
+    "notice": "Sweep with the ring. A leaf in colour is awake: its 32 points press on the ground and on other leaves, and it pushes back. Once it has lain still for a moment it falls asleep, turns grey and costs nothing until something bumps into it. That is how thousands of things can share one page, because the price follows the hand and not the heap. Good for anything in piles: coins, cards, crumbs, photos on a table.",
+    "loop": "tech/loops/sleeping-leaves.mp4"
+  },
+  {
+    "id": "rest-and-clean",
+    "name": "The picture cleans itself",
+    "cat": "Render",
+    "project": "forest-floor",
+    "line": "While something moves you get one quick frame. At rest 48 of them add up, and then the drawing stops",
+    "icon": "tech/icons/rest-and-clean.svg",
+    "thumb": "tech/thumbs/rest-and-clean.webp",
+    "play": "../pieces/forest-floor/?tech=rest",
+    "notice": "Both halves are the same scene. On the left every frame is on its own, with jagged edges and rough shadows. On the right each new frame is laid over the earlier ones, shifted by less than a pixel, so after about a second the edges are smooth. Then nothing is drawn at all until you move something, and the fan stays quiet. Good for product viewers, maps and any 3D that mostly stands and waits.",
+    "loop": "tech/loops/rest-and-clean.mp4"
+  },
+  {
+    "id": "one-wind",
+    "name": "One wind for everything",
+    "cat": "Motion",
+    "project": "forest-floor",
+    "line": "Grass, berries and dry leaves ask the same small function how hard it blows right here, right now",
+    "icon": "tech/icons/one-wind.svg",
+    "thumb": "tech/thumbs/one-wind.webp",
+    "play": "../pieces/forest-floor/?tech=wind",
+    "notice": "The light shows the wind itself: a gust crosses the clearing, and everything bends when it gets there, not all at once. Each thing answers in its own way. Blades of grass lean and flutter, berries swing on their stalks like small weights, dry leaves only lift their tips. Nothing is recorded and nobody tunes them to each other. They look like one place because they share one cause. Good for flags, trees, hair, curtains or a page of cards.",
+    "loop": "tech/loops/one-wind.mp4"
   }
 ]

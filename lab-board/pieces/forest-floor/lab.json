@@ -1,7 +1,7 @@
 {
   "name": "Forest Floor",
-  "tagline": "Dry beech leaves to sweep aside with your hand",
-  "description": "A patch of forest floor under thousands of dry beech leaves. The pointer is a broom: every leaf is a thin plate that touches the others, slides over stones and moss and comes to rest. Own small WebGPU engine, no library; the leaves, the soil and the settled litter come from the ray traced desktop version (sciolka).",
+  "tagline": "Sweep the leaves, dig the soil, sow and pick wild strawberries",
+  "description": "A patch of forest floor under thousands of dry beech leaves. The pointer is a broom: every leaf is a thin plate that touches the others, slides over stones and moss and comes to rest. Switch to Dig and the soil gives way: clods fly out, the walls slide, leaves fall in, and fresh soil covers them again. Hold still on bare soil and a wild strawberry grows from a sprout to red fruit that you pull off. Grass, berries and leaf tips move in one wind. Own small WebGPU engine, no library; the leaves, the soil and the settled litter come from the ray traced desktop version (sciolka).",
   "category": "experiment",
   "status": "wip",
   "type": "web-static",
@@ -15,5 +15,5 @@
   "icon": "sparkles",
   "accent": "#a8703a",
   "size": "lg",
-  "notes": "Wersja do przeglądarki (WebGPU) z kaflem na tablicy labu, online od 1.01.2027. Dalej: sprawdzenie na telefonie. Rozmiar i kadr kafla zatwierdzone przez Jarka (1.01.2027). Grzyby pod liśćmi dopiero na znak."
+  "notes": "Wersja do przeglądarki (WebGPU) z kaflem na tablicy labu, online od 1.01.2027, tego samego dnia doszły poziomki, wiatr, trawa, więcej mchu, trzy techniki oraz kopanie i zasypywanie ziemi. Dalej: sprawdzenie na prawdziwym telefonie. Rozmiar i kadr kafla zatwierdzone przez Jarka (1.01.2027). Grzyby pod liśćmi dopiero na znak."
 }

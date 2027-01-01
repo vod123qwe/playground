@@ -14,35 +14,37 @@
   /* Forest Floor (01.01.2027): dry beech leaves to sweep aside with the hand. Every leaf is a thin plate that touches the others, worked out on the graphics card (WebGPU). */
   html, body { margin: 0; height: 100%; background: #1c1612; overflow: hidden; overscroll-behavior: none; }
   #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: 0; opacity: 0; transition: opacity .9s ease; cursor: none; }
-  #view.on { opacity: 1; } #view.turn { cursor: grabbing; } #view.out { cursor: default; } body.keys #view:focus-visible { outline: 2px solid #fff; outline-offset: -6px; border-radius: 10px; }
+  #view.on { opacity: 1; } #view:is(.turn, .hold) { cursor: grabbing; } #view.hold { cursor: none; } #view.out { cursor: default; } body.keys #view:focus-visible { outline: 2px solid #fff; outline-offset: -6px; border-radius: 10px; }
   :root { --morph: .55s cubic-bezier(.3,1.12,.4,1); } * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { color: #f2f2f0; font-family: var(--lab-font); -webkit-font-smoothing: antialiased; }
   .back, .tune { position: fixed; top: 16px; z-index: 6; transition: top var(--morph), left var(--morph), opacity .3s, visibility .3s; } .back { left: 16px; } .tune { right: 16px; }
-  body.tuning .tune { opacity: 0; visibility: hidden; } body.tuning .back { top: 30px; left: 30px; }
+  .mode { position: fixed; top: 16px; left: 50%; z-index: 6; transform: translateX(-50%); transition: left var(--morph), top var(--morph), opacity .3s, visibility .3s; }
+  body.tuning .tune { opacity: 0; visibility: hidden; } body.tuning .back { top: 30px; left: 30px; } body.tuning .mode { top: 30px; } @media (min-width: 761px) { body.tuning .mode { left: calc(50% - 176px); } }
   .panel { z-index: 5; opacity: 0; translate: 24px 0; visibility: hidden; transition: translate var(--morph), opacity .3s, visibility 0s .55s; }
   body.tuning .panel { opacity: 1; translate: 0 0; visibility: visible; transition: translate var(--morph), opacity .35s .08s; }
   .hint { position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 2; margin: 0; padding: 0 16px; font: 500 15px/1.4 var(--lab-font); text-align: center; text-shadow: 0 1px 12px rgb(0 0 0 / .55), 0 0 2px rgb(0 0 0 / .5); pointer-events: none; opacity: 0; transition: opacity .6s; }
-  .hint.on { opacity: .92; }
+  .hint.on { opacity: .92; } .hint.two { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; width: 100%; padding: 0; text-align: right; } .hint.two span { text-align: left; }
   .wait, .sorry { position: fixed; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; font: 500 15px/1.5 var(--lab-font); color: #d8cfc6; transition: opacity .6s; pointer-events: none; }
   .wait i { width: 168px; height: 3px; border-radius: 3px; background: rgb(255 255 255 / .16); overflow: hidden; } .wait i::after { content: ''; display: block; height: 100%; border-radius: inherit; background: #e6ddd3; transform-origin: 0 0; scale: var(--k, 0) 1; transition: scale .35s ease-out; }
   .wait.off { opacity: 0; } .sorry { background: #1c1612 center / cover no-repeat; } .sorry p { max-width: 34ch; margin: 0; padding: 14px 20px; border-radius: 18px; background: rgb(20 16 13 / .78); color: #f2ede7; }
-  @media (max-width: 760px) { body.tuning .hint { left: 50%; } .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); } body.tuning .panel { translate: 0 0; } body.tuning .back { top: 18px; left: 18px; } body.tuning .hint { opacity: 0; } }
-  body:is(.bare, .hosted) :is(.back, .tune, .panel, .lab-frame) { display: none !important; } body.bare :is(.hint, .wait) { display: none; } body.bare #view { transition: none; }
+  @media (max-width: 760px) { body.tuning .hint { left: 50%; } .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; translate: 0 calc(100% + 16px); } body.tuning .panel { translate: 0 0; } body.tuning .back { top: 18px; left: 18px; } .mode, body.tuning .mode { top: 72px; } body.tuning .hint { opacity: 0; } }
+  body:is(.bare, .hosted, .tech) :is(.back, .tune, .panel, .lab-frame) { display: none !important; } body:is(.bare, .tech) .mode, body.bare :is(.hint, .wait) { display: none; } body.bare #view { transition: none; }
   body.thumb::after { content: ''; position: fixed; inset: 0; background: linear-gradient(rgb(18 13 10 / .72), rgb(18 13 10 / 0) 26%, rgb(18 13 10 / 0) 50%, rgb(18 13 10 / .62) 81%, rgb(18 13 10 / .88)); pointer-events: none; }   /* (the tile's label and caption stand on the picture) */
   body.tuning .hint { left: calc((100vw - 356px) / 2); }
-  @media (prefers-reduced-motion: reduce) { .back, .tune, .panel, body.tuning .panel, .hint { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .back, .tune, .mode, .panel, body.tuning .panel, .hint { transition: none; } }
 </style>
 <script>window.__ready = false</script>
 <script src="../../shared/lab-ui.js?v=38"></script>
 </head>
 <body class="dark">
-<canvas id="view" tabindex="0" role="application" aria-label="A patch of forest floor under dry beech leaves. Hold the pointer down and drag to sweep the leaves aside. Right drag or the arrow keys turn the view, the wheel or plus and minus zoom, R scatters the leaves again."></canvas>
+<canvas id="view" tabindex="0" role="application" aria-label="A patch of forest floor under dry beech leaves. Hold the pointer down and drag to sweep the leaves aside. Hold it still on bare soil to sow a wild strawberry, and pull its red berries to pick them. Choose Dig or Fill, or press 2 or 3, to dig a hole or to pour fresh soil. Right drag or the arrow keys turn the view, the wheel or plus and minus zoom, R scatters the leaves again."></canvas>
 <div class="lab-frame dark"></div>
 <div class="wait" id="wait" role="status" aria-label="Gathering leaves"><i></i></div>
 <p class="hint" id="hint">Hold and drag to sweep the leaves</p>
 <a class="back lab-back dark" href="../../" aria-label="Back to the lab" title="Back to the lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+<div class="mode lab-seg lab-mode dark" id="tool" role="radiogroup" aria-label="What the hand does"><button type="button" role="radio" data-v="sweep" aria-checked="true">Sweep</button><button type="button" role="radio" data-v="dig" aria-checked="false" tabindex="-1">Dig</button><button type="button" role="radio" data-v="fill" aria-checked="false" tabindex="-1">Fill</button></div>
 <button class="tune lab-tune dark" id="tune" type="button" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Customize</button>
 <aside class="panel lab-ui soft dark lab-panel" id="panel" aria-label="Customize the forest floor" inert></aside>
-<script type="module" src="main.js?v=6"></script>
+<script type="module" src="main.js?v=37"></script>
 </body>
 </html>
