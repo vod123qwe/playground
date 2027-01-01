@@ -175,5 +175,17 @@
     "play": "../pieces/wing-dust/?demo=1",
     "notice": "Touch a wing. Every grain knows its place on the resting wing, and both it and the wing ask the same small function there: gone or not? So nothing is ever shown twice and no hole is left empty. The edge is not a circle, because slow noise bites into it. On the way back the grains leave first and the wing closes over them a moment later.",
     "loop": "tech/loops/grains-and-solid.mp4"
+  },
+  {
+    "id": "wax",
+    "name": "Wax that finds its own way",
+    "cat": "Motion",
+    "project": "four-faces",
+    "line": "Nobody draws the drips: weight, hollows and cooling decide where hot wax runs and where it stops",
+    "icon": "tech/icons/wax.svg",
+    "thumb": "tech/thumbs/wax.webp",
+    "play": "../pieces/four-faces/wax/",
+    "notice": "Hold on the forehead. The stream turns aside at the brow, wraps the lid and takes the side of the nose, because weight only pulls along the surface. Wrinkles fill and ridges stay thin. A layer moves only while its weight beats its own stiffness, and cold wax is stiff, so every stream slows down and stops as a drip. Warm it up and it runs again.",
+    "loop": "tech/loops/wax.mp4"
   }
 ]

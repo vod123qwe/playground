@@ -1,4 +1,5 @@
 {
+ "four-faces": {"v": 1, "live": {"url": "four-faces/?thumb=1", "full": [470, 705], "crop": [0, 0, 470], "demo": true, "hand": "#scena"}, "from": "?thumb=1 at 470x705 (dpr 2) with the page's own dark foot, the caption stands on it (doba/tools/okladka.mjs); on hover the live piece turns through the whole day under the hand and comes back to Dawn (window.__still)"},
  "twill-horizon-bars": {
   "w": 1596,
   "h": 1220,

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wax that finds its own way · lab</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../shared/lab-ui.css?v=41">
+<style>
+  html, body { margin: 0; height: 100%; background: #17101a; overflow: hidden; font-family: var(--lab-font); }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; outline: 0; }
+  #view:focus-visible { outline: 2px solid #ffd9a8; outline-offset: -6px; border-radius: 10px; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 16px; display: flex; gap: 8px; justify-content: center; pointer-events: none; }
+  .bar button { pointer-events: auto; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(20, 14, 20, .78); color: #f6efe6; font: 600 13.5px/1 var(--lab-font); cursor: pointer; }
+  .bar button:hover { background: #140e14; } .bar button:focus-visible { outline: 2px solid #ffd9a8; outline-offset: 2px; } .bare .bar { display: none; }
+</style>
+<script>window.__ready = false</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" role="application" aria-label="The upper part of an old marble face. Press and hold to pour hot wax on it; it runs round the brow and the nose, fills the wrinkles and sets. Space pours on the brow."></canvas>
+<div class="bar"><button id="pour" type="button">Pour</button><button id="warm" type="button">Warm it up</button><button id="clean" type="button">Clean</button></div>
+<script type="module" src="wax-view.js?v=1"></script>
+</body>
+</html>

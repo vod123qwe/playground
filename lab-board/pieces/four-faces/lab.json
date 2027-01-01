@@ -1,0 +1,15 @@
+{
+  "name": "Four Faces",
+  "tagline": "One sculpture, four faces, a whole day in one turn",
+  "description": "Dusk in wax and marble, midnight in burning wood, dawn in cracked porcelain mended with gold, noon in gold leaf under a crown of wheat. Scrolling turns the sculpture like a clock while the light goes round it, and a right click looks at the material up close. Modelled by script in Blender, drawn live with three.js.",
+  "category": "experiment",
+  "status": "wip",
+  "type": "web-static",
+  "tags": ["3d", "scroll", "sculpture", "materials"],
+  "tech": ["blender", "python", "three.js", "glsl"],
+  "launch": { "devUrl": "http://localhost:8804/lab-board/pieces/four-faces/", "file": "index.html" },
+  "icon": "flask",
+  "accent": "#C9A15A",
+  "size": "tall",
+  "notes": "Angielska wersja Doby. Źródło: F:/AI - Tests/doba, robi ją tools/do-labu.mjs. Kafel 470 x 640, Świt (Jarek, 1.01.2027). Online od 1.01.2027."
+}
