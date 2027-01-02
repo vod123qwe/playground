@@ -3,6 +3,19 @@
 Codzienny skrót od porannego kuratora Iskry. Najnowszy wpis na górze.
 Iskra: https://vod123qwe.github.io/playground/iskra/ · w labie: https://vod123qwe.github.io/playground/lab-board/v2/#iskra
 
+## sobota, 2 stycznia 2027
+
+Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2027-01-02
+- Tło, które się cofa: reszta ekranu rozmywa się pod nakładką (rauno.me) · https://vod123qwe.github.io/playground/iskra/#2027-01-02/1
+- Notatki w kolorowych komórkach: tematy jako plamy na mapie (recent.design) · https://vod123qwe.github.io/playground/iskra/#2027-01-02/2
+- Przez ścianę do środka: portfolio przebijane ściana po ścianie (Codrops) · https://vod123qwe.github.io/playground/iskra/#2027-01-02/3
+- Menu rośnie z przycisku: menu wyrasta z miejsca kliknięcia (emilkowal.ski) · https://vod123qwe.github.io/playground/iskra/#2027-01-02/4
+- Profil jako kształt: oceny na szprychach dają porównywalną figurę (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2027-01-02/5
+- Astrolabium: niebo na tarczy: jeden obrót tarczy ustawia całe niebo (Wikipedia) · https://vod123qwe.github.io/playground/iskra/#2027-01-02/6
+
+Warsztat Twill:
+- Uchwyt, który płynie → multiline z Twilla: zlecone, gałąź `twill/grip-note` jeszcze nie istnieje.
+
 ## piątek, 1 stycznia 2027
 
 Nowe w Iskrze (6): https://vod123qwe.github.io/playground/iskra/?day=2027-01-01

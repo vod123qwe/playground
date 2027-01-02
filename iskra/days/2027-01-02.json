@@ -1,0 +1,258 @@
+{
+  "date": "2027-01-02",
+  "cards": [
+    {
+      "kind": "pick",
+      "art": "kirigami",
+      "title": "Tło, które się cofa",
+      "tldr": "Kiedy coś wyskakuje na wierzch, reszta ekranu lekko się rozmywa i odsuwa, więc od razu wiesz, gdzie patrzeć.",
+      "image": "https://rauno.me/static/craft/og-depth.png",
+      "what": "Rauno Freiberg w eseju „Designing Depth” pożycza od filmowców zasadę „brudzenia kadru”: płaski ekran nabiera głębi, gdy coś jest bliżej, a coś dalej. Najprostsze narzędzie to rozmyte tło pod nakładką, najciekawsze to kolejność, w jakiej warstwy ruszają.",
+      "body": [
+        "W kinie rzadko kręci się czyste ujęcie na wprost: w kadrze pojawia się nieostra framuga, szyba albo czyjeś ramię, i nagle obraz ma przód i tył. Rauno robi to samo na stronie: rozmywa wnętrze okna przeglądarki, wygasza dolną krawędź pojemnika, dokłada przesunięte kopie ramek. Płaska kompozycja zaczyna mieć warstwy i od razu widać, co jest główne.",
+        "W interfejsie ta sama sztuczka ma konkretne zadanie. Gdy otwiera się menu kontekstowe na ekranie głównym iOS, ikony pod spodem rozmywają się i przyciemniają. To nie ozdoba: mówi, że tylko menu jest teraz aktywne, a stuknięcie w tło je zamknie. W CSS robi się to przez `backdrop-filter: blur(12px)` na warstwie pod nakładką, często razem z lekkim `scale(0.98)` tła, żeby wyglądało, jakby odjechało w głąb.",
+        "Druga część eseju dotyczy choreografii. Rauno rozkłada gest przesunięcia w dół na ekranie głównym na cztery stany: najpierw rozmycie tła, potem podpowiedzi, potem pole wyszukiwania, na końcu klawiatura. Gdy to samo okno otwiera się stuknięciem w przycisk, kolejność jest odwrotna: najpierw rusza to, co leży przy palcu. Uwaga na koszt: duże rozmycie na słabym telefonie potrafi gubić klatki, więc warto go nie animować co klatkę, tylko włączać przejściem przezroczystości."
+      ],
+      "examples": [
+        {
+          "name": "Szkło z backdrop-filter",
+          "text": "Josh Comeau pokazuje, jak zrobić matowe szkło, które naprawdę wygląda jak szkło: rozmycie sięga poza krawędź panelu, a nie kończy się ostro na jego brzegu.",
+          "link": "https://www.joshwcomeau.com/css/backdrop-filter/",
+          "source": "joshwcomeau.com · Josh W. Comeau",
+          "image": "https://www.joshwcomeau.com/images/og-backdrop-filter.jpg"
+        },
+        {
+          "name": "Materiały w Apple HIG",
+          "text": "Wytyczne Apple opisują warstwy półprzezroczystych materiałów o różnej grubości: im grubszy materiał, tym mocniej oddziela treść od tła.",
+          "link": "https://developer.apple.com/design/human-interface-guidelines/materials",
+          "source": "developer.apple.com · Apple"
+        },
+        {
+          "name": "backdrop-filter na MDN",
+          "text": "Dokumentacja właściwości, która filtruje to, co leży pod elementem: rozmycie, jasność, nasycenie, z przykładami łączenia kilku filtrów.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter",
+          "source": "MDN"
+        }
+      ],
+      "you": "W „furniture-configurator” otwarcie panelu z materiałami mogłoby rozmywać i lekko oddalać scenę z meblem, a w „flight-card” szczegóły lotu mogłyby wjeżdżać nad rozmyty bilet.",
+      "use": "Nakładki, arkusze od dołu, menu kontekstowe, podgląd zdjęcia i każde okno, które na chwilę przejmuje uwagę, ale nie zabiera użytkownika z miejsca, w którym był.",
+      "why": "Rozmyte tło w jednej chwili mówi, co jest aktywne, a co uśpione, i przypomina, że wystarczy stuknąć obok, żeby wrócić. Przemyślana kolejność ruchu sprawia, że interfejs wydaje się rozumieć, skąd przyszedł gest.",
+      "ideas": [
+        "Siła rozmycia tła rośnie razem z tym, jak wysoko wyciągasz arkusz od dołu.",
+        "Nieostry element na pierwszym planie (liść, ramka, cień dłoni) nadaje głębi karcie produktu.",
+        "Ta sama nakładka otwiera się w innej kolejności warstw zależnie od tego, czy przyszła z gestu, czy z przycisku."
+      ],
+      "task": "W „furniture-configurator” dodaj pod panelem materiałów warstwę z `backdrop-filter: blur()` i `scale(0.98)` sceny, a potem porównaj wersję, gdzie najpierw rusza tło, z wersją, gdzie najpierw rusza panel.",
+      "source": "rauno.me · Rauno Freiberg",
+      "link": "https://rauno.me/craft/depth"
+    },
+    {
+      "kind": "pick",
+      "art": "chladni",
+      "title": "Notatki w kolorowych komórkach",
+      "tldr": "Zamiast folderów masz wielką mapę z kolorowych plam, każda plama to jeden temat, a w środku czekają notatki.",
+      "image": "https://cdn.recent.design/posts/8cqzykn/og/890c77b34616dbf1477b297a87c3a1c23e2f9c7b1dadcd8a8e3a5b7c8e288fd2.png",
+      "what": "Koncept aplikacji Rex z recent.design układa notatki na nieskończonym płótnie z organicznych, kolorowych wielokątów. Każda komórka to skupisko notatek na jeden temat, po mapie jeździ się przeciąganiem, a szuka zwykłym zdaniem.",
+      "body": [
+        "Klasyczne notatki żyją w drzewie folderów, które trzeba pamiętać. Tu struktura jest geograficzna: tematy leżą obok siebie jak kraje na mapie, a ich wielkość i sąsiedztwo coś znaczą. Duża komórka to temat, do którego wracasz często, a dwie stykające się komórki to tematy, które się przenikają.",
+        "Kształty przypominają diagram Woronoja: każdy punkt płótna należy do tego środka, do którego ma najbliżej. To daje komórki bez przerw i nakładania, które same się dopasowują, gdy dochodzi nowy temat. W przeglądarce można je policzyć biblioteką d3-delaunay (`Delaunay.from(points).voronoi([x0, y0, x1, y1])`), a potem zaokrąglić rogi, żeby wyglądały jak miękkie plamy, a nie szkło.",
+        "Najważniejszy jest ruch między skalami. Z daleka widać tylko kolory i nazwy tematów, po przybliżeniu komórka otwiera się i pokazuje notatki w środku. Trzeba uważać, żeby płótno nie zgubiło człowieka: wyszukiwanie powinno przelecieć kamerą do właściwej komórki, a nie teleportować, inaczej mapa traci sens."
+      ],
+      "examples": [
+        {
+          "name": "Diagram Woronoja",
+          "text": "Matematyczny podział płaszczyzny na komórki wokół punktów: dokładnie ten kształt, który daje mapie tematów naturalny wygląd.",
+          "link": "https://en.wikipedia.org/wiki/Voronoi_diagram",
+          "source": "Wikipedia",
+          "image": "img/voronoi.png"
+        },
+        {
+          "name": "Woronoj w D3",
+          "text": "Dokumentacja d3-delaunay: jak z listy punktów dostać komórki, ich obrysy i sąsiadów, czyli gotowy silnik do takiej mapy.",
+          "link": "https://d3js.org/d3-delaunay/voronoi",
+          "source": "d3js.org · Observable"
+        },
+        {
+          "name": "tldraw",
+          "text": "Dobrze zrobione nieskończone płótno w przeglądarce: przeciąganie, przybliżanie i skakanie do obiektów działają płynnie i przewidywalnie.",
+          "link": "https://www.tldraw.com",
+          "source": "tldraw.com",
+          "image": "https://www.tldraw.com/social-twitter.png"
+        }
+      ],
+      "you": "Lab-board mógłby mieć widok mapy, w którym prace z covers.json układają się w komórki według tematów (instrumenty, deskorolka, linie, karty), a przybliżenie otwiera okładki.",
+      "use": "Bazy wiedzy, notatniki, tablice pomysłów, katalogi komponentów i każde miejsce, gdzie treści jest dużo, a ludzie pamiętają je bardziej „gdzie leżało” niż „jak się nazywało”.",
+      "why": "Pamięć przestrzenna jest mocniejsza od pamięci nazw, więc mapa pomaga wracać do rzeczy bez pamiętania ścieżki folderów. Wielkość i sąsiedztwo komórek od razu pokazują, czego jest dużo i co się z czym łączy.",
+      "ideas": [
+        "Komórka lekko puchnie, gdy dopisujesz do niej notatkę, i popycha sąsiadów.",
+        "Kolor komórki blednie, jeśli dawno do niej nie zaglądałeś.",
+        "Wyszukiwanie zdaniem rysuje na mapie trasę przez komórki, w których są trafienia."
+      ],
+      "task": "Narysuj w canvasie mapę Woronoja z 34 punktów (po jednym na pracę z covers.json), pokoloruj komórki według grupy i dodaj przeciąganie płótna; po kliknięciu kamera płynnie najeżdża na komórkę.",
+      "source": "recent.design",
+      "link": "https://recent.design/i/8cqzykn-non-euclidean-ui-canvas"
+    },
+    {
+      "kind": "pick",
+      "art": "peel",
+      "title": "Przez ścianę do środka",
+      "tldr": "Strona portfolio, po której idziesz coraz głębiej, przebijając kolejne ściany: najpierw tynk, potem szybę, na końcu papier.",
+      "image": "https://tympanus.net/codrops/wp-content/uploads/2026/12/00-featured-home.jpg",
+      "what": "Tonami Komuro opisał na Codrops swoje portfolio „Ergo [ ]”, w którym każda podstrona jest za ścianą. Im głębiej wchodzisz, tym materiał ściany jest delikatniejszy, tak jak autor coraz bardziej otwiera się przed gościem.",
+      "body": [
+        "Na stronie głównej stoi twarda ściana z tynku, w „About” rozbijasz szklane okno, a przy „Cogito” przechodzisz już przez papier. Materiał niesie znaczenie: od oficjalnego do prywatnego. To prosty pomysł na nawigację, w którym głębokość w serwisie ma swój fizyczny odpowiednik.",
+        "Ciekawe jest to, czego autor nie zmienił. Gest zostaje ten sam: przewijasz jak na każdej stronie. Zmienia się tylko to, co dzieje się na ekranie, na przykład płaska ściana zamienia się w trójwymiarowe pudło z małymi otworami, przez które mija się prace. W pokoju „About” przedmioty opowiadają o autorze dopiero po kliknięciu, bo ważna była kolejność: najpierw ty okazujesz ciekawość, potem on się otwiera.",
+        "Pokój żyje w czasie Sapporo: pogoda, zachód słońca i położenie księżyca są prawdziwe, a plama światła z okna rośnie i maleje razem z wysokością słońca. Technicznie najtrudniejsze były przejścia bez zacięć: cięższe przygotowanie sceny (w tym wysłanie tekstur na kartę graficzną) autor przeniósł do początkowego ładowania, bo wolał krótsze czekanie na starcie niż szarpnięcie w trakcie ruchu."
+      ],
+      "examples": [
+        {
+          "name": "Pałac pamięci",
+          "text": "Stara technika zapamiętywania: rozkładasz wspomnienia po pokojach wyobrażonego budynku. Portfolio przez ściany działa podobnie, treść ma swoje miejsce w przestrzeni.",
+          "link": "https://en.wikipedia.org/wiki/Method_of_loci",
+          "source": "Wikipedia"
+        },
+        {
+          "name": "Portfolio Bruno Simona",
+          "text": "Inny sposób na przestrzenne portfolio: jeździsz samochodzikiem po świecie, a projekty są miejscami, do których dojeżdżasz.",
+          "link": "https://bruno-simon.com",
+          "source": "bruno-simon.com · Bruno Simon",
+          "image": "https://bruno-simon.com/social/share-image.png?cb=a"
+        }
+      ],
+      "you": "„apartment-walk” aż prosi o ten pomysł: przejście między pokojami mogłoby być przebiciem ściany z innego materiału, a „four-faces” pokazuje, że scena może żyć w prawdziwym czasie, jak pokój w Sapporo.",
+      "use": "Portfolio, strony o marce albo produkcie, onboarding z kilkoma etapami i każda nawigacja, w której kolejność sekcji ma znaczenie, a nie jest tylko spisem treści.",
+      "why": "Gdy głębokość w serwisie ma fizyczny odpowiednik, człowiek czuje, jak daleko zaszedł i co jest bardziej osobiste. Zachowanie znajomego gestu (zwykłe przewijanie) sprawia, że nikt nie musi uczyć się nawigacji od nowa.",
+      "ideas": [
+        "Każdy krok formularza to cieńsza warstwa papieru, przez którą widać już następny.",
+        "Strona „O mnie” pokazuje pokój w świetle, które odpowiada godzinie u autora.",
+        "Powrót na górę skleja rozbitą szybę z powrotem, kawałek po kawałku."
+      ],
+      "task": "W „apartment-walk” zrób przejście do następnego pokoju jako przebicie ściany: przewijanie najpierw wygina płaszczyznę, a po przekroczeniu progu pęka ona na kilka kawałków, które odpadają.",
+      "source": "tympanus.net/codrops · Tonami Komuro",
+      "link": "https://tympanus.net/codrops/2026/12/30/tonami-komuro-portfolio/"
+    },
+    {
+      "kind": "technique",
+      "art": "spring",
+      "title": "Menu rośnie z przycisku",
+      "tldr": "Menu, które wyskakuje, powinno rosnąć z tego miejsca, gdzie kliknąłeś, a nie ze swojego środka.",
+      "image": "https://emilkowal.ski/ui/origin-aware-animations/opengraph-image.png?d450b3c46122c0c8",
+      "what": "Emil Kowalski w krótkim wpisie pokazuje różnicę między menu, które rośnie ze środka, a menu, które rośnie od przycisku. Na zwolnionym tempie różnica jest oczywista, w normalnym tempie po prostu jedno wydaje się naturalne, a drugie nie.",
+      "body": [
+        "Domyślnie `transform: scale()` skaluje element wokół jego środka, bo `transform-origin` ma wartość `50% 50%`. Dla wyskakującego menu to zły punkt: wygląda, jakby pojawiło się znikąd w powietrzu. Jeśli menu leży pod przyciskiem, punkt skalowania powinien być na jego górnej krawędzi, na przykład `transform-origin: top center`, a jeśli nad przyciskiem, to `bottom center`.",
+        "Kłopot w tym, że menu często samo zmienia stronę, gdy brakuje mu miejsca na ekranie. Radix rozwiązuje to zmienną `--radix-popover-content-transform-origin`, którą liczy na bieżąco z położenia względem przycisku; wystarczy wpisać `transform-origin: var(--radix-popover-content-transform-origin)`. Bez biblioteki trzeba po ustaleniu pozycji sprawdzić, po której stronie wylądowało menu, i ustawić punkt ręcznie.",
+        "Sama animacja powinna być mała i szybka: start od `scale(0.95)` i `opacity: 0`, około 150 do 200 ms, z krzywą typu ease-out. Skalowanie od zera wygląda tanio, bo nic w prawdziwym świecie nie rośnie z punktu. Zasada nie dotyczy okien modalnych na środku ekranu: one nie mają przycisku, przy którym leżą, więc mogą rosnąć ze środka."
+      ],
+      "examples": [
+        {
+          "name": "transform-origin na MDN",
+          "text": "Dokumentacja właściwości z interaktywnym przykładem: widać, jak ten sam obrót i skala zmieniają charakter zależnie od punktu.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/transform-origin",
+          "source": "MDN"
+        },
+        {
+          "name": "Popover w Radix",
+          "text": "Komponent, który sam podaje zmienną z właściwym punktem skalowania, nawet gdy popover przeskoczy na drugą stronę przycisku.",
+          "link": "https://www.radix-ui.com/primitives/docs/components/popover",
+          "source": "radix-ui.com · WorkOS",
+          "image": "https://www.radix-ui.com/primitives/opengraph-image.png?opengraph-image.0rn7txzeny89p.png"
+        },
+        {
+          "name": "Pozycjonowanie kotwicą",
+          "text": "Nowe CSS do przyklejania elementu do innego (anchor positioning) z automatycznym przeskakiwaniem na drugą stronę: dobra baza, do której dopisuje się właściwy punkt skalowania.",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning",
+          "source": "MDN"
+        }
+      ],
+      "you": "W „multiselect” i „control-studio” rozwijane listy mogłyby rosnąć od pola, które je otworzyło, a w „like-button” dymek z reakcjami od samego serca.",
+      "use": "Rozwijane listy, popovery, podpowiedzi, menu kontekstowe, wybór daty i każdy element, który pojawia się przy konkretnym przycisku.",
+      "why": "Ruch od źródła łączy przyczynę ze skutkiem: oko widzi, że menu wyszło z przycisku, więc nie musi go szukać. To drobiazg, którego nikt nie nazwie, ale każdy poczuje, gdy go brakuje.",
+      "ideas": [
+        "Menu kontekstowe rośnie dokładnie z punktu, w którym był kursor przy kliknięciu prawym.",
+        "Podpowiedź nad ikoną rośnie od dołu, a ta pod ikoną od góry, liczone na żywo.",
+        "Przy zamykaniu menu kurczy się z powrotem do przycisku, nie znika w miejscu."
+      ],
+      "task": "W „multiselect” ustaw `transform-origin` listy na krawędź przy polu, dodaj start od `scale(0.95)` i `opacity: 0` w 180 ms, a potem zrób przełącznik, który porównuje to z wersją skalowaną ze środka w zwolnionym tempie.",
+      "source": "emilkowal.ski · Emil Kowalski",
+      "link": "https://emilkowal.ski/ui/origin-aware-animations"
+    },
+    {
+      "kind": "view",
+      "art": "spiral",
+      "title": "Profil jako kształt",
+      "tldr": "Kilka ocen rozkładasz na szprychach koła, łączysz kropki i od razu widzisz kształt, który łatwo porównać z innym.",
+      "image": "img/radar-chart.gif",
+      "what": "Wykres radarowy (pajęczynowy) układa kilka miar na osiach rozchodzących się od środka. Po połączeniu wartości powstaje wielokąt, a jego kształt mówi więcej niż tabela: widać, w czym coś jest mocne, a w czym słabe.",
+      "body": [
+        "Każda oś to jedna cecha, na przykład szybkość, cena, wygoda, a odległość od środka to wartość. Połączone kropki dają figurę, którą oko porównuje jak sylwetki: szeroka i równa to wszechstronność, wyciągnięta w jedną stronę to specjalizacja. Dwa nałożone, półprzezroczyste kształty pokazują różnice lepiej niż dwie kolumny liczb.",
+        "Są pułapki. Pole figury zależy od kolejności osi, więc ta sama ocena może wyglądać na większą albo mniejszą tylko przez przestawienie cech. Wszystkie osie muszą mieć tę samą skalę i ten sam kierunek (więcej znaczy lepiej), inaczej kształt kłamie. Powyżej ośmiu osi wykres robi się nieczytelny.",
+        "Najlepiej sprawdza się tam, gdzie liczy się charakter, a nie dokładna liczba: profil gracza, smak kawy, charakter produktu. Dobrze działa też jako element, który się zmienia: przeciągasz suwak i wielokąt płynnie się odkształca, więc widać kompromis (coś rośnie, coś maleje)."
+      ],
+      "examples": [
+        {
+          "name": "Radar w katalogu wykresów",
+          "text": "Opis z Data Visualisation Catalogue: do czego służy, jak go czytać, kiedy lepiej wybrać coś innego i jakimi narzędziami go zrobić.",
+          "link": "https://datavizcatalogue.com/methods/radar_chart.html",
+          "source": "datavizcatalogue.com · Severino Ribecca"
+        },
+        {
+          "name": "Wykres pajęczynowy na Wikipedii",
+          "text": "Historia i odmiany tej formy, w tym wykresy gwiaździste, z opisem, dlaczego kolejność osi zmienia odbiór.",
+          "link": "https://en.wikipedia.org/wiki/Radar_chart",
+          "source": "Wikipedia"
+        }
+      ],
+      "you": "W „skate-build” albo „furniture-configurator” wybór części mógłby na żywo zmieniać wielokąt cech (waga, sztywność, cena, wygoda), żeby widać było, co zyskujesz, a co tracisz.",
+      "use": "Porównywarki produktów, konfiguratory, profile użytkownika lub gracza, oceny smaku i jakości, podsumowania ankiet z kilkoma wymiarami.",
+      "why": "Kształt czyta się szybciej niż tabelę, więc ludzie od razu łapią charakter rzeczy i różnice między dwiema opcjami. Płynna zmiana figury przy wyborze pokazuje kompromis, który w liczbach łatwo przeoczyć.",
+      "ideas": [
+        "Dwie opcje nałożone jako półprzezroczyste figury, różnica podświetlona kolorem.",
+        "Przeciąganie wierzchołka figury zmienia wartość cechy jak suwak.",
+        "Figura z zeszłego tygodnia zostaje jako cienki obrys pod dzisiejszą."
+      ],
+      "task": "W „skate-build” dodaj mały wykres radarowy z pięcioma cechami deski i spraw, żeby zmiana kółek lub blatu płynnie przesuwała wierzchołki (interpolacja w 300 ms).",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Radar_chart"
+    },
+    {
+      "kind": "wild",
+      "art": "analemma",
+      "title": "Astrolabium: niebo na tarczy",
+      "tldr": "Dawny przyrząd z obracanych tarcz, który po ustawieniu jednej rzeczy (gwiazdy albo słońca) sam pokazuje godzinę i całe niebo.",
+      "image": "img/astrolabe.jpg",
+      "what": "Astrolabium to mosiężny kalkulator nieba używany przez wieki: kilka płaskich tarcz nałożonych na siebie i obracanych wokół jednej osi. Ustawiasz jedną znaną rzecz, a reszta odpowiedzi ustawia się sama.",
+      "body": [
+        "Na spodzie leży płyta z siatką dla danej szerokości geograficznej: horyzont i wysokości nad nim. Na wierzchu obraca się ażurowa tarcza (pająk) z wypustkami wskazującymi jasne gwiazdy i pierścieniem drogi słońca. Przez prześwity widać siatkę pod spodem, więc jedna warstwa nie zasłania drugiej.",
+        "Obsługa to jeden ruch: mierzysz wysokość gwiazdy, obracasz pająka, aż ta gwiazda trafi na właściwą linię, i w tej samej chwili cała reszta nieba ustawia się poprawnie. Na brzegu odczytujesz godzinę, widzisz, które gwiazdy są nad horyzontem i kiedy wzejdzie słońce. Na odwrocie jest celownik do mierzenia kątów, więc przyrząd sam zbiera dane i sam je przelicza.",
+        "Dla projektanta to wzór interfejsu z jednym sterowaniem i wieloma odpowiedziami. Stan jest zawsze widoczny w całości, nie ma ukrytych menu, a wymienne płyty pod spodem działają jak motywy dla różnych miejsc na Ziemi."
+      ],
+      "examples": [
+        {
+          "name": "Obrotowa mapa nieba",
+          "text": "Planisfera to uproszczony potomek astrolabium: ustawiasz datę naprzeciw godziny, a okienko pokazuje niebo na dziś wieczór.",
+          "link": "https://en.wikipedia.org/wiki/Planisphere",
+          "source": "Wikipedia",
+          "image": "img/planisphere.jpg"
+        },
+        {
+          "name": "Wolwella",
+          "text": "Papierowe obrotowe tarcze wszyte w dawne księgi: kręcisz kółkiem i odczytujesz fazę księżyca albo pozycję słońca, jak prosty suwak danych.",
+          "link": "https://en.wikipedia.org/wiki/Volvelle",
+          "source": "Wikipedia",
+          "image": "img/volvelle.jpg"
+        }
+      ],
+      "you": "„four-faces” już obraca dzień pod ręką; warstwa ażurowej tarczy nad tarczą z godzinami mogłaby pokazywać jednocześnie słońce, księżyc i godzinę po jednym obrocie.",
+      "use": "Kalkulatory stref czasowych, planowanie spotkań, przeliczniki jednostek, zegary świata i wszystkie narzędzia, w których kilka wartości zależy od jednej.",
+      "why": "Jeden ruch, który od razu ustawia wszystkie zależne wartości, oszczędza przeliczania w głowie i pokazuje związki między liczbami. Ażurowe warstwy pozwalają widzieć kilka poziomów informacji naraz bez przełączania widoków.",
+      "ideas": [
+        "Planer spotkań: obracasz pierścień z godziną, a tarcze miast pokazują, gdzie jest dzień, a gdzie noc.",
+        "Ażurowa nakładka nad wykresem, którą obracasz, żeby odczytać wartości dla innego dnia.",
+        "Wymienna płyta pod tarczą jako motyw: inne miasto, inna siatka."
+      ],
+      "task": "Narysuj w canvasie dwie tarcze: spodnią z 24 godzinami i horyzontem oraz ażurową górną z kilkoma gwiazdami; przeciąganie obraca górną, a na brzegu pojawia się odczytana godzina.",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Astrolabe"
+    }
+  ]
+}
